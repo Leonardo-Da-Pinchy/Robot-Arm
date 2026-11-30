@@ -104,6 +104,7 @@ def main():
         rs.stream.color, WIDTH, HEIGHT, rs.format.bgr8, FPS
     )
     started = False
+    pause = False
 
     try:
         profile = pipeline.start(config)
@@ -131,6 +132,8 @@ def main():
 
         print("Camera started. Press q to quit.")
         while True:
+            if pause:
+                continue
             frames = pipeline.wait_for_frames()
             color_frame = frames.get_color_frame()
             if not color_frame:
@@ -193,8 +196,11 @@ def main():
                 print(" | ".join(lines))
 
             cv2.imshow("AprilTag Pose Detection", display)
-            if cv2.waitKey(1) & 0xFF == ord('q'):
+            if (cv2.waitKey(1)) & 0xFF == ord('q'):
                 break
+            elif (cv2.waitKey(1)) & 0xFF == ord('p'):
+                pause = ~pause
+            
     except KeyboardInterrupt:
         pass
     finally:
