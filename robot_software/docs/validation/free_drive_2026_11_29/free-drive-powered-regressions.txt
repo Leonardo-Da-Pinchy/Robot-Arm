@@ -1,0 +1,7 @@
+
+HardwareCartesian artifacts: /tmp/pinchy-cartesian-tests-t3qa3urc
+..
+----------------------------------------------------------------------
+Ran 2 tests in 37.173s
+
+OK

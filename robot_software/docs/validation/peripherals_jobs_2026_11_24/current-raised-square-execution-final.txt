@@ -1,0 +1,7 @@
+
+RaisedSquareJob artifacts: /tmp/pinchy-cartesian-tests-8o9p7t8b
+.
+----------------------------------------------------------------------
+Ran 1 test in 315.908s
+
+OK

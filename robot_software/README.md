@@ -5,8 +5,8 @@ Run colcon from this directory, not from the repository root.
 
 The custom arm reuses the SO-101's six motor locations and axes. The original
 five arm joints remain, and the former gripper motor becomes `pen_pitch`,
-the sixth arm joint driving the replacement pen end effector. The pen is held
-mechanically; no separate seventh gripping servo is assumed.
+the sixth arm joint driving the replacement pen end effector. A separate FS90
+PWM servo clamps the pen; it is independent of the six positioning axes.
 
 ## Packages
 
@@ -15,7 +15,13 @@ mechanically; no separate seventh gripping servo is assumed.
 - `src/pinchy_hardware`: calibrated Feetech STS3215 ros2_control hardware adapter.
 - `src/pinchy_moveit_config`: live-model IK/planning configuration and planning launches.
 - `src/pinchy_motion`: Cartesian XYZ/RPY planning, preview, execution and powered Stop controls.
-- `src/pinchy_motion_interfaces`: typed pose-planning service and plan-execution action.
+- `src/pinchy_motion_interfaces`: typed planning, grabber and plan-execution interfaces.
+- `src/pinchy_grabber`: sustained auxiliary FS90 hardware PWM and ROS command service.
+- `src/pinchy_jobs`: separate local job window and CLI through the shared motion gateway.
+
+See [local job control](docs/job_executor.md), [grabber wiring/commands](docs/grabber_pwm.md),
+[standalone ADS1115 force sensing](docs/force_sensor_ads1115.md), and
+[assembly/tool/camera frames](docs/assembly_2026_11_24.md) for their setup and interfaces.
 
 See [motion feasibility diagnostics](docs/motion_feasibility.md) for read-only
 reach, posture and singularity analysis.
@@ -59,6 +65,13 @@ RViz and sliders; it does not require manually confirming calibration.
 zero/hold and RViz workflow. USB and external motor power must be connected
 for physical motor commands. Setup checks USB access; motor health is checked
 by the control tools.
+
+For the Cartesian testing application use `ros2 run pinchy_motion start_motion`;
+for the job application use `ros2 run pinchy_jobs start_jobs`. Both use the same
+guided arm startup and start the configured auxiliary grabber server afterward.
+Use one full entry point for a session. The job window can also attach to an
+existing session with `ros2 launch pinchy_jobs job_ui.launch.py hardware:=true`.
+See [job startup and usage](docs/job_executor.md).
 
 For ROS-only/mock work without an adapter, use `./connect.sh --no-port --domain 0`.
 Use `--build` to rebuild an existing workspace or `--help` for all options.
@@ -119,3 +132,8 @@ state source to avoid publishing conflicting states.
 
 IK constraints, conditioning and reproducible solver checks are described in the
 [IK guide](docs/ik_investigation.md).
+
+For bounded wrist-roll multi-turn configuration and CAD override requirements,
+see [wrist-roll setup](docs/wrist_roll_400_degrees.md).
+Use **Table plane…** in either control window, or
+`ros2 run pinchy_motion table_plane`, for [on-demand table teaching](docs/table_plane_calibration.md).

@@ -24,6 +24,15 @@ When the user asks for the full list or current project status:
 
 # Shared motion contracts
 
+**MANDATORY CAD/URDF OVERRIDE:** The owner removed the wrist-roll mechanical
+tab on 2026-11-29. `src/pinchy_description/config/joint_limit_overrides.json`
+sets bounded `wrist_roll` travel to **−200°…+200°**. Reapply and verify this
+override after every CAD/URDF import or model rebuild; never silently restore
+the source CAD's narrower limits. Keep the joint revolute, not continuous.
+Only wrist roll is expanded; pen pitch and all other joints retain their limits.
+Runtime requires confirmed zero anchoring and native multi-turn absolute servo
+configuration. See `docs/wrist_roll_400_degrees.md`.
+
 Keep planning and commissioning layered on the same live robot description,
 active-tool profile, calibrated limits, controllers and hardware adapter.
 Use `pinchy_bringup.control_contract` for joint order, limit interpretation,

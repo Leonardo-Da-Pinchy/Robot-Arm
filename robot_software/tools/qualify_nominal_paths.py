@@ -57,7 +57,7 @@ def trajectory_metrics(response,solver,data):
             q=coeff@np.array([local**i for i in range(6)])
             dq=coeff[:,1:]@np.array([i*local**(i-1) for i in range(1,6)])
             transform,jac,_=solver.evaluate(q);p=transform[:3,3]
-            expected,gap=surface_measurement(kind,center,p)
+            expected,gap=surface_measurement(kind,center,p,cylinder_radius=data['source'].get('nominal_radius_m',.04))
             angle=float(np.arccos(np.clip(expected@transform[:3,2],-1,1)))
             samples.append([t,*p,float(np.linalg.norm(jac@dq)),angle,gap])
     values=np.array(samples);steady=values[(values[:,0]>=response.cruise_start_time+.02)&(values[:,0]<=response.cruise_end_time-.02)]

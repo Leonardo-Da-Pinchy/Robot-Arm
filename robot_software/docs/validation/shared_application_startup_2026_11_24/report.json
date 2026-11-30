@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "physical_motors_moved": false,
+  "hardware_pwm_enabled": false,
+  "wrapper_launch_ready": true,
+  "installed_square_steps": 8,
+  "mock_grab_release_via_window": true,
+  "complete_air_job_steps": 4,
+  "complete_job_executed": true,
+  "completion": "Controller completed; encoder/model TCP residual: 0.00 mm, 0.00 deg. Independent physical tip accuracy is not measured."
+}

@@ -1,0 +1,16 @@
+
+FreeDriveSystem artifacts: /tmp/pinchy-cartesian-tests-b1v1y__p
+E..
+======================================================================
+ERROR: setUpClass (tools.test_free_drive.FreeDriveSystem)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/leo/Robot-Arm/robot_software/tools/test_cartesian.py", line 175, in setUpClass
+    cls.tearDownClass();raise RuntimeError('Planning stack failed; inspect '+str(cls.folder))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Planning stack failed; inspect /tmp/pinchy-cartesian-tests-b1v1y__p
+
+----------------------------------------------------------------------
+Ran 2 tests in 54.603s
+
+FAILED (errors=1)

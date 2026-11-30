@@ -5,7 +5,7 @@
   <maintainer email="maintainer@example.com">Leonardo Da Pinchy</maintainer><license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <exec_depend>pinchy_description</exec_depend><exec_depend>pinchy_bringup</exec_depend>
-  <exec_depend>pinchy_motion</exec_depend><exec_depend>moveit_ros_move_group</exec_depend>
+  <exec_depend>pinchy_motion</exec_depend><exec_depend>pinchy_grabber</exec_depend><exec_depend>moveit_ros_move_group</exec_depend>
   <exec_depend>moveit_kinematics</exec_depend>
   <exec_depend>moveit_simple_controller_manager</exec_depend>
   <exec_depend>ament_index_python</exec_depend><exec_depend>std_msgs</exec_depend><exec_depend>moveit_planners_ompl</exec_depend>

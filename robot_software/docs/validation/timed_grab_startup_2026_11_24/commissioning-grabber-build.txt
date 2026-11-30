@@ -1,0 +1,10 @@
+Starting >>> pinchy_bringup
+Finished <<< pinchy_bringup [2.43s]
+Starting >>> pinchy_grabber
+Starting >>> pinchy_motion
+Finished <<< pinchy_grabber [1.27s]
+Finished <<< pinchy_motion [1.33s]
+Starting >>> pinchy_jobs
+Finished <<< pinchy_jobs [1.31s]
+
+Summary: 4 packages finished [5.68s]

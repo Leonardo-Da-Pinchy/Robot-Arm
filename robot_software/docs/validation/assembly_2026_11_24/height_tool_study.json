@@ -1,0 +1,384 @@
+{
+  "physical_motors_moved": false,
+  "collision_checked": false,
+  "continuous_path_checked": false,
+  "finite_search_failure_is_not_impossibility": true,
+  "normal": "strict downward pen / upward surface normal",
+  "sample_budget_s": 0.8,
+  "placement": {
+    "frame": "base_link",
+    "assumption": "Paper near edge touches current CAD front feet; 11-inch length along +X, centered at Y=0. Table height inferred from CAD underside, not measured.",
+    "front_foot_x_m": 0.06463545575558907,
+    "center_from_front_foot_m": 0.1397,
+    "center_m": [
+      0.20433545575558906,
+      0.0,
+      -0.0024002597432586786
+    ],
+    "table_surface_z_m": -0.0024002597432586786,
+    "dry_run_tcp_z_m": 0.0025997402567413215,
+    "paper_size_xy_m": [
+      0.2794,
+      0.2159
+    ],
+    "base_mesh_bounds": [
+      {
+        "mesh": "base_motor_holder_so101_v1.stl",
+        "minimum_m": [
+          -0.027164643387678346,
+          -0.022449513611699567,
+          0.03569978595543655
+        ],
+        "maximum_m": [
+          0.053035540294173254,
+          0.025198043516066068,
+          0.06710007127909631
+        ]
+      },
+      {
+        "mesh": "sts3215_03a_v1.stl",
+        "minimum_m": [
+          0.0036352994456767887,
+          -0.01240000933270779,
+          0.024299999427795406
+        ],
+        "maximum_m": [
+          0.0490353005543232,
+          0.01239999137956779,
+          0.06389999921321869
+        ]
+      },
+      {
+        "mesh": "waveshare_mounting_plate_so101_v2.stl",
+        "minimum_m": [
+          -0.030982855742037654,
+          -0.025699440523179514,
+          0.026399985590442373
+        ],
+        "maximum_m": [
+          -0.023382633504483694,
+          0.025300573216000623,
+          0.06839999971673652
+        ]
+      },
+      {
+        "mesh": "Base_SO101_T.stl",
+        "minimum_m": [
+          -0.0223648505564044,
+          -0.09449991273795597,
+          -0.0024002597432586786
+        ],
+        "maximum_m": [
+          0.06463545575558907,
+          0.2021001809547082,
+          0.06960004958778317
+        ]
+      },
+      {
+        "mesh": "Cam_Holder.stl",
+        "minimum_m": [
+          -0.050518170781009224,
+          -0.17826268015546903,
+          -0.0024
+        ],
+        "maximum_m": [
+          0.05768089749165666,
+          -0.058230955873595794,
+          0.0756
+        ]
+      }
+    ],
+    "input_sha256": {
+      "src/pinchy_description/urdf/pinchy_arm.urdf": "6a4e0cb6f69349a7a73253cd8a1eea1d28f955532d18b2f0e320699d480f9f49",
+      "src/pinchy_description/meshes/2026_11_24/base_motor_holder_so101_v1.stl": "8cd2f241037ea377af1191fffe0dd9d9006beea6dcc48543660ed41647072424",
+      "src/pinchy_description/meshes/2026_11_24/sts3215_03a_v1.stl": "a37c871fb502483ab96c256baf457d36f2e97afc9205313d9c5ab275ef941cd0",
+      "src/pinchy_description/meshes/2026_11_24/waveshare_mounting_plate_so101_v2.stl": "e197e24005a07d01bbc06a8c42311664eaeda415bf859f68fa247884d0f1a6e9",
+      "src/pinchy_description/meshes/2026_11_24/Base_SO101_T.stl": "a4f0f89cfee0b184ec6530418411fd4e69288ebe0bb1f8e5370f6e443dff8d11",
+      "src/pinchy_description/meshes/2026_11_24/Cam_Holder.stl": "e2c554f9bde3c4dfad0bbd8d22f0d75677ecee7739b33b4216dbdfebd7ce8e11"
+    },
+    "physical_measurement": false,
+    "motor_commands_sent": false
+  },
+  "results": [
+    {
+      "tool": "standard",
+      "shape": "circle",
+      "target_height_change_m": -0.1,
+      "robot_raise_equivalent_m": 0.1,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.14062788211669688,
+      "elapsed_s": 0.1292989740613848
+    },
+    {
+      "tool": "standard",
+      "shape": "square",
+      "target_height_change_m": -0.1,
+      "robot_raise_equivalent_m": 0.1,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.07502801561984945,
+      "elapsed_s": 0.12676529004238546
+    },
+    {
+      "tool": "standard",
+      "shape": "circle",
+      "target_height_change_m": -0.0508,
+      "robot_raise_equivalent_m": 0.0508,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.20731844977434397,
+      "elapsed_s": 0.12720565707422793
+    },
+    {
+      "tool": "standard",
+      "shape": "square",
+      "target_height_change_m": -0.0508,
+      "robot_raise_equivalent_m": 0.0508,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.000920837580497866,
+      "elapsed_s": 0.12267139495816082
+    },
+    {
+      "tool": "standard",
+      "shape": "circle",
+      "target_height_change_m": -0.0381,
+      "robot_raise_equivalent_m": 0.0381,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.2357169353684474,
+      "elapsed_s": 0.12754765106365085
+    },
+    {
+      "tool": "standard",
+      "shape": "square",
+      "target_height_change_m": -0.0381,
+      "robot_raise_equivalent_m": 0.0381,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.09504962054990711,
+      "elapsed_s": 0.12610113993287086
+    },
+    {
+      "tool": "standard",
+      "shape": "circle",
+      "target_height_change_m": 0.0,
+      "robot_raise_equivalent_m": -0.0,
+      "solved_samples": 8,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.0069772558827666,
+      "elapsed_s": 0.9298826520098373
+    },
+    {
+      "tool": "standard",
+      "shape": "square",
+      "target_height_change_m": 0.0,
+      "robot_raise_equivalent_m": -0.0,
+      "solved_samples": 6,
+      "total_samples": 9,
+      "minimum_reserve_deg": 2.5444437451708134e-14,
+      "elapsed_s": 2.5289850430563092
+    },
+    {
+      "tool": "standard",
+      "shape": "circle",
+      "target_height_change_m": 0.035,
+      "robot_raise_equivalent_m": -0.035,
+      "solved_samples": 0,
+      "total_samples": 9,
+      "minimum_reserve_deg": null,
+      "elapsed_s": 7.205823266995139
+    },
+    {
+      "tool": "standard",
+      "shape": "square",
+      "target_height_change_m": 0.035,
+      "robot_raise_equivalent_m": -0.035,
+      "solved_samples": 0,
+      "total_samples": 9,
+      "minimum_reserve_deg": null,
+      "elapsed_s": 7.206546138972044
+    },
+    {
+      "tool": "standard",
+      "shape": "circle",
+      "target_height_change_m": 0.0508,
+      "robot_raise_equivalent_m": -0.0508,
+      "solved_samples": 0,
+      "total_samples": 9,
+      "minimum_reserve_deg": null,
+      "elapsed_s": 7.207383543020114
+    },
+    {
+      "tool": "standard",
+      "shape": "square",
+      "target_height_change_m": 0.0508,
+      "robot_raise_equivalent_m": -0.0508,
+      "solved_samples": 0,
+      "total_samples": 9,
+      "minimum_reserve_deg": null,
+      "elapsed_s": 7.205255985027179
+    },
+    {
+      "tool": "standard",
+      "shape": "circle",
+      "target_height_change_m": 0.1,
+      "robot_raise_equivalent_m": -0.1,
+      "solved_samples": 0,
+      "total_samples": 9,
+      "minimum_reserve_deg": null,
+      "elapsed_s": 7.20758377306629
+    },
+    {
+      "tool": "standard",
+      "shape": "square",
+      "target_height_change_m": 0.1,
+      "robot_raise_equivalent_m": -0.1,
+      "solved_samples": 0,
+      "total_samples": 9,
+      "minimum_reserve_deg": null,
+      "elapsed_s": 7.208713987027295
+    },
+    {
+      "tool": "mini",
+      "shape": "circle",
+      "target_height_change_m": -0.1,
+      "robot_raise_equivalent_m": 0.1,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.007200614951956927,
+      "elapsed_s": 0.12808011705055833
+    },
+    {
+      "tool": "mini",
+      "shape": "square",
+      "target_height_change_m": -0.1,
+      "robot_raise_equivalent_m": 0.1,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.030121486469577054,
+      "elapsed_s": 0.1206437760265544
+    },
+    {
+      "tool": "mini",
+      "shape": "circle",
+      "target_height_change_m": -0.0508,
+      "robot_raise_equivalent_m": 0.0508,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.012988602208423506,
+      "elapsed_s": 0.12948320293799043
+    },
+    {
+      "tool": "mini",
+      "shape": "square",
+      "target_height_change_m": -0.0508,
+      "robot_raise_equivalent_m": 0.0508,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.1836386904969782,
+      "elapsed_s": 0.12518258194904774
+    },
+    {
+      "tool": "mini",
+      "shape": "circle",
+      "target_height_change_m": -0.0381,
+      "robot_raise_equivalent_m": 0.0381,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.130136211192893,
+      "elapsed_s": 0.12836607894860208
+    },
+    {
+      "tool": "mini",
+      "shape": "square",
+      "target_height_change_m": -0.0381,
+      "robot_raise_equivalent_m": 0.0381,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.13369344223350635,
+      "elapsed_s": 0.11995140195358545
+    },
+    {
+      "tool": "mini",
+      "shape": "circle",
+      "target_height_change_m": 0.0,
+      "robot_raise_equivalent_m": -0.0,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.16780167159135745,
+      "elapsed_s": 0.12596641504205763
+    },
+    {
+      "tool": "mini",
+      "shape": "square",
+      "target_height_change_m": 0.0,
+      "robot_raise_equivalent_m": -0.0,
+      "solved_samples": 9,
+      "total_samples": 9,
+      "minimum_reserve_deg": 0.012754847246358746,
+      "elapsed_s": 0.12706251605413854
+    },
+    {
+      "tool": "mini",
+      "shape": "circle",
+      "target_height_change_m": 0.035,
+      "robot_raise_equivalent_m": -0.035,
+      "solved_samples": 0,
+      "total_samples": 9,
+      "minimum_reserve_deg": null,
+      "elapsed_s": 7.207083213026635
+    },
+    {
+      "tool": "mini",
+      "shape": "square",
+      "target_height_change_m": 0.035,
+      "robot_raise_equivalent_m": -0.035,
+      "solved_samples": 0,
+      "total_samples": 9,
+      "minimum_reserve_deg": null,
+      "elapsed_s": 7.20874912396539
+    },
+    {
+      "tool": "mini",
+      "shape": "circle",
+      "target_height_change_m": 0.0508,
+      "robot_raise_equivalent_m": -0.0508,
+      "solved_samples": 0,
+      "total_samples": 9,
+      "minimum_reserve_deg": null,
+      "elapsed_s": 7.205432343063876
+    },
+    {
+      "tool": "mini",
+      "shape": "square",
+      "target_height_change_m": 0.0508,
+      "robot_raise_equivalent_m": -0.0508,
+      "solved_samples": 0,
+      "total_samples": 9,
+      "minimum_reserve_deg": null,
+      "elapsed_s": 7.206325877923518
+    },
+    {
+      "tool": "mini",
+      "shape": "circle",
+      "target_height_change_m": 0.1,
+      "robot_raise_equivalent_m": -0.1,
+      "solved_samples": 0,
+      "total_samples": 9,
+      "minimum_reserve_deg": null,
+      "elapsed_s": 7.208942155935802
+    },
+    {
+      "tool": "mini",
+      "shape": "square",
+      "target_height_change_m": 0.1,
+      "robot_raise_equivalent_m": -0.1,
+      "solved_samples": 0,
+      "total_samples": 9,
+      "minimum_reserve_deg": null,
+      "elapsed_s": 7.213492832961492
+    }
+  ]
+}

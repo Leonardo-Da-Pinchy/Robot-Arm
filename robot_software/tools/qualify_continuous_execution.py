@@ -64,7 +64,7 @@ class Runner(CartesianFixture,unittest.TestCase):
             for row in cruise:
                 transform,jp,_=solver.evaluate(row['reference']);p=transform[:3,3]
                 speeds.append(float(np.linalg.norm(jp@row['velocity'])))
-                expected,gap=surface_measurement(self.surface,center,p)
+                expected,gap=surface_measurement(self.surface,center,p,cylinder_radius=data['source'].get('nominal_radius_m',.04))
                 angles.append(float(np.arccos(np.clip(transform[:3,2]@expected,-1,1))))
                 gaps.append(gap)
             speed=data['tcp_speed_m_s'];minimum=data.get('tcp_min_speed_m_s',0.)

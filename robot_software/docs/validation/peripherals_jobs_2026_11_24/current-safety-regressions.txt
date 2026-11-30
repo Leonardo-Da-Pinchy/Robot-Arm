@@ -1,0 +1,9 @@
+
+HardwarePipeline artifacts: /tmp/pinchy-ros-tests-kiivjnz8
+.This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+..
+----------------------------------------------------------------------
+Ran 3 tests in 19.610s
+
+OK

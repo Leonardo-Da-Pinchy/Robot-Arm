@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "physical_motors_moved": false,
+  "on_demand_only": true,
+  "actual_feedback_captured": true,
+  "fit_saved": true,
+  "scene_patch_activated": true,
+  "old_preview_rejected": true
+}

@@ -1,0 +1,17 @@
+{
+  "calibration/grabber.json": "6826a00e6846ad9868ae6454032975f5a4b17aa9ea19794146c7d098d4ed3656",
+  "tools/start_arm.py": "7d1ba946a59b7f6e8ca2ac3f9a302232fe2853ba0832b4b495f61a87397ded93",
+  "tools/test_start_arm.py": "bc9dacaf10bf451ac02cf9f201e98db2cb1657703e88898c7655a76eef472a46",
+  "src/pinchy_grabber/pinchy_grabber/control.py": "13a85cf987ea242aa17c07d09381b3b1f3e72978c1fa4d111af0069c263684cb",
+  "src/pinchy_grabber/pinchy_grabber/node.py": "5626ad72b8f955806f024c8c35a3ec7aa83fca6704d832a64b94891de73b6b1d",
+  "src/pinchy_grabber/config/grabber.json": "9e35209efd6b016410de0102b5cf71453d26c4b403deeb4050e795b28e627aa5",
+  "src/pinchy_grabber/config/mock_demo.json": "99cc774ddf906a7cc0f522b2f311677af212bb8e69216d37b1df9a1ae6a6004f",
+  "src/pinchy_bringup/pinchy_bringup/grabber_controls.py": "3251471bc71030fbd0f0dc440ea46278258ffe399b3f074fc8bdd7039fe323e6",
+  "src/pinchy_bringup/scripts/joint_sliders.py": "4693414cff3324c35ed3d899da0916bf0c9e5e3b573eb4ca9aa2fc6489371414",
+  "src/pinchy_motion/pinchy_motion/panel.py": "6adb893e577a1de2646cddf89c36d4f1af6b7a6db018ed93554471434dab8e0a",
+  "src/pinchy_jobs/pinchy_jobs/panel.py": "4eb79d95f5e5da2674a9b3a4bee7c74e770e41b92038410c353f79b598e7a155",
+  "tools/test_grabber.py": "7c431ce678c1c4409b25bc73309ba76b749c9bae93cf21b476767dce5e24cad4",
+  "tools/test_grabber_system.py": "567f5e72e5f850b7eacfa8f932db68bca4ef40c858357b73afea1a79676f29c8",
+  "tools/test_job_panel.py": "86812c2005cdb795b17a47b15237a1f3fedb30c6d4626c22b52ba75bc502d886",
+  "tools/test_job_launch.py": "9c859963071533cfc1b52879ee7c9afbc98c08f059a224fd513aff2c9d6f3755"
+}

@@ -198,7 +198,7 @@ class Pipeline:
                 if buffer.can_transform('base_link', 'pointer_tip', Time()): break
             self.assertTrue(buffer.can_transform('base_link', 'pointer_tip', Time()))
             local = buffer.lookup_transform('pen_holder_link', 'pointer_tip', Time()).transform
-            for actual, expected in zip((local.translation.x, local.translation.y, local.translation.z), (0, -0.149, 0.0188)):
+            for actual, expected in zip((local.translation.x, local.translation.y, local.translation.z), (0, -0.151, 0.0188)):
                 self.assertAlmostEqual(actual, expected, places=12)
             self.assertAlmostEqual(local.rotation.x, math.sqrt(0.5), places=12)
             self.assertAlmostEqual(local.rotation.w, math.sqrt(0.5), places=12)

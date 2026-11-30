@@ -209,16 +209,19 @@ PY
     fi
     source "$ROBOT_SOFTWARE_ROOT/install/setup.bash" || return
 
-    unalias servo chain arm calibrate 2>/dev/null || true
+    unalias servo chain arm calibrate grabber force_sensor job 2>/dev/null || true
     function servo { "$ROBOT_SOFTWARE_ROOT/.venv/bin/python" "$ROBOT_SOFTWARE_ROOT/tools/servo_setup.py" --hardware --port "$PORT" "$@"; }
     function chain { "$ROBOT_SOFTWARE_ROOT/.venv/bin/python" "$ROBOT_SOFTWARE_ROOT/tools/servo_chain.py" --hardware --port "$PORT" "$@"; }
     function arm { "$ROBOT_SOFTWARE_ROOT/.venv/bin/python" "$ROBOT_SOFTWARE_ROOT/tools/start_arm.py" --hardware --domain "$ROS_DOMAIN_ID" "$@"; }
     function calibrate { "$ROBOT_SOFTWARE_ROOT/.venv/bin/python" "$ROBOT_SOFTWARE_ROOT/tools/calibrate.py" --hardware --port "$PORT" "$@"; }
-    export -f servo chain arm calibrate
+    function grabber { /usr/bin/python3 "$ROBOT_SOFTWARE_ROOT/tools/grabber.py" "$@"; }
+    function force_sensor { /usr/bin/python3 "$ROBOT_SOFTWARE_ROOT/tools/force_sensor.py" "$@"; }
+    function job { ros2 run pinchy_jobs job "$@"; }
+    export -f servo chain arm calibrate grabber force_sensor job
     printf '\nRobot terminal ready: %s\nPort: %s\nROS: %s | domain %s\n' "$ROBOT_SOFTWARE_ROOT" "$PORT" "$ROS_DISTRO" "$ROS_DOMAIN_ID"
     printf 'Venv dependencies ready; ROS/workspace sourced. No motor requests sent.\n'
     if (( skip_port )); then printf 'USB discovery/access check skipped (--no-port).\n'; fi
-    printf 'Commands: servo | chain | calibrate | arm\n'
+    printf 'Commands: servo | chain | calibrate | arm | grabber | force_sensor | job\n'
     if (( !skip_port )) && [[ -n "$calibration_port" && "$PORT" != "$calibration_port" &&
           "$actual_port" != "$(readlink -f -- "$calibration_port")" ]]; then
         printf 'Adapter differs from calibration port %s. Bench commands use PORT; review the calibration adapter before arm startup.\n' "$calibration_port"

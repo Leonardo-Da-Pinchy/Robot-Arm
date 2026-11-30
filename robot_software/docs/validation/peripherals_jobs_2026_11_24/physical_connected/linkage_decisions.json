@@ -1,0 +1,42 @@
+{
+  "time_unix": 1795557864.9310746,
+  "higher_pulse_direction": "grabbing",
+  "observed_interference_at_pulse_us": 2000,
+  "owner_selected_trial_bounds_us": [
+    1200,
+    1800
+  ],
+  "grip_release_endpoints_confirmed": false,
+  "neutral_pulse_us": 1500,
+  "owner_confirmed_bounds_us": [
+    1200,
+    1800
+  ],
+  "configured_grab_us": 1800,
+  "configured_release_us": 1200,
+  "profile": "calibration/grabber.json",
+  "grip_adequacy_check_pending": false,
+  "holding_pulse_us": null,
+  "loaded_grip_buzz_reported_at_us": 1800,
+  "grip_force_or_stall_measured": false,
+  "loaded_grab_endpoint_qualified": false,
+  "owner_requested_return_to_center": true,
+  "owner_reports_servo_really_hot": true,
+  "grab_release_endpoints_confirmed": false,
+  "required_followup": "Disconnect servo 5V, cool completely, inspect unloaded linkage and measure current before any further powered test; earlier 1800 us grip not qualified.",
+  "owner_selected_followup": "Grip at 1800 us for one second, disable PWM without opening; owner accepts passive wedging/friction retention for intended writing.",
+  "next_trial_pulse_us": 1600,
+  "next_trial_hold_seconds": 1,
+  "next_trial_return_pulse_us": 1200,
+  "waiting_for_cool_servo_and_power_ready": false,
+  "thermal_observation_in_progress": false,
+  "grab_endpoint_qualified": false,
+  "overheating_reported_at_us": [
+    1700,
+    1800
+  ],
+  "continuous_loaded_hold_at_1700_failed": true,
+  "grab_pwm_seconds": 1.0,
+  "continuous_loaded_holds_replaced_by_timed_grab": true,
+  "friction_hold_owner_accepted": true
+}

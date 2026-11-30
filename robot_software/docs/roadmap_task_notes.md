@@ -133,39 +133,32 @@ Install the actual pen, calibrate tip/axis and holder compression/contact offset
 
 ## Step 13a: Base and end-effector updates
 
-November 24 owner update: base and end-effector changes are under development.
-Incorporate the supplied CAD/meshes, collision geometry, camera mounting/optical
-TF chain, pen-holder geometry and pen locations relative to the relevant holder
-datums into the shared robot/tool/scene model. Owner-provided geometry and
-transforms are pending; do not invent offsets. Confirm frame names, units and
-orientation conventions, then reconcile TCP calibration, collision clearances
-and camera registration before physical use. Preserve joint calibration unless
-the actual assembly changes its reference mapping. This extends the earlier
-base-wing/marker-holder follow-up and feeds steps 7, 9, 12, 13 and 18–19.
+The November 24 supplied CAD is integrated into the shared model: T-base, hand,
+standard Sharpie TCP, D455 body/color/depth optical and three pen-hole frames.
+Six calibrated positioning joints and saved bounds are retained. See
+[assembly integration](assembly_2026_11_24.md) for nominal versus measured data,
+collision limitations, Mini/height study and teammate measurements still needed.
+Installed fit, nib seating/compression and camera-to-base calibration remain open.
 
 ## Step 13b: Grabber servo programming
 
-The owner has started developing a grabber with a small blue Fitec FS90 PWM
-servo. Add its control program and configure the Jetson GPIO pin multiplexing
-and PWM output. Before implementation, confirm the Jetson/carrier model, exact
-servo variant, selected pin, electrical interface/power and usable travel;
-record calibrated open/closed positions and define startup, Stop and fault
-behavior with the shared control workflow. No pin, PWM range or travel is
-assumed here. Keep the six-joint arm controller and its existing safety behavior;
-this is an additional grabber actuator, not another arm servo writer. Physical
-actuation requires authorization. Programming does not by itself include
-automatic pen pickup or multi-color job sequencing.
+Software is implemented: one sustained 50 Hz kernel PWM writer, ROS Grab/Release,
+CLI and job-window commands, no startup pulse, explicit disable, retained grip
+on arm faults and normal process exit. Inspected Orin Nano maps physical pin 33
+to PWM5/controller 32c0000. Root boot pinmux and the 19.2 MHz PWM5 clock are now configured, and the owner
+confirmed standalone servo movement. Attached-linkage pulse/endstop calibration
+remains operator work; mock endpoints cannot actuate hardware. See [guide](grabber_pwm.md).
+An unloaded physical servo test passed; automatic pen pickup is not implemented.
 
 ## Step 13c: Optional force-sensor ADC
 
-After pen calibration and grabber servo programming, assess whether the purchased
-ADC/force-sensor setup is needed. If retained, integrate its I2C interface on the
-Jetson and expose calibrated force readings. Exact ADC model/address, sensor,
-wiring, voltage compatibility and sampling needs are pending. Include zero/load
-calibration and missing/invalid-read handling. Sensor acquisition is optional;
-closed-loop contact-force control is a separate decision, not assumed by adding
-the ADC. Do not make the existing drawing workflow depend on it until its role
-is confirmed.
+ADS1115 plus DF9-16 is implemented as a standalone reader/calibration script,
+not a control dependency. Pins 3/5 use I2C-7, ADDR grounded selects 0x48; power
+and pull-ups are 3.3 V. The connected ADC now acknowledges address 0x48 and completes conversions.
+The owner clarified the sensor is not connected, so pressure response and
+load calibration remain unverified. No force is reported until calibrated.
+See [circuit and commands](force_sensor_ads1115.md). Closed-loop force control
+remains a separate future decision.
 
 ## Step 14: Surface mapping
 
@@ -177,7 +170,13 @@ Parse the supported SVG subset, units/viewBox/transforms and artwork placement; 
 
 ## Step 16: Job executor
 
-Build the robot job executor: validate → register → map → plan/preview → wait for Start → execute → complete/hold/fail. One active job; track measured progress and results. Honor hardware safety holds and discard interrupted motion on recovery; never silently resume an old drawing.
+The separate `pinchy_jobs` window/CLI implements local point-set validation,
+complete-job preview, explicit Execute, progress and shared Stop/recovery.
+Four-step jobs and offscreen window executions pass mock and real-driver PTY
+regressions. Later-step failure rejects the entire job; no partial execution,
+replay or automatic restart. See [guide](job_executor.md). Registration, SVG,
+HTTPS, persistent remote queue/acknowledgments and full product integration
+remain pending; time-based step progress is not force/contact verification.
 
 ## Step 17: Physical drawing
 
@@ -342,3 +341,13 @@ the shared model. Real position-only feedback uses a 0.2-second slope window;
 stale/missing values remain unavailable. Read-only mock and real-driver/PTY
 telemetry checks pass; no physical motors moved. See
 [readout contract](cartesian_control.md#live-tcp-speed-readout).
+
+## Latest owner-selected auxiliary grip/startup behavior
+
+Use Grab=1800 µs for one second, then PWM off without opening. Release=1200 µs;
+bounds remain 1200–1800 µs. This replaces continuous grip after overheating;
+owner reports friction/wedging retains the pen. Saved settings are in
+`calibration/grabber.json`; dynamic writing retention remains unqualified.
+Grab/Release are available in job, joint-slider and Cartesian testing windows.
+Startup capture defaults to ±100° clipped to saved/CAD bounds; joint operation
+limits and the existing safety/hold stack are unchanged.

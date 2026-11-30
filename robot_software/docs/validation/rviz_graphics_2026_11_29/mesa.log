@@ -1,0 +1,21 @@
+[37;1m2026-11-29 20:22:44.816 [31;1m[[37;1mRTPS_TRANSPORT_SHM[31;1m Error] [37mFailed init_port fastrtps_port7007: open_and_lock_file failed[34;1m -> Function [36mopen_port_internal[m
+[INFO] [1796001765.417503768] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1796001765.417770590] [rviz2]: OpenGl version: 4.5 (GLSL 4.5)
+[INFO] [1796001765.518159878] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1796001765.882697462] [rviz]: Connected on namespace: /pinchy_motion/goal
+[INFO] [1796001766.008825353] [moveit_3548665290.moveit.ros.rdf_loader]: Loaded robot model in 0.0119483 seconds
+[INFO] [1796001766.009209055] [moveit_3548665290.moveit.core.robot_model]: Loading robot model 'pinchy_hardware'...
+[INFO] [1796001766.009334480] [moveit_3548665290.moveit.core.robot_model]: No root/virtual joint specified in SRDF. Assuming fixed joint
+[WARN] [1796001766.665238870] [moveit_3548665290.moveit.core.robot_model]: Link pen_tip has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[WARN] [1796001766.665421743] [moveit_3548665290.moveit.core.robot_model]: Link pointer_tip has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[INFO] [1796001767.361948012] [rviz]: Sending request for interactive markers
+[INFO] [1796001767.366000864] [moveit_3548665290.moveit.ros.rdf_loader]: Loaded robot model in 0.00331195 seconds
+[INFO] [1796001767.366176185] [moveit_3548665290.moveit.core.robot_model]: Loading robot model 'pinchy_hardware'...
+[INFO] [1796001767.366216446] [moveit_3548665290.moveit.core.robot_model]: No root/virtual joint specified in SRDF. Assuming fixed joint
+[INFO] [1796001767.772008485] [rviz]: Service response received for initialization
+[WARN] [1796001768.130054104] [moveit_3548665290.moveit.core.robot_model]: Link pen_tip has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[WARN] [1796001768.130253395] [moveit_3548665290.moveit.core.robot_model]: Link pointer_tip has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[WARN] [1796001768.170535989] [kdl_parser]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.
+[INFO] [1796001768.173132190] [moveit_3548665290.moveit.kinematics.kdl_kinematics_plugin]: Joint weights for group 'arm': 1 1 1 1 1 1
+[INFO] [1796001770.608784916] [moveit_3548665290.moveit.ros.planning_scene_monitor]: Starting planning scene monitor
+[INFO] [1796001770.616502658] [moveit_3548665290.moveit.ros.planning_scene_monitor]: Listening to '/monitored_planning_scene'

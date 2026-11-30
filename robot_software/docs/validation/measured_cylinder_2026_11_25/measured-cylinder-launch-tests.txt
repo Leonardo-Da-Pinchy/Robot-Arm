@@ -1,0 +1,6 @@
+Artifacts: /tmp/job-launch-smoke-acluw2ud
+.
+----------------------------------------------------------------------
+Ran 1 test in 39.389s
+
+OK

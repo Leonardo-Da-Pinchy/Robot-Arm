@@ -1,0 +1,6 @@
+Artifacts: /tmp/grabber-mock-tests-s8v9f8qt
+..
+----------------------------------------------------------------------
+Ran 2 tests in 8.221s
+
+OK

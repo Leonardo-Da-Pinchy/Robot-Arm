@@ -1,4 +1,4 @@
-# Horizontal paper: 100 mm circle and square
+# Horizontal paper: retained 100 mm circle
 
 November 24, 2026. Owner-selected placement and speed band. These files preserve
 the exact requested geometry; **current saved wrist limits have not produced
@@ -43,37 +43,17 @@ Reproduce the datum check without ROS or motor I/O:
 python3 tools/inspect_paper_placement.py
 ```
 
-## Panel examples and square sequence
+## Current selectable example
 
-Reopen the updated panel and use **Example point sets → Load example**.
-The new files are installed with the other point sets:
+Only **09 — Tabletop: 100 mm circle** remains in the example menu. It is one
+continuous air curve with a 4–18 mm/s interior speed range, 80 mm/s² TCP
+acceleration and 30 deg/s / 180 deg/s² joint caps.
 
-- **09 — Tabletop: 100 mm circle:** one continuous curve with a 4–18 mm/s
-  interior speed range, 80 mm/s² TCP acceleration and selected joint caps 30/180.
-- **10 — Tabletop square:** four exact straight 100 mm sides, each with the same
-  4–18 mm/s range. As requested, there is no corner rounding. Each matching
-  lift is a separate 10 mm upward retract at fixed 18 mm/s maximum with endpoint
-  ramps. The drawing-speed band applies to the sides, not stationary lift ends.
-
-The square files alternate in this order:
-
-| Order | Filename suffix | Operation |
-| --- | --- | --- |
-| 1 | `10_tabletop_square_1a_side.json` | First side |
-| 2 | `10_tabletop_square_1b_lift.json` | Lift at first corner |
-| 3 | `10_tabletop_square_2a_side.json` | Second side |
-| 4 | `10_tabletop_square_2b_lift.json` | Lift at second corner |
-| 5 | `10_tabletop_square_3a_side.json` | Third side |
-| 6 | `10_tabletop_square_3b_lift.json` | Lift at third corner |
-| 7 | `10_tabletop_square_4a_side.json` | Fourth side, closes square |
-| 8 | `10_tabletop_square_4b_lift.json` | Final lift |
-
-Each side uses whole-stroke start selection and a checked pen-up approach from
-the preceding lift back to its start. A lift has no independent approach: it
-starts at the preceding side's exact endpoint. All points remain marked pen-up.
-This is the existing manual load/plan/preview/execute workflow, not a new
-automatic multi-stroke job executor. Do not concatenate sides into a single
-positive-speed polyline: an exact 90° corner needs zero speed at finite acceleration.
+The owner requested removal of the tabletop square, its eight side/lift point
+sets and its grouped job on November 25. They are no longer installed examples.
+Their historical inputs remain under
+[retired examples](validation/feasibility/tabletop_paper_2026_11_24/retired_examples/)
+for reproducing earlier reports. Square references below describe that history.
 
 The opt-in scene `tabletop_paper_dry_run.yaml` adds a finite thin collision patch
 for the assumed paper plane and retains the original example floor. It does not
@@ -100,3 +80,14 @@ Finite failed searches also do not prove global impossibility.
 Review the actual wrist travel and tool/base geometry with the operator, then
 repeat complete path, collision and speed checks at this placement. Physical
 contact, tracking and full paper coverage remain verification work.
+
+## November 24 assembly follow-up
+
+The new T-base leaves the requested datum effectively unchanged: front foot
+X=64.63546 mm and paper center X=204.33546 mm. The active nominal standard
+Sharpie TCP is now 151 mm axial, uncompressed. Original paper examples stay
+unchanged and unqualified physically. A separate hypothetical 38.1 mm robot
+raise passes the full strict-normal circle and complete square-job mock preview;
+see [analysis and limitations](assembly_2026_11_24.md#height-and-mini-study).
+The 35 mm platform has pegs reaching 41 mm total height, so it is not a clear
+flat paper surface without a suitable insert. No actual riser was installed.

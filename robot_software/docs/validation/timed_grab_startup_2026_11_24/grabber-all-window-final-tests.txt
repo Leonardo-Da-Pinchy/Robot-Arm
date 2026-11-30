@@ -1,0 +1,8 @@
+................Artifacts: /tmp/grabber-mock-tests-x26zsgt6
+....This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+.............
+----------------------------------------------------------------------
+Ran 33 tests in 14.983s
+
+OK

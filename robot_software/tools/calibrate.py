@@ -425,13 +425,17 @@ def main():
     print(f'Calibration file: {args.output}')
     if args.status:
         show_status(profile); return
+    selected = [args.id] if args.id else list(dict.fromkeys(args.ids)) if args.ids else list(JOINTS)
+    if profile['joints'].get('wrist_roll',{}).get('unwrapped') and 5 in selected:
+        if args.id is not None or args.ids is not None:
+            parser.error('Wrist roll now uses confirmed-zero multi-turn calibration; this single-turn capture would destroy its 400-degree interval. See docs/wrist_roll_400_degrees.md.')
+        selected.remove(5);print('Keeping the tracked +/-200 degree wrist profile; single-turn capture skips ID 5.')
     print('READ-ONLY calibration. Support the assembled arm. Torque must already be off.')
     print('No motion, torque, RAM or EEPROM writes are performed. Stop other serial programs first.')
     if not args.hardware: print('MOCK mode: no real motors are read; use --hardware for the arm.')
     # Opening the SDK with no ID does not command or ping an unselected motor.
     bus = SetupBus(args.port, 1_000_000, None) if args.hardware else MockSetupBus()
     try:
-        selected = [args.id] if args.id else list(dict.fromkeys(args.ids)) if args.ids else list(JOINTS)
         options = dict(redo=args.redo, single=args.id is not None)
         save = lambda value: save_profile(args.output, value)
         if args.step == 'review-limits':

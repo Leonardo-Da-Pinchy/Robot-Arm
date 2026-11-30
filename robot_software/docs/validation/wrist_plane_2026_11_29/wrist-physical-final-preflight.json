@@ -1,0 +1,25 @@
+{
+  "read_only_startup_preflight_passed": true,
+  "startup_window_degrees": 120,
+  "all_torques_off": true,
+  "wrist_configuration": {
+    "position": 1746,
+    "torque": 0,
+    "mode": 0,
+    "voltage_raw": 123,
+    "temperature_raw": 33,
+    "model_raw": 777,
+    "stored_id": 5,
+    "baud_code": 0,
+    "min_position_raw": 0,
+    "max_position_raw": 0,
+    "offset_raw": 85,
+    "goal_position_raw": 0,
+    "eeprom_lock": 1,
+    "phase_raw": 28,
+    "resolution_raw": 1,
+    "status_raw": 0
+  },
+  "physical_goals_sent": false,
+  "physical_torque_commands_sent": false
+}

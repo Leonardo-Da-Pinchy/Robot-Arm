@@ -1,0 +1,15 @@
+{
+  "tools/start_arm.py": "3a0c0e549dacde230c66c9139839468c95638aee0812ff2045e0cfba2d706f7e",
+  "tools/test_start_arm.py": "4581e418eebb812b6729fafbe72285405d04cb1713e30d1f60b2fa9340fb115c",
+  "tools/test_application_startup.py": "85ea10e7f8067cd19590a29427b931481593a11bf2288df2aaa26533c720977e",
+  "tools/test_grabber_system.py": "5a3f9f01a0e2ee988ec5c4853baebd4cea03ca88955d76fcb843fed6d9dcdc39",
+  "tools/test_job_launch.py": "26e2cc69b1aeea4c1e214bd4017f42b86fc54f15ae712cea0fd749b12dbab59f",
+  "src/pinchy_bringup/scripts/startup_ready.py": "3cf1c1d6e2f3e59aa09bb4352ff7576471742156882a9066f06a098a2422a0ba",
+  "src/pinchy_moveit_config/launch/planning.launch.py": "a053d2aedc7125561e894df3a2654fe5798e1ed54bfad4b88fe060ddff2e546f",
+  "src/pinchy_moveit_config/package.xml": "933cae5f4a68fd1ce118770866ba200ff9dc30837d6e68ae0109f66b5cade4e5",
+  "src/pinchy_jobs/launch/jobs.launch.py": "3fb451656684982925f8e91b10a036c65b3e0b20d8aeba5d2db59dedc9d3a894",
+  "src/pinchy_jobs/launch/mock_jobs.launch.py": "7ba174e0272725ab28195da5643c6adc59796486de80998427d3d9f48cc587dc",
+  "src/pinchy_jobs/scripts/start_jobs": "2ec41cc346d7c61a4006543ed4bd0d297d67995199f52c49dbde26689a899969",
+  "src/pinchy_jobs/CMakeLists.txt": "0b6e4f1c6f924220ae84939fe64783ab2a978b5a1c8d88488b3f3296c6f359e8",
+  "calibration/grabber.json": "6826a00e6846ad9868ae6454032975f5a4b17aa9ea19794146c7d098d4ed3656"
+}

@@ -12,6 +12,7 @@ from rclpy.node import Node
 import rclpy
 from rclpy.action import ActionClient
 from rclpy.executors import SingleThreadedExecutor
+from pinchy_bringup.free_drive_controls import FreeDriveControls
 from rclpy.qos import QoSProfile,DurabilityPolicy
 from rclpy.signals import SignalHandlerOptions
 from geometry_msgs.msg import PoseStamped,Quaternion
@@ -19,6 +20,7 @@ from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from pinchy_motion_interfaces.srv import PlanPose,PlanPath
 from pinchy_motion_interfaces.action import ExecutePlan
+from pinchy_bringup.grabber_controls import GrabberControls
 from pinchy_bringup.control_contract import MAX_SPEED,MAX_ACCELERATION,MAX_TCP_SPEED,MAX_TCP_ACCELERATION
 from .geometry import quaternion_from_rpy
 from .workspace import configuration as workspace_configuration
@@ -89,7 +91,7 @@ class PosePanel(QWidget):
         self.progress_bar.hide();planning_layout.addWidget(self.progress_bar);grid.addWidget(planning_box,9,0,1,4)
         legend=QLabel('Edit fields or drag the goal arrows/rings in RViz (Interact tool, I); then Plan. Editing never moves the arm.\n'
             f"Blue working region: {self.workspace['design_working_region']['minimum_m']} to {self.workspace['design_working_region']['maximum_m']} m; reach/collisions still require Plan.\n"
-            'Robot geometry and the green example floor are collision-checked. The floor is NOT a measured tabletop.')
+            'Robot geometry and the active table/floor are collision-checked. See scene status: a taught table replaces the example floor; table edges remain unmeasured.')
         legend.setWordWrap(True);grid.addWidget(legend,10,0,1,4)
         self.queue=QTableWidget(0,7);self.queue.setHorizontalHeaderLabels(['X m','Y m','Z m','Roll deg','Pitch deg','Yaw deg','Contact'])
         self.queue.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch);self.queue.setMinimumHeight(130);self.queue.setMaximumHeight(180)
@@ -140,6 +142,13 @@ class PosePanel(QWidget):
         grid.addWidget(files,18,0,1,4)
         self.point_set_label=QLabel('Unsaved point set — Plan queued path, inspect preview, then Execute previewed plan.');self.point_set_label.setWordWrap(True)
         grid.addWidget(self.point_set_label,19,0,1,4)
+        self.grabber_controls=GrabberControls(node,self.hardware,blocked=lambda:self.busy or self.status_data.get('safety','').startswith('HOLD:'),parent=self)
+        grid.addWidget(self.grabber_controls,20,0,1,4)
+        self.free_drive_controls=FreeDriveControls(node,self.hardware,blocked=lambda:self.busy or self.grabber_controls.grabbing(),invalidate=self.invalidate,parent=self)
+        grid.addWidget(self.free_drive_controls,21,0,1,4)
+        self.table_plane_button=QPushButton('Table plane…')
+        self.table_plane_button.clicked.connect(self.open_table_plane)
+        grid.addWidget(self.table_plane_button,22,0,1,4)
         self.path_planner=node.create_client(PlanPath,'/pinchy_motion/plan_path')
         self.planner=node.create_client(PlanPose,'/pinchy_motion/plan_pose')
         self.execution=ActionClient(node,ExecutePlan,'/pinchy_motion/execute_plan')
@@ -152,6 +161,10 @@ class PosePanel(QWidget):
         self.last_status=0.
         self.timer=QTimer(self);self.timer.timeout.connect(self.poll);self.timer.start(20)
         self.queue_timer.start(0)
+
+    def open_table_plane(self):
+        from .table_plane_panel import open_table_plane
+        open_table_plane(self.node,self)
 
     def add_waypoint(self):
         if self.busy:return
@@ -449,14 +462,16 @@ class PosePanel(QWidget):
     def poll(self):
         self.executor.spin_once(timeout_sec=0)
         self.update_planning_display()
-        ready=self.status_data.get('ready',False) and time.monotonic()-self.last_status<1.5
+        self.grabber_controls.refresh()
+        self.free_drive_controls.refresh()
+        ready=self.status_data.get('ready',False) and time.monotonic()-self.last_status<1.5 and self.free_drive_controls.pending is None
         self.plan_button.setEnabled(ready and not self.busy)
         self.path_button.setEnabled(ready and not self.busy and self.queue.rowCount()>0)
         for control in [self.queue,self.path_style,self.tcp_speed,self.tcp_acceleration,self.stroke_approach,self.contact_ramps]:control.setEnabled(not self.busy)
         for button in self.queue_edit_buttons:button.setEnabled(not self.busy)
         for button in self.file_buttons:button.setEnabled(not self.busy)
         self.example_sets.setEnabled(not self.busy)
-        self.execute_button.setEnabled(ready and bool(self.plan_id) and not self.busy)
+        self.execute_button.setEnabled(ready and bool(self.plan_id) and not self.busy and not self.grabber_controls.grabbing())
         for box in [*self.inputs,self.speed,self.acceleration,self.orientation_mode,self.straight_path]:box.setEnabled(not self.busy)
         for box in self.inputs[3:]:box.setEnabled(not self.busy and self.orientation_mode.currentData()!='position')
         self.orientation_mode.setEnabled(not self.busy and self.path_style.currentData()!='fixed_tcp')
@@ -485,7 +500,7 @@ class PosePanel(QWidget):
         except Exception as error:self.notice.setText(str(error))
 
     def execute(self):
-        if self.busy or not self.plan_id:return
+        if self.busy or self.grabber_controls.grabbing() or not self.plan_id:return
         self.busy=True;self.executing=True;token=self.plan_id;self.invalidate()
         self.notice.setText('Checking current scene and start before execution…')
         self.execution.send_goal_async(ExecutePlan.Goal(plan_id=token,hardware_confirmed=self.hardware),

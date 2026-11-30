@@ -1,0 +1,20 @@
+description: November 24 CAD envelopes, hypothetical cylinder centered over the platform part origin; not registered or physically measured. Cylinder exterior only; cup interior is conservatively solid.
+objects:
+- id: example_floor
+  frame: base_link
+  type: box
+  size: [1.2, 1.2, 0.04]
+  center: [0.0, 0.0, -0.04]
+# Platform body top is 35 mm; seating pegs reach 41 mm.
+# Part X bounds are -102.5..75 mm, so its envelope center is -13.75 mm.
+- id: team_platform
+  frame: base_link
+  type: box
+  size: [0.1775, 0.150, 0.041]
+  center: [0.1905854558, 0.0, 0.0181]
+- id: team_cylinder
+  frame: base_link
+  type: cylinder
+  radius: 0.0425
+  height: 0.100
+  center: [0.2043354558, 0.0, 0.0826]

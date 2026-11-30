@@ -1,0 +1,25 @@
+{
+  "model": "NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super",
+  "hardware_pwm": {
+    "physical_pin": 33,
+    "controller": "32c0000.pwm",
+    "sysfs_chip": "/sys/class/pwm/pwmchip2",
+    "channel": 0,
+    "export_writable": true,
+    "currently_exported": false,
+    "pinmux_verified": false,
+    "jetson_io_function": "pwm5"
+  },
+  "adc": {
+    "sda_physical_pin": 3,
+    "scl_physical_pin": 5,
+    "power_3v3_physical_pin": 1,
+    "ground_physical_pin": 6,
+    "controller": "c250000.i2c",
+    "bus": 7,
+    "device": "/dev/i2c-7",
+    "accessible": true,
+    "address": "0x48 (ADDR to GND)"
+  },
+  "note": "Read-only inventory. PWM pinmux and physical waveform are not verified; no peripheral was actuated/probed."
+}

@@ -1,0 +1,8 @@
+{
+  "job_id": "requested-tabletop-square-v1",
+  "name": "Requested tabletop square \u2014 exact normals, feasibility pending",
+  "steps": 8,
+  "waypoints": 52,
+  "valid_file": true,
+  "planned": false
+}

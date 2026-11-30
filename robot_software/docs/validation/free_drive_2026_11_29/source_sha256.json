@@ -1,0 +1,11 @@
+{
+  "src/pinchy_hardware/include/pinchy_hardware/feetech_system.hpp": "63b364eb74b08e768ec2e1a6fb2f61c36d41f8f8513aa0e14b5e137ec2604d7f",
+  "src/pinchy_hardware/src/feetech_system.cpp": "3ec6b03e2643fe10c8d1241e2d837058a57fe9a85760bedafb48878b911b2282",
+  "src/pinchy_hardware/test/test_feetech_system.cpp": "69e793bc44ca23ab52b8c2b01259c2f7b28fd5937608b5debf95d63841d1b229",
+  "src/pinchy_bringup/pinchy_bringup/free_drive.py": "03f327665d4aab705038b63a41aae29e6c695af3884006dcfdd53b7262a237bf",
+  "src/pinchy_bringup/pinchy_bringup/free_drive_controls.py": "83d927974d1d51e3384d1ff5eef15b779d294831ac5694fbaebf651e4fb80303",
+  "src/pinchy_motion/pinchy_motion/server.py": "7889755a9d5c02984d6556bc5626ffb89b140a6ea3fdb144b4f71a095c2eef28",
+  "src/pinchy_motion/pinchy_motion/panel.py": "f020653aef7098b0fa57496d79ea9cbbf5d331ed360f8e14ae3071d2916dbcf1",
+  "src/pinchy_jobs/pinchy_jobs/panel.py": "8fc75e090ce09673b70e07f34d252210c4b6a223d6f3d902ceca20739d0e97cb",
+  "tools/test_free_drive.py": "b3ee84974c3cdbae386d80f29ff8c90ede98720a5c89f422ee1714961e8f57d7"
+}

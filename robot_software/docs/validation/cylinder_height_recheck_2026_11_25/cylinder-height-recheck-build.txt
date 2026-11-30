@@ -1,0 +1,6 @@
+Starting >>> pinchy_motion
+Finished <<< pinchy_motion [1.36s]
+Starting >>> pinchy_jobs
+Finished <<< pinchy_jobs [1.31s]
+
+Summary: 2 packages finished [3.32s]

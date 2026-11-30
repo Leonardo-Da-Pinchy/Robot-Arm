@@ -46,8 +46,11 @@ def validate_profile(profile):
             raise ValueError(f'ID {servo_id}: finish zero, direction and limits capture first')
         if not all(type(j[k]) is int for k in ['servo_id', 'zero_tick', 'direction', 'min_tick', 'max_tick']):
             raise ValueError(f'ID {servo_id}: invalid integer calibration fields')
+        unwrapped=j.get('unwrapped',False)
+        if type(unwrapped) is not bool:raise ValueError('unwrapped must be a boolean')
+        if unwrapped and name!='wrist_roll':raise ValueError('Unwrapping is authorized only for wrist_roll')
         if not (j['servo_id'] == servo_id and j['direction'] in (-1, 1) and
-                0 <= j['min_tick'] <= j['zero_tick'] <= j['max_tick'] <= 4095 and
+                (-32767 if unwrapped else 0) <= j['min_tick'] <= j['zero_tick'] <= j['max_tick'] <= (32767 if unwrapped else 4095) and
                 j['min_tick'] < j['max_tick']):
             raise ValueError(f'ID {servo_id}: invalid ID, sign or encoder range')
         limit = model.find(f"joint[@name='{name}']/limit")
@@ -73,7 +76,7 @@ def validate_profile(profile):
 
 
 class GuidedStartup:
-    def __init__(self, bus, profile, max_start_degrees=None, log=lambda *a, **k: None,
+    def __init__(self, bus, profile, max_start_degrees=120., log=lambda *a, **k: None,
                  clock=time.monotonic, sleep=time.sleep):
         self.bus, self.profile = bus, profile
         self.model = validate_profile(profile)
@@ -83,13 +86,18 @@ class GuidedStartup:
         self.ramp_rad_s = STARTUP_RAMP_RAD_S
         self.log, self.clock, self.sleep = log, clock, sleep
         self.held = []; self.touched = set()
+        self.zero_targets={}
+        self.zero_verified=False
         self.hot_counts = dict.fromkeys(JOINTS, 0)
         self.observer = lambda servo_id, state: None
 
     def call(self, servo_id, method, *args):
         self.bus.servo_id = servo_id
         try:
-            return getattr(self.bus, method)(*args)
+            result=getattr(self.bus, method)(*args)
+            if method=='word' and args==(42,) and self.profile['joints'][JOINTS[servo_id]].get('unwrapped'):
+                result=-(result&32767) if result&32768 else result
+            return result
         except RuntimeError as exc:
             raise RuntimeError(f'ID {servo_id} ({JOINTS[servo_id]}), {method}: {exc}') from exc
 
@@ -110,9 +118,12 @@ class GuidedStartup:
             # Return and display the original temperature, never this check copy.
             check['temperature_raw'] = 59
         health(check, servo_id)
-        if not 0 <= state['position'] <= 4095: raise ValueError('Encoder wrap is unsupported')
+        unwrapped=self.profile['joints'][JOINTS[servo_id]].get('unwrapped',False)
+        if not (-32767 if unwrapped else 0) <= state['position'] <= (32767 if unwrapped else 4095):raise ValueError('Encoder outside supported position representation')
         if full:
             name = JOINTS[servo_id]
+            if unwrapped and not (state['min_position_raw']==0 and state['max_position_raw']==0 and state['phase_raw']&16):
+                raise ValueError('Wrist roll needs multi-turn absolute setup; run tools/configure_wrist_roll.py --hardware while arm is supported and torque off')
             expected = self.profile['observations'][name]['zero']['configuration']
             if any(state[key] != expected[key] for key in CONFIG_KEYS):
                 raise ValueError(f'ID {servo_id}: servo configuration changed since calibration')
@@ -121,7 +132,24 @@ class GuidedStartup:
 
     def angle(self, servo_id, ticks):
         j = self.profile['joints'][JOINTS[servo_id]]
-        return j['direction']*(ticks-j['zero_tick'])*TICK
+        zero=self.zero_targets.get(servo_id,j['zero_tick']+4096*round((ticks-j['zero_tick'])/4096) if j.get('unwrapped') else j['zero_tick'])
+        return j['direction']*(ticks-zero)*TICK
+
+    def session_profile(self):
+        if self.profile['joints']['wrist_roll'].get('unwrapped') and not self.zero_verified:
+            raise ValueError('Verify startup zero before anchoring the wrist handoff')
+        result=copy.deepcopy(self.profile)
+        for servo_id,zero in self.zero_targets.items():
+            j=result['joints'][JOINTS[servo_id]]
+            if not j.get('unwrapped'):continue
+            shift=zero-j['zero_tick'];j['zero_tick']=zero;j['min_tick']+=shift;j['max_tick']+=shift
+            j['unwrap_zero_confirmed']=True
+        return result
+
+    def verify_zero(self):
+        if set(self.held)!=set(JOINTS):raise ValueError('All six zero holds must be established before verification')
+        self.monitor();self.zero_verified=True
+        self.log('zero_verified',confirmation='Enter',reference='operator verified all six zeros and untwisted wrist')
 
     def preflight(self):
         for servo_id in JOINTS:
@@ -135,7 +163,7 @@ class GuidedStartup:
     def monitor(self):
         for servo_id in self.held:
             state = self.state(servo_id)
-            zero = self.profile['joints'][JOINTS[servo_id]]['zero_tick']
+            zero = self.zero_targets.get(servo_id,self.profile['joints'][JOINTS[servo_id]]['zero_tick'])
             tolerance = self.zero_tolerance(servo_id)
             if state['torque'] == 1 and tolerance < abs(state['position']-zero) <= 32:
                 # Confirm small excursions rather than dropping every hold on
@@ -171,7 +199,12 @@ class GuidedStartup:
         self.monitor()
         state = self.state(servo_id, full=True)
         preflight_settings(state, servo_id)
-        name = JOINTS[servo_id]; j = self.profile['joints'][name]
+        name = JOINTS[servo_id]; j = dict(self.profile['joints'][name])
+        if j.get('unwrapped'):
+            shift=4096*round((state['position']-j['zero_tick'])/4096)
+            if j['min_tick']+shift < -32767 or j['max_tick']+shift>32767:
+                raise ValueError('Native wrist turn counter has insufficient range; power-cycle with the arm supported and return to definite zero before startup')
+            j['zero_tick']+=shift
         tolerance = self.zero_tolerance(servo_id)
         start = state['position']; angle = self.angle(servo_id, start)
         low,high=self.capture_interval(servo_id)
@@ -182,6 +215,7 @@ class GuidedStartup:
         # within the saved/CAD-bounded corridor, with only a tiny feedback
         # allowance beyond an operational bound at zero. ROS retains normal limits.
         self.touched.add(servo_id)
+        self.zero_targets[servo_id]=j['zero_tick']
         self.log('locking', id=servo_id, from_ticks=start, to_ticks=j['zero_tick'])
         self.call(servo_id, 'set_torque_limit', self.profile['torque_limit'])
         self.log('torque_limit_verified', id=servo_id, torque_limit_raw=self.call(servo_id, 'word', 48), voltage_raw=state['voltage_raw'])
@@ -253,6 +287,15 @@ class GuidedStartup:
 class TerminalPrompt:
     def __init__(self): self.buffer = ''
 
+    def discard_pending(self):
+        pending=self.buffer;self.buffer=''
+        if sys.stdin.isatty():
+            while select.select([sys.stdin],[],[],0)[0]:
+                data=os.read(sys.stdin.fileno(),4096)
+                if not data:raise EOFError('Terminal input closed')
+                pending+=data.decode(errors='replace')
+        if '\x1b' in pending or any(line.strip().lower()=='q' for line in pending.splitlines()):raise KeyboardInterrupt()
+
     def __call__(self, message, monitor):
         print(message, flush=True)
         while True:
@@ -267,6 +310,21 @@ class TerminalPrompt:
 
 class StartupCancelled(Exception):
     pass
+
+
+def verify_zero_prompt(startup,ask,output=print):
+    if not startup.profile['joints']['wrist_roll'].get('unwrapped'):return True
+    startup.monitor()
+    if hasattr(ask,'discard_pending'):ask.discard_pending()
+    bold='\033[1m' if sys.stdout.isatty() else '';reset='\033[0m' if bold else ''
+    output(bold+'\n'+'='*68+'\nVERIFY ZERO BEFORE CONTINUING\n'
+        'Check all six joints are correctly zeroed and the wrist is UNTWISTED.\n'
+        'PRESS ENTER TO CONFIRM — q aborts and releases; keep support ready.\n'+'='*68+reset)
+    while True:
+        answer=ask('Press ENTER after verifying zero (q = abort):',startup.monitor)
+        if answer=='q':return False
+        if answer=='':startup.verify_zero();return True
+        output('Use ENTER to confirm, or q to abort.')
 
 
 def walkthrough(startup, ask):
@@ -294,7 +352,7 @@ def walkthrough(startup, ask):
                       f'[{math.degrees(low):+.2f}, {math.degrees(high):+.2f}] degrees, then retry.', flush=True)
                 continue
             startup.lock_motor(servo_id); break
-    return True
+    return verify_zero_prompt(startup,ask)
 
 
 def stop_process(process):
@@ -314,6 +372,39 @@ def ros_command(args, *command):
             'pinchy-guided-startup', str(ros_setup), str(workspace_setup), *map(str, command)]
 
 
+def application_launch_command(args):
+    """Both physical entry points share planner/grabber configuration and startup."""
+    package,launch,ui=('pinchy_jobs','jobs.launch.py','job_panel') if args.jobs else ('pinchy_moveit_config','planning.launch.py','panel')
+    return ('ros2','launch',package,launch,'hardware:=true',
+        f'rviz:={str(not args.no_gui).lower()}',f'{ui}:={str(not args.no_gui).lower()}',
+        f'grabber:={str(not args.no_grabber).lower()}',
+        f'grabber_config:={args.grabber_calibration.expanduser().resolve()}',
+        'grabber_adopt_existing:=true',
+        f'grabber_pinmux_confirmed:={str(not args.no_grabber).lower()}')
+
+
+def check_application_requirements(args):
+    if not (args.motion or args.jobs) or args.wizard_only:return
+    packages=['pinchy_moveit_config']+(['pinchy_jobs'] if args.jobs else [])
+    if not args.no_grabber:packages.append('pinchy_grabber')
+    for package in packages:
+        available=subprocess.run(ros_command(args,'ros2','pkg','prefix',package),capture_output=True,text=True,timeout=10)
+        if available.returncode:raise RuntimeError(f'{package} is not built; build the workspace before physical startup')
+    if args.no_grabber:return
+    # Pure configuration/DT reads only, before opening the serial motor port.
+    sys.path.insert(0,str(ROOT/'src/pinchy_grabber'))
+    from pinchy_grabber.control import Configuration
+    config=Configuration.load(args.grabber_calibration.expanduser())
+    if config.mock_only:raise ValueError('Physical startup cannot load a mock-only grabber profile')
+    from jetson_peripherals import live_pinmux
+    if not live_pinmux(33)['verified']:
+        raise RuntimeError('Grabber pin 33 SFIO output is not configured; run the documented PWM setup/reboot, or --no-grabber for arm-only work')
+    node=Path('/proc/device-tree/bus@0/pwm@32c0000')
+    parents=(node/'assigned-clock-parents').read_bytes()
+    if len(parents)!=8 or int.from_bytes(parents[-4:],'big')!=14:
+        raise RuntimeError('Grabber PWM5 needs the configured 19.2 MHz CLK_M parent for 50 Hz; apply the documented setup/reboot, or --no-grabber')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--hardware', action='store_true', help='Required: enable physical startup')
@@ -321,11 +412,15 @@ def main():
     parser.add_argument('--calibration', type=Path, default=ROOT/'calibration/arm.json')
     parser.add_argument('--domain', type=int, default=42)
     parser.add_argument('--ros-distro', default=os.environ.get('ROS_DISTRO', 'jazzy'))
-    parser.add_argument('--motion', action='store_true', help='After the same guided startup, open MoveIt and Cartesian pose controls instead of joint sliders')
+    application=parser.add_mutually_exclusive_group()
+    application.add_argument('--motion', action='store_true', help='After shared startup, open Cartesian controls and the configured grabber server')
+    application.add_argument('--jobs', action='store_true', help='After shared startup, open the complete job application and configured grabber server')
+    parser.add_argument('--no-grabber', action='store_true', help='Explicit arm-only application startup; do not start or configure an auxiliary server')
+    parser.add_argument('--grabber-calibration',type=Path,default=ROOT/'calibration/grabber.json',help='Shared saved PWM profile for motion/job applications')
     parser.add_argument('--no-gui', action='store_true', help='Start ROS after zero holds, without RViz/sliders')
     parser.add_argument('--wizard-only', action='store_true', help='Keep prompted holds without starting ROS; q releases')
-    parser.add_argument('--max-start-degrees', type=float, default=None,
-                        help='Optional extra starting-angle cap in (0,180] degrees; default: saved/CAD limits only')
+    parser.add_argument('--max-start-degrees', type=float, default=120.,
+                        help='Starting-angle cap in (0,180] degrees, clipped to saved/CAD limits; default: +/-120 degrees')
     parser.add_argument('--log', type=Path, default=Path('/tmp/pinchy-arm-startup.jsonl'))
     args = parser.parse_args()
     def interrupted(signum, frame):
@@ -336,11 +431,7 @@ def main():
     if not 0 <= args.domain <= 232: parser.error('ROS domain must be in 0..232')
     if args.max_start_degrees is not None and (not math.isfinite(args.max_start_degrees) or not 0 < args.max_start_degrees <= 180):
         parser.error('--max-start-degrees must be in (0, 180]')
-    if args.motion:
-        available = subprocess.run(ros_command(args, 'ros2', 'pkg', 'prefix', 'pinchy_moveit_config'),
-            capture_output=True, text=True, timeout=10)
-        if available.returncode != 0:
-            raise RuntimeError('MoveIt application is not built; build the workspace before physical startup')
+    check_application_requirements(args)
     raw = json.loads(args.calibration.read_text())
     profile = load_profile(args.calibration, True, raw['port'])
     validate_profile(profile)
@@ -348,7 +439,7 @@ def main():
         # Refuse a second robot graph before opening the serial port or enabling torque.
         env = dict(os.environ, ROS_DOMAIN_ID=str(args.domain))
         check = subprocess.run(ros_command(args, 'ros2', 'run', 'pinchy_bringup',
-            'startup_ready.py', '--assert-idle'), env=env, timeout=10)
+            'startup_ready.py', '--assert-idle', *(['--assert-grabber-idle'] if (args.motion or args.jobs) and not args.no_grabber else [])), env=env, timeout=10)
         if check.returncode != 0:
             raise RuntimeError('ROS domain is not available for guided startup; no motors enabled')
     args.log.parent.mkdir(parents=True, exist_ok=True)
@@ -380,7 +471,7 @@ def main():
             raise StartupCancelled()
         startup.monitor()
         with tempfile.TemporaryDirectory(prefix='pinchy-zero-handoff-') as folder:
-            session = copy.deepcopy(profile)
+            session = startup.session_profile()
             session.update(profile_kind='zero_hold_handoff', calibration_confirmed=True, handoff_token=token)
             path = Path(folder)/'session.json'; path.write_text(json.dumps(session, indent=2)+'\n')
             env = dict(os.environ, ROS_DOMAIN_ID=str(args.domain))
@@ -401,18 +492,17 @@ def main():
             result = ready.returncode
             if result not in (0, 2) or process.poll() is not None: raise RuntimeError('ROS did not adopt the zero holds')
             record('ros_ready' if result == 0 else 'ros_safety_hold')
-            if args.motion:
-                processes.append(subprocess.Popen(ros_command(args, 'ros2', 'launch',
-                    'pinchy_moveit_config', 'planning.launch.py', 'hardware:=true',
-                    f'rviz:={str(not args.no_gui).lower()}', f'panel:={str(not args.no_gui).lower()}'),
-                    env=env, start_new_session=True))
+            if args.motion or args.jobs:
+                command=application_launch_command(args)
+                processes.append(subprocess.Popen(ros_command(args,*command),env=env,start_new_session=True))
+                record('application_started',application='jobs' if args.jobs else 'motion',grabber_enabled=not args.no_grabber,command=list(command))
             else:
                 if not args.no_gui:
                     for command in [('ros2', 'run', 'rviz2', 'rviz2', '-d', ROOT/'src/pinchy_bringup/config/arm.rviz'),
                                     ('ros2', 'run', 'pinchy_bringup', 'joint_sliders.py', '--hardware')]:
                         processes.append(subprocess.Popen(ros_command(args, *command), env=env, start_new_session=True))
             if result == 0:
-                print('READY: ROS owns the arm. '+('Use the Cartesian pose panel; Plan previews, Execute moves.' if args.motion else 'Use sliders.')+' Keep this terminal open; Ctrl+C stops ROS and releases torque.', flush=True)
+                print('READY: ROS owns the arm. '+('Use the job window; complete preview before Execute.' if args.jobs else 'Use the Cartesian pose panel; Plan previews, Execute moves.' if args.motion else 'Use sliders.')+' Keep this terminal open; Ctrl+C stops ROS and releases torque.', flush=True)
             else:
                 print('SAFETY HOLD: movement is blocked; torque remains on. Inspect/support the arm. Ctrl+C explicitly releases torque.', flush=True)
             while process.poll() is None: time.sleep(0.2)

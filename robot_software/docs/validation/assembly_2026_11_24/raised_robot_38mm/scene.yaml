@@ -1,0 +1,25 @@
+description: 'Hypothetical robot riser: table and paper lowered in base coordinates.
+  Actual riser geometry unqualified.'
+objects:
+- center:
+  - 0.0
+  - 0.0
+  - -0.0781
+  frame: base_link
+  id: example_floor
+  size:
+  - 1.2
+  - 1.2
+  - 0.04
+  type: box
+- center:
+  - 0.2043352923245813
+  - 0.0
+  - -0.04099999999999995
+  frame: base_link
+  id: paper_surface
+  size:
+  - 0.2794
+  - 0.2159
+  - 0.001
+  type: box

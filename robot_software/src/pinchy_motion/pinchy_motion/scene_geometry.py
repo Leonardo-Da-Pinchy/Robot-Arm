@@ -67,3 +67,28 @@ def scene_objects(definition):
     objects=[collision_object(item) for item in definition.get('objects',[])]
     if len({obj.id for obj in objects})!=len(objects):raise ValueError('Duplicate scene object ID')
     return objects
+
+
+def table_collision_updates(data,definition):
+    """Replace the placeholder floor only for an explicitly selected workspace table."""
+    fit=data['fit'];normal=np.array(fit['normal']);center=np.array(fit['center_m']);size=fit['size_xy_m'];thickness=.03
+    updates=[]
+    if data.get('scene_role')=='workspace_floor':
+        if data.get('fit_mode')!='base_parallel' or not np.allclose(normal,[0.,0.,1.],atol=1e-12):
+            raise ValueError('Workspace table must be parallel to base XY')
+        floor=next((o for o in definition.get('objects',[]) if o['id']=='example_floor'),None)
+        if floor is not None:
+            if floor.get('frame')!='base_link' or floor.get('type','box')!='box' or any(floor.get('rpy_deg',[0.,0.,0.])):
+                raise ValueError('Example floor must be an axis-aligned base_link box')
+            dimensions=finite_vector(floor['size'],'floor size');origin=finite_vector(floor['center'],'floor center')
+            if min(dimensions)<=0:raise ValueError('Invalid floor size')
+            size=dimensions[:2];thickness=dimensions[2];center=np.array([*origin[:2],-fit['offset_m']])
+        else:
+            size=[1.2,1.2];thickness=.04;center=np.array([0.,0.,-fit['offset_m']])
+        # The broad footprint is inherited visualization/clearance coverage, not
+        # measured table boundaries. Preserve the base frame and all other objects.
+        remove=CollisionObject();remove.id='example_floor';remove.header.frame_id='base_link';remove.operation=CollisionObject.REMOVE
+        updates.append(remove)
+    updates.append(collision_object(dict(id='calibrated_table_patch',frame='base_link',size=[*size,thickness],
+        center=(center-normal*thickness/2).tolist(),rpy_deg=Rotation.from_matrix(fit['rotation']).as_euler('xyz',degrees=True).tolist())))
+    return updates

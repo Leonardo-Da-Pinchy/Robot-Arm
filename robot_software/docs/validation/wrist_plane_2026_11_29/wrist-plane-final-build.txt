@@ -1,0 +1,28 @@
+Starting >>> pinchy_description
+Starting >>> pinchy_hardware
+Finished <<< pinchy_description [1.02s]
+--- stderr: pinchy_hardware
+/home/leo/Robot-Arm/robot_software/src/pinchy_hardware/src/feetech_system.cpp: In member function ‘virtual hardware_interface::CallbackReturn pinchy_hardware::FeetechSystem::on_init(const hardware_interface::HardwareInfo&)’:
+/home/leo/Robot-Arm/robot_software/src/pinchy_hardware/src/feetech_system.cpp:178:31: warning: ‘virtual rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn hardware_interface::HardwareComponentInterface::on_init(const hardware_interface::HardwareInfo&)’ is deprecated: Use on_init(const HardwareComponentInterfaceParams & params) instead. [-Wdeprecated-declarations]
+  178 |   if (SystemInterface::on_init(info) != CallbackReturn::SUCCESS) return CallbackReturn::ERROR;
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+In file included from /opt/ros/jazzy/include/hardware_interface/hardware_interface/system_interface.hpp:18,
+                 from /home/leo/Robot-Arm/robot_software/src/pinchy_hardware/include/pinchy_hardware/feetech_system.hpp:7,
+                 from /home/leo/Robot-Arm/robot_software/src/pinchy_hardware/src/feetech_system.cpp:1:
+/opt/ros/jazzy/include/hardware_interface/hardware_interface/hardware_component_interface.hpp:144:26: note: declared here
+  144 |   virtual CallbackReturn on_init(const HardwareInfo & hardware_info);
+      |                          ^~~~~~~
+---
+[Processing: pinchy_hardware]
+Finished <<< pinchy_hardware [46.5s]
+Starting >>> pinchy_bringup
+Finished <<< pinchy_bringup [1.42s]
+Starting >>> pinchy_motion
+Finished <<< pinchy_motion [1.38s]
+Starting >>> pinchy_moveit_config
+Finished <<< pinchy_moveit_config [0.25s]
+Starting >>> pinchy_jobs
+Finished <<< pinchy_jobs [1.36s]
+
+Summary: 6 packages finished [51.6s]
+  1 package had stderr output: pinchy_hardware

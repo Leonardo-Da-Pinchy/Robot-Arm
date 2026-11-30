@@ -1,0 +1,11 @@
+....Live dashboard evidence: /tmp/pinchy-dashboard-test-izqhyaoy
+.Continuous-hold startup evidence: /tmp/pinchy-guided-startup-test-blx55y54
+.Live dashboard evidence: /tmp/pinchy-dashboard-test-04inc7bz
+.Live dashboard evidence: /tmp/pinchy-dashboard-test-zyi67wot
+.Live dashboard evidence: /tmp/pinchy-dashboard-test-qfaa0yjf
+.Live dashboard evidence: /tmp/pinchy-dashboard-test-pdtf76wu
+..............................
+----------------------------------------------------------------------
+Ran 39 tests in 169.712s
+
+OK

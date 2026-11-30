@@ -169,3 +169,11 @@ The current model is described in [CAD 4 model notes](cad4_model.md). Motor six
 now uses `pen_pitch`, with a CAD soft range of -3..100 degrees. Review its
 pen-forward zero and limits; old `tool_rotation` calibration is not automatically
 reused. The nominal CAD tip does not replace an installed-pen measurement.
+
+## Current startup capture window
+
+Guided startup defaults to **±100° from each calibrated zero**, clipped to the
+joint's saved/CAD bounds, and still requires one second stationary before
+capture. This is an initial capture gate, not an expansion of operating travel.
+`--max-start-degrees` overrides the extra window. The one-joint zeroing ramp,
+tracking/temperature checks, prior holds and ROS handoff remain unchanged.

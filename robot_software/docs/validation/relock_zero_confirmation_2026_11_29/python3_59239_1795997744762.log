@@ -1,0 +1,18 @@
+[INFO] [1795997771.204698042] [pinchy_motion]: FREE_DRIVE_PHASE start: pause
+[INFO] [1795997771.280258132] [pinchy_motion]: FREE_DRIVE_PHASE verify torque release
+[INFO] [1795997771.311874993] [pinchy_motion]: FREE_DRIVE_RESULT {'success': True, 'phase': 'driver', 'message': 'Free drive started; six torques verified off. Support the arm.'}
+[INFO] [1795997776.141217444] [pinchy_motion]: FREE_DRIVE_PHASE end: pause and capture measured pose
+[INFO] [1795997776.174519243] [pinchy_motion]: FREE_DRIVE_PHASE end: replacement accepted; let controller adopt it with hardware still torque-off
+[INFO] [1795997776.176904300] [pinchy_motion]: FREE_DRIVE_PHASE end: hold reference adopted; pause again before enabling torque
+[INFO] [1795997776.194006055] [pinchy_motion]: FREE_DRIVE_PHASE verify current-pose preload and relock
+[INFO] [1795997776.222434695] [pinchy_motion]: FREE_DRIVE_RESULT {'success': False, 'phase': 'driver', 'message': 'Unexpected servo torque state'}
+[INFO] [1795997778.730907039] [pinchy_motion]: FREE_DRIVE_PHASE end: pause and capture measured pose
+[INFO] [1795997778.770654041] [pinchy_motion]: FREE_DRIVE_PHASE end: replacement accepted; let controller adopt it with hardware still torque-off
+[INFO] [1795997778.776750273] [pinchy_motion]: FREE_DRIVE_PHASE end: hold reference adopted; pause again before enabling torque
+[INFO] [1795997778.812116560] [pinchy_motion]: FREE_DRIVE_PHASE verify current-pose preload and relock
+[INFO] [1795997778.824714998] [pinchy_motion]: FREE_DRIVE_RESULT {'success': False, 'phase': 'driver', 'message': 'Support and hold the arm still; four healthy stationary samples are required'}
+[INFO] [1795997779.069019654] [pinchy_motion]: FREE_DRIVE_PHASE end: pause and capture measured pose
+[INFO] [1795997779.114954376] [pinchy_motion]: FREE_DRIVE_PHASE end: replacement accepted; let controller adopt it with hardware still torque-off
+[INFO] [1795997779.126448401] [pinchy_motion]: FREE_DRIVE_PHASE end: hold reference adopted; pause again before enabling torque
+[INFO] [1795997779.151946570] [pinchy_motion]: FREE_DRIVE_PHASE verify current-pose preload and relock
+[INFO] [1795997779.166112611] [pinchy_motion]: FREE_DRIVE_RESULT {'success': False, 'phase': 'driver', 'message': 'Support and hold the arm still; four healthy stationary samples are required'}

@@ -1,0 +1,18 @@
+{
+  "motor_commands_sent": false,
+  "live_vs_source_joint_geometry_differences": [],
+  "live_scene": "Example floor; final base wings/fixture not yet modeled",
+  "reference_tcp_m": [
+    0.36440070426069215,
+    0.030792163699679936,
+    0.0714187494208334
+  ],
+  "feedback_tcp_m": [
+    0.36126600608870946,
+    0.027039767715881916,
+    0.06116666457782541
+  ],
+  "feedback_minus_reference_z_mm": -10.252084843007992,
+  "table_z_m": -0.0024,
+  "applied_air_test_z_offset_m": 0.0254
+}

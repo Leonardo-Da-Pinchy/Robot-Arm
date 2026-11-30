@@ -1,0 +1,5 @@
+[INFO] [1796001750.235744190] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1796001750.236055748] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[INFO] [1796001750.302838895] [rviz2]: Stereo is NOT SUPPORTED
+terminate called after throwing an instance of 'Ogre::InternalErrorException'
+  what():  InternalErrorException: Index Buffer: Out of memory in GLHardwareIndexBuffer::lock at ./.obj-aarch64-linux-gnu/ogre_vendor-prefix/src/ogre_vendor/RenderSystems/GL/src/OgreGLHardwareIndexBuffer.cpp (line 122)

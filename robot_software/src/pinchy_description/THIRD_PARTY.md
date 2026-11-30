@@ -37,3 +37,12 @@ reconstruction is a derivative of the upstream Apache-2.0 mesh.
 STEP parts and their millimetre STL conversions. They are separate from the
 new source model and still available in the inspection gallery. See
 [CAD 4 model notes](../../docs/cad4_model.md) for integration and validation.
+
+## November 24 owner-supplied assembly
+
+The runtime model overlays dated source geometry/frames from
+`cad/2026_11_24/so101_pen_arm.urdf`; SHA-256 provenance is recorded alongside it.
+STLs are installed in `meshes/2026_11_24`, including T-base, FS90 hand, Sharpie,
+D455, platform and cylinder. Upstream SO-101 reference attribution above remains.
+Team geometry is owner-supplied; inclusion does not assign a new third-party
+license. Original CAD 4 files remain preserved as historical sources.

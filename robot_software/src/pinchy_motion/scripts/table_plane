@@ -1,0 +1,22 @@
+#!/usr/bin/python3
+"""Open read-only table teaching on the current ROS domain; no motor writer."""
+import sys,time
+import rclpy
+from rclpy.executors import SingleThreadedExecutor
+from python_qt_binding.QtWidgets import QApplication
+from pinchy_motion.table_plane_panel import TablePlaneDialog
+
+
+def main():
+    rclpy.init();node=rclpy.create_node('table_plane_capture');executor=SingleThreadedExecutor();executor.add_node(node)
+    app=QApplication(sys.argv);dialog=TablePlaneDialog(node);dialog.show()
+    try:
+        while rclpy.ok() and dialog.isVisible():
+            executor.spin_once(timeout_sec=0);app.processEvents();time.sleep(.01)
+    except KeyboardInterrupt:dialog.close()
+    finally:
+        executor.shutdown();node.destroy_node()
+        if rclpy.ok():rclpy.shutdown()
+
+
+if __name__=='__main__':main()

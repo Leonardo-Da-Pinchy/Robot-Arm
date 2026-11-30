@@ -1,0 +1,98 @@
+{"time_unix": 1795557689.0746894, "command": "pulse", "requested_pulse_us": 1500, "success": true, "pulse_us": 1500, "pwm_enabled": true, "message": "pulse: 1500 us at 50 Hz; PWM remains enabled until another command or explicit disable."}
+{"time_unix": 1795557691.082124, "command": "pulse", "requested_pulse_us": 1550, "success": true, "pulse_us": 1550, "pwm_enabled": true, "message": "pulse: 1550 us at 50 Hz; PWM remains enabled until another command or explicit disable."}
+{"time_unix": 1795557694.0906959, "command": "pulse", "requested_pulse_us": 1500, "success": true, "pulse_us": 1500, "pwm_enabled": true, "message": "pulse: 1500 us at 50 Hz; PWM remains enabled until another command or explicit disable."}
+{"time_unix": 1795557696.0994964, "command": "pulse", "requested_pulse_us": 1450, "success": true, "pulse_us": 1450, "pwm_enabled": true, "message": "pulse: 1450 us at 50 Hz; PWM remains enabled until another command or explicit disable."}
+{"time_unix": 1795557699.1105742, "command": "pulse", "requested_pulse_us": 1500, "success": true, "pulse_us": 1500, "pwm_enabled": true, "message": "pulse: 1500 us at 50 Hz; PWM remains enabled until another command or explicit disable."}
+{"time_unix": 1795557792.4968965, "command": "pulse", "requested_pulse_us": 1500, "success": true, "pulse_us": 1500, "pwm_enabled": true}
+{"time_unix": 1795557793.0047886, "command": "pulse", "requested_pulse_us": 1450, "success": true, "pulse_us": 1450, "pwm_enabled": true}
+{"time_unix": 1795557793.1127017, "command": "pulse", "requested_pulse_us": 1400, "success": true, "pulse_us": 1400, "pwm_enabled": true}
+{"time_unix": 1795557793.2202733, "command": "pulse", "requested_pulse_us": 1350, "success": true, "pulse_us": 1350, "pwm_enabled": true}
+{"time_unix": 1795557793.3270912, "command": "pulse", "requested_pulse_us": 1300, "success": true, "pulse_us": 1300, "pwm_enabled": true}
+{"time_unix": 1795557793.4358177, "command": "pulse", "requested_pulse_us": 1250, "success": true, "pulse_us": 1250, "pwm_enabled": true}
+{"time_unix": 1795557793.543643, "command": "pulse", "requested_pulse_us": 1200, "success": true, "pulse_us": 1200, "pwm_enabled": true}
+{"time_unix": 1795557793.65151, "command": "pulse", "requested_pulse_us": 1150, "success": true, "pulse_us": 1150, "pwm_enabled": true}
+{"time_unix": 1795557793.7574399, "command": "pulse", "requested_pulse_us": 1100, "success": true, "pulse_us": 1100, "pwm_enabled": true}
+{"time_unix": 1795557793.8651574, "command": "pulse", "requested_pulse_us": 1050, "success": true, "pulse_us": 1050, "pwm_enabled": true}
+{"time_unix": 1795557793.9735153, "command": "pulse", "requested_pulse_us": 1000, "success": true, "pulse_us": 1000, "pwm_enabled": true}
+{"time_unix": 1795557795.0823326, "command": "pulse", "requested_pulse_us": 1050, "success": true, "pulse_us": 1050, "pwm_enabled": true}
+{"time_unix": 1795557795.1903892, "command": "pulse", "requested_pulse_us": 1100, "success": true, "pulse_us": 1100, "pwm_enabled": true}
+{"time_unix": 1795557795.2977877, "command": "pulse", "requested_pulse_us": 1150, "success": true, "pulse_us": 1150, "pwm_enabled": true}
+{"time_unix": 1795557795.405626, "command": "pulse", "requested_pulse_us": 1200, "success": true, "pulse_us": 1200, "pwm_enabled": true}
+{"time_unix": 1795557795.5124338, "command": "pulse", "requested_pulse_us": 1250, "success": true, "pulse_us": 1250, "pwm_enabled": true}
+{"time_unix": 1795557795.6192842, "command": "pulse", "requested_pulse_us": 1300, "success": true, "pulse_us": 1300, "pwm_enabled": true}
+{"time_unix": 1795557795.7278178, "command": "pulse", "requested_pulse_us": 1350, "success": true, "pulse_us": 1350, "pwm_enabled": true}
+{"time_unix": 1795557795.835335, "command": "pulse", "requested_pulse_us": 1400, "success": true, "pulse_us": 1400, "pwm_enabled": true}
+{"time_unix": 1795557795.943476, "command": "pulse", "requested_pulse_us": 1450, "success": true, "pulse_us": 1450, "pwm_enabled": true}
+{"time_unix": 1795557796.0518324, "command": "pulse", "requested_pulse_us": 1500, "success": true, "pulse_us": 1500, "pwm_enabled": true}
+{"time_unix": 1795557796.1599724, "command": "pulse", "requested_pulse_us": 1550, "success": true, "pulse_us": 1550, "pwm_enabled": true}
+{"time_unix": 1795557796.2683618, "command": "pulse", "requested_pulse_us": 1600, "success": true, "pulse_us": 1600, "pwm_enabled": true}
+{"time_unix": 1795557796.37513, "command": "pulse", "requested_pulse_us": 1650, "success": true, "pulse_us": 1650, "pwm_enabled": true}
+{"time_unix": 1795557796.4827666, "command": "pulse", "requested_pulse_us": 1700, "success": true, "pulse_us": 1700, "pwm_enabled": true}
+{"time_unix": 1795557796.5914872, "command": "pulse", "requested_pulse_us": 1750, "success": true, "pulse_us": 1750, "pwm_enabled": true}
+{"time_unix": 1795557796.698796, "command": "pulse", "requested_pulse_us": 1800, "success": true, "pulse_us": 1800, "pwm_enabled": true}
+{"time_unix": 1795557796.8063104, "command": "pulse", "requested_pulse_us": 1850, "success": true, "pulse_us": 1850, "pwm_enabled": true}
+{"time_unix": 1795557796.912557, "command": "pulse", "requested_pulse_us": 1900, "success": true, "pulse_us": 1900, "pwm_enabled": true}
+{"time_unix": 1795557797.0187988, "command": "pulse", "requested_pulse_us": 1950, "success": true, "pulse_us": 1950, "pwm_enabled": true}
+{"time_unix": 1795557797.126508, "command": "pulse", "requested_pulse_us": 2000, "success": true, "pulse_us": 2000, "pwm_enabled": true}
+{"time_unix": 1795557798.2328706, "command": "pulse", "requested_pulse_us": 1950, "success": true, "pulse_us": 1950, "pwm_enabled": true}
+{"time_unix": 1795557798.339294, "command": "pulse", "requested_pulse_us": 1900, "success": true, "pulse_us": 1900, "pwm_enabled": true}
+{"time_unix": 1795557798.4460475, "command": "pulse", "requested_pulse_us": 1850, "success": true, "pulse_us": 1850, "pwm_enabled": true}
+{"time_unix": 1795557798.552567, "command": "pulse", "requested_pulse_us": 1800, "success": true, "pulse_us": 1800, "pwm_enabled": true}
+{"time_unix": 1795557798.6595438, "command": "pulse", "requested_pulse_us": 1750, "success": true, "pulse_us": 1750, "pwm_enabled": true}
+{"time_unix": 1795557798.766033, "command": "pulse", "requested_pulse_us": 1700, "success": true, "pulse_us": 1700, "pwm_enabled": true}
+{"time_unix": 1795557798.872038, "command": "pulse", "requested_pulse_us": 1650, "success": true, "pulse_us": 1650, "pwm_enabled": true}
+{"time_unix": 1795557798.9783416, "command": "pulse", "requested_pulse_us": 1600, "success": true, "pulse_us": 1600, "pwm_enabled": true}
+{"time_unix": 1795557799.0864642, "command": "pulse", "requested_pulse_us": 1550, "success": true, "pulse_us": 1550, "pwm_enabled": true}
+{"time_unix": 1795557799.194817, "command": "pulse", "requested_pulse_us": 1500, "success": true, "pulse_us": 1500, "pwm_enabled": true}
+{"time_unix": 1795557886.8902574, "requested_pulse_us": 1450, "success": true, "pulse_us": 1450, "pwm_enabled": true}
+{"time_unix": 1795557886.9981165, "requested_pulse_us": 1400, "success": true, "pulse_us": 1400, "pwm_enabled": true}
+{"time_unix": 1795557887.1052396, "requested_pulse_us": 1350, "success": true, "pulse_us": 1350, "pwm_enabled": true}
+{"time_unix": 1795557887.2127967, "requested_pulse_us": 1300, "success": true, "pulse_us": 1300, "pwm_enabled": true}
+{"time_unix": 1795557887.3211296, "requested_pulse_us": 1250, "success": true, "pulse_us": 1250, "pwm_enabled": true}
+{"time_unix": 1795557887.4300528, "requested_pulse_us": 1200, "success": true, "pulse_us": 1200, "pwm_enabled": true}
+{"time_unix": 1795557889.5368478, "requested_pulse_us": 1250, "success": true, "pulse_us": 1250, "pwm_enabled": true}
+{"time_unix": 1795557889.642751, "requested_pulse_us": 1300, "success": true, "pulse_us": 1300, "pwm_enabled": true}
+{"time_unix": 1795557889.7499928, "requested_pulse_us": 1350, "success": true, "pulse_us": 1350, "pwm_enabled": true}
+{"time_unix": 1795557889.856508, "requested_pulse_us": 1400, "success": true, "pulse_us": 1400, "pwm_enabled": true}
+{"time_unix": 1795557889.9626622, "requested_pulse_us": 1450, "success": true, "pulse_us": 1450, "pwm_enabled": true}
+{"time_unix": 1795557890.069782, "requested_pulse_us": 1500, "success": true, "pulse_us": 1500, "pwm_enabled": true}
+{"time_unix": 1795557890.1774986, "requested_pulse_us": 1550, "success": true, "pulse_us": 1550, "pwm_enabled": true}
+{"time_unix": 1795557890.284413, "requested_pulse_us": 1600, "success": true, "pulse_us": 1600, "pwm_enabled": true}
+{"time_unix": 1795557890.3907118, "requested_pulse_us": 1650, "success": true, "pulse_us": 1650, "pwm_enabled": true}
+{"time_unix": 1795557890.497678, "requested_pulse_us": 1700, "success": true, "pulse_us": 1700, "pwm_enabled": true}
+{"time_unix": 1795557890.6046896, "requested_pulse_us": 1750, "success": true, "pulse_us": 1750, "pwm_enabled": true}
+{"time_unix": 1795557890.7128856, "requested_pulse_us": 1800, "success": true, "pulse_us": 1800, "pwm_enabled": true}
+{"time_unix": 1795557892.8207088, "requested_pulse_us": 1750, "success": true, "pulse_us": 1750, "pwm_enabled": true}
+{"time_unix": 1795557892.9273202, "requested_pulse_us": 1700, "success": true, "pulse_us": 1700, "pwm_enabled": true}
+{"time_unix": 1795557893.0350208, "requested_pulse_us": 1650, "success": true, "pulse_us": 1650, "pwm_enabled": true}
+{"time_unix": 1795557893.1420426, "requested_pulse_us": 1600, "success": true, "pulse_us": 1600, "pwm_enabled": true}
+{"time_unix": 1795557893.249453, "requested_pulse_us": 1550, "success": true, "pulse_us": 1550, "pwm_enabled": true}
+{"time_unix": 1795557893.3560174, "requested_pulse_us": 1500, "success": true, "pulse_us": 1500, "pwm_enabled": true}
+{"time_unix": 1795558748.9414191, "command": "release", "requested_pulse_us": 0, "success": true, "pulse_us": 1200, "pwm_enabled": true, "trial": "cooled servo, 1600 us for one second"}
+{"time_unix": 1795558749.452388, "command": "pulse", "requested_pulse_us": 1600, "success": true, "pulse_us": 1600, "pwm_enabled": true, "trial": "cooled servo, 1600 us for one second"}
+{"time_unix": 1795558750.4584844, "command": "release", "requested_pulse_us": 0, "success": true, "pulse_us": 1200, "pwm_enabled": true, "trial": "cooled servo, 1600 us for one second"}
+{"time_unix": 1795558832.437724, "command": "pulse", "requested_pulse_us": 1600, "pulse_us": 1600, "pwm_enabled": true, "success": true, "trial": "operator ready, repeat 1600 us one second"}
+{"time_unix": 1795558833.4463906, "command": "release", "requested_pulse_us": 0, "pulse_us": 1200, "pwm_enabled": true, "success": true, "trial": "operator ready, repeat 1600 us one second"}
+{"time_unix": 1795558871.280259, "command": "pulse", "requested_pulse_us": 1600, "pulse_us": 1600, "pwm_enabled": true, "success": true, "trial": "retry after owner reconnected servo, 1600 us one second"}
+{"time_unix": 1795558872.2869382, "command": "release", "requested_pulse_us": 0, "pulse_us": 1200, "pwm_enabled": true, "success": true, "trial": "retry after owner reconnected servo, 1600 us one second"}
+{"time_unix": 1795558896.2983449, "command": "pulse", "requested_pulse_us": 1600, "pulse_us": 1600, "pwm_enabled": true, "success": true, "trial": "owner requested 1600 us for five seconds"}
+{"time_unix": 1795558901.3075387, "command": "release", "requested_pulse_us": 0, "pulse_us": 1200, "pwm_enabled": true, "success": true, "trial": "owner requested 1600 us for five seconds"}
+{"time_unix": 1795558935.7935798, "command": "pulse", "requested_pulse_us": 1700, "pulse_us": 1700, "pwm_enabled": true, "success": true, "trial": "1600 insufficient per owner; 1700 us for five seconds"}
+{"time_unix": 1795558940.8011262, "command": "release", "requested_pulse_us": 0, "pulse_us": 1200, "pwm_enabled": true, "success": true, "trial": "1600 insufficient per owner; 1700 us for five seconds"}
+{"time_unix": 1795558960.7486563, "command": "pulse", "requested_pulse_us": 1700, "pulse_us": 1700, "pwm_enabled": true, "success": true, "trial": "owner requested repeat 1700 us for five seconds"}
+{"time_unix": 1795558965.7566264, "command": "release", "requested_pulse_us": 0, "pulse_us": 1200, "pwm_enabled": true, "success": true, "trial": "owner requested repeat 1700 us for five seconds"}
+{"time_unix": 1795558983.8266907, "command": "pulse", "requested_pulse_us": 1700, "pulse_us": 1700, "pwm_enabled": true, "success": true, "trial": "owner requested one more 1700 us five-second test"}
+{"time_unix": 1795558988.8324385, "command": "release", "requested_pulse_us": 0, "pulse_us": 1200, "pwm_enabled": true, "success": true, "trial": "owner requested one more 1700 us five-second test"}
+{"time_unix": 1795559183.7366488, "command": "pulse", "requested_pulse_us": 1700, "hold": "continuous at explicit owner request", "temperature_observed_by": "owner; no automatic temperature feedback", "grab_endpoint_saved": false}
+{"time_unix": 1795559577.3499455, "command": "disable", "success": true, "pwm_enabled": false, "reason": "Owner reported servo hot during continuous 1700 us loaded hold"}
+{"time_unix": 1795579011.4821646, "command": "pulse", "requested_pulse_us": 1700, "pulse_us": 1700, "pwm_enabled": true, "success": true, "trial": "owner requested regrip: 1700 us one second, then disable without opening"}
+{"time_unix": 1795579012.4909093, "command": "disable", "requested_pulse_us": 0, "pulse_us": 1700, "pwm_enabled": false, "success": true, "trial": "owner requested regrip: 1700 us one second, then disable without opening"}
+{"time_unix": 1795579075.4676073, "command": "pulse", "requested_pulse_us": 1200, "pulse_us": 1200, "pwm_enabled": true, "success": true, "trial": "owner requested visible 1200 then 1800; 1800 limited to one second then disable"}
+{"time_unix": 1795579078.4744246, "command": "pulse", "requested_pulse_us": 1800, "pulse_us": 1800, "pwm_enabled": true, "success": true, "trial": "owner requested visible 1200 then 1800; 1800 limited to one second then disable"}
+{"time_unix": 1795579079.4835207, "command": "disable", "requested_pulse_us": 0, "pulse_us": 1800, "pwm_enabled": false, "success": true, "trial": "owner requested visible 1200 then 1800; 1800 limited to one second then disable"}
+{"time_unix": 1795579103.683121, "command": "pulse", "requested_pulse_us": 1200, "pulse_us": 1200, "pwm_enabled": true, "success": true, "trial": "repeat requested: 1200 us three seconds then 1800 us one second then disable"}
+{"time_unix": 1795579106.690335, "command": "pulse", "requested_pulse_us": 1800, "pulse_us": 1800, "pwm_enabled": true, "success": true, "trial": "repeat requested: 1200 us three seconds then 1800 us one second then disable"}
+{"time_unix": 1795579107.7000103, "command": "disable", "requested_pulse_us": 0, "pulse_us": 1800, "pwm_enabled": false, "success": true, "trial": "repeat requested: 1200 us three seconds then 1800 us one second then disable"}
+{"time_unix": 1795579146.6392107, "command": "pulse", "requested_pulse_us": 1200, "pulse_us": 1200, "pwm_enabled": true, "success": true, "trial": "owner requested one more: 1200 us three seconds then 1800 us one second then disable"}
+{"time_unix": 1795579149.646836, "command": "pulse", "requested_pulse_us": 1800, "pulse_us": 1800, "pwm_enabled": true, "success": true, "trial": "owner requested one more: 1200 us three seconds then 1800 us one second then disable"}
+{"time_unix": 1795579150.654762, "command": "disable", "requested_pulse_us": 0, "pulse_us": 1800, "pwm_enabled": false, "success": true, "trial": "owner requested one more: 1200 us three seconds then 1800 us one second then disable"}

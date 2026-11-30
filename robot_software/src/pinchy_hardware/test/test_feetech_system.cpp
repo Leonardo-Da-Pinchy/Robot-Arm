@@ -25,6 +25,9 @@ public:
   std::atomic<int> temperature_spike_id{0}, direct_temperature{-1}, read_requests{0};
   std::atomic<int> spike_temperature{65};
   std::atomic<bool> drop_next_sync{false};
+  std::atomic<int> ignore_enable_id{0};
+  std::atomic<int> delayed_enable_id{0};
+  std::atomic<bool> auto_enable_on_goal{false};
   Bus()
   {
     char name[128]; EXPECT_EQ(openpty(&master_, &slave_, name, nullptr, nullptr), 0); path = name;
@@ -43,13 +46,19 @@ private:
   using Registers = std::array<unsigned char, 256>;
   int master_, slave_; std::atomic<bool> stop_{false}; std::thread worker_; std::mutex mutex_;
   std::array<Registers, 7> regs_{};
+  int pending_enable_id_=0,pending_enable_reads_=0;
   static void put_word(Registers & r, int address, int value)
   { r[address] = value & 255; r[address + 1] = value >> 8; }
   void store(int id, int address, const unsigned char * data, int count)
   {
     if (address < 40) ++eeprom_writes;
     if (address == 40 && count == 1 && data[0] == 0) ++torque_off_writes;
+    if (address==40 && count==1 && data[0]==1 && ignore_enable_id==id) { ignore_enable_id=0;return; }
+    if (address==40 && count==1 && data[0]==1 && delayed_enable_id==id) {
+      delayed_enable_id=0;pending_enable_id_=id;pending_enable_reads_=3;regs_[id][40]=0;return;
+    }
     auto & r = regs_[id]; std::copy(data, data + count, r.begin() + address);
+    if (auto_enable_on_goal && address<=42 && address+count>43) r[40]=1;
     if (r[40] && ((address <= 42 && address + count > 43) || address == 40)) {
       r[56] = r[42]; r[57] = r[43];
     }
@@ -93,6 +102,9 @@ private:
         if (instruction == 2) {
           ++read_requests;
           int address = packet[5], count = packet[6];
+          if (id==pending_enable_id_ && address<=40 && address+count>40 && --pending_enable_reads_==0) {
+            regs_[id][40]=1;regs_[id][56]=regs_[id][42];regs_[id][57]=regs_[id][43];pending_enable_id_=0;
+          }
           std::vector<unsigned char> payload(regs_[id].begin() + address, regs_[id].begin() + address + count);
           if (address <= 63 && address + count > 63 && id == temperature_spike_id.load()) {
             payload[63-address] = spike_temperature.load(); temperature_spike_id = 0;
@@ -180,6 +192,46 @@ TEST(Hardware, StartupAtActualPositionSyncAndRelease)
   for (int i = 0; i < 6; ++i) EXPECT_NEAR(states[i].get_optional().value(), commands[i].get_optional().value(), 0.0008);
   EXPECT_EQ(hw.on_deactivate(state), CallbackReturn::SUCCESS);
   for (int i = 1; i <= 6; ++i) EXPECT_EQ(bus.byte(i, 40), 0);
+}
+TEST(Hardware, SavedPenPitchBoundsRejectWholeCommandWithoutAnyNewGoal)
+{
+  constexpr double tick=6.283185307179586/4096.;
+  for (double invalid : {-9*tick,1129*tick,-6.283185307179586,6.283185307179586,static_cast<double>(NAN)}) {
+    Bus bus;FeetechSystem hw;auto h=info(bus.path);auto & joint=h.joints[5];
+    joint.name="pen_pitch";joint.parameters["zero_tick"]="1288";
+    joint.parameters["min_tick"]="1280";joint.parameters["max_tick"]="2416";
+    joint.parameters["min_radians"]="-0.01227184630308513";
+    joint.parameters["max_radians"]="1.7303303287350031";
+    ASSERT_EQ(hw.on_init(h),CallbackReturn::SUCCESS);
+    auto commands=hw.export_command_interfaces();
+    ASSERT_EQ(hw.on_configure(state),CallbackReturn::SUCCESS);
+    ASSERT_EQ(hw.on_activate(state),CallbackReturn::SUCCESS);
+    std::vector<int> goals;
+    for (int id=1;id<=6;++id) goals.push_back(bus.byte(id,42)+256*bus.byte(id,43));
+    const int writes=bus.syncs.load();
+    ASSERT_TRUE(commands[0].set_value(.01)); // A valid other-axis request must not leak through.
+    ASSERT_TRUE(commands[5].set_value(invalid));
+    EXPECT_EQ(hw.write(now,period),return_type::OK); // Powered fault holds, rather than dropping torque.
+    EXPECT_EQ(bus.syncs.load(),writes);
+    ASSERT_TRUE(commands[5].set_value(.5));
+    EXPECT_EQ(hw.write(now,period),return_type::OK); // No automatic recovery after an invalid command.
+    EXPECT_EQ(bus.syncs.load(),writes);
+    for (int id=1;id<=6;++id) {
+      EXPECT_EQ(bus.byte(id,42)+256*bus.byte(id,43),goals[id-1]);EXPECT_EQ(bus.byte(id,40),1);
+    }
+    EXPECT_EQ(hw.on_deactivate(state),CallbackReturn::SUCCESS);
+  }
+}
+TEST(Calibration, SavedPenPitchEndpointsAreBoundedAndNeverWrapped)
+{
+  constexpr double tick=6.283185307179586/4096.;
+  Calibration pitch{6,1288,1,1280,2416,-8*tick,1128*tick,.3};
+  EXPECT_NO_THROW(pitch.validate());EXPECT_FALSE(pitch.unwrapped);
+  EXPECT_EQ(pitch.to_ticks(pitch.lower),1280);EXPECT_EQ(pitch.to_ticks(pitch.upper),2416);
+  for (double invalid : {pitch.lower-tick,pitch.upper+tick,-6.283185307179586,6.283185307179586})
+    EXPECT_THROW(pitch.to_ticks(invalid),std::runtime_error);
+  EXPECT_THROW(pitch.to_radians(0),std::runtime_error);
+  EXPECT_THROW(pitch.to_radians(4095),std::runtime_error);
 }
 TEST(Hardware, PortOwnershipAndReadOnlyConfigureFailure)
 {
@@ -476,4 +528,120 @@ TEST(Hardware, AdoptRejectsTorqueOffBeforeAnyGoalWrite)
   ASSERT_EQ(hw.on_init(h), CallbackReturn::SUCCESS);
   EXPECT_EQ(hw.on_configure(state), CallbackReturn::ERROR);
   EXPECT_EQ(bus.torque_off_writes, 0); EXPECT_EQ(bus.syncs, 0);
+}
+
+TEST(Hardware, FreeDriveRequiresPauseAndRelocksAtMeasuredPoseWithoutOldGoalReplay)
+{
+  struct Context {
+    Context() { int argc=0; char ** argv=nullptr; rclcpp::init(argc,argv); }
+    ~Context() { rclcpp::shutdown(); }
+  } context;
+  Bus bus; FeetechSystem hw;
+  ASSERT_EQ(hw.on_init(info(bus.path)), CallbackReturn::SUCCESS);
+  auto states=hw.export_state_interfaces(); auto commands=hw.export_command_interfaces();
+  ASSERT_EQ(hw.on_configure(state), CallbackReturn::SUCCESS);
+  ASSERT_EQ(hw.on_activate(state), CallbackReturn::SUCCESS);
+  auto node=rclcpp::Node::make_shared("free_drive_adapter_test");
+  auto client=node->create_client<std_srvs::srv::SetBool>("/arm_safety/free_drive");
+  auto reset=node->create_client<std_srvs::srv::Trigger>("/arm_safety/reset");
+  auto publisher=node->create_publisher<control_msgs::msg::JointTrajectoryControllerState>("/arm_controller/controller_state",10);
+  rclcpp::executors::SingleThreadedExecutor executor; executor.add_node(node);
+  bool paused=false;
+  auto cycle=[&]() {
+    control_msgs::msg::JointTrajectoryControllerState m; m.speed_scaling_factor=paused ? 0.0 : 1.0; publisher->publish(m);
+    EXPECT_EQ(hw.read(now,period), return_type::OK); EXPECT_EQ(hw.write(now,period), return_type::OK);
+    executor.spin_some(); std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  };
+  for (int i=0;i<20;++i) cycle();
+  auto call=[&](bool enable) {
+    auto request=std::make_shared<std_srvs::srv::SetBool::Request>();request->data=enable;
+    auto future=client->async_send_request(request);
+    auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(5);
+    while (future.wait_for(std::chrono::seconds(0))!=std::future_status::ready && std::chrono::steady_clock::now()<deadline) cycle();
+    if (future.wait_for(std::chrono::seconds(0))!=std::future_status::ready) throw std::runtime_error("service timeout");
+    return future.get();
+  };
+  ASSERT_FALSE(call(true)->success); EXPECT_EQ(bus.torque_off_writes,0);
+  paused=true; for (int i=0;i<8;++i) cycle();
+  ASSERT_TRUE(call(true)->success);
+  for (int id=1;id<=6;++id) ASSERT_EQ(bus.byte(id,40),0);
+  auto old_syncs=bus.syncs.load();
+  // Hand movement changes encoder feedback, not the retained motor goal.
+  for (int id=1;id<=6;++id) { int tick=2100+id;bus.set(id,56,tick&255);bus.set(id,57,tick>>8); }
+  for (int i=0;i<8;++i) cycle();
+  EXPECT_EQ(bus.syncs,old_syncs);
+  ASSERT_FALSE(call(false)->success); // old controller commands cannot be re-enabled
+  for (int id=1;id<=6;++id) EXPECT_EQ(bus.byte(id,40),0);
+  // Moving outside saved bounds while torque-off cannot cause auto relock.
+  bus.set(1,56,255);bus.set(1,57,15);cycle();ASSERT_FALSE(call(false)->success);
+  for (int id=1;id<=6;++id) EXPECT_EQ(bus.byte(id,40),0);
+  bus.set(1,56,2101&255);bus.set(1,57,2101>>8);
+  for (int i=0;i<8;++i) cycle();
+  for (size_t i=0;i<commands.size();++i) ASSERT_TRUE(commands[i].set_value(states[i].get_optional().value()));
+  bus.ignore_enable_id=3;
+  auto rejected=call(false);ASSERT_FALSE(rejected->success);
+  EXPECT_NE(rejected->message.find("ID 3"),std::string::npos);
+  EXPECT_NE(rejected->message.find("all six torques verified off"),std::string::npos);
+  for (int id=1;id<=6;++id) EXPECT_EQ(bus.byte(id,40),0);
+  for (int i=0;i<8;++i) cycle();
+  bus.delayed_enable_id=3;
+  ASSERT_TRUE(call(false)->success);
+  for (int i=0;i<8;++i) cycle();
+  ASSERT_TRUE(call(true)->success);
+  for (int i=0;i<8;++i) cycle();
+  bus.auto_enable_on_goal=true;
+  ASSERT_TRUE(call(false)->success);
+  for (int id=1;id<=6;++id) {
+    EXPECT_EQ(bus.byte(id,40),1);EXPECT_EQ(bus.byte(id,42)+256*bus.byte(id,43),2100+id);
+    EXPECT_EQ(bus.byte(id,56)+256*bus.byte(id,57),2100+id);
+  }
+  EXPECT_EQ(bus.eeprom_writes,0);
+  cycle(); EXPECT_EQ(hw.on_deactivate(state), CallbackReturn::SUCCESS);
+}
+
+TEST(Calibration, UnwrappedWristTracksBothSeamsAndRejectsLostTurns)
+{
+  pinchy_hardware::EncoderTurns turns;turns.anchor(1748);
+  for (int native=1748;native>=-528;native-=7) EXPECT_EQ(turns.observe(native),native);
+  for (int native=-520;native<=4024;native+=7) EXPECT_EQ(turns.observe(native),native);
+  turns.anchor(4000);EXPECT_EQ(turns.observe(4090),4090);EXPECT_EQ(turns.observe(4100),4100);
+  EXPECT_THROW(turns.observe(4),std::runtime_error); // native counter reset, do not guess
+  EXPECT_THROW(turns.observe(4100),std::runtime_error); // even restored readings cannot silently reanchor
+  turns.anchor(1748);EXPECT_THROW(turns.observe(1748+2048),std::runtime_error);
+  turns.anchor(1748);EXPECT_THROW(turns.observe(1748+4096),std::runtime_error);
+  Calibration c{5,1748,1,-528,4024,-200*M_PI/180.,200*M_PI/180.,.5};c.unwrapped=true;c.validate();
+  EXPECT_EQ(c.to_ticks(-200*M_PI/180.),-527);EXPECT_EQ(c.to_ticks(200*M_PI/180.),4023);
+  EXPECT_GE(c.to_radians(c.to_ticks(c.lower)),c.lower);EXPECT_LE(c.to_radians(c.to_ticks(c.upper)),c.upper);
+  EXPECT_THROW(c.to_ticks(200.1*M_PI/180.),std::runtime_error);
+  EXPECT_THROW(c.to_ticks(-200.1*M_PI/180.),std::runtime_error);
+  c.unwrapped=false;EXPECT_THROW(c.validate(),std::runtime_error);
+}
+
+TEST(Hardware, NativeAbsoluteWristCrossesSeamsAndLimitsWithoutModuloGoalJumps)
+{
+  Bus bus;FeetechSystem hw;auto h=info(bus.path);h.hardware_parameters["adopt_zero_hold"]="true";
+  for (int id=1;id<=6;++id) {
+    bus.set(id,40,1);bus.set(id,42,0);bus.set(id,43,8);bus.set(id,56,0);bus.set(id,57,8);
+    bus.set(id,48,44);bus.set(id,49,1);
+  }
+  bus.set(5,18,16);bus.set(5,9,0);bus.set(5,10,0);bus.set(5,11,0);bus.set(5,12,0);
+  auto & p=h.joints[4].parameters;p["unwrapped"]="true";p["unwrap_zero_confirmed"]="true";
+  h.joints[4].name="wrist_roll";
+  p["min_tick"]="-228";p["max_tick"]="4324";p["min_radians"]="-3.490658503988659";p["max_radians"]="3.490658503988659";
+  ASSERT_EQ(hw.on_init(h),CallbackReturn::SUCCESS);auto positions=hw.export_state_interfaces();auto commands=hw.export_command_interfaces();
+  ASSERT_EQ(hw.on_configure(state),CallbackReturn::SUCCESS);ASSERT_EQ(hw.on_activate(state),CallbackReturn::SUCCESS);
+  for (double target : {-200*M_PI/180.,200*M_PI/180.}) {
+    ASSERT_TRUE(commands[4].set_value(target));
+    for (int i=0;i<500;++i) {ASSERT_EQ(hw.write(now,period),return_type::OK);ASSERT_EQ(hw.read(now,period),return_type::OK);}
+    EXPECT_NEAR(positions[4].get_optional().value(),target,.001);
+    int raw=bus.byte(5,42)+256*bus.byte(5,43);int native=(raw&32768)?-(raw&32767):raw;
+    EXPECT_EQ(native,target<0 ? -227 : 4323);
+  }
+  EXPECT_EQ(bus.torque_off_writes,0);EXPECT_EQ(bus.eeprom_writes,0);
+  const int previous_syncs=bus.syncs;
+  // Native turn count loss is observable even when modulo position is identical.
+  bus.set(5,56,227);bus.set(5,57,0);ASSERT_EQ(hw.read(now,period),return_type::OK);
+  ASSERT_TRUE(commands[4].set_value(0.0));ASSERT_EQ(hw.write(now,period),return_type::OK);
+  EXPECT_EQ(bus.syncs,previous_syncs);EXPECT_EQ(bus.torque_off_writes,0);
+  hw.on_deactivate(state);
 }

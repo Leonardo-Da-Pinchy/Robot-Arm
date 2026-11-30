@@ -157,7 +157,7 @@ class StartupTests(unittest.TestCase):
             min_tick=math.floor(2048-math.radians(105)/(2*math.pi/4096)),
             max_tick=math.ceil(2048+math.radians(105)/(2*math.pi/4096)),max_velocity=math.radians(30))
         self.start=GuidedStartup(self.bus,self.profile,clock=self.clock,sleep=self.clock.sleep)
-        ticks=round(2048+math.radians(100)/(2*math.pi/4096));self.bus.motors[1].position=ticks
+        ticks=round(2048+math.radians(99)/(2*math.pi/4096));self.bus.motors[1].position=ticks
         low,high=self.start.capture_interval(1);self.assertGreater(high,math.pi/2)
         gate=CaptureWindow()
         for i in range(10):self.assertLess(gate.update(i*.1,ticks,low<=self.start.angle(1,ticks)<=high),1.)
@@ -172,6 +172,17 @@ class StartupTests(unittest.TestCase):
         limited=GuidedStartup(bus,self.profile,max_start_degrees=90,clock=self.clock,sleep=self.clock.sleep)
         with self.assertRaises(ValueError):limited.lock_motor(1)
         self.assertFalse(bus.events)
+
+    def test_default_capture_is_clipped_to_cad_below_120_degrees(self):
+        joint=self.profile['joints']['shoulder_pan'];joint.update(min_radians=math.radians(-105),max_radians=math.radians(105),
+            min_tick=math.floor(2048-math.radians(105)/(2*math.pi/4096)),
+            max_tick=math.ceil(2048+math.radians(105)/(2*math.pi/4096)))
+        self.start=GuidedStartup(self.bus,self.profile,clock=self.clock,sleep=self.clock.sleep)
+        low,high=self.start.capture_interval(1)
+        self.assertAlmostEqual(low,math.radians(-105));self.assertAlmostEqual(high,math.radians(105))
+        self.bus.motors[1].position=round(2048+math.radians(106)/(2*math.pi/4096))
+        with self.assertRaises(ValueError):self.start.lock_motor(1)
+        self.assertFalse(self.bus.events)
 
     def test_faster_default_ramp_and_joint_cap_are_measured_from_command_timing(self):
         self.profile['joints']['shoulder_pan']['max_velocity']=math.radians(30)
@@ -397,15 +408,18 @@ class StartupIntegrationTests(unittest.TestCase):
     def test_cartesian_entry_preserves_guided_holds_through_moveit_start(self):
         self.live_dashboard(True, motion=True)
 
+    def test_jobs_entry_preserves_guided_holds_through_job_start(self):
+        self.live_dashboard(True,jobs=True)
+
     def test_live_terminal_captures_beyond_ninety_degrees_and_hands_off_powered(self):
         self.live_dashboard(False,wide_start=True)
 
-    def live_dashboard(self, via_ros, motion=False,wide_start=False):
+    def live_dashboard(self, via_ros, motion=False,wide_start=False,jobs=False):
         folder = Path(tempfile.mkdtemp(prefix='pinchy-dashboard-test-'))
         ready, report = folder/'ready.json', folder/'report.json'
         initial = folder/'initial.json'
         initial_positions={str(i):2058 for i in range(1,7)}
-        if wide_start:initial_positions['1']=round(2048+math.radians(100)/(2*math.pi/4096))
+        if wide_start:initial_positions['1']=round(2048+math.radians(99)/(2*math.pi/4096))
         initial.write_text(json.dumps(initial_positions))
         emulator = subprocess.Popen(['/usr/bin/python3', str(ROOT/'tools/servo_bus_emulator.py'),
             str(ready), str(report), str(initial)], start_new_session=True)
@@ -432,7 +446,7 @@ class StartupIntegrationTests(unittest.TestCase):
             calibration = folder/'arm.json'; calibration.write_text(json.dumps(saved))
             command = [str(ROOT/'.venv/bin/python'), str(ROOT/'tools/start_arm.py')]
             if via_ros:
-                entry = 'pinchy_motion start_motion' if motion else 'pinchy_bringup start_arm'
+                entry = 'pinchy_jobs start_jobs' if jobs else 'pinchy_motion start_motion' if motion else 'pinchy_bringup start_arm'
                 command = ['/bin/bash', '-c', 'source /opt/ros/jazzy/setup.bash\n'
                     'source "$1/install/setup.bash"\nshift\nexec ros2 run '+entry+' "$@"',
                     'ros-startup-test', str(ROOT)]
@@ -440,7 +454,7 @@ class StartupIntegrationTests(unittest.TestCase):
                 command += ['--motion']
             process = subprocess.Popen([*command,
                 '--hardware', '--calibration', str(calibration), '--domain', str(80+os.getpid()%10),
-                '--no-gui', '--log', str(events)], stdin=slave, stdout=slave, stderr=slave,
+                '--no-gui', '--no-grabber', '--log', str(events)], stdin=slave, stdout=slave, stderr=slave,
                 env=dict(os.environ, TERM='xterm-256color'), start_new_session=True)
             deadline = time.monotonic()+15
             while time.monotonic() < deadline and process.poll() is None:
@@ -457,6 +471,10 @@ class StartupIntegrationTests(unittest.TestCase):
                 if b'READY: ROS owns the arm' in transcript: break
                 time.sleep(0.05)
             self.assertIn(b'READY: ROS owns the arm', transcript, transcript.decode(errors='replace'))
+            if jobs or motion:
+                app=next(e for e in log() if e['event']=='application_started')
+                self.assertEqual(app['application'],'jobs' if jobs else 'motion')
+                self.assertFalse(app['grabber_enabled']) # This integration test uses an arm PTY, never physical PWM.
             self.assertIn(b'\x1b[33m', transcript) # Yellow while locking
             self.assertIn(b'\x1b[32m', transcript) # Green when held
             self.assertEqual([e['id'] for e in log() if e['event'] == 'locked'], [1,2,3,4,5,6])
@@ -554,7 +572,7 @@ class StartupIntegrationTests(unittest.TestCase):
             with output.open('w') as handle:
                 process = subprocess.Popen([str(ROOT/'.venv/bin/python'), str(ROOT/'tools/start_arm.py'),
                     '--hardware', '--calibration', str(calibration), '--domain', str(60+os.getpid()%10),
-                    '--no-gui', '--log', str(events)], stdin=subprocess.PIPE,
+                    '--no-gui', '--no-grabber', '--log', str(events)], stdin=subprocess.PIPE,
                     stdout=handle, stderr=subprocess.STDOUT, text=True, start_new_session=True)
                 process.stdin.write('\n'*6); process.stdin.close()
                 deadline = time.monotonic()+50

@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "physical_motors_moved": false,
+  "hardware_pwm_enabled": false,
+  "scene": "hypothetical 38.1 mm raised robot",
+  "steps": 8,
+  "duration_s": 34.773434767,
+  "message": "Controller completed; encoder/model TCP residual: 0.00 mm, 0.00 deg. Independent physical tip accuracy is not measured."
+}

@@ -1,0 +1,7 @@
+.......................Artifacts: /tmp/grabber-mock-tests-vxjev9yh
+.....Artifacts: /tmp/job-launch-smoke-g9c1w4o8
+.
+----------------------------------------------------------------------
+Ran 29 tests in 29.193s
+
+OK

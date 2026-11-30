@@ -364,3 +364,15 @@ No bounds were widened, no motors were enabled, and calibration remains
 unconfirmed pending an interior starting pose and final holding-test review.
 Joint 4's positive-only samples intentionally produced a zero lower bound;
 negative travel requires a deliberate additional calibration decision.
+
+## November 24 peripherals and assembly
+
+Read-only host inspection: Orin Nano Developer Kit Super, L4T R39.2.1; J12 pin
+33 maps PWM5 to 32c0000.pwm/channel 0. Pins 3/5 map I2C to c250000/controller
+7. Sustained FS90 control and standalone ADS1115/DF9-16 scripts are provided;
+PWM pinmux/endpoint calibration and ADC response remain physically unverified
+(the one 0x48 status read NACKed). Connected camera identifies as RealSense D455;
+factory intrinsics/extrinsics are queryable, with no stream started for inspection.
+See [PWM](grabber_pwm.md), [ADC](force_sensor_ads1115.md) and
+[November 24 assembly](assembly_2026_11_24.md) for wiring, frames and pending
+installation/measurement inputs. Earlier hardware notes are historical.

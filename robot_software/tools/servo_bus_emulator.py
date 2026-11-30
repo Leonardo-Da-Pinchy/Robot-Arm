@@ -58,8 +58,12 @@ class SerialEmulator:
                 if instruction == 2:
                     address, count = packet[5:7]
                     registers = bytearray(self.registers[servo])
-                    measured = int.from_bytes(registers[56:58], 'little') + self.feedback_offsets[servo]
-                    registers[56:58] = max(0, min(4095, measured)).to_bytes(2, 'little')
+                    raw = int.from_bytes(registers[56:58], 'little')
+                    if registers[18]&16:
+                        measured=(-(raw&32767) if raw&32768 else raw)+self.feedback_offsets[servo]
+                        measured=max(-32767,min(32767,measured));encoded=(32768|-measured) if measured<0 else measured
+                    else:encoded=max(0,min(4095,raw+self.feedback_offsets[servo]))
+                    registers[56:58] = encoded.to_bytes(2, 'little')
                     data = bytes(registers[address:address + count])
                 elif instruction == 3:
                     self.update(servo, packet[5], packet[6:-1])
@@ -88,7 +92,17 @@ if __name__ == '__main__':
             fault_path = Path(sys.argv[1]).parent / 'fault.json'
             if fault_path.exists():
                 fault = json.loads(fault_path.read_text())
-                if 'feedback_offset' in fault:
+                if fault.get('establish_zero_holds'):
+                    for servo,registers in bus.registers.items():
+                        registers[40]=1;registers[42:44]=(2048).to_bytes(2,'little');registers[56:58]=(2048).to_bytes(2,'little');registers[48:50]=(1000).to_bytes(2,'little')
+                        bus.torque_events.append(dict(id=servo,value=1,time=time.time()))
+                    bus.registers[5][9:13]=bytes(4);bus.registers[5][18]|=16
+                elif 'position_native' in fault:
+                    position=int(fault['position_native'])
+                    if not -32767<=position<=32767:raise ValueError('Invalid simulated native position')
+                    encoded=(32768|(-position)) if position<0 else position
+                    bus.registers[fault['servo']][56:58]=encoded.to_bytes(2,'little')
+                elif 'feedback_offset' in fault:
                     bus.feedback_offsets[fault['servo']] = fault['feedback_offset']
                 else:
                     bus.registers[fault['servo']][fault['address']] = fault['value']

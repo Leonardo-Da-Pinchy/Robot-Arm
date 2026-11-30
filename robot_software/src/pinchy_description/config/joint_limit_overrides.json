@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "wrist_roll": {
+    "lower_degrees": -200.0,
+    "upper_degrees": 200.0,
+    "encoder_mode": "zero_anchored_multiturn_absolute",
+    "reason": "Owner removed the wrist-roll mechanical tab and authorized +/-200 degrees on 2026-11-29.",
+    "warning": "AUTHORITATIVE OVERRIDE: reapply after any CAD/URDF import. Joint remains bounded revolute, not continuous. Does not expand pen_pitch. Requires confirmed zero anchoring and verified native multi-turn absolute servo setup. Physical coverage is unqualified."
+  }
+}

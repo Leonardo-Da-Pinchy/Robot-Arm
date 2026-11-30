@@ -1,0 +1,7 @@
+
+WideWristSystem artifacts: /tmp/pinchy-cartesian-tests-180hzii3
+.
+----------------------------------------------------------------------
+Ran 1 test in 18.525s
+
+OK

@@ -1,5 +1,10 @@
 # Cartesian pose control with MoveIt 2
 
+Both application windows offer explicit **Start free drive / End free drive**
+for supported-arm manual positioning and relocking at actual feedback. See the
+[free-drive workflow and limitations](free_drive.md). Open **Table plane…** only when needed; see
+[table teaching](table_plane_calibration.md).
+
 This is the next layer above the existing joint-testing bringup. It accepts an
 XYZ and optional orientation constraints for `pointer_tip`, solves IK with
 MoveIt KDL plus bounded multi-start fallback, checks a complete transit path,
@@ -456,3 +461,22 @@ The existing `/pinchy_motion/status` JSON adds `current_tcp_speed_m_s`,
 remain compatible. This read-only display adds no motor I/O or controller writes.
 Reopen the planner/panel to load the code; no physical bringup restart is needed
 for this telemetry addition. See [validation](validation/moveit/tcp_speed_2026_11_24/validation.md).
+
+## Auxiliary grabber controls
+
+The Cartesian testing window now includes **Grab pen** and **Release pen**.
+Both use `/pinchy_grabber/command` on the window's ROS domain. The full `start_motion` entry automatically starts the shared
+grabber server after the guided handoff; see [the grabber guide](grabber_pwm.md).
+No extra arm or PWM writer is created by the panel. The current saved Grab closes at
+1800 µs for one second and then switches PWM off without opening; Release is
+1200 µs. Controls show pending/completed status, and Execute waits for the
+pending grip to finish. The joint-slider window has the same controls.
+
+## Full application entry points
+
+`ros2 run pinchy_motion start_motion` and `ros2 run pinchy_jobs start_jobs`
+share guided startup and automatic auxiliary-server configuration. The former
+opens Cartesian testing; the latter opens the job application. Both load the
+same saved grip/timing profile and enable the grabber backend even with
+`--no-gui`. Use only one full entry point per arm session. A window-only launch
+attaches to the running stack and does not start another controller/server.

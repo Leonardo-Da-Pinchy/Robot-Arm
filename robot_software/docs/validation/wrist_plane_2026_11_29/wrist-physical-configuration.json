@@ -1,0 +1,40 @@
+{
+  "before": {
+    "position": 1747,
+    "torque": 0,
+    "mode": 0,
+    "voltage_raw": 123,
+    "temperature_raw": 33,
+    "model_raw": 777,
+    "stored_id": 5,
+    "baud_code": 0,
+    "min_position_raw": 0,
+    "max_position_raw": 4095,
+    "offset_raw": 85,
+    "goal_position_raw": 0,
+    "eeprom_lock": 1,
+    "phase_raw": 12,
+    "resolution_raw": 1,
+    "status_raw": 0
+  },
+  "after": {
+    "position": 1747,
+    "torque": 0,
+    "mode": 0,
+    "voltage_raw": 123,
+    "temperature_raw": 33,
+    "model_raw": 777,
+    "stored_id": 5,
+    "baud_code": 0,
+    "min_position_raw": 0,
+    "max_position_raw": 0,
+    "offset_raw": 85,
+    "goal_position_raw": 0,
+    "eeprom_lock": 1,
+    "phase_raw": 28,
+    "resolution_raw": 1,
+    "status_raw": 0
+  },
+  "motor_goals_sent": false,
+  "next": "Run normal guided startup and confirm definite untwisted wrist zero."
+}

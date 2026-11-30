@@ -199,3 +199,22 @@ configuration/stability rejection and real SDK transactions over a virtual
 serial bus. The emulator observed **zero motor writes**. The passive reference
 launch published all six positions at zero. No physical zero was recorded
 automatically; each requires the operator's alignment and Enter input.
+
+## Startup window versus saved calibration
+
+The current guided-startup capture default is **±120°**, clipped to the saved
+and CAD joint ranges. It changes where startup may capture a stationary motor,
+not the calibrated zeros/directions or operating bounds. A separately supplied
+`--max-start-degrees` changes only that extra capture window.
+
+## Wrist-roll override and table teaching
+
+Wrist roll now has an owner-authorized **±200°** bounded range with confirmed
+zero-anchored native multi-turn tracking. The ordinary single-turn range-capture
+instructions above must not be used to overwrite that profile with raw wrapped
+endpoints. Preserve the [mandatory CAD/URDF override](wrist_roll_400_degrees.md).
+Normal startup is ±120° capture, clipped to saved/model limits, and asks for
+explicit definite wrist-zero confirmation before the ROS handoff.
+
+For the separate bare-holder table datum, use **Table plane…** on demand;
+see [capture, fit, save and explicit scene activation](table_plane_calibration.md).

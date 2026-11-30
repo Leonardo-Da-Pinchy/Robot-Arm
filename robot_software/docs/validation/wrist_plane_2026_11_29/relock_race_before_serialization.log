@@ -1,0 +1,9 @@
+[motion_server-2] [INFO] [1795996542.318712544] [pinchy_motion]: FREE_DRIVE_PHASE start: pause
+[motion_server-2] [INFO] [1795996542.336808271] [pinchy_motion]: FREE_DRIVE_PHASE verify torque release
+[motion_server-2] [INFO] [1795996542.375793705] [pinchy_motion]: FREE_DRIVE_RESULT {'success': True, 'phase': 'driver', 'message': 'Free drive started; six torques verified off. Support the arm.'}
+[motion_server-2] [WARN] [1795996543.818267811] [pinchy_motion]: Safety status: FREE_DRIVE: torque off; support the arm; End free drive locks at measured pose
+[motion_server-2] [INFO] [1795996543.834370732] [pinchy_motion]: PLAN_EVENT {"event": "rejected", "request_id": "b53d1be51dc847ffa32ca86d3de29d95", "message": "Safety status: FREE_DRIVE: torque off; support the arm; End free drive locks at measured pose", "ik_report": {}}
+[motion_server-2] [INFO] [1795996544.037064599] [pinchy_motion]: FREE_DRIVE_PHASE end: pause and capture measured pose
+[motion_server-2] [INFO] [1795996544.073621229] [pinchy_motion]: FREE_DRIVE_PHASE end: hold reference adopted; pause again before enabling torque
+[motion_server-2] [INFO] [1795996544.077764693] [pinchy_motion]: FREE_DRIVE_PHASE end: replacement accepted; let controller adopt it with hardware still torque-off
+[motion_server-2] [INFO] [1795996554.034396413] [pinchy_motion]: FREE_DRIVE_RESULT {'success': False, 'phase': 'relock_pause', 'message': 'Free-drive handshake timed out; inspect status and support the arm. No automatic relock.'}

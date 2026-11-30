@@ -1,0 +1,14 @@
+Starting >>> pinchy_description
+Starting >>> pinchy_motion_interfaces
+Finished <<< pinchy_description [0.24s]
+Finished <<< pinchy_motion_interfaces [1.37s]
+Starting >>> pinchy_motion
+Starting >>> pinchy_grabber
+Finished <<< pinchy_grabber [1.32s]
+Finished <<< pinchy_motion [1.37s]
+Starting >>> pinchy_moveit_config
+Finished <<< pinchy_moveit_config [0.21s]
+Starting >>> pinchy_jobs
+Finished <<< pinchy_jobs [1.30s]
+
+Summary: 6 packages finished [4.89s]

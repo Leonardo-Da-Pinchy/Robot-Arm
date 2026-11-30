@@ -46,6 +46,7 @@ class Dashboard:
         self.progress = 0.0
         self.capture_reason = ''
         self.manual_capture = False
+        self.confirming_zero=False;self.zero_entered=False
         self.message = 'Support the arm, clear joint travel, and keep the power disconnect reachable.'
         self.last_draw = -math.inf
         self.screen.nodelay(True)
@@ -69,6 +70,9 @@ class Dashboard:
     def key(self):
         key = self.screen.getch()
         if key in (ord('q'), ord('Q'), 27): raise KeyboardInterrupt()
+        if self.confirming_zero:
+            if key in (10,13,curses.KEY_ENTER):self.zero_entered=True
+            return
         if key in (ord('s'), ord('S')) and not self.locking:
             self.armed = True
         if key in (ord('l'), ord('L')) and not self.locking and self.armed:
@@ -123,7 +127,29 @@ class Dashboard:
         self.line(14, 'During LOCKING: q aborts; pause applies while positioning, before movement.')
         self.line(15, self.capture_reason)
         self.line(16, self.message)
+        if self.confirming_zero:
+            style=curses.A_BOLD|curses.A_REVERSE
+            for row,text in enumerate([
+                '='*65,' VERIFY ZERO — CHECK ALL SIX JOINTS ',
+                ' Wrist roll must be at its definite, UNTWISTED CAD zero.',
+                ' PRESS ENTER TO CONFIRM AND CONTINUE',
+                ' q / Esc = abort and release; keep the arm supported.','='*65],11):
+                self.line(row,text,style)
         self.screen.refresh()
+
+    def verify_zero(self):
+        if not self.startup.profile['joints']['wrist_roll'].get('unwrapped'):return
+        while True:
+            key=self.screen.getch()
+            if key==-1:break
+            if key in (ord('q'),ord('Q'),27):raise KeyboardInterrupt()
+        self.confirming_zero=True;self.zero_entered=False;self.draw(force=True)
+        while not self.zero_entered:
+            self.key();self.startup.monitor()
+            for servo_id in JOINTS:self.startup.state(servo_id)
+            self.draw(force=True)
+            if not self.zero_entered:self.startup.sleep(.05)
+        self.startup.verify_zero();self.confirming_zero=False
 
     def run(self):
         startup = self.startup
@@ -161,6 +187,7 @@ class Dashboard:
             self.locking = False
             self.draw(force=True)
         startup.monitor()
+        self.verify_zero()
         self.message = 'All six joints locked. Starting ROS, RViz and sliders with holds maintained.'
         self.draw(force=True)
 

@@ -53,6 +53,9 @@ def visualization_config():
     view = yaml.safe_load((bringup/'config/arm.rviz').read_text())
     view['Visualization Manager']['Tools'].insert(0,{'Class':'rviz_default_plugins/Interact'})
     view['Visualization Manager']['Displays'].extend([
+        {'Class':'rviz_default_plugins/MarkerArray','Name':'Taught table plane preview','Enabled':True,
+         'Topic':{'Value':'/pinchy_motion/table_plane_preview','Depth':1,'Durability Policy':'Transient Local',
+                  'History Policy':'Keep Last','Reliability Policy':'Reliable'}},
         {'Class':'rviz_default_plugins/InteractiveMarkers','Name':'Draggable goal','Enabled':True,
          'Interactive Markers Namespace':'/pinchy_motion/goal','Show Descriptions':True,'Show Axes':False},
         {'Class':'rviz_default_plugins/MarkerArray','Name':'Working region (400 mm cube)','Enabled':True,
@@ -79,6 +82,57 @@ def visualization_config():
          'Topic':{'Value':'/pinchy_motion/markers','Depth':1,'Durability Policy':'Transient Local',
                   'History Policy':'Keep Last','Reliability Policy':'Reliable'}}])
     return view
+
+
+
+class RvizProcess:
+    """Recover a graphics allocation crash once; never restart a closed window."""
+    def __init__(self, command, logger):
+        self.command = command
+        self.logger = logger
+        self.software = False
+        self.reported = False
+        self.process = None
+        log_dir = Path(os.environ.get('ROS_LOG_DIR', str(Path.home()/'.ros/log')))
+        log_dir.mkdir(parents=True, exist_ok=True)
+        self.log_path = log_dir/f'pinchy-rviz-{os.getpid()}-{time.time_ns()}.log'
+        self.output = self.log_path.open('w')
+        self.start()
+
+    def start(self):
+        env = os.environ.copy()
+        if self.software:
+            env.update(LIBGL_ALWAYS_SOFTWARE='1', __GLX_VENDOR_LIBRARY_NAME='mesa',
+                       GALLIUM_DRIVER='llvmpipe')
+        self.process = subprocess.Popen(self.command, env=env, stdout=self.output,
+                                        stderr=subprocess.STDOUT)
+        self.logger.info(f'RViz graphics log: {self.log_path}')
+
+    def check(self):
+        code = self.process.poll()
+        if code is None or self.reported:
+            return
+        self.reported = True
+        if code == 0:
+            return
+        detail = self.log_path.read_text(errors='replace')
+        if not self.software and 'Index Buffer: Out of memory' in detail and 'Ogre::' in detail:
+            self.logger.warning('RViz graphics allocation failed; retrying once with Mesa software rendering')
+            self.software = True
+            self.reported = False
+            self.start()
+        else:
+            self.logger.error(f'RViz exited {code}; see {self.log_path}. Planning/control remain running.')
+
+    def close(self):
+        if self.process is not None and self.process.poll() is None:
+            self.process.send_signal(signal.SIGINT)
+            try:
+                self.process.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                self.process.terminate()
+                self.process.wait(timeout=4)
+        self.output.close()
 
 
 def main():
@@ -111,18 +165,21 @@ def main():
                 rviz_parameters = Path(folder)/'rviz-parameters.yaml'
                 rviz_parameters.write_text(yaml.safe_dump({'/**': {'ros__parameters': {
                     key: value for key, value in values.items() if key.startswith('robot_description')}}}))
-                rviz = subprocess.Popen(['ros2','run','rviz2','rviz2','-d',str(rviz_config),
-                    '--ros-args','--params-file',str(rviz_parameters)])
+                rviz = RvizProcess(['ros2','run','rviz2','rviz2','-d',str(rviz_config),
+                    '--ros-args','--params-file',str(rviz_parameters)], node.get_logger())
             status.publish(String(data='STARTED'))
             node.get_logger().info('MoveIt uses the live calibrated model; execution stays in the powered-hold gateway')
-            while rclpy.ok() and process.poll() is None: rclpy.spin_once(node, timeout_sec=0.1)
+            while rclpy.ok() and process.poll() is None:
+                rclpy.spin_once(node, timeout_sec=0.1)
+                if rviz is not None: rviz.check()
             if rclpy.ok(): raise RuntimeError(f'MoveIt exited {process.returncode}; hardware bringup remains independent')
     except KeyboardInterrupt: pass
     except Exception as error:
         node.get_logger().error(str(error)); status.publish(String(data='ERROR: '+str(error)))
         return 1
     finally:
-        for child in (rviz, process):
+        if rviz is not None: rviz.close()
+        for child in (process,):
             if child is not None and child.poll() is None:
                 child.send_signal(signal.SIGINT)
                 try: child.wait(timeout=8)

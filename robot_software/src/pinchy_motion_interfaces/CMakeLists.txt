@@ -6,7 +6,7 @@ find_package(geometry_msgs REQUIRED)
 find_package(moveit_msgs REQUIRED)
 find_package(action_msgs REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
-  "srv/PlanPose.srv" "srv/PlanPath.srv" "action/ExecutePlan.action"
+  "srv/PlanPose.srv" "srv/PlanPath.srv" "srv/GrabberCommand.srv" "srv/PlanJob.srv" "action/ExecutePlan.action"
   DEPENDENCIES geometry_msgs moveit_msgs action_msgs)
 ament_export_dependencies(rosidl_default_runtime)
 ament_package()

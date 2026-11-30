@@ -1,0 +1,23 @@
+{
+  "robot_raise_m": 0.0381,
+  "physical_motors_moved": false,
+  "executed": false,
+  "original_targets_modified": false,
+  "cases": [
+    {
+      "file": "09_tabletop_circle_100mm.json",
+      "success": true,
+      "message": "Ordered spline_axis path ready; 65 waypoints, no motion sent. TCP range 4.00\u201318.00 mm/s; modeled interior 4.079\u201317.920 mm/s. Smooth endpoint ramps are outside the interior band; no interior stops. Timing means 17.39 mm/s. Slower sections: 0\u20132%, 98\u2013100%. Includes an explicitly requested pen-up route to a whole-stroke-selected starting configuration. Low joint travel reserve: pen_pitch 0.70 deg along this plan; validate the next segment too.",
+      "elapsed_s": 78.7822047569789,
+      "duration_s": 21.555624944
+    },
+    {
+      "file": "10_tabletop_square_1a_side.json",
+      "success": true,
+      "message": "Ordered polyline path ready; 11 waypoints, no motion sent. TCP range 4.00\u201318.00 mm/s; modeled interior 4.080\u201317.920 mm/s. Smooth endpoint ramps are outside the interior band; no interior stops. Timing means 16.36 mm/s. Slower sections: 0\u20135%, 95\u2013100%. Includes an explicitly requested pen-up route to a whole-stroke-selected starting configuration. Low joint travel reserve: pen_pitch 0.70 deg along this plan; validate the next segment too.",
+      "elapsed_s": 96.9607114479877,
+      "duration_s": 10.575301496
+    }
+  ],
+  "zero_collision_free": true
+}

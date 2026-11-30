@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "physical_motors_moved": false,
+  "hardware_pwm_enabled": false,
+  "wrapper_launch_ready": true,
+  "installed_square_steps": 8,
+  "mock_grab_release_via_window": true
+}

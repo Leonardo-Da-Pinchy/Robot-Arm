@@ -1,0 +1,2 @@
+# Standalone ADS1115 tool; ROS/PWM need no new Python hardware library.
+smbus2==0.6.1

@@ -1,0 +1,24 @@
+{
+  "owner_confirmed_cooled_and_connected": true,
+  "trial": "1700 us grip for one second then disable; no opening command",
+  "arm_motors_commanded": false,
+  "mechanical_retention_pending_operator_observation": true,
+  "commands": [
+    {
+      "time_unix": 1795578982.517831,
+      "command": "pulse",
+      "requested_pulse_us": 1700,
+      "pulse_us": 1700,
+      "pwm_enabled": true,
+      "success": true
+    },
+    {
+      "time_unix": 1795578983.5267882,
+      "command": "disable",
+      "requested_pulse_us": 0,
+      "pulse_us": 1700,
+      "pwm_enabled": false,
+      "success": true
+    }
+  ]
+}

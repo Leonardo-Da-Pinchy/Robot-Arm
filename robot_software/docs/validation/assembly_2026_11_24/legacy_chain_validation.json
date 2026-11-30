@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "poses_checked_against_mujoco": 107,
+  "maximum_position_difference_m": 3.681042341067382e-15,
+  "maximum_rotation_matrix_element_difference": 1.609823385706477e-14,
+  "solidworks_tip_readback_error_mm": {
+    "Q6_0_Set": 7.811812913871582e-06,
+    "Q6_45_Set": 1.664965863199898e-05,
+    "Q6_100_Set": 4.818636115689916e-05
+  },
+  "base_link_to_pen_tip_at_all_zero_m": [
+    [
+      -5.24282804461951e-08,
+      2.051150920863572e-10,
+      0.9999999999999987,
+      0.4676344999999995
+    ],
+    [
+      -0.04866029119614192,
+      -0.9988153863756338,
+      -2.3463032834711412e-09,
+      -0.0011607472439564637
+    ],
+    [
+      0.9988153863756325,
+      -0.048660291196141965,
+      5.2376154150986086e-08,
+      0.2545460787120803
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "historical_cad4_spring_compression_mm": 5,
+  "active_assembly": "2026-11-24 standard Sharpie",
+  "self_collision_checking": false,
+  "versions": {
+    "mujoco": "3.17.0",
+    "numpy": "2.5.5"
+  }
+}

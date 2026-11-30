@@ -1,0 +1,3 @@
+#!/usr/bin/python3
+from pinchy_grabber.node import main
+main()

@@ -19,6 +19,7 @@ def main():
     parser.add_argument('--token')
     parser.add_argument('--assert-idle', action='store_true', help='Refuse an existing robot graph before motor startup')
     parser.add_argument('--timeout', type=float, default=30)
+    parser.add_argument('--assert-grabber-idle',action='store_true',help='With --assert-idle, reject a duplicate auxiliary PWM server')
     args = parser.parse_args()
     if not args.assert_idle and not args.token: parser.error('--token is required for handoff checks')
     rclpy.init(args=[]); node = rclpy.create_node('guided_startup_handoff_check')
@@ -29,6 +30,10 @@ def main():
                 rclpy.spin_once(node, timeout_sec=0.1)
                 topics = {name for name, _ in node.get_topic_names_and_types()}
                 nodes = {name for name, _ in node.get_node_names_and_namespaces()}
+                services={name for name,_ in node.get_service_names_and_types()}
+                if args.assert_grabber_idle and ('pinchy_grabber' in nodes or '/pinchy_grabber/command' in services):
+                    print('ROS domain already has a grabber server. Stop that standalone server, or use --no-grabber to reuse it; no motors enabled.',flush=True)
+                    return 1
                 if 'controller_manager' in nodes or topics.intersection({'/robot_description', '/joint_states'}):
                     print('ROS domain already has robot control/model publishers. Stop that launch or select another --domain.', flush=True)
                     return 1

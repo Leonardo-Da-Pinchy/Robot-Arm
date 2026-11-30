@@ -1,0 +1,7 @@
+
+FreeDriveSystem artifacts: /tmp/pinchy-cartesian-tests-s00d6bvh
+...
+----------------------------------------------------------------------
+Ran 3 tests in 17.314s
+
+OK

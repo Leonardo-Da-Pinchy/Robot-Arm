@@ -1,0 +1,11 @@
+# grab/release use configured pulse widths; pulse is explicit commissioning.
+# hold retains PWM; disable explicitly removes the signal (not release).
+string command
+uint32 pulse_us
+bool hardware_confirmed
+---
+bool success
+string message
+string state
+uint32 pulse_us
+bool pwm_enabled

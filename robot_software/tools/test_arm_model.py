@@ -50,6 +50,7 @@ class ModelTests(unittest.TestCase):
     def test_all_supplied_joint_transforms_names_and_ranges_preserved(self):
         self.assertEqual(len(self.arm.findall("joint[@type='revolute']")), 6)
         for source in self.source.findall('joint'):
+            if source.get('type') == 'fixed': continue
             joint = self.arm.find(f"joint[@name='{source.get('name')}']")
             self.assertIsNotNone(joint)
             for tag in ['parent', 'child', 'origin', 'axis']:
@@ -57,37 +58,22 @@ class ModelTests(unittest.TestCase):
                     self.assertEqual(joint.find(tag).attrib, source.find(tag).attrib)
             if source.get('type') == 'revolute':
                 for bound in ['lower', 'upper']:
-                    self.assertEqual(joint.find('limit').get(bound), source.find('limit').get(bound))
+                    if source.get('name')=='wrist_roll':
+                        self.assertAlmostEqual(float(joint.find('limit').get(bound)),math.radians(-200 if bound=='lower' else 200))
+                    else:self.assertEqual(joint.find('limit').get(bound), source.find('limit').get(bound))
                 self.assertAlmostEqual(float(joint.find('limit').get('velocity')), math.radians(92.14), places=12)
 
-    def test_nominal_zero_tip_matches_supplied_validation(self):
-        expected = json.loads((CAD / 'transform_validation.json').read_text())['base_link_to_pen_tip_at_all_zero_m']
-        np.testing.assert_allclose(fk(self.arm, {})['pen_tip'], expected, atol=1e-13, rtol=0)
-        tip = self.arm.find("joint[@name='pen_tip_fixed']/origin")
-        self.assertEqual(tip.get('xyz'), '0 -0.149 0.0188')
-        self.assertEqual(self.arm.find("joint[@name='tool0_joint']/parent").get('link'), 'pen_holder_link')
-
-    def test_tip_matches_solidworks_zero_45_and_100_degrees(self):
-        configurations = json.loads((CAD / 'source/cad4_holder_measurements.json').read_text())['configurations']
-        for name in ['Q6_0_Set', 'Q6_45_Set', 'Q6_100_Set']:
-            measurement = configurations[name]
-            frames = fk(self.arm, {'pen_pitch': np.deg2rad(measurement['q6_deg'])})
-            actual = (np.linalg.inv(frames['wrist_roll_link']) @ frames['pen_tip'])[:3, 3] * 1000
-            np.testing.assert_allclose(actual, measurement['pen_tip_mm'], atol=0.001, rtol=0)
-
-    def test_active_tcp_matches_visual_endpoint_and_points_outward(self):
-        profile = json.loads((PACKAGE / 'config/active_tool.json').read_text())
-        self.assertEqual(profile['tcp_frame'], 'pointer_tip')
-        self.assertFalse(profile['physical_tip_verified'])
-        visual = self.arm.find("link[@name='pen_holder_link']/visual[@name='pen_holder_link_sharpie_nib_visual']")
-        cylinder = visual.find('geometry/cylinder')
-        geometry_pose = transform(visual.find('origin'))
-        endpoint = geometry_pose @ np.array([0, 0, float(cylinder.get('length'))/2, 1])
-        frames = fk(self.arm, {})
-        local_tcp = np.linalg.inv(frames['pen_holder_link']) @ frames['pointer_tip']
-        np.testing.assert_allclose(local_tcp[:3, 3], endpoint[:3], atol=1e-13, rtol=0)
-        np.testing.assert_allclose(local_tcp[:3, 2], geometry_pose[:3, 2], atol=1e-13, rtol=0)
-        self.assertIsNotNone(self.arm.find("link[@name='pointer_tip']/visual[@name='active_tcp_marker']"))
+    def test_nominal_tip_and_camera_match_dated_source(self):
+        supplied = ET.parse(PACKAGE / 'cad/2026_11_24/so101_pen_arm.urdf').getroot()
+        for positions in ({}, {'pen_pitch': .785398}, {'pen_pitch': 1.7}):
+            actual, expected = fk(self.arm, positions), fk(supplied, positions)
+            for link in ('pen_tip', 'pen_tip_mini', 'camera_link', 'camera_color_optical_frame', 'pen_hole_1_tip'):
+                np.testing.assert_allclose(actual[link], expected[link], atol=1e-7, rtol=0)
+            np.testing.assert_allclose(actual['pointer_tip'], actual['pen_tip'], atol=1e-13)
+        local = transform(self.arm.find("joint[@name='pen_tip_fixed']/origin"))
+        np.testing.assert_allclose(local[:3,3], [0, -.151, .0188])
+        np.testing.assert_allclose(local[:3,2], [0, -1, 0], atol=1e-9)
+        self.assertFalse(json.loads((PACKAGE/'config/active_tool.json').read_text())['physical_tip_verified'])
         self.assertIsNone(self.arm.find("link[@name='pointer_tip']/collision"))
 
     def test_active_tcp_fk_and_original_links_at_107_poses(self):
@@ -102,8 +88,9 @@ class ModelTests(unittest.TestCase):
             positions = dict(zip(names, pose))
             frames, original = fk(self.arm, positions), fk(self.source, positions)
             for link in original:
+                if link == 'pen_tip': continue
                 np.testing.assert_allclose(frames[link], original[link], atol=1e-13, rtol=0)
-            np.testing.assert_allclose(frames['pointer_tip'], original['pen_tip'], atol=1e-13, rtol=0)
+            np.testing.assert_allclose(frames['pointer_tip'], frames['pen_tip'], atol=1e-13, rtol=0)
             np.testing.assert_allclose(frames['tool0'], frames['pen_holder_link'], atol=1e-13, rtol=0)
 
     def test_mesh_paths_units_and_no_original_claw(self):
@@ -112,7 +99,7 @@ class ModelTests(unittest.TestCase):
             self.assertTrue((PACKAGE / path).is_file(), path)
             self.assertNotIn('moving_jaw', path)
             self.assertNotIn('wrist_roll_follower_so101_v1.stl', path)
-            expected_scale = '0.001 0.001 0.001' if '/ee_v1/' in path else '1 1 1'
+            expected_scale = '0.001 0.001 0.001' if '/ee_v1/' in path or ('/2026_11_24/' in path and Path(path).name[0].isupper()) else '1 1 1'
             self.assertEqual(mesh.get('scale'), expected_scale)
 
     def test_cad_source_hashes(self):
@@ -126,7 +113,7 @@ class ModelTests(unittest.TestCase):
             self.assertAlmostEqual(float(element.find('inertial/mass').get('value')), mass)
             self.assertTrue(element.findall('visual'))
             self.assertTrue(element.findall('collision'))
-        self.assertTrue(self.arm.findall("link[@name='pen_holder_link']/collision/geometry/sphere"))
+        self.assertTrue(self.arm.findall("link[@name='pen_holder_link']/collision/geometry/cylinder"))
 
     def test_pen_pitch_cad_soft_limits(self):
         limits = self.arm.find("joint[@name='pen_pitch']/limit")

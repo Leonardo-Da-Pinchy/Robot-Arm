@@ -1,0 +1,29 @@
+{
+  "one_shot_client_exit_persistence_s": 3,
+  "readback": {
+    "period": 20000000,
+    "duty_cycle": 1500000,
+    "enable": 1
+  },
+  "final_enable": 0,
+  "commands": [
+    {
+      "command": [
+        "pulse",
+        "1500"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"success\": true,\n  \"message\": \"pulse: 1500 us at 50 Hz; PWM remains enabled until another command or explicit disable.\",\n  \"state\": \"holding_pulse\",\n  \"pulse_us\": 1500,\n  \"pwm_enabled\": true\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "disable"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"success\": true,\n  \"message\": \"PWM disabled explicitly.\",\n  \"state\": \"disabled\",\n  \"pulse_us\": 1500,\n  \"pwm_enabled\": false\n}\n",
+      "stderr": ""
+    }
+  ],
+  "physical_arm_motor_commands_sent": false
+}

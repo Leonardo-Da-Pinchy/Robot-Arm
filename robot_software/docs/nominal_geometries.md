@@ -7,7 +7,7 @@ nominal object sizes had been selected; object placement remains undecided.
 | Geometry | Nominal dimensions | Intended orientation |
 | --- | --- | --- |
 | Flat panel | 100 × 100 mm drawing face; panel thickness TBD | Upright, face toward the robot. |
-| Cylinder or straight-sided cylindrical mug | 80 mm outside diameter (40 mm outside radius) × 100 mm tall | Upright; any mug handle faces away from the robot. |
+| Cylinder or straight-sided cylindrical mug | 85 mm outside diameter (42.5 mm outside radius) × 100 mm tall (November 24 supplied CAD) | Upright; any mug handle faces away from the robot. |
 | Quarter pipe | 100 mm inner radius (200 mm inner diameter) × 100 mm axial length; 90° cross-section; 3–5 mm wall thickness if printed | Concave inside faces the robot; exact axis orientation TBD. This is a longitudinal quarter of a straight tube, not an elbow. |
 
 The cylinder and cylindrical mug share one drawing-surface geometry. A mug's
@@ -42,3 +42,9 @@ boundary witnesses over 90 mm interior height; the cylinder's tested band is
 120° (−75°…+45° at its assumed placement). Full front-180° requires a reviewed
 placement/tool change or an explicit scope decision; it has not been accepted
 as a smaller requirement automatically.
+
+November 24: the supplied printable cylinder updates the nominal outside diameter
+from 80 to **85 mm**; the platform body is **177.5 × 150 × 35 mm**, with pegs reaching **41 mm** total height. Historical Ø80
+examples/studies remain explicitly Ø80. The new scene uses Ø85 conservative
+geometry; neither placement nor physical drawing coverage follows from this
+size update. See [supplied assembly](assembly_2026_11_24.md).

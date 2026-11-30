@@ -156,8 +156,25 @@ round-trip through save/load, panel requests and CLI. See [usage and bounds](bou
 
 ## Horizontal paper examples
 
-Examples 09 and 10 add a 100 mm circle and four exact 100 mm square sides with
-separate lifts, using the owner's 4–18 mm/s drawing-speed band. Centers are
-204.335 mm along +X from `base_link`, or 139.7 mm beyond current CAD front feet.
-They preserve the requested tabletop placement but are **not qualified under
-current saved wrist limits**. See [placement, file order and status](tabletop_paper_examples.md).
+Example **09** is the retained 100 mm tabletop circle, with the 4–18 mm/s band.
+Its center is 204.335 mm along +X from `base_link`, or 139.7 mm beyond the front
+feet. The square/lift point sets and square job were removed from selectable
+examples at the owner's request. See [placement and status](tabletop_paper_examples.md).
+
+## Measured cylinder
+
+Example **11 — Measured cylinder: 3-inch circle, TCP range 4–18 mm/s** uses the
+owner's 84.1375 mm diameter/height cylinder on a 31.75 mm platform. It preserves
+example 08's unwrapped circle size, speed band and acceleration. A matching
+single-stroke job is included. See [dimensions, assumptions and scene](measured_cylinder_test.md).
+
+Example **12 — Front cylinder: centered 60 mm circle** is the smaller alternative:
+same measured cylinder/platform, on X=400 mm/Y=0, with its circle centered
+vertically and facing the robot. It retains the 4–18 mm/s band and includes
+a matching scene and single-stroke job.
+
+**Current clearance offset:** after the November 25 physical low-tip report,
+examples 11 and 12 and their jobs have **+25.4 mm Z** and names marked **raised
+air circle**. Sizes/speeds/XY are unchanged. They now extend above the physical
+cylinder and are not centered surface-writing paths. Reload and replan; see
+[live tracking discrepancy and current heights](measured_cylinder_test.md).

@@ -6,7 +6,20 @@ This is the detailed work plan for **step 12** of the canonical
 numbered product roadmap. Complete-stroke reliability remains open even though
 the step-11 timing/execution infrastructure passes its documented dry-run tests.
 
-## Current evidence — November 24, 2026
+## Current assembly follow-up — November 24, 2026
+
+The supplied assembly now uses a nominal 151 mm standard Sharpie projection.
+A hypothetical **38.1 mm robot raise** passes complete strict-normal mock
+previews for the 100 mm circle and all four square sides/lifts as one job,
+at 4–18 mm/s; the full square job also executes on the saved-limit mock
+controller. Original-height files remain unchanged and unqualified. These
+results do not close general coverage, contact, actual stand geometry or physical
+calibration. See [assembly/height evidence](assembly_2026_11_24.md#height-and-mini-study).
+Mini improves original-height sampled IK, but its fit and complete paths are
+unqualified. Actual tool/base/camera measurements and whole-stroke joint reserve
+remain required; no normal-cone feature or joint-limit expansion was added.
+
+## Earlier proxy-model evidence — November 24, 2026
 
 - The owner recaptured wrist flex at approximately **−93.96° to +91.23°**,
   retaining zero/direction. This confirms the saved update, not independent

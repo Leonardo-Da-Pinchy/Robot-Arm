@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "servo_model": "FS90",
+  "frequency_hz": 50,
+  "minimum_pulse_us": 1000,
+  "maximum_pulse_us": 2000,
+  "grab_pulse_us": 1400,
+  "release_pulse_us": 1600,
+  "mock_only": true,
+  "grab_pwm_seconds": 1.0
+}

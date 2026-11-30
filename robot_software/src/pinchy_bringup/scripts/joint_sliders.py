@@ -29,6 +29,7 @@ from std_srvs.srv import Trigger
 from trajectory_msgs.msg import JointTrajectoryPoint
 
 # Shared with Cartesian execution; the commissioning launch remains unchanged.
+from pinchy_bringup.grabber_controls import GrabberControls
 from pinchy_bringup.control_contract import JOINTS, motion_duration, hold_goal, model_limits, MAX_SPEED, MAX_ACCELERATION
 
 
@@ -100,6 +101,8 @@ class Sliders(QWidget):
         grid.addWidget(self.status, 10, 0, 1, 4)
         graphs = QPushButton('Motion graphs / recordings'); graphs.clicked.connect(self.show_graph)
         grid.addWidget(graphs, 9, 3)
+        self.grabber_controls=GrabberControls(node,hardware,blocked=lambda:self.pending or self.stopping or self.safety_hold,parent=self)
+        grid.addWidget(self.grabber_controls,11,0,1,4)
         self.reset_client = node.create_client(Trigger, '/arm_safety/reset')
         self.held_sub = node.create_subscription(JointState, '/arm_safety/held_positions',
             self.on_applied_targets,
@@ -228,16 +231,17 @@ class Sliders(QWidget):
     def poll(self):
         import time
         self.executor.spin_once(timeout_sec=0)
+        self.grabber_controls.refresh()
         if self.safety_hold:
             self.status.setText(self.safety_reason); self.send_button.setEnabled(False); return
         fresh = self.feedback_fresh()
         self.send_button.setEnabled(self.description is not None and fresh and
-                                    self.safety_ready and not self.pending and not self.stopping and self.client.server_is_ready())
+                                    self.safety_ready and not self.pending and not self.stopping and not self.grabber_controls.grabbing() and self.client.server_is_ready())
 
     def send(self):
         if self.safety_hold:
             self.status.setText(self.safety_reason); return
-        if self.pending or self.stopping or not self.safety_ready or self.description is None or not self.feedback_fresh():
+        if self.pending or self.stopping or self.grabber_controls.grabbing() or not self.safety_ready or self.description is None or not self.feedback_fresh():
             self.status.setText('Waiting for fresh motor and controller command feedback'); return
         goal = FollowJointTrajectory.Goal(); goal.trajectory.joint_names = JOINTS
         start = JointTrajectoryPoint()

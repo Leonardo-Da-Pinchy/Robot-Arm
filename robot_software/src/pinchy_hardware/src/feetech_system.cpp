@@ -8,6 +8,7 @@
 #include <poll.h>
 #include <set>
 #include <stdexcept>
+#include <thread>
 #include <sys/file.h>
 #include <termios.h>
 #include <unistd.h>
@@ -35,7 +36,7 @@ static double real(const std::string & text)
 
 double Calibration::to_radians(int ticks, int feedback_tolerance) const
 {
-  require(feedback_tolerance >= 0 && feedback_tolerance <= 10 && ticks >= 0 && ticks <= 4095 &&
+  require(feedback_tolerance >= 0 && feedback_tolerance <= 10 && ticks >= (unwrapped ? -32767 : 0) && ticks <= (unwrapped ? 32767 : 4095) &&
           ticks >= minimum - feedback_tolerance && ticks <= maximum + feedback_tolerance,
           "Measured ticks outside calibrated bounds");
   return direction * (ticks - zero) * radians_per_tick;
@@ -44,20 +45,44 @@ int Calibration::to_ticks(double radians) const
 {
   require(std::isfinite(radians) && radians >= lower && radians <= upper,
           "Command outside calibrated joint bounds");
-  const auto ticks = std::lround(zero + direction * radians / radians_per_tick);
+  auto ticks = std::lround(zero + direction * radians / radians_per_tick);
+  if (unwrapped) {
+    // +/-200 degrees is not an integer encoder tick. Round boundary goals
+    // inward so a valid command cannot leave feedback outside strict relock
+    // limits merely because it rounded 0.04 degrees past the endpoint.
+    const double represented=direction*(ticks-zero)*radians_per_tick;
+    if (represented>upper) ticks-=direction;
+    if (represented<lower) ticks+=direction;
+  }
   require(ticks >= minimum && ticks <= maximum, "Command crosses calibrated encoder bounds");
   return static_cast<int>(ticks);
 }
 void Calibration::validate() const
 {
   require(id >= 1 && id <= 253 && (direction == 1 || direction == -1), "Invalid servo ID/direction");
-  require(minimum >= 0 && maximum <= 4095 && minimum < maximum && zero >= minimum && zero <= maximum,
-          "Invalid calibrated encoder range/zero; wrapping is unsupported");
+  require(minimum >= (unwrapped ? -32767 : 0) && maximum <= (unwrapped ? 32767 : 4095) && minimum < maximum && zero >= minimum && zero <= maximum,
+          "Invalid calibrated encoder range/zero");
   require(std::isfinite(lower) && std::isfinite(upper) && lower < upper &&
           std::isfinite(max_velocity) && max_velocity > 0 && max_velocity <= 1.6081463727875753,
           "Invalid calibrated radian limits/velocity (maximum 92.14 deg/s)");
   require(startup_tolerance_ticks >= 1 && startup_tolerance_ticks <= 19, "Invalid startup settling tolerance");
   to_ticks(lower); to_ticks(upper);
+}
+static int signed_position(int word) { return (word & 32768) ? -(word & 32767) : word; }
+static int modulo_turn(int ticks) { return ((ticks % 4096)+4096)%4096; }
+void EncoderTurns::anchor(int zero) { previous=modulo_turn(zero);total=zero;anchored=true; }
+int EncoderTurns::observe(int native)
+{
+  require(anchored, "Unwrapped encoder requires confirmed startup zero");
+  int raw=modulo_turn(native),delta=raw-previous;
+  if (delta>2048) delta-=4096;
+  if (delta<-2048) delta+=4096;
+  if (std::abs(delta)>=2048) { anchored=false;throw std::runtime_error("Ambiguous half-turn encoder jump; restart at definite zero"); }
+  const int candidate=total+delta;
+  // Native absolute position independently witnesses the host wrap branch.
+  // Reject power loss/counter reset or a missed complete turn, never guess it.
+  if (candidate!=native) { anchored=false;throw std::runtime_error("Encoder turn counter reset/lost continuity; restart at definite zero"); }
+  total=candidate;previous=raw;return total;
 }
 
 // Reuse the official protocol layer; replace only its Linux serial transport.
@@ -179,10 +204,20 @@ CallbackReturn FeetechSystem::on_init(const hardware_interface::HardwareInfo & i
         real(j.at("min_radians")), real(j.at("max_radians")), real(j.at("max_velocity"))};
       auto tolerance = j.find("startup_tolerance_ticks");
       if (tolerance != j.end()) c.startup_tolerance_ticks = integer(tolerance->second);
+      c.unwrapped = j.count("unwrapped") && (j.at("unwrapped")=="True" || j.at("unwrapped")=="true");
+      if (c.unwrapped) {
+        require(joint.name=="wrist_roll" && adopt_zero_hold_ && j.count("unwrap_zero_confirmed") &&
+          (j.at("unwrap_zero_confirmed")=="True" || j.at("unwrap_zero_confirmed")=="true"),
+          "Unwrapped wrist requires a confirmed guided-zero handoff");
+        require(c.lower >= -200.0*M_PI/180.0-1e-12 && c.upper <= 200.0*M_PI/180.0+1e-12,
+          "Unwrapped wrist exceeds owner-selected +/-200 degree envelope");
+      }
       c.validate(); require(ids.insert(c.id).second, "Duplicate servo ID");
       calibration_.push_back(c);
     }
     size_t n = calibration_.size();
+    turns_.resize(n);
+    for (size_t i=0;i<n;++i) if (calibration_[i].unwrapped) turns_[i].anchor(calibration_[i].zero);
     positions_.resize(n); commands_.resize(n); previous_commands_.resize(n);
     ticks_.resize(n); goal_ticks_.resize(n); voltages_.resize(n); temperatures_.resize(n);
     hot_counts_.assign(n, 0);
@@ -208,7 +243,7 @@ CallbackReturn FeetechSystem::on_init(const hardware_interface::HardwareInfo & i
         [this](std::shared_ptr<std_srvs::srv::Trigger::Request>, std::shared_ptr<std_srvs::srv::Trigger::Response> response) {
           response->success = false;
           response->message = "Recovery requires a safety hold, four healthy feedback cycles, and a replacement hold at the last accepted command";
-          if (!active_ || !faulted_ || healthy_cycles_ < 4 || held_commands_.size() != commands_.size() ||
+          if (!active_ || free_drive_ || !faulted_ || healthy_cycles_ < 4 || held_commands_.size() != commands_.size() ||
               std::chrono::duration<double>(std::chrono::steady_clock::now()-last_feedback_).count() > max_feedback_age_) return;
           for (size_t i=0; i<commands_.size(); ++i) {
             if (!std::isfinite(commands_[i]) || std::abs(commands_[i]-held_commands_[i]) > 1e-7 ||
@@ -225,6 +260,14 @@ CallbackReturn FeetechSystem::on_init(const hardware_interface::HardwareInfo & i
 
       pause_publisher_ = safety_node_->create_publisher<control_msgs::msg::SpeedScalingFactor>(
         "/arm_controller/speed_scaling_input", qos);
+      controller_subscription_ = safety_node_->create_subscription<control_msgs::msg::JointTrajectoryControllerState>(
+        "/arm_controller/controller_state", 10, [this](const control_msgs::msg::JointTrajectoryControllerState & message) {
+          controller_paused_ = message.speed_scaling_factor == 0.0;
+          last_controller_ = std::chrono::steady_clock::now();
+        });
+      free_drive_service_ = safety_node_->create_service<std_srvs::srv::SetBool>("/arm_safety/free_drive",
+        [this](std::shared_ptr<std_srvs::srv::SetBool::Request> request,
+               std::shared_ptr<std_srvs::srv::SetBool::Response> response) { set_free_drive(request->data, *response); });
     }
     return CallbackReturn::SUCCESS;
   } catch (const std::exception & e) {
@@ -245,6 +288,32 @@ std::vector<hardware_interface::CommandInterface> FeetechSystem::export_command_
     result.emplace_back(info_.joints[i].name, "position", &commands_[i]);
   return result;
 }
+class TorqueStateError : public std::runtime_error { public: using std::runtime_error::runtime_error; };
+void FeetechSystem::wait_torque(bool enabled, const std::string & stage)
+{
+  const auto deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(150);
+  while (true) {
+    try { sample(enabled);return; }
+    catch (const TorqueStateError & error) {
+      if (std::chrono::steady_clock::now()>=deadline) throw std::runtime_error(stage+": "+error.what());
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+  }
+}
+std::string FeetechSystem::free_drive_off() noexcept
+{
+  std::string errors;
+  for (const auto & c : calibration_) {
+    try {
+      if (port_->byte(c.id,40)!=0) port_->set_byte(c.id,40,0);
+      require(port_->byte(c.id,40)==0,"torque-off readback mismatch");
+    } catch (const std::exception &) {
+      try { port_->set_byte(c.id,40,0);require(port_->byte(c.id,40)==0,"torque-off readback mismatch"); }
+      catch (const std::exception & e) { errors+="ID "+std::to_string(c.id)+": "+e.what()+"; "; }
+    }
+  }
+  return errors;
+}
 void FeetechSystem::sample(bool require_torque)
 {
   const auto sample_started = std::chrono::steady_clock::now();
@@ -259,6 +328,10 @@ void FeetechSystem::sample(bool require_torque)
     require(data[25] == 0, "ID " + std::to_string(id) + ": servo alarm register nonzero");
     ticks_[i] = data[16] | (data[17] << 8);
     goal_ticks_[i] = data[2] | (data[3] << 8);
+    if (calibration_[i].unwrapped) {
+      ticks_[i]=turns_[i].observe(signed_position(ticks_[i]));
+      goal_ticks_[i]=signed_position(goal_ticks_[i]);
+    }
     // Commands remain strictly bounded; measurements may differ by up to ten
     // encoder ticks because of servo deadband/quantization at a boundary goal.
     measured[i] = calibration_[i].to_radians(ticks_[i], 10);
@@ -282,7 +355,8 @@ void FeetechSystem::sample(bool require_torque)
       require((block & 255) >= 100 && (block & 255) <= 130, "Voltage recheck outside 10..13 V");
       temperatures_[i] = direct;
     } else hot_counts_[i] = 0;
-    require(data[0] == (require_torque ? 1 : 0), "Unexpected servo torque state");
+    if (data[0]!=(require_torque?1:0)) throw TorqueStateError("ID "+std::to_string(id)+
+      ": unexpected servo torque state; expected="+std::to_string(require_torque?1:0)+", observed="+std::to_string(data[0]));
   }
   require(std::chrono::duration<double>(std::chrono::steady_clock::now() - sample_started).count()
           <= max_feedback_age_, "Feedback sweep exceeded maximum age");
@@ -299,6 +373,8 @@ CallbackReturn FeetechSystem::on_configure(const rclcpp_lifecycle::State &)
       require(port_->word(c.id, 3) == 777, "Expected STS3215 model 777");
       require(port_->byte(c.id, 5) == c.id && port_->byte(c.id, 33) == 0 && port_->byte(c.id, 30) == 1,
               "Require matching ID, position mode 0, resolution 1; configure with bench tools first");
+      if (c.unwrapped) require(port_->word(c.id,9)==0 && port_->word(c.id,11)==0 && (port_->byte(c.id,18)&16),
+        "Wrist needs verified multi-turn absolute position configuration; run tools/configure_wrist_roll.py first");
     }
     sample(adopt_zero_hold_);
     if (adopt_zero_hold_) {
@@ -320,7 +396,7 @@ void FeetechSystem::verify_zero_hold()
   for (size_t i = 0; i < calibration_.size(); ++i) {
     const auto & c = calibration_[i];
     c.to_ticks(0.0);
-    require(std::abs(ticks_[i] - c.zero) <= c.startup_tolerance_ticks && port_->word(c.id, 42) == c.zero,
+    require(std::abs(ticks_[i] - c.zero) <= c.startup_tolerance_ticks && (c.unwrapped ? signed_position(port_->word(c.id,42)) : port_->word(c.id,42)) == c.zero,
             "Zero-hold handoff requires each measured position near zero and goal at its calibrated zero");
     require(port_->word(c.id, 48) == torque_limit_, "Zero-hold handoff torque limit mismatch");
   }
@@ -357,6 +433,77 @@ CallbackReturn FeetechSystem::on_activate(const rclcpp_lifecycle::State &)
     return CallbackReturn::SUCCESS;
   } catch (const std::exception & e) { fault(e); return CallbackReturn::ERROR; }
 }
+void FeetechSystem::set_free_drive(bool enable, std_srvs::srv::SetBool::Response & response)
+{
+  response.success = false;
+  try {
+    const auto now = std::chrono::steady_clock::now();
+    require(active_ && port_, "Hardware is not active");
+    require(controller_paused_ && std::chrono::duration<double>(now-last_controller_).count() <= .5,
+            "Free drive requires a fresh paused-controller acknowledgement");
+    require(std::chrono::duration<double>(now-last_feedback_).count() <= max_feedback_age_ &&
+            healthy_cycles_ >= 4 && stationary_cycles_ >= 4,
+            "Support and hold the arm still; four healthy stationary samples are required");
+    if (enable) {
+      require(!faulted_, "Recover existing faults before starting free drive");
+      require(!free_drive_, "Free drive is already active");
+      // This is an explicitly requested mode, separate from powered Stop/fault.
+      // Set the mode before writes so a failed transition never resumes goals.
+      free_drive_ = true;
+      std::string error;
+      for (const auto & c : calibration_) {
+        try { port_->set_byte(c.id, 40, 0); }
+        catch (const std::exception & e) { error += std::string(e.what())+"; "; }
+      }
+      require(error.empty(), "Torque release incomplete: "+error);
+      wait_torque(false,"Free-drive release verification");
+      healthy_cycles_ = stationary_cycles_ = 0;
+      publish_targets(positions_);
+      announce("FREE_DRIVE: torque off; support the arm; End free drive locks at measured pose");
+      response.success = true; response.message = "Free drive started; six torques verified off. Support the arm.";
+    } else {
+      require(free_drive_, "Free drive is not active");
+      const auto captured = positions_;
+      for (size_t i=0; i<commands_.size(); ++i) {
+        calibration_[i].to_ticks(captured[i]);
+        require(std::isfinite(commands_[i]) && std::abs(commands_[i]-captured[i]) <= 2*radians_per_tick,
+                "Replace the paused controller trajectory with a hold at current feedback before relocking");
+      }
+      // End explicitly authorizes a measured-pose relock. Stage and verify each
+      // axis's new goal BEFORE enabling that axis. Do not assume a position
+      // write leaves that servo torque-off; some firmware can activate on goal.
+      // Other axes stay off until their own current-pose target is installed.
+      for (size_t i=0; i<calibration_.size(); ++i) {
+        const auto & c = calibration_[i];
+        require(port_->byte(c.id, 40) == 0, "ID "+std::to_string(c.id)+": unexpected torque before current-pose staging");
+        const int raw=port_->word(c.id,56), current=c.unwrapped?signed_position(raw):raw;
+        require(std::abs(calibration_[i].to_radians(current,10)-captured[i])<=2*radians_per_tick,
+          "ID "+std::to_string(c.id)+": arm moved before relock; hold still and retry");
+        port_->checked(port_->WritePosEx(c.id, c.to_ticks(captured[i]), speed_, acceleration_) == 1, c.id);
+        require((c.unwrapped ? signed_position(port_->word(c.id,42)) : port_->word(c.id,42)) == c.to_ticks(captured[i]), "Relock preload readback mismatch");
+        port_->set_byte(c.id,40,1);
+      }
+      wait_torque(true,"Relock enable verification");
+      for (size_t i=0; i<positions_.size(); ++i) {
+        require(temperatures_[i]<60 && hot_counts_[i]==0,"Servo health changed during relock; remain supported and retry after correcting it");
+        require(std::abs(positions_[i]-captured[i]) <= 5*radians_per_tick, "Arm moved during torque enable");
+      }
+      commands_ = previous_commands_ = held_commands_ = captured;
+      last_write_ = std::chrono::steady_clock::now();
+      free_drive_ = false; faulted_ = false;
+      publish_targets(captured); announce("READY");
+      response.success = true; response.message = "Free drive ended; holding the captured measured pose. Old trajectory discarded.";
+    }
+  } catch (const std::exception & e) {
+    response.message = e.what();
+    if (free_drive_) {
+      const auto cleanup=free_drive_off();
+      response.message+=cleanup.empty()?"; all six torques verified off; hold still and retry End free drive":"; TORQUE RELEASE UNCONFIRMED: "+cleanup;
+      faulted_ = true; healthy_cycles_ = stationary_cycles_ = 0;
+      announce(std::string("FREE_DRIVE_FAULT: ")+response.message+"; support the arm");
+    }
+  }
+}
 void FeetechSystem::release() noexcept
 {
   active_ = false;
@@ -367,6 +514,11 @@ void FeetechSystem::release() noexcept
 }
 return_type FeetechSystem::fault(const std::exception & e)
 {
+  if (active_ && free_drive_) {
+    faulted_ = true; healthy_cycles_ = stationary_cycles_ = 0;
+    announce(std::string("FREE_DRIVE_FAULT: ")+e.what()+"; support the arm; no automatic torque enable");
+    return return_type::OK;
+  }
   if (active_) {
     if (!faulted_) {
       healthy_cycles_ = 0;
@@ -436,11 +588,17 @@ return_type FeetechSystem::read(const rclcpp::Time &, const rclcpp::Duration &)
 {
   if (!active_) return faulted_ ? return_type::ERROR : return_type::OK;
   try {
-    sample(true);
+    const auto previous_positions = positions_;
+    sample(!free_drive_);
     bool healthy = true;
     for (size_t i=0; i<temperatures_.size(); ++i) healthy = healthy && temperatures_[i] < 60 && hot_counts_[i] == 0;
     healthy_cycles_ = healthy ? std::min(4, healthy_cycles_+1) : 0;
-    if (faulted_) publish_targets(held_commands_);
+    bool stationary = true;
+    for (size_t i=0; i<positions_.size(); ++i)
+      stationary = stationary && std::abs(positions_[i]-previous_positions[i]) <= 2*radians_per_tick;
+    stationary_cycles_ = stationary ? std::min(4, stationary_cycles_+1) : 0;
+    if (free_drive_) publish_targets(positions_);
+    else if (faulted_) publish_targets(held_commands_);
     if (safety_executor_) safety_executor_->spin_some(std::chrono::nanoseconds(0));
     return return_type::OK;
   } catch (const std::exception & e) {
@@ -451,6 +609,7 @@ return_type FeetechSystem::read(const rclcpp::Time &, const rclcpp::Duration &)
 }
 return_type FeetechSystem::write(const rclcpp::Time &, const rclcpp::Duration & period)
 {
+  if (active_ && free_drive_) return return_type::OK; // Never replay controller goals while hand-guiding.
   if (active_ && faulted_) return return_type::OK; // Retain existing powered holds; no automatic recovery.
   if (!active_) return faulted_ ? return_type::ERROR : return_type::OK;
   try {

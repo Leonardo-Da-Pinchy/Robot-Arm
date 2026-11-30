@@ -1,0 +1,12 @@
+{
+  "calibration/table_plane.json": "467b785bffafd4db1f6dff7e579aaabe90b76637ba6668d86260707d1c36d5d7",
+  "calibration/arm.json": "740cc461bff171cd6f1633b8b5ded6660960d890330527ade113e3e790fa7c03",
+  "src/pinchy_motion/pinchy_motion/table_plane.py": "7967054521cd469c63a6bd3c49caaba037e4fe3dd240b257fde3953f295b6018",
+  "src/pinchy_motion/pinchy_motion/table_plane_panel.py": "432f61e745a92e9d4c59721b382878f343cc411c70a9087439d9b6d2d180494a",
+  "src/pinchy_motion/pinchy_motion/scene_geometry.py": "9b2321790e5d5d29fb83d878ce5273ef833e216769ca925d1a7321857fcbc7e5",
+  "src/pinchy_motion/pinchy_motion/server.py": "344b8e52dbe1ea83583ce317d9c790007ceb073cc2a67743f368700444ffb428",
+  "src/pinchy_motion/pinchy_motion/panel.py": "b153d220797d634f97e02c61d08124d5c752f15bd51663ef508a5bb20ce8f841",
+  "src/pinchy_hardware/src/feetech_system.cpp": "ac165c371df905b0347e04930b5008046b6c563c025d0cdb5ba815d6369edd18",
+  "src/pinchy_hardware/test/test_feetech_system.cpp": "1b580b654990b622c89924c9e8f99bc5fac1d3c7a8b99972abbcd864cef21989",
+  "tools/test_table_plane.py": "7db02579437dac66c3e5e756d9962b56e91a553e37dbfc83ace2b9ebff101b6f"
+}

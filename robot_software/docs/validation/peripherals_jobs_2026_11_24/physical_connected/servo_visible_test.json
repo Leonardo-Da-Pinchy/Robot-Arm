@@ -1,0 +1,54 @@
+{
+  "physical_arm_motor_commands_sent": false,
+  "standalone_unloaded_servo_confirmed": true,
+  "operator_observation_pending": false,
+  "commands": [
+    {
+      "time_unix": 1795557225.532917,
+      "command": "pulse",
+      "requested_pulse_us": 1500,
+      "success": true,
+      "message": "pulse: 1500 us at 50 Hz; PWM remains enabled until another command or explicit disable.",
+      "pulse_us": 1500,
+      "pwm_enabled": true
+    },
+    {
+      "time_unix": 1795557227.540892,
+      "command": "pulse",
+      "requested_pulse_us": 1600,
+      "success": true,
+      "message": "pulse: 1600 us at 50 Hz; PWM remains enabled until another command or explicit disable.",
+      "pulse_us": 1600,
+      "pwm_enabled": true
+    },
+    {
+      "time_unix": 1795557230.549281,
+      "command": "pulse",
+      "requested_pulse_us": 1400,
+      "success": true,
+      "message": "pulse: 1400 us at 50 Hz; PWM remains enabled until another command or explicit disable.",
+      "pulse_us": 1400,
+      "pwm_enabled": true
+    },
+    {
+      "time_unix": 1795557233.5589364,
+      "command": "pulse",
+      "requested_pulse_us": 1500,
+      "success": true,
+      "message": "pulse: 1500 us at 50 Hz; PWM remains enabled until another command or explicit disable.",
+      "pulse_us": 1500,
+      "pwm_enabled": true
+    },
+    {
+      "time_unix": 1795557238.5704205,
+      "command": "disable",
+      "requested_pulse_us": 0,
+      "success": true,
+      "message": "PWM disabled explicitly.",
+      "pulse_us": 1500,
+      "pwm_enabled": false
+    }
+  ],
+  "physical_servo_movement_observed": true,
+  "operator_confirmation": "Saw that"
+}

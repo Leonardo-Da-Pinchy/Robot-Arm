@@ -6,6 +6,7 @@ from pyapriltags import Detector
 WIDTH = 640
 HEIGHT = 480
 FPS = 30
+CAMERA_FRAME = "camera_color_optical_frame"  # RGB optical center, not depth/housing center
 TAG_SIZE = 0.0238125  # 15/16 inches, meters
 AXIS_LENGTH = TAG_SIZE / 2
 DISTANCE_OFFSET = 0.0086  # Empirical forward offset, meters
@@ -130,6 +131,8 @@ def main():
             print("Building rectification maps...")
             maps = rectification_maps(intr, camera_matrix, distortion)
 
+        print(f"AprilTag pose frame: {CAMERA_FRAME}; tag black-square width {TAG_SIZE} m")
+        print(f"Empirical forward correction enabled={APPLY_OFFSET}, offset={DISTANCE_OFFSET} m; revalidate mount/tag calibration")
         print("Camera started. Press q to quit.")
         while True:
             if pause:

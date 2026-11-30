@@ -1,0 +1,61 @@
+# Pen pickup sequence and calibration plan
+
+Owner decision: include automatic pen pickup explicitly under roadmap 13b. The
+existing 1200 µs release / 1800 µs grip-for-one-second-then-off behavior is already
+implemented; automatic arm insertion/extraction and grip retention under drawing
+loads remain unqualified. This adds no new physical commands now.
+
+## Holder geometry and teaching
+
+Use the shared `pen_hole_N` mouth and `pen_hole_N_tip` seated-nib TFs as nominal
+geometry. TF does not measure the printed holder, actual pen height, grip depth or
+installation alignment. First verify the installed geometry. If it matches, no
+separate hole-position teaching is needed. Otherwise record per-holder corrected
+pose, approach clearance, insertion/grip depth and compatible pen type in a
+reviewed calibration profile; do not hide corrections in the active pen TCP.
+Physical nib calibration and stored-pen placement are separate quantities.
+
+A terminal calibration/inspection command, similar in presentation to joint-limit
+teaching, is the preferred initial interface. No separate ROS window is needed.
+If actual joint feedback is needed while ROS is running, consume the shared state;
+never open a competing serial writer. The eventual motion sequence remains in the
+existing ROS planning/execution gateway even when requested from a terminal.
+
+## Required motion sequence
+
+1. Release the gripper and plan a collision-checked transit to a clear approach
+   directly above the selected stored pen, with the holder axis aligned vertically.
+2. Descend straight down along that same axis to the verified insertion/grip depth,
+   preserving orientation and continuous joint configuration. Do not replace this
+   segment with a curved free-space motion that can strike the pen or holder.
+3. **Optional future contact stop (roadmap 13c):** during the final straight-down
+   insertion, stop and hold when the force sensor at the back of the pen holder
+   detects the pen seating against it. Confirm that hold before gripping. This
+   feature is deferred and disabled by default; the initial sequence uses the
+   verified geometric insertion depth.
+4. Grip at 1800 µs for one second, then disable PWM using the existing grabber server.
+5. Lift straight up along the insertion axis until pen and holder are clear, then
+   permit a general transit to the drawing approach. Verify friction retains the
+   pen after PWM is disabled and during drawing loads.
+
+Plan/check the complete approach, descent and extraction before insertion.
+The current conservative installed-pen collision model must represent the actual
+empty/grasped tool states; eventual necessary grasp-contact allowances must be
+narrow, explicit and stage-specific. No broad collision exclusions are authorized.
+Stop/recovery and serialization remain in the shared stack.
+
+Existing CAD pickup witnesses were not qualified: an earlier witness exceeded
+wrist-flex bounds and upright lift clearance was insufficient. The new wrist-roll
+range does not establish clearance or solve every other-joint limitation. Recheck
+with the present model and physical holder before executing pickup. Software
+preview/PTY tests precede an attended physical test; no automatic pickup is
+currently claimed complete.
+
+
+The optional seating stop needs an installed/calibrated sensor, a validated
+contact threshold with noise rejection, and measured sensing-to-stop distance.
+Bound insertion travel and speed independently of sensing. Missing/stale/invalid
+feedback or reaching the insertion limit without contact must stop/hold and report
+failure when force-stop mode is enabled; never silently continue as if seated.
+This is pickup seating detection, separate from continuous drawing-force control.
+See [the deferred ADS1115 integration](force_sensor_ads1115.md#optional-future-pen-seating-stop).

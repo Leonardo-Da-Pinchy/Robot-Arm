@@ -1,0 +1,150 @@
+Running main() from /opt/ros/jazzy/src/gtest_vendor/src/gtest_main.cc
+[==========] Running 33 tests from 4 test suites.
+[----------] Global test environment set-up.
+[----------] 3 tests from Calibration
+[ RUN      ] Calibration.DirectionRoundTripAndLimits
+[       OK ] Calibration.DirectionRoundTripAndLimits (0 ms)
+[ RUN      ] Calibration.FeedbackAllowanceDoesNotExpandCommands
+[       OK ] Calibration.FeedbackAllowanceDoesNotExpandCommands (0 ms)
+[ RUN      ] Calibration.UnwrappedWristTracksBothSeamsAndRejectsLostTurns
+[       OK ] Calibration.UnwrappedWristTracksBothSeamsAndRejectsLostTurns (0 ms)
+[----------] 3 tests from Calibration (0 ms total)
+
+[----------] 20 tests from Hardware
+[ RUN      ] Hardware.ExplicitCalibrationAndUniqueIDs
+[ERROR] [1795996747.102427476] [pinchy_hardware]: Configuration rejected: Hardware requires reviewed calibration and explicit motion_enabled=true
+[ERROR] [1795996747.102635581] [pinchy_hardware]: Configuration rejected: Hardware requires reviewed calibration and explicit motion_enabled=true
+[ERROR] [1795996747.103018317] [pinchy_hardware]: Configuration rejected: Duplicate servo ID
+[       OK ] Hardware.ExplicitCalibrationAndUniqueIDs (1 ms)
+[ RUN      ] Hardware.EstimatedOperatingEnvelopeAccepted
+[       OK ] Hardware.EstimatedOperatingEnvelopeAccepted (20 ms)
+[ RUN      ] Hardware.StartupAtActualPositionSyncAndRelease
+[INFO] [1795996747.128533517] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[       OK ] Hardware.StartupAtActualPositionSyncAndRelease (16 ms)
+[ RUN      ] Hardware.PortOwnershipAndReadOnlyConfigureFailure
+[ERROR] [1795996747.142213076] [pinchy_hardware]: Configure failed: Servo port is owned by another process
+[       OK ] Hardware.PortOwnershipAndReadOnlyConfigureFailure (12 ms)
+[ RUN      ] Hardware.FeedbackSweepUsesSixTransactionsAndHeldGoalsAreNotResent
+[INFO] [1795996747.155788183] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[       OK ] Hardware.FeedbackSweepUsesSixTransactionsAndHeldGoalsAreNotResent (14 ms)
+[ RUN      ] Hardware.DroppedGroupedGoalIsRetriedUntilReadbackConfirmsIt
+[INFO] [1795996747.170530956] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[       OK ] Hardware.DroppedGroupedGoalIsRetriedUntilReadbackConfirmsIt (14 ms)
+[ RUN      ] Hardware.IsolatedTemperatureSpikeNeedsTwoAgreeingCoolRechecks
+[INFO] [1795996747.186062626] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[WARN] [1795996747.186486708] [pinchy_hardware]: ID 6 temperature check 0/4: initial=65 C, direct=33 C, block=33 C, status=0x00; isolated high sample, rechecks cool
+[WARN] [1795996747.186935592] [pinchy_hardware]: ID 6 temperature check 1/4: initial=65 C, direct=40 C, block=33 C, status=0x00; suspect reading
+[       OK ] Hardware.IsolatedTemperatureSpikeNeedsTwoAgreeingCoolRechecks (15 ms)
+[ RUN      ] Hardware.FourHotCyclesLatchHoldWithoutTorqueReleaseOrAutomaticRecovery
+[INFO] [1795996747.201260234] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[WARN] [1795996747.201743775] [pinchy_hardware]: ID 6 temperature check 1/4: initial=70 C, direct=70 C, block=70 C, status=0x00; suspect reading
+[WARN] [1795996747.202216051] [pinchy_hardware]: ID 6 temperature check 2/4: initial=70 C, direct=70 C, block=70 C, status=0x00; suspect reading
+[WARN] [1795996747.202740138] [pinchy_hardware]: ID 6 temperature check 3/4: initial=70 C, direct=70 C, block=70 C, status=0x00; suspect reading
+[WARN] [1795996747.203266432] [pinchy_hardware]: ID 6 temperature check 4/4: initial=70 C, direct=70 C, block=70 C, status=0x00; suspect reading
+[ERROR] [1795996747.203343427] [pinchy_hardware]: Safety HOLD: ID 6: four consecutive suspect temperature checks; initial=70, direct=70, block=70, status=0. Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Hardware.FourHotCyclesLatchHoldWithoutTorqueReleaseOrAutomaticRecovery (16 ms)
+[ RUN      ] Hardware.CoolSampleResetsConsecutiveHighCounter
+[INFO] [1795996747.217862638] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[WARN] [1795996747.218314594] [pinchy_hardware]: ID 6 temperature check 1/4: initial=70 C, direct=70 C, block=70 C, status=0x00; suspect reading
+[WARN] [1795996747.218801334] [pinchy_hardware]: ID 6 temperature check 2/4: initial=70 C, direct=70 C, block=70 C, status=0x00; suspect reading
+[WARN] [1795996747.219250922] [pinchy_hardware]: ID 6 temperature check 3/4: initial=70 C, direct=70 C, block=70 C, status=0x00; suspect reading
+[WARN] [1795996747.219970920] [pinchy_hardware]: ID 6 temperature check 1/4: initial=70 C, direct=70 C, block=70 C, status=0x00; suspect reading
+[WARN] [1795996747.220406843] [pinchy_hardware]: ID 6 temperature check 2/4: initial=70 C, direct=70 C, block=70 C, status=0x00; suspect reading
+[WARN] [1795996747.221101753] [pinchy_hardware]: ID 6 temperature check 3/4: initial=70 C, direct=70 C, block=70 C, status=0x00; suspect reading
+[       OK ] Hardware.CoolSampleResetsConsecutiveHighCounter (17 ms)
+[ RUN      ] Hardware.FourConflicting706036ChecksLatchHoldOnFourthCycle
+[INFO] [1795996747.236378212] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[WARN] [1795996747.236805078] [pinchy_hardware]: ID 6 temperature check 1/4: initial=70 C, direct=70 C, block=36 C, status=0x00; suspect reading
+[WARN] [1795996747.238329815] [pinchy_hardware]: ID 6 temperature check 2/4: initial=70 C, direct=70 C, block=36 C, status=0x00; suspect reading
+[WARN] [1795996747.239831095] [pinchy_hardware]: ID 6 temperature check 3/4: initial=70 C, direct=70 C, block=36 C, status=0x00; suspect reading
+[WARN] [1795996747.241321079] [pinchy_hardware]: ID 6 temperature check 4/4: initial=70 C, direct=70 C, block=36 C, status=0x00; suspect reading
+[ERROR] [1795996747.241377497] [pinchy_hardware]: Safety HOLD: ID 6: four consecutive suspect temperature checks; initial=70, direct=70, block=36, status=0. Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Hardware.FourConflicting706036ChecksLatchHoldOnFourthCycle (19 ms)
+[ RUN      ] Hardware.RejectNaNAndPositionLimitsBeforeGroupWrite
+[INFO] [1795996747.255524212] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996747.255591895] [pinchy_hardware]: Safety HOLD: Command outside calibrated joint bounds. Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[INFO] [1795996747.270779711] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996747.270846210] [pinchy_hardware]: Safety HOLD: Command outside calibrated joint bounds. Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Hardware.RejectNaNAndPositionLimitsBeforeGroupWrite (29 ms)
+[ RUN      ] Hardware.OversizedStepsAreRateLimitedAndContinueWithoutFault
+[INFO] [1795996747.286080716] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[WARN] [1795996747.286121805] [pinchy_hardware]: Limiting command step to configured joint speeds (fraction 0.050); continuing with torque on
+[       OK ] Hardware.OversizedStepsAreRateLimitedAndContinueWithoutFault (25 ms)
+[ RUN      ] Hardware.StaleFeedbackStopsWithoutWrite
+[INFO] [1795996747.311217339] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996747.376452249] [pinchy_hardware]: Safety HOLD: Measured feedback is stale. Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Hardware.StaleFeedbackStopsWithoutWrite (80 ms)
+[ RUN      ] Hardware.SpeedGuardUsesActualWriteIntervalAfterSchedulingDelay
+[INFO] [1795996747.392295101] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[       OK ] Hardware.SpeedGuardUsesActualWriteIntervalAfterSchedulingDelay (61 ms)
+[ RUN      ] Hardware.AdoptPoweredZeroHoldsWithoutTorqueGap
+[INFO] [1795996747.453156608] [pinchy_hardware]: Adopted six calibrated zero holds without disabling torque
+[       OK ] Hardware.AdoptPoweredZeroHoldsWithoutTorqueGap (14 ms)
+[ RUN      ] Hardware.AdoptLoadedJointSettlingKeepsTrueFeedbackAndZeroGoal
+[INFO] [1795996747.467327645] [pinchy_hardware]: Adopted six calibrated zero holds without disabling torque
+[       OK ] Hardware.AdoptLoadedJointSettlingKeepsTrueFeedbackAndZeroGoal (14 ms)
+[ RUN      ] Hardware.AdoptRejectsUnknownGoalsWithoutDisablingExternalHolds
+[ERROR] [1795996747.482984408] [pinchy_hardware]: Configure failed: Zero-hold handoff requires each measured position near zero and goal at its calibrated zero
+[       OK ] Hardware.AdoptRejectsUnknownGoalsWithoutDisablingExternalHolds (14 ms)
+[ RUN      ] Hardware.AdoptRejectsTorqueOffBeforeAnyGoalWrite
+[ERROR] [1795996747.495515663] [pinchy_hardware]: Configure failed: Unexpected servo torque state
+[       OK ] Hardware.AdoptRejectsTorqueOffBeforeAnyGoalWrite (12 ms)
+[ RUN      ] Hardware.FreeDriveRequiresPauseAndRelocksAtMeasuredPoseWithoutOldGoalReplay
+[INFO] [1795996747.552032537] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[       OK ] Hardware.FreeDriveRequiresPauseAndRelocksAtMeasuredPoseWithoutOldGoalReplay (406 ms)
+[ RUN      ] Hardware.NativeAbsoluteWristCrossesSeamsAndLimitsWithoutModuloGoalJumps
+[INFO] [1795996747.916785692] [pinchy_hardware]: Adopted six calibrated zero holds without disabling torque
+[WARN] [1795996747.916857023] [pinchy_hardware]: Limiting command step to configured joint speeds (fraction 0.004); continuing with torque on
+[ERROR] [1795996748.552297833] [pinchy_hardware]: Safety HOLD: Encoder turn counter reset/lost continuity; restart at definite zero. Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Hardware.NativeAbsoluteWristCrossesSeamsAndLimitsWithoutModuloGoalJumps (651 ms)
+[----------] 20 tests from Hardware (1461 ms total)
+
+[----------] 5 tests from Checks/PacketFault
+[ RUN      ] Checks/PacketFault.LatchMovementAndPreserveTorque/0
+[INFO] [1795996748.569292474] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996748.569520484] [pinchy_hardware]: Safety HOLD: ID 1: SDK communication/status fault (communication=2, status=0). Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Checks/PacketFault.LatchMovementAndPreserveTorque/0 (16 ms)
+[ RUN      ] Checks/PacketFault.LatchMovementAndPreserveTorque/1
+[INFO] [1795996748.584640870] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996748.584816141] [pinchy_hardware]: Safety HOLD: ID 1: SDK communication/status fault (communication=3, status=0). Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Checks/PacketFault.LatchMovementAndPreserveTorque/1 (14 ms)
+[ RUN      ] Checks/PacketFault.LatchMovementAndPreserveTorque/2
+[INFO] [1795996748.600204122] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996748.600395682] [pinchy_hardware]: Safety HOLD: ID 1: SDK communication/status fault (communication=4, status=0). Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Checks/PacketFault.LatchMovementAndPreserveTorque/2 (15 ms)
+[ RUN      ] Checks/PacketFault.LatchMovementAndPreserveTorque/3
+[INFO] [1795996748.620293167] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996748.639551040] [pinchy_hardware]: Safety HOLD: ID 1: SDK communication/status fault (communication=1, status=0). Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Checks/PacketFault.LatchMovementAndPreserveTorque/3 (39 ms)
+[ RUN      ] Checks/PacketFault.LatchMovementAndPreserveTorque/4
+[INFO] [1795996748.656537393] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996748.656694040] [pinchy_hardware]: Safety HOLD: ID 1: SDK communication/status fault (communication=0, status=4). Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Checks/PacketFault.LatchMovementAndPreserveTorque/4 (16 ms)
+[----------] 5 tests from Checks/PacketFault (103 ms total)
+
+[----------] 5 tests from Checks/HealthFault
+[ RUN      ] Checks/HealthFault.RejectUnsafeFeedback/0
+[INFO] [1795996748.672058020] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996748.672292270] [pinchy_hardware]: Safety HOLD: Servo supply outside 10..13 V. Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Checks/HealthFault.RejectUnsafeFeedback/0 (15 ms)
+[ RUN      ] Checks/HealthFault.RejectUnsafeFeedback/1
+[INFO] [1795996748.686863832] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996748.687098274] [pinchy_hardware]: Safety HOLD: Servo supply outside 10..13 V. Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Checks/HealthFault.RejectUnsafeFeedback/1 (14 ms)
+[ RUN      ] Checks/HealthFault.RejectUnsafeFeedback/2
+[INFO] [1795996748.700703459] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996748.700869482] [pinchy_hardware]: Safety HOLD: ID 3: servo alarm register nonzero. Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Checks/HealthFault.RejectUnsafeFeedback/2 (13 ms)
+[ RUN      ] Checks/HealthFault.RejectUnsafeFeedback/3
+[INFO] [1795996748.718763266] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996748.719577668] [pinchy_hardware]: Safety HOLD: Unexpected servo torque state. Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Checks/HealthFault.RejectUnsafeFeedback/3 (19 ms)
+[ RUN      ] Checks/HealthFault.RejectUnsafeFeedback/4
+[INFO] [1795996748.735468103] [pinchy_hardware]: Hardware active at measured pose; no automatic home movement
+[ERROR] [1795996748.735871608] [pinchy_hardware]: Safety HOLD: Measured ticks outside calibrated bounds. Movement latched off; leaving torque and existing servo goals unchanged. Correct the cause, then press Stop / hold to recover.
+[       OK ] Checks/HealthFault.RejectUnsafeFeedback/4 (15 ms)
+[----------] 5 tests from Checks/HealthFault (79 ms total)
+
+[----------] Global test environment tear-down
+[==========] 33 tests from 4 test suites ran. (1645 ms total)
+[  PASSED  ] 33 tests.

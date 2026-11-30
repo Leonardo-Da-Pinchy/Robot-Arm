@@ -1,0 +1,6 @@
+Starting >>> pinchy_grabber
+Finished <<< pinchy_grabber [2.16s]
+Starting >>> pinchy_jobs
+Finished <<< pinchy_jobs [1.48s]
+
+Summary: 2 packages finished [4.97s]

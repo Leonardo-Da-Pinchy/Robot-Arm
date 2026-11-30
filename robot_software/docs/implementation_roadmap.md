@@ -36,10 +36,11 @@ Preserve separate strokes and keep the pen approximately normal to the surface.
 
 The arm has **six positioning motors**. The owner is also developing a grabber
 using a small blue **Fitec FS90 PWM servo**; Jetson GPIO/PWM configuration and
-grabber programming are now planned under step 13. Automatic pen pickup and
-multi-color tool changes are not implied by this addition. An optional I2C ADC
+grabber programming are planned under step 13. The owner now explicitly requests
+automatic pen pickup under 13b, using holder TFs and a straight vertical insertion
+and extraction sequence. Multi-color tool changes remain outside the initial scope. An optional I2C ADC
 for a purchased force-sensor setup follows pen calibration and servo programming;
-its necessity and exact hardware remain to be confirmed. Arbitrary surface
+the ADS1115/DF9-16 standalone reader is implemented, with physical wiring and calibration still pending. Arbitrary surface
 reconstruction remains an extension.
 The design report initially specified a cylinder/cylindrical mug; the owner
 has now added the flat panel and concave quarter pipe as nominal geometries.
@@ -53,10 +54,11 @@ must be checked against the actual assembled arm's reachable poses.
 | Robot software | HTTPS client on Jetson; validation and job lifecycle; ROS adapter for tag output and frame calibration; drawing geometry, planning, execution, progress and Stop/recovery integration. |
 | Shared hardware/integration | Fixture geometry/seating, camera-to-base registration, final pen calibration, operating limits and measured product acceptance. |
 
-Pending owner measurements include the actual tabletop plane and edges in
-`base_link`, alongside the new base-wing/camera transforms and installed tool
-geometry. The example floor stays at its recorded location until those values
-are supplied. Loaded shoulder/elbow lifting must also be checked physically;
+The owner taught ten bare-face contacts; their mean horizontal table is now
+Z=−5.543838 mm in `base_link` and replaces the example floor on matching-profile
+startup. Contact-height scatter remains 3.38 mm RMS; independent accuracy,
+table edges, base-wing/camera registration and installed nib geometry remain
+pending. See [table calibration](table_plane_calibration.md). Loaded shoulder/elbow lifting must also be checked physically;
 startup’s verified 100% RAM torque allowance is not proof of adequate torque.
 
 ## Bringup complete; planning/pose layer added
@@ -69,51 +71,30 @@ without reopening the completed motor bench work.
 
 The current sliders are a joint commissioning tool. The Cartesian application now has a separate entry point, `ros2 run
 pinchy_motion start_motion`, using the same startup and hardware stack without
-automatically opening joint sliders. The complete drawing/job application is
-still future work. Do not create a second servo-control path.
+automatically opening joint sliders. A separate local job window now plans and executes complete point-set jobs; HTTPS, SVG and registered-surface integration remain future work. Do not create a second servo-control path.
 
 | Layer | Responsibility / code boundary |
 | --- | --- |
 | Bringup | Guided startup/zeroing, driver/controllers, measured joint states and transforms. `pinchy_bringup` assembles launches; the driver remains in `pinchy_hardware`. |
 | MoveIt configuration | `pinchy_moveit_config`: live-model planning group, full-pose IK, limits, collision setup and execution-controller mapping. |
 | Motion application | `pinchy_motion` plus typed interfaces: XYZ/RPY pose plan/preview/execute, progress/results and powered Stop/recovery. Ordered path requests are implemented in step 11. |
-| Drawing/job application | Separate application logic for HTTPS jobs, AprilTag registration, artwork mapping and job lifecycle; exact package split remains to be implemented. |
-| Product launch | `mock_motion.launch.py` starts the mock pose workflow; `start_motion` enters the existing physical startup then opens planning. A future complete drawing-job launch can assemble additional components; application logic stays separate from bringup. |
+| Drawing/job application | `pinchy_jobs` provides local job files/window through the shared gateway; HTTPS, AprilTag registration and artwork mapping remain pending. |
+| Product launch | `mock_motion.launch.py` starts the mock pose workflow; `start_motion` enters the existing physical startup then opens planning. `start_jobs` now uses the same guided startup and planner/grabber composition; SVG/HTTPS/registration integration remains separate. |
 
 Execution remains: **pose/path → MoveIt planning and IK → timed joint trajectory
 → existing ROS trajectory controller → existing motor driver**. Collision
 checking and full-path validation belong above the motor driver; startup and
 hardware protections remain active underneath.
 
-## Pending base redesign — owner follow-up
+## November 24 supplied assembly
 
-November 13 owner update: the robot base is being modified with wings that
-integrate a **marker holder and camera holder**. The owner will return with the
-updated geometry and exact mounting transforms. These transforms are pending;
-do not invent offsets or treat the current base/camera mounting model as final.
-Keep the owner's term "marker holder" until its role/datum is confirmed; do not
-assume it requires automatic pickup. November 24: the owner also confirms ongoing
-end-effector/pen-holder updates and will provide camera TF information and pen
-locations relative to the holders. Track these explicitly in step 13a; supplied
-geometry and measured transforms are required before updating the shared model.
-
-When available, incorporate the updated base/wing meshes and collision geometry,
-confirm whether the arm's mounting frame changed, and add the supplied transforms
-from a named base datum to each holder datum. State translation units, rotation
-convention and frame directions. For the camera, distinguish the mount/body datum
-from the optical frame and physically verify the resulting camera-to-base chain.
-These changes affect MoveIt scene clearance and AprilTag registration (steps 9,
-12 and 18–19). Preserve existing joint calibration unless the revised assembly
-actually changes its mapping or reference poses.
-
-**Step 7 software is now implemented:** `pointer_tip` is the owner-approved
-endpoint of the existing RViz pointer, used as a temporary reference while only
-the single servo-mounted attachment is installed. It is not a measured endpoint
-of that attachment. Its offset from the sixth-joint link is separate from the
-base-wing mounting transforms. See [tool frames](tool_frames.md). MoveIt setup
-can proceed with this explicit proxy while the base redesign is pending.
-Reconcile the new base geometry and transforms before physical planning around
-the wings or camera registration.
+The owner supplied the revised base/hand/camera/tool models. The shared model
+now includes their nominal geometry and frames; physical installation, nib seating,
+clamp endpoints and camera-to-base calibration remain unverified. See
+[assembly integration and teammate inputs](assembly_2026_11_24.md).
+No positioning-joint limits or calibration were changed. Standard Sharpie is
+active; Mini is an analysis-only alternative. Historical proxy notes below
+refer to the earlier assembly.
 
 ## Required contact-speed behavior
 
@@ -152,22 +133,22 @@ measurements have already passed.
 | 1 | ✅ **Complete** | **Motor setup** — Inventory, IDs, bench tests and power-cycle checks. |
 | 2 | ✅ **Complete** | **Assembly and calibration** — Model, zeros, directions and bounds recorded; physical accuracy still needs measurement. |
 | 3 | ✅ **Complete** | **ROS control** — Real/mock control, feedback, RViz and sliders demonstrated. |
-| 4 | ✅ **Complete** | **Startup and safety** — Guided zero/hold, motion controls, recordings and Stop/recovery implemented; physical qualification remains. |
-| 5 | 🟨 **Partial — nominal geometries selected** | **Scope and objects** — Panel 100 × 100 mm; cylinder Ø80 × 100 mm; quarter pipe R100 × L100 mm, 90°. Placement/acceptance pending. [Details](nominal_geometries.md). |
+| 4 | ✅ **Complete** | **Startup and safety** — Guided zero/hold, Stop/recovery and explicit free drive/relock implemented; physical qualification remains. [Guide](free_drive.md). |
+| 5 | 🟨 **Partial — nominal geometries selected** | **Scope and objects** — Panel 100 × 100 mm; supplied cylinder Ø85 × 100 mm; quarter pipe R100 × L100 mm, 90°. Placement/acceptance pending. [Details](nominal_geometries.md). |
 | 6 | ⬜ **Remaining — coordinate now** | **Team interfaces** — Agree HTTPS and AprilTag contracts; obtain sample payloads and recordings. |
-| 7 | ✅ **Software complete — RViz proxy** | **TCP definition** — `pointer_tip` proxy implemented; physical tip agreement unmeasured. |
+| 7 | ✅ **Software complete — nominal Sharpie TCP** | **TCP definition** — Standard Sharpie CAD tip active as `pointer_tip`; physical seating/compression unmeasured. [Frames](tool_frames.md). |
 | 8 | ✅ **Complete — owner accepted** | **Hardware qualification** — Accepted for moving forward; remaining measurements carried into verification steps 23–24. |
 | 9 | ✅ **Software complete — current model** | **MoveIt setup** — IK, collision planning and controller integration implemented; final scene geometry pending. |
 | 10 | ✅ **Complete — owner accepted** | **Poses and saved points** — Functional workflow accepted for moving forward; refinements and physical measurements continue through steps 23–24. [Usage](point_sets.md). |
 | 11 | ✅ **Software complete — dry-run tested** | **Continuous strokes** — Fixed-speed/range timing and execution pass mock/PTY tests; broader reliability remains in step 12. [Timing](bounded_speed_proposal.md). |
 | 12 | 🟨 **Partial — reliability/coverage work remaining** | **Drawing feasibility and reliability** — Improve complete-stroke configuration selection, joint reserve and qualified drawing regions. [Work plan](complete_stroke_reliability.md). |
-| 13 | ⬜ **Remaining — pen needed** | **Pen calibration** — Install pen; measure tip, axis and compliance; update the tool model. |
-| 13a | ⬜ **Remaining — owner geometry/TF pending** | **Base and end-effector updates** — Incorporate revised geometry, camera TF, pen holder and pen-location frames. [Details](roadmap_task_notes.md#step-13a-base-and-end-effector-updates). |
-| 13b | ⬜ **Remaining — grabber in development** | **Grabber servo programming** — Configure Jetson GPIO/PWM and control the Fitec FS90 grabber. [Details](roadmap_task_notes.md#step-13b-grabber-servo-programming). |
-| 13c | ⬜ **Optional — after calibration and servo programming** | **Force-sensor ADC** — Integrate the purchased I2C ADC and sensor if needed; hardware details pending. [Details](roadmap_task_notes.md#step-13c-optional-force-sensor-adc). |
+| 13 | 🟨 **Partial — table tool implemented** | **Pen and table calibration** — Ten contacts saved as horizontal table/floor; verify accuracy, edges and nib/seating/compliance physically. [Guide](table_plane_calibration.md). |
+| 13a | 🟨 **Partial — CAD integrated** | **Base and end-effector updates** — CAD frames incorporated; verify installed fit/TF and tab removal; wrist roll now has a tracked ±200° override. [Override](wrist_roll_400_degrees.md). |
+| 13b | 🟨 **Partial — grip implemented; pickup pending** | **Grabber and pen pickup** — Timed PWM grip works; add TF-based vertical insertion/extraction and verify seating/clearance. [Pickup plan](pen_pickup_plan.md). |
+| 13c | ⬜ **Remaining — optional** | **Force-sensor ADC** — Communication verified; sensor response/calibration pending. Later optional rear-contact stop during pen pickup. [Guide](force_sensor_ads1115.md). |
 | 14 | ⬜ **Remaining** | **Surface mapping** — Map lines/curves onto the plane, cylinder and quarter pipe, including normals and pen-up transitions. |
 | 15 | ⬜ **Remaining** | **SVG import** — Handle units, transforms and curves; preserve strokes and reject unsupported input. |
-| 16 | ⬜ **Remaining** | **Job executor** — Validate, preview, Start, execute and report results; one active job with explicit Stop/recovery. |
+| 16 | 🟨 **Partial — local jobs tested** | **Job executor** — Separate window, complete preview, execute/progress/Stop pass mock/PTY; SVG, HTTPS and registered objects pending. [Guide](job_executor.md). |
 | 17 | ⬜ **Remaining** | **Physical drawing** — Local-file dry runs, then lines, curves and separate strokes; measure the marks. |
 | 18 | ⬜ **Remaining — external integration** | **AprilTag integration** — Consume teammate poses through verified camera/base transforms; reject stale registration. |
 | 19 | ⬜ **Remaining — shared validation** | **Registration testing** — Measure placement/reseating error; invalidate plans when the object moves. |
@@ -293,8 +274,8 @@ length even before considering collisions.
 The owner recaptured motor 5 to [-143.96,+141.77]° and motor 6 to
 [-0.70,+99.14]°, with both zeros/directions unchanged. All four previously reported
 directed goals now plan in calibrated mock; physical execution and
-repeatability still need operator checks. Guided startup has a ±90° outer
-capture window clipped to saved/CAD ranges, with the same bounded ramp and
+repeatability still need operator checks. Guided startup now uses the saved/CAD
+capture ranges with the latest owner-selected ±100° extra window, with the same bounded ramp and
 powered-hold monitoring. See the IK investigation for the recapture evidence.
 
 The immediate priority is **step 12**: review the proposed physical supports and
@@ -318,3 +299,17 @@ Step 7 uses an explicit proxy; physical tip/model agreement remains unmeasured.
 Measure step 8 alongside this work. Install/calibrate the actual pen before
 contact drawing and final accuracy tests. Do not repeat completed motor bench
 setup as a prerequisite.
+
+## November 24 peripheral/job/geometry follow-up
+
+Sustained FS90 PWM and the separate local job window are implemented and tested
+on mock and generated-servo PTYs. ADS1115/DF9-16 remains standalone as requested.
+No physical motor/PWM command was sent. Pinmux requires operator boot configuration;
+actual grab/release widths remain unset. The initial targeted ADC read returned NACK; after wiring, communication at 0x48 passed. The force sensor is not connected.
+See [peripheral/job validation](validation/peripherals_jobs_2026_11_24/validation.md).
+
+A hypothetical 38.1 mm robot raise admits the complete strict-normal circle and
+eight-step square job previews at 4–18 mm/s; the full square also executes on
+the saved-limit mock controller; it does not qualify a real stand or close step 12. Raising the
+object alone worsened sampled tabletop reach. Mini improves sampled IK at the
+original height but is not the active tool. See the [height/tool study](assembly_2026_11_24.md#height-and-mini-study).

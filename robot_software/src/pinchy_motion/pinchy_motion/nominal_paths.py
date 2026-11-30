@@ -46,7 +46,7 @@ def dry_run_loop(kind='cylinder',center=None,span=.0508,stand_off=.005,speed=.00
             scene=f'nominal_{kind}_dry_run.yaml',hypothetical_placement=True,physical_contact_qualified=False))
 
 
-def surface_measurement(kind,center,position):
+def surface_measurement(kind,center,position,cylinder_radius=.04):
     """Analytic normal and positive air gap at a measured/model TCP position."""
     center=np.asarray(center,dtype=float);position=np.asarray(position,dtype=float)
     if center.shape!=(3,) or position.shape!=(3,) or not np.isfinite(np.r_[center,position]).all():
@@ -56,7 +56,8 @@ def surface_measurement(kind,center,position):
     if kind not in ('cylinder','quarter_pipe'):raise ValueError('Unknown nominal surface')
     radial=np.r_[position[:2]-center[:2],0.];radius=np.linalg.norm(radial)
     if radius<1e-9:raise ValueError('Surface normal undefined on axis')
-    return (-radial/radius,float(radius-.04)) if kind=='cylinder' else (radial/radius,float(.10-radius))
+    if not math.isfinite(cylinder_radius) or cylinder_radius<=0:raise ValueError('Positive cylinder radius required')
+    return (-radial/radius,float(radius-cylinder_radius)) if kind=='cylinder' else (radial/radius,float(.10-radius))
 
 
 def coverage_strokes(kind):
@@ -107,6 +108,58 @@ def bounded_cylinder_loop():
     data.update(name='Cylinder: 3-inch dry run, TCP range 4–18 mm/s',tcp_min_speed_m_s=.004,tcp_speed_m_s=.018,tcp_acceleration_m_s2=.08)
     data['source']=dict(data['source'],timing_mode='bounded_tcp_speed',generator='nominal_paths.bounded_cylinder_loop')
     data['notes']+=' Explicit smooth interior speed range 4–18 mm/s, with endpoint ramps outside the band. Joint caps remain 30 deg/s and 180 deg/s². This does not repair unqualified physical tracking.'
+    return data
+
+
+def measured_cylinder_loop(center_xy=(.4,.1),table_z=-.0024,span=.0762,surface_angle_deg=-15.,vertical_offset_m=.0254):
+    """Owner's 3 5/16 inch cylinder on a 1.25 inch platform; 3 inch air oval.
+
+    Dimensions are owner-supplied; XY and table datum remain assumptions.
+    Keep the prior bounded-speed example's timing and unwrapped circle size.
+    Current default raises the air test by one inch after the owner's report
+    and measured encoder/model tracking error. It is not a calibrated correction.
+    """
+    if len(center_xy)!=2 or not all(math.isfinite(v) for v in (*center_xy,table_z)):
+        raise ValueError('Finite cylinder XY and table height required')
+    if not math.isfinite(span) or not 0<span<=3.3125*.0254 or not math.isfinite(surface_angle_deg):
+        raise ValueError('Circle must fit the cylinder height and have a finite surface angle')
+    if not math.isfinite(vertical_offset_m) or not 0<=vertical_offset_m<=.15:
+        raise ValueError('Air-test vertical offset must be within 0–150 mm')
+    diameter=height=3.3125*.0254;platform=1.25*.0254;radius=diameter/2
+    center=[*map(float,center_xy),table_z+platform+height/2]
+    data=bounded_cylinder_loop();points=[];offset=radius*math.radians(surface_angle_deg)
+    for phase in np.linspace(0.,2*math.pi,61):
+        angle=(offset+span/2*math.cos(phase))/radius
+        direction=[math.cos(angle),-math.sin(angle),0.]
+        xyz=[center[0]-(radius+.005)*direction[0],center[1]-(radius+.005)*direction[1],center[2]+vertical_offset_m+span/2*math.sin(phase)]
+        points.append(dict(xyz=xyz,direction=direction,contact=False))
+    data.update(name='Measured cylinder: 3-inch circle, TCP range 4–18 mm/s',waypoints=points)
+    if vertical_offset_m:data['name']=f'Measured cylinder: raised 3-inch air circle (+{vertical_offset_m*1000:g} mm), TCP range 4–18 mm/s'
+    data['source'].update(generator='nominal_paths.measured_cylinder_loop',center_m=center,
+        nominal_radius_m=radius,cylinder_diameter_m=diameter,cylinder_height_m=height,
+        platform_height_m=platform,table_z_m=table_z,surface_u_center_m=offset,
+        surface_span_m=[span,span],
+        vertical_offset_m=vertical_offset_m,trace_center_z_m=center[2]+vertical_offset_m,
+        centered_on_physical_cylinder=vertical_offset_m==0.,
+        scene='measured_cylinder_platform_dry_run.yaml',dimensions_owner_supplied=True,
+        hypothetical_placement=True,physical_contact_qualified=False)
+    data['notes']='Owner cylinder diameter/height 3 5/16 inches (84.1375 mm), on a 1.25 inch (31.75 mm) platform. '
+    data['notes']+=('Same 76.2 mm unwrapped surface circle and 4–18 mm/s band as example 08; TCP acceleration 80 mm/s², joint caps 30 deg/s and 180 deg/s². ' if span==.0762 else
+        f'{span*1000:g} mm unwrapped surface circle; same 4–18 mm/s band as example 08, TCP acceleration 80 mm/s², joint caps 30 deg/s and 180 deg/s². ')
+    data['notes']+=f'Centered vertically, surface angle center {surface_angle_deg:g} degrees, 5 mm radial air gap, strict inward pen normals. '
+    data['notes']+=f'XY [{center[0]*1000:g},{center[1]*1000:g}] mm and table Z={table_z*1000:g} mm are assumptions, not measured registration. Platform footprint is unknown. '
+    data['notes']+='No contact qualification or full-path reachability claim; load the matching scene and inspect the complete preview before execution.'
+    if vertical_offset_m:
+        data['notes']+=f' Raised air test: +{vertical_offset_m*1000:g} mm in Z at owner request after low-tip report; not a calibrated TCP/tracking correction. '
+        data['notes']+='Cylinder/platform geometry remains at its measured height. The raised circle is no longer vertically centered on the physical cylinder and extends above its top; do not treat this as a surface-writing path.'
+    return data
+
+
+def front_cylinder_loop():
+    """60 mm surface circle facing the robot, centered on its +X/Y=0 line."""
+    data=measured_cylinder_loop(center_xy=(.4,0.),span=.06,surface_angle_deg=0.)
+    data['name']='Front cylinder: raised 60 mm air circle (+25.4 mm), TCP range 4–18 mm/s'
+    data['source'].update(generator='nominal_paths.front_cylinder_loop',scene='front_cylinder_platform_dry_run.yaml')
     return data
 
 

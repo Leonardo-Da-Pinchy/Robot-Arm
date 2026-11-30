@@ -1,0 +1,28 @@
+{
+  "physical_arm_motor_commands_sent": false,
+  "physical_auxiliary_servo_test_authorized": true,
+  "mechanism_unloaded_confirmed": true,
+  "operator_observation_pending": true,
+  "commands": [
+    {
+      "time_unix": 1795556522.154694,
+      "command": "pulse",
+      "requested_pulse_us": 1500,
+      "success": false,
+      "message": "[Errno 22] Invalid argument",
+      "state": "unknown",
+      "pulse_us": 0,
+      "pwm_enabled": false
+    },
+    {
+      "time_unix": 1795556522.1574776,
+      "command": "disable",
+      "requested_pulse_us": 0,
+      "success": false,
+      "message": "[Errno 22] Invalid argument",
+      "state": "unknown",
+      "pulse_us": 0,
+      "pwm_enabled": false
+    }
+  ]
+}

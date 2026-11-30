@@ -1,0 +1,8 @@
+{
+  "src/pinchy_motion/pinchy_motion/nominal_paths.py": "0919a2fc8e78c3dc1a9b658792a99d3e8c975f5f80e5a4f48e46d41b0ddbf4ca",
+  "src/pinchy_motion/examples/point_sets/11_measured_cylinder_3_5_16in.json": "fb6a61660ebc4b821e2faa55a6b85242d100d251ee74e14e892ba7a42b7b1f93",
+  "src/pinchy_motion/examples/point_sets/12_front_cylinder_circle_60mm.json": "3f585b798c3e929b6041df88bd0e9453e611df1980ed9953ae408d5998705154",
+  "src/pinchy_jobs/examples/02_measured_cylinder_circle.json": "fb616dffd64b2550d785b38b25e4ceae976e0e28fae817b61636cbe0e6e08946",
+  "src/pinchy_jobs/examples/03_front_cylinder_circle_60mm.json": "f42ead316a2338046bf4b4dece87e8c08629ed5c2a486a54ea8332844c0537cd",
+  "tools/test_nominal_paths.py": "964a90622d3841981381eed23620ed89ca3346cd796f53222ec47b770e8d3ff7"
+}

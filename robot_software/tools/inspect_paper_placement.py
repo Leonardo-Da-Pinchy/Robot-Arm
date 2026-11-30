@@ -25,7 +25,7 @@ def inspect():
         vertices=rotation.apply(vertices)+np.array(list(map(float,origin.get('xyz','0 0 0').split())))
         bounds.append(dict(mesh=path.name,minimum_m=vertices.min(0).tolist(),maximum_m=vertices.max(0).tolist()))
         hashes[str(path.relative_to(root))]=hashlib.sha256(raw).hexdigest()
-    feet=next(b for b in bounds if b['mesh']=='base_so101_v2.stl')
+    feet=next(b for b in bounds if b['mesh'] in ('Base_SO101_T.stl','base_so101_v2.stl'))
     front=max(b['maximum_m'][0] for b in bounds)
     if abs(front-feet['maximum_m'][0])>1e-8:raise ValueError('Another base part projects ahead of the assumed feet')
     table=feet['minimum_m'][2]

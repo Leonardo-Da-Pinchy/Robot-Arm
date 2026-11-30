@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>pinchy_jobs</name><version>0.1.0</version>
+  <description>Local job control window using the shared Cartesian planning/execution gateway.</description>
+  <maintainer email="maintainer@example.com">Leonardo Da Pinchy</maintainer><license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend><buildtool_depend>ament_cmake_python</buildtool_depend>
+  <exec_depend>pinchy_motion</exec_depend><exec_depend>pinchy_motion_interfaces</exec_depend><exec_depend>pinchy_bringup</exec_depend>
+  <exec_depend>pinchy_moveit_config</exec_depend><exec_depend>pinchy_grabber</exec_depend>
+  <exec_depend>rclpy</exec_depend><exec_depend>std_msgs</exec_depend><exec_depend>std_srvs</exec_depend>
+  <exec_depend>python_qt_binding</exec_depend><exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend><exec_depend>launch_ros</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,3 @@
+{"raw": 20000, "voltage_v": 2.5, "resistance_ohm": 31250.000000000007, "quality": [], "force_n": null, "force_status": "uncalibrated", "hardware": false, "sensor_model": "DF9-16", "time_unix": 1795551194.4009004}
+{"raw": 20399, "voltage_v": 2.549916708323414, "resistance_ohm": 33995.114097580314, "quality": [], "force_n": null, "force_status": "uncalibrated", "hardware": false, "sensor_model": "DF9-16", "time_unix": 1795551194.451071}
+{"raw": 20795, "voltage_v": 2.5993346653975307, "resistance_ohm": 37098.09144293251, "quality": [], "force_n": null, "force_status": "uncalibrated", "hardware": false, "sensor_model": "DF9-16", "time_unix": 1795551194.50112}

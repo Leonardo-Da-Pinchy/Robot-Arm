@@ -37,7 +37,7 @@ from moveit_msgs.srv import (GetPositionIK, GetPositionFK, GetMotionPlan,
 from control_msgs.action import FollowJointTrajectory
 from control_msgs.msg import JointTrajectoryControllerState
 from tf2_ros import Buffer, TransformListener
-from pinchy_motion_interfaces.srv import PlanPose,PlanPath
+from pinchy_motion_interfaces.srv import PlanPose,PlanPath,PlanJob
 from pinchy_motion_interfaces.action import ExecutePlan
 from pinchy_bringup.control_contract import *
 from pinchy_bringup.powered_hold import PoweredHold
@@ -49,6 +49,8 @@ from .geometry import (trajectory_reserve, model_limits, quaternion_from_rpy, po
     sampled_positions, seconds, forward_kinematics, validate_cartesian_shape)
 
 
+from pinchy_bringup.free_drive import FreeDrive
+from std_srvs.srv import SetBool
 from .planning_progress import PlanningProgress
 from .tcp_telemetry import TCPSpeedTelemetry
 
@@ -57,17 +59,22 @@ class MotionServer(Node):
     def __init__(self):
         super().__init__('pinchy_motion')
         self.declare_parameter('hardware',False); self.declare_parameter('scene_file','')
+        from .table_plane import default_path
+        self.declare_parameter('table_plane_config',str(default_path(self.get_parameter('hardware').value)))
         self.hardware=self.get_parameter('hardware').value
         self.workspace=workspace_configuration();self.workspace_drawn=False
         self.group=ReentrantCallbackGroup(); self.operation=threading.Lock()
         self.ik_attempt_count=0;self.ik_solver=None;self.last_ik_report={}
         self.request_id='';self.last_ik=None; self.model=None; self.model_changed=False; self.limits={}; self.actual={}; self.actual_at=0.; self.plans={}
         self.scene_ready=False; self.scene_pending=False; self.scene_error='Waiting for MoveIt'
+        self.table_plane_active=False;self.scene_label='Waiting for scene'
         self.stage='waiting'; self.active=False; self.stop_requested=False
         self.planning_progress=PlanningProgress()
         self.tcp_telemetry=TCPSpeedTelemetry()
+        self.job_state=None;self.job_deadline=None;self.executing_job=False
         self.controller_goal=None; self.goal_dispatched=False; self.stop_future=None; self.stopping=False; self.active_id=''
         self.hold=PoweredHold(self,self.hardware,self.group)
+        self.free_drive=FreeDrive(self,self.hold,lambda:([self.actual[n] for n in JOINTS] if len(self.actual)==6 else [],self.actual_at),self.group)
         self.tf=Buffer(); self.listener=TransformListener(self.tf,self)
         qos=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.create_subscription(String,'/robot_description',self.description,qos,callback_group=self.group)
@@ -89,8 +96,11 @@ class MotionServer(Node):
         self.controller=ActionClient(self,FollowJointTrajectory,TRAJECTORY_ACTION,callback_group=self.group)
         self.create_service(PlanPose,'/pinchy_motion/plan_pose',self.plan,callback_group=self.group)
         self.create_service(PlanPath,'/pinchy_motion/plan_path',self.plan_path,callback_group=self.group)
+        self.create_service(PlanJob,'/pinchy_motion/plan_job',self.plan_job,callback_group=self.group)
         self.create_service(Trigger,'/pinchy_motion/stop',self.stop,callback_group=self.group)
         self.create_service(Trigger,'/pinchy_motion/recover',self.recover,callback_group=self.group)
+        self.create_service(SetBool,'/pinchy_motion/free_drive',self.change_free_drive,callback_group=self.group)
+        self.create_service(Trigger,'/pinchy_motion/activate_table_plane',self.activate_table_plane,callback_group=self.group)
         self.action=ActionServer(self,ExecutePlan,'/pinchy_motion/execute_plan',
             execute_callback=self.execute,goal_callback=self.goal,cancel_callback=self.cancel,
             callback_group=self.group)
@@ -135,6 +145,7 @@ class MotionServer(Node):
         return result
 
     def check_ready(self):
+        if self.free_drive.phase!='idle':raise RuntimeError('Free-drive transition in progress')
         if self.model_changed: raise RuntimeError('Live model changed; restart the planning layer to load it before planning again')
         if self.model is None: raise RuntimeError('Waiting for the matching live robot model')
         if not self.scene_ready: raise RuntimeError(self.scene_error)
@@ -145,7 +156,7 @@ class MotionServer(Node):
         if not self.controller.server_is_ready(): raise RuntimeError('Trajectory controller unavailable')
 
     def initialize_scene(self):
-        if self.scene_ready or self.scene_pending or not self.apply.service_is_ready(): return
+        if self.scene_ready or self.scene_pending or not self.apply.service_is_ready() or not self.scene.service_is_ready(): return
         self.scene_pending=True
         try:
             path=self.get_parameter('scene_file').value
@@ -153,16 +164,61 @@ class MotionServer(Node):
             request=ApplyPlanningScene.Request(); request.scene.is_diff=True
             from .scene_geometry import scene_objects
             request.scene.world.collision_objects=scene_objects(definition)
+            has_table=False;table_description=''
+            table_path=Path(self.get_parameter('table_plane_config').value)
+            if table_path.exists():
+                data=json.loads(table_path.read_text())
+                if data.get('activated'):
+                    updates=self.table_objects(data,definition)
+                    replaced={obj.id for obj in updates}
+                    if data.get('scene_role')=='workspace_floor':replaced.add('example_floor')
+                    request.scene.world.collision_objects=[obj for obj in request.scene.world.collision_objects if obj.id not in replaced]+updates
+                    has_table=True
+                    if data.get('scene_role')=='workspace_floor':table_description=f"; example floor replaced by measured horizontal table Z={-data['fit']['offset_m']*1000:.3f} mm"
             future=self.apply.call_async(request)
             def complete(future):
                 try:
                     self.scene_ready=future.result().success
+                    if self.scene_ready:
+                        self.table_plane_active=has_table;self.scene_label=definition.get('description',Path(path).name if path else 'Empty configured scene')+table_description
                     self.scene_error='' if self.scene_ready else 'Could not apply planning scene'
                 except Exception as error: self.scene_error=str(error)
                 self.scene_pending=False
             future.add_done_callback(complete)
         except Exception as error:
             self.scene_error=str(error); self.scene_pending=False
+
+    def table_objects(self,data,definition=None):
+        from .table_plane import validate
+        from .scene_geometry import table_collision_updates
+        validate(data,self.model)
+        if definition is None:
+            path=self.get_parameter('scene_file').value
+            definition=yaml.safe_load(Path(path).read_text()) if path else {'objects':[]}
+        updates=table_collision_updates(data,definition)
+        if any(obj.operation==obj.REMOVE for obj in updates):
+            request=GetPlanningScene.Request();request.components.components=PlanningSceneComponents.WORLD_OBJECT_NAMES
+            existing={obj.id for obj in self.call(self.scene,request,5).scene.world.collision_objects}
+            updates=[obj for obj in updates if obj.operation!=obj.REMOVE or obj.id in existing]
+        return updates
+
+    def activate_table_plane(self,request,response):
+        if not self.operation.acquire(False):response.message='Wait for planning/execution/free-drive transition to finish';return response
+        try:
+            if self.active or self.hold.safety!='READY' or self.free_drive.phase!='idle' or self.hold.phase!='idle' or self.hold.paused:raise RuntimeError('Retract clear and end free drive before activating the table patch')
+            if self.model is None or self.model_changed:raise RuntimeError('Wait for a matching current robot model before table activation')
+            path=Path(self.get_parameter('table_plane_config').value);data=json.loads(path.read_text())
+            command=ApplyPlanningScene.Request();command.scene.is_diff=True;command.scene.world.collision_objects=self.table_objects(data)
+            if not self.call(self.apply,command,5).success:raise RuntimeError('MoveIt rejected table collision patch')
+            self.plans.clear();self.active_id='';self.clear_path_preview()
+            self.table_plane_active=True
+            if data.get('scene_role')=='workspace_floor':self.scene_label=f"Measured horizontal table Z={-data['fit']['offset_m']*1000:.3f} mm (example floor replaced); configured fixtures retained"
+            from .table_plane import save
+            data['activated']=True;save(path,data)
+            response.success=True;response.message=('Measured horizontal table replaced the example floor' if data.get('scene_role')=='workspace_floor' else 'Saved table patch activated')+' in the shared collision scene; old previews cleared. Table edges remain unmeasured.'
+        except Exception as error:response.message=str(error)
+        finally:self.operation.release()
+        return response
 
     def base_pose(self,stamped,transforms=None):
         values=[stamped.pose.position.x,stamped.pose.position.y,stamped.pose.position.z,
@@ -565,6 +621,7 @@ class MotionServer(Node):
         transforms=[self.ik_solver.evaluate(start)[0],*[pose_matrix(p.pose) for p in targets]]
         resolved=[];deadline=time.monotonic()+45
         def stopped():
+            if self.job_deadline is not None and time.monotonic()>self.job_deadline:raise RuntimeError('Complete job planning exceeded its 900-second budget; no partial plan retained')
             if time.monotonic()>deadline:raise RuntimeError('Ordered trace planning exceeded its time budget; no partial plan retained')
             return self.stop_requested or self.model_changed
         # An initial copy-current-pose waypoint is a useful UI gesture, not a
@@ -626,6 +683,7 @@ class MotionServer(Node):
             raise ValueError('Stroke setup needs a smooth trace or collinear points; no automatic contact corner blending')
         curve=CartesianCurve(transforms,style);deadline=time.monotonic()+360;state_checks={}
         def stopped():
+            if self.job_deadline is not None and time.monotonic()>self.job_deadline:raise RuntimeError('Complete job planning exceeded its 900-second budget; no partial plan retained')
             if time.monotonic()>deadline:raise RuntimeError('Whole-stroke setup exceeded its time budget; no partial plan retained')
             return self.stop_requested or self.model_changed
         def valid(q):
@@ -823,6 +881,10 @@ class MotionServer(Node):
             self.planning_progress.end();self.operation.release()
         return response
 
+    def plan_job(self,request,response):
+        from .job_planning import plan_job
+        return plan_job(self,request,response)
+
     def goal(self,request):
         record=self.plans.get(request.plan_id)
         if self.active or self.stopping or self.operation.locked() or record is None:return GoalResponse.REJECT
@@ -834,7 +896,11 @@ class MotionServer(Node):
         self.begin_stop(); return CancelResponse.ACCEPT
 
     def begin_stop(self,recover=False):
+        if self.hold.safety.startswith('FREE_DRIVE') or self.free_drive.phase!='idle':
+            from rclpy.task import Future
+            future=Future();future.set_result((False,'Free drive: support the arm and use End free drive to relock at its current pose'));return future
         self.clear_path_preview();self.stop_requested=True; self.plans.clear()
+        if self.job_state is not None and self.job_state.get('state') in ('planning','preview','executing'):self.job_state['state']='stopped'
         self.stop_future=self.hold.request(recover=recover)
         return self.stop_future
 
@@ -848,6 +914,21 @@ class MotionServer(Node):
 
     def recover(self,request,response):
         response.success,response.message=self.wait_hold(True); return response
+
+    async def change_free_drive(self,request,response):
+        if not self.hardware:
+            response.message='Torque-off free drive requires the hardware adapter (or generated-PTY hardware emulator)';return response
+        if not self.operation.acquire(False):
+            response.message='Stop planning/execution before changing free-drive mode';return response
+        try:
+            if self.active or self.stopping:raise RuntimeError('Stop execution before starting free drive')
+            self.plans.clear();self.active_id='';self.clear_path_preview()
+            if self.job_state is not None:self.job_state.update(state='invalidated')
+            response.success,response.message=await self.free_drive.request(request.data)
+            self.stage='free drive' if request.data and response.success else 'free-drive transition finished; replan'
+        except Exception as error:response.message=str(error)
+        finally:self.operation.release()
+        return response
 
     def estimated_pose(self):
         result=PoseStamped(); result.header.frame_id='base_link'; result.header.stamp=self.get_clock().now().to_msg()
@@ -865,6 +946,8 @@ class MotionServer(Node):
         try:
             self.check_ready(); self.active=True; self.stop_requested=False; self.goal_dispatched=False; self.stop_future=None
             record=self.plans.pop(handle.request.plan_id,None); self.plans.clear()
+            self.executing_job=record is not None and 'job' in record
+            if self.executing_job and self.job_state is not None:self.job_state.update(state='executing',progress=0.)
             if record is None or time.monotonic()-record['created']>record.get('expires_after',60.): raise RuntimeError('Plan missing/expired; plan again')
             if record['target_revision']!=self.target_editor.revision:raise RuntimeError('Target changed; plan again')
             if record['model']!=self.model: raise RuntimeError('Model changed; plan again')
@@ -917,6 +1000,10 @@ class MotionServer(Node):
                         self.wait_hold(False); raise RuntimeError('Planning scene changed; powered hold requested')
                     scene_check=time.monotonic()
                 feedback=ExecutePlan.Feedback(stage='executing',progress=min(.99,(time.monotonic()-started)/max(duration,.01)))
+                if self.executing_job and self.job_state is not None:
+                    elapsed=time.monotonic()-started;steps=record['job_steps']
+                    index=next((i for i,s in enumerate(steps) if elapsed<s['end_s']),len(steps)-1)
+                    self.job_state.update(step_index=index,step_name=steps[index]['name'],progress=float(feedback.progress),elapsed_s=elapsed)
                 handle.publish_feedback(feedback); time.sleep(.04)
             if handle.is_cancel_requested or self.stop_requested:
                 self.wait_hold(use_existing=True); self.stage='stopped'
@@ -935,6 +1022,7 @@ class MotionServer(Node):
                 f'{response.position_error_m*1000:.2f} mm, {math.degrees(response.orientation_error_rad):.2f} deg. '
                 'Independent physical tip accuracy is not measured.')
             handle.succeed(); self.stage='completed'
+            if self.executing_job and self.job_state is not None:self.job_state.update(state='completed',progress=1.)
         except Exception as error:
             response.message=str(error); self.stage='stopped'
             if handle.is_cancel_requested:
@@ -948,6 +1036,8 @@ class MotionServer(Node):
                 self.wait_hold(use_existing=self.stop_requested)
             handle.abort()
         finally:
+            if self.executing_job and self.job_state is not None and self.job_state.get('state')=='executing':self.job_state.update(state='failed',error=response.message)
+            self.executing_job=False
             self.active=False; self.controller_goal=None; self.goal_dispatched=False; self.operation.release()
         return response
 
@@ -968,8 +1058,10 @@ class MotionServer(Node):
             safety=self.hold.safety,proxy_tcp=True,
             max_speed_deg_s=math.degrees(max(v['velocity'] for v in self.limits.values())) if self.limits else 30.,
             max_acceleration_deg_s2=math.degrees(min(v['acceleration'] for v in self.limits.values())) if self.limits else 180.,
-            scene='Example floor; final base wings/fixture not yet modeled')
+            scene=self.scene_label+('; calibrated table active' if self.table_plane_active else ''))
         message['planning_progress']=self.planning_progress.snapshot()
+        message['free_drive_phase']=self.free_drive.phase
+        message['job']=copy.deepcopy(self.job_state)
         message.update(self.tcp_telemetry.snapshot(self.ik_solver if self.model and not self.model_changed else None))
         message['ik_attempts']=self.ik_attempt_count
         message['ik_report']=self.last_ik_report

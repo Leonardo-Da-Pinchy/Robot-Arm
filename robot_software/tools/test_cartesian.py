@@ -126,6 +126,8 @@ class CartesianFixture:
     hardware=False
     emulated_max_velocity=math.radians(30)
     @classmethod
+    def prepare_emulated_profile(cls,config):return config
+    @classmethod
     def setUpClass(cls):
         cls.folder=Path(tempfile.mkdtemp(prefix='pinchy-cartesian-tests-'))
         print(f'\n{cls.__name__} artifacts: {cls.folder}',flush=True)
@@ -149,8 +151,10 @@ class CartesianFixture:
                     values['min_tick'],values['max_tick']=min(ticks),max(ticks)
             config.update(calibration_confirmed=True,port=cls.bus.path,speed=500,acceleration=32,torque_limit=1000)
             for joint in config['joints'].values():joint['max_velocity']=cls.emulated_max_velocity
+            config=cls.prepare_emulated_profile(config)
             path=cls.folder/'emulated_calibration.yaml';path.write_text(yaml.safe_dump(config))
             commands.append(['ros2','launch','pinchy_bringup','hardware_control.launch.py',f'calibration:={path}','motion_enabled:=true'])
+            if config.get('profile_kind')=='zero_hold_handoff':commands[-1].append('adopt_zero_hold:=true')
             commands.append(['ros2','launch','pinchy_moveit_config','planning.launch.py','hardware:=true','rviz:=false','panel:=false'])
         else:
             command=['ros2','launch','pinchy_moveit_config','mock_motion.launch.py','rviz:=false','panel:=false']

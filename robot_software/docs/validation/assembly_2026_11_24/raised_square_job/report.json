@@ -1,0 +1,387 @@
+{
+  "physical_motors_moved": false,
+  "executed": false,
+  "robot_raise_m": 0.0381,
+  "success": true,
+  "message": "Complete job ready: 8 steps, 34.78 seconds. No motion sent. All steps checked; Execute uses one shared controller trajectory. Minimum modeled joint reserve: pen_pitch 0.70\u00b0; physical accuracy/contact remain unqualified.",
+  "duration_s": 34.775512149,
+  "elapsed_s": 168.4971171579091,
+  "steps": [
+    {
+      "step_id": "square-1-stroke",
+      "name": "Square 1/4: side",
+      "kind": "stroke",
+      "start_s": 0.0,
+      "end_s": 10.574852938,
+      "timing": [
+        {
+          "requested_tcp_speed_m_s": 0.018,
+          "modeled_peak_tcp_speed_m_s": 0.017920010002616567,
+          "modeled_contact_min_m_s": 0.0,
+          "modeled_contact_max_m_s": 0.0,
+          "modeled_steady_contact_min_m_s": 0.0,
+          "modeled_steady_contact_max_m_s": 0.0,
+          "contact_ramps_allowed": false,
+          "contact_has_constant_speed_plateau": false,
+          "ramp_only": false,
+          "enforced_tcp_speed": true,
+          "speed_range": {
+            "enabled": true,
+            "minimum_m_s": 0.004,
+            "maximum_m_s": 0.018,
+            "length_m": 0.09999999999999998,
+            "modeled_mean_m_s": 0.01635809053729529,
+            "timing_solver_seconds": 0.17155658802948892,
+            "planned_mean_m_s": 0.016358064395220712,
+            "slowdown_distance_fraction": 0.10220440881763528,
+            "slowdown_intervals_m": [
+              [
+                0.00019226547039969538,
+                0.005188026205565222
+              ],
+              [
+                0.09481197379443476,
+                0.09980773452960029
+              ]
+            ],
+            "modeled_peak_tangential_acceleration_m_s2": 0.06798923844492681
+          },
+          "modeled_cruise_min_m_s": 0.00407999177634174,
+          "modeled_cruise_max_m_s": 0.017920010002616567,
+          "trace_start_s": 4.296671767,
+          "trace_end_s": 10.574852918000001,
+          "cruise_start_s": 4.39091954660573,
+          "cruise_end_s": 10.48060513839427,
+          "transit_time_scale": 0.9999999999791611,
+          "physical_speed_qualified": false,
+          "configuration_selection": {
+            "method": "whole_stroke_start_search",
+            "starting_configurations": 1,
+            "rejections": []
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "square-1-pen_up",
+      "name": "Square 1/4: lift",
+      "kind": "pen_up",
+      "start_s": 10.574852938,
+      "end_s": 11.483837751,
+      "timing": [
+        {
+          "requested_tcp_speed_m_s": 0.018,
+          "modeled_peak_tcp_speed_m_s": 0.018000003358187987,
+          "modeled_contact_min_m_s": 0.0,
+          "modeled_contact_max_m_s": 0.0,
+          "modeled_steady_contact_min_m_s": 0.0,
+          "modeled_steady_contact_max_m_s": 0.0,
+          "contact_ramps_allowed": false,
+          "contact_has_constant_speed_plateau": false,
+          "ramp_only": false,
+          "enforced_tcp_speed": true,
+          "speed_range": {
+            "enabled": false,
+            "minimum_m_s": 0.0,
+            "maximum_m_s": 0.018,
+            "length_m": 0.010000001508320325
+          },
+          "modeled_cruise_min_m_s": 0.01799999717608552,
+          "modeled_cruise_max_m_s": 0.018000003358187987,
+          "trace_start_s": 0.0,
+          "trace_end_s": 0.908984813,
+          "cruise_start_s": 0.3534291735755172,
+          "cruise_end_s": 0.5555556394244827,
+          "transit_time_scale": 1.0000000001320364,
+          "physical_speed_qualified": false,
+          "configuration_selection": {
+            "method": "local_continuation",
+            "complete_candidates": 1
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "square-2-stroke",
+      "name": "Square 2/4: side",
+      "kind": "stroke",
+      "start_s": 11.483837751,
+      "end_s": 18.222010512,
+      "timing": [
+        {
+          "requested_tcp_speed_m_s": 0.018,
+          "modeled_peak_tcp_speed_m_s": 0.01792000238895029,
+          "modeled_contact_min_m_s": 0.0,
+          "modeled_contact_max_m_s": 0.0,
+          "modeled_steady_contact_min_m_s": 0.0,
+          "modeled_steady_contact_max_m_s": 0.0,
+          "contact_ramps_allowed": false,
+          "contact_has_constant_speed_plateau": false,
+          "ramp_only": false,
+          "enforced_tcp_speed": true,
+          "speed_range": {
+            "enabled": true,
+            "minimum_m_s": 0.004,
+            "maximum_m_s": 0.018,
+            "length_m": 0.1,
+            "modeled_mean_m_s": 0.016358091102176356,
+            "timing_solver_seconds": 0.2365445679752156,
+            "planned_mean_m_s": 0.016358064395220712,
+            "slowdown_distance_fraction": 0.10220440881763528,
+            "slowdown_intervals_m": [
+              [
+                0.00019226547039969538,
+                0.005188026205565223
+              ],
+              [
+                0.09481197379443479,
+                0.09980773452960032
+              ]
+            ],
+            "modeled_peak_tangential_acceleration_m_s2": 0.06798927487449526
+          },
+          "modeled_cruise_min_m_s": 0.0040799959976534645,
+          "modeled_cruise_max_m_s": 0.01792000238895029,
+          "trace_start_s": 0.45999161000000005,
+          "trace_end_s": 6.738172761,
+          "cruise_start_s": 0.5542393896057298,
+          "cruise_end_s": 6.643924981394271,
+          "transit_time_scale": 0.9999999999791608,
+          "physical_speed_qualified": false,
+          "configuration_selection": {
+            "method": "whole_stroke_start_search",
+            "starting_configurations": 1,
+            "rejections": []
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "square-2-pen_up",
+      "name": "Square 2/4: lift",
+      "kind": "pen_up",
+      "start_s": 18.222010512,
+      "end_s": 19.130995261000002,
+      "timing": [
+        {
+          "requested_tcp_speed_m_s": 0.018,
+          "modeled_peak_tcp_speed_m_s": 0.01800000337494956,
+          "modeled_contact_min_m_s": 0.0,
+          "modeled_contact_max_m_s": 0.0,
+          "modeled_steady_contact_min_m_s": 0.0,
+          "modeled_steady_contact_max_m_s": 0.0,
+          "contact_ramps_allowed": false,
+          "contact_has_constant_speed_plateau": false,
+          "ramp_only": false,
+          "enforced_tcp_speed": true,
+          "speed_range": {
+            "enabled": false,
+            "minimum_m_s": 0.0,
+            "maximum_m_s": 0.018,
+            "length_m": 0.010000000358067354
+          },
+          "modeled_cruise_min_m_s": 0.017999997114057285,
+          "modeled_cruise_max_m_s": 0.01800000337494956,
+          "trace_start_s": 0.0,
+          "trace_end_s": 0.9089847489999999,
+          "cruise_start_s": 0.3534291735377797,
+          "cruise_end_s": 0.5555555754622203,
+          "transit_time_scale": 1.0000000000252611,
+          "physical_speed_qualified": false,
+          "configuration_selection": {
+            "method": "local_continuation",
+            "complete_candidates": 1
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "square-3-stroke",
+      "name": "Square 3/4: side",
+      "kind": "stroke",
+      "start_s": 19.130995261000002,
+      "end_s": 25.857978459,
+      "timing": [
+        {
+          "requested_tcp_speed_m_s": 0.018,
+          "modeled_peak_tcp_speed_m_s": 0.017920006107460126,
+          "modeled_contact_min_m_s": 0.0,
+          "modeled_contact_max_m_s": 0.0,
+          "modeled_steady_contact_min_m_s": 0.0,
+          "modeled_steady_contact_max_m_s": 0.0,
+          "contact_ramps_allowed": false,
+          "contact_has_constant_speed_plateau": false,
+          "ramp_only": false,
+          "enforced_tcp_speed": true,
+          "speed_range": {
+            "enabled": true,
+            "minimum_m_s": 0.004,
+            "maximum_m_s": 0.018,
+            "length_m": 0.09999999999999998,
+            "modeled_mean_m_s": 0.016358091035627475,
+            "timing_solver_seconds": 0.02279928105417639,
+            "planned_mean_m_s": 0.016358064395220712,
+            "slowdown_distance_fraction": 0.10220440881763528,
+            "slowdown_intervals_m": [
+              [
+                0.00019226547039969538,
+                0.005188026205565222
+              ],
+              [
+                0.09481197379443476,
+                0.09980773452960029
+              ]
+            ],
+            "modeled_peak_tangential_acceleration_m_s2": 0.06798859411785585
+          },
+          "modeled_cruise_min_m_s": 0.004079961945283351,
+          "modeled_cruise_max_m_s": 0.017920006107460126,
+          "trace_start_s": 0.44880204700000004,
+          "trace_end_s": 6.726983198,
+          "cruise_start_s": 0.5430498266057299,
+          "cruise_end_s": 6.632735418394271,
+          "transit_time_scale": 0.9999999999791611,
+          "physical_speed_qualified": false,
+          "configuration_selection": {
+            "method": "whole_stroke_start_search",
+            "starting_configurations": 1,
+            "rejections": []
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "square-3-pen_up",
+      "name": "Square 3/4: lift",
+      "kind": "pen_up",
+      "start_s": 25.857978459,
+      "end_s": 26.76696318,
+      "timing": [
+        {
+          "requested_tcp_speed_m_s": 0.018,
+          "modeled_peak_tcp_speed_m_s": 0.01800000563619729,
+          "modeled_contact_min_m_s": 0.0,
+          "modeled_contact_max_m_s": 0.0,
+          "modeled_steady_contact_min_m_s": 0.0,
+          "modeled_steady_contact_max_m_s": 0.0,
+          "contact_ramps_allowed": false,
+          "contact_has_constant_speed_plateau": false,
+          "ramp_only": false,
+          "enforced_tcp_speed": true,
+          "speed_range": {
+            "enabled": false,
+            "minimum_m_s": 0.0,
+            "maximum_m_s": 0.018,
+            "length_m": 0.00999999986094973
+          },
+          "modeled_cruise_min_m_s": 0.017999996643976033,
+          "modeled_cruise_max_m_s": 0.01800000563619729,
+          "trace_start_s": 0.0,
+          "trace_end_s": 0.908984721,
+          "cruise_start_s": 0.35342917338911367,
+          "cruise_end_s": 0.5555555476108864,
+          "transit_time_scale": 0.9999999996046224,
+          "physical_speed_qualified": false,
+          "configuration_selection": {
+            "method": "local_continuation",
+            "complete_candidates": 1
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "square-4-stroke",
+      "name": "Square 4/4: side",
+      "kind": "stroke",
+      "start_s": 26.76696318,
+      "end_s": 33.866527416000004,
+      "timing": [
+        {
+          "requested_tcp_speed_m_s": 0.018,
+          "modeled_peak_tcp_speed_m_s": 0.017920005913210232,
+          "modeled_contact_min_m_s": 0.0,
+          "modeled_contact_max_m_s": 0.0,
+          "modeled_steady_contact_min_m_s": 0.0,
+          "modeled_steady_contact_max_m_s": 0.0,
+          "contact_ramps_allowed": false,
+          "contact_has_constant_speed_plateau": false,
+          "ramp_only": false,
+          "enforced_tcp_speed": true,
+          "speed_range": {
+            "enabled": true,
+            "minimum_m_s": 0.004,
+            "maximum_m_s": 0.018,
+            "length_m": 0.1,
+            "modeled_mean_m_s": 0.016358091128455987,
+            "timing_solver_seconds": 0.028753322083503008,
+            "planned_mean_m_s": 0.016358064395220712,
+            "slowdown_distance_fraction": 0.10220440881763528,
+            "slowdown_intervals_m": [
+              [
+                0.00019226547039969538,
+                0.005188026205565223
+              ],
+              [
+                0.09481197379443479,
+                0.09980773452960032
+              ]
+            ],
+            "modeled_peak_tangential_acceleration_m_s2": 0.06798905527084718
+          },
+          "modeled_cruise_min_m_s": 0.004079984893424328,
+          "modeled_cruise_max_m_s": 0.017920005913210232,
+          "trace_start_s": 0.821383085,
+          "trace_end_s": 7.099564236,
+          "cruise_start_s": 0.9156308646057297,
+          "cruise_end_s": 7.0053164563942705,
+          "transit_time_scale": 0.9999999999791608,
+          "physical_speed_qualified": false,
+          "configuration_selection": {
+            "method": "whole_stroke_start_search",
+            "starting_configurations": 1,
+            "rejections": []
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "square-4-pen_up",
+      "name": "Square 4/4: lift",
+      "kind": "pen_up",
+      "start_s": 33.866527416000004,
+      "end_s": 34.775512149,
+      "timing": [
+        {
+          "requested_tcp_speed_m_s": 0.018,
+          "modeled_peak_tcp_speed_m_s": 0.01800000351811319,
+          "modeled_contact_min_m_s": 0.0,
+          "modeled_contact_max_m_s": 0.0,
+          "modeled_steady_contact_min_m_s": 0.0,
+          "modeled_steady_contact_max_m_s": 0.0,
+          "contact_ramps_allowed": false,
+          "contact_has_constant_speed_plateau": false,
+          "ramp_only": false,
+          "enforced_tcp_speed": true,
+          "speed_range": {
+            "enabled": false,
+            "minimum_m_s": 0.0,
+            "maximum_m_s": 0.018,
+            "length_m": 0.010000000067734376
+          },
+          "modeled_cruise_min_m_s": 0.01799999856039964,
+          "modeled_cruise_max_m_s": 0.01800000351811319,
+          "trace_start_s": 0.0,
+          "trace_end_s": 0.9089847330000002,
+          "cruise_start_s": 0.35342917358817433,
+          "cruise_end_s": 0.5555555594118259,
+          "transit_time_scale": 1.0000000001678488,
+          "physical_speed_qualified": false,
+          "configuration_selection": {
+            "method": "local_continuation",
+            "complete_candidates": 1
+          }
+        }
+      ]
+    }
+  ]
+}

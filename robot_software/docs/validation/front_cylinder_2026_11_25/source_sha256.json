@@ -1,0 +1,7 @@
+{
+  "src/pinchy_motion/pinchy_motion/nominal_paths.py": "608e8a238ca473366e42f33c34368ba0d54efae9ad6b7e86bd135ce2cbc83518",
+  "src/pinchy_motion/examples/point_sets/12_front_cylinder_circle_60mm.json": "561806e83ed16d33d7467ef9b7ebfe6e89998983a14f9c541cfcdd822a58cc9e",
+  "src/pinchy_jobs/examples/03_front_cylinder_circle_60mm.json": "7fb93293411685199e2111f0048525a4345487acc59da496c94d3d0cc8c336cf",
+  "src/pinchy_moveit_config/config/front_cylinder_platform_dry_run.yaml": "9074d970dcaf737589bedd5c67e2d11e4287e128f59cbed4a93fd9b1efc1e394",
+  "tools/test_nominal_paths.py": "8b6f67cdfcb9ec1d346c239b8003bb62c630067eb50f2239ac37d3e0be771e15"
+}

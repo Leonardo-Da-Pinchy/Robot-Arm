@@ -11,6 +11,33 @@ repository. This file records technical decisions; the final-product roadmap
 is the authority for current statuses and ordering. It is a starting map,
 not a substitute for checking the implementation and working-tree changes.
 
+## November 24: peripherals, local jobs and supplied assembly
+
+The previous working tree was committed as `6dcb6dc` before this work. New
+implementation remains reviewable in the working tree. Read
+[grabber PWM](grabber_pwm.md), [standalone ADC](force_sensor_ads1115.md),
+[local job window](job_executor.md) and [assembly/camera integration](assembly_2026_11_24.md).
+Complete four-step jobs and the separate Qt window pass mock and real-driver/PTY
+execution using the shared controller/Stop gateway. This does not implement
+HTTPS/SVG/AprilTag registration or close the complete-stroke coverage gate.
+
+The standard Sharpie is now the nominal active TCP: holder `(0, −0.151, 0.0188)` m;
+old proxy/149 mm statements below are historical. Six joint mappings, saved
+limits and safety behavior are unchanged. Supplied T-base, FS90 hand, D455 optical
+and pen-hole frames are integrated. D455 RGB tags use `camera_color_optical_frame`.
+Camera factory internal extrinsics were queried without starting a stream;
+printed mount calibration remains pending. No physical motor/PWM was commanded.
+PWM boot pinmux requires operator sudo/reboot and calibrated grip widths. The ADC now responds at
+0x48 after wiring; the owner clarified the pressure sensor is not connected,
+so sensor response and force calibration remain unverified.
+
+A 38.1 mm hypothetical robot raise passes complete strict-normal circle and
+eight-step square job previews at 4–18 mm/s, plus full square execution on the
+saved-limit mock controller; original tabletop files/placement are retained.
+Numerical height/Mini results and remaining teammate inputs are in the assembly
+guide; full job/fixture/physical qualification still needs work. See
+[current validation](validation/peripherals_jobs_2026_11_24/validation.md).
+
 ## November 24: horizontal paper targets and speed readout
 
 Latest follow-up: the owner recaptured wrist flex at −93.96° to +91.23°.
@@ -297,7 +324,7 @@ Run from `robot_software/`:
 
 The terminal dashboard needs one **s** keypress to arm automatic capture.
 It visits IDs 1–6 sequentially. The selected joint must be inside its saved/CAD capture interval and stationary
-for one second. There is no additional ±90° startup cap by default.
+for one second. The extra startup window defaults to ±100°, clipped to saved/CAD bounds.
 It moves to zero and holds; earlier holds stay powered. Yellow means locking,
 green means locked. The dashboard shows the selected joint’s actual capture
 interval (saved operating range clipped to CAD bounds, with the retained tiny
@@ -324,9 +351,9 @@ torque. Excessive lag/stall, bounds, power and thermal checks remain active.
 Support the arm during startup if it cannot lift itself; physical loading,
 mechanics, supply and torque qualification still belong to roadmap step 8.
 
-The default capture interval now uses each joint’s saved/CAD range directly,
-without an extra ±90° window. `--max-start-degrees 25` adds a narrower optional
-window; `--max-start-degrees 90` restores the previous extra cap if desired. A maximum
+The default capture interval uses a ±100° window clipped to each joint’s
+saved/CAD range. `--max-start-degrees 25` selects a narrower window;
+`--max-start-degrees 180` permits the full saved/CAD ranges within that cap. A maximum
 10-tick settling corridor around zero permits tiny inward corrections at an
 operating boundary. Both the plain prompts and dashboard use the same interval.
 A wider window does not increase speed, torque or joint limits. Startup's
@@ -479,3 +506,287 @@ The sliders now show live estimated encoder speed/acceleration alongside positio
 **Motion graphs / recordings** compares planned and measured position/speed, can
 overlay the last ten moves and export CSV. See [hardware control](hardware_control.md)
 for the estimation window, recording limits, and fault-recovery behavior.
+
+## Connected peripheral follow-up — November 24
+
+ADC bus 7/address 0x48 now responds and completed 600 conversions. The owner
+clarified that the force sensor is not connected; floating-input variations are
+not pressure evidence. The owner connected the standalone FS90 and authorized
+unloaded tests. Pin 33 peripheral mode is now enabled following an explicit
+SFIO fix to the Jetson-IO setup helper. Hardware attempts remained disabled:
+a fresh zero-period initialization defect is fixed, and operator diagnostics
+confirmed the remaining 50 Hz enable failure uses a 408 MHz PLLP clock.
+The helper now stages a combined SFIO + 19.2 MHz CLK_M overlay, tested against
+the actual boot DTB in disposable files. Operator root apply/reboot is pending;
+no physical servo motion is yet verified and PWM output is off. No six-axis arm
+commands were sent. See [physical report](validation/peripherals_jobs_2026_11_24/physical_connected/report.json).
+The owner still wants the combined grabber/ADC/job/CAD/camera/reachability summary
+after completing available physical peripheral tests.
+
+### Successful physical peripheral checkpoint
+
+The clock fix is now loaded: operator reports PWM5 19.2 MHz / clk_m, and the
+live pin is SFIO output. Hardware ROS commands at 50 Hz succeed. The owner
+confirmed visible movement of the standalone unloaded FS90 during the
+1500→1600→1400→1500 µs test; output was explicitly disabled afterward.
+Actual grab/release endpoints still require attached-linkage calibration.
+ADC communication at bus 7/address 0x48 also passes after reboot. The pressure
+sensor remains disconnected and untested. No six-axis arm motor was commanded.
+
+### Loaded grabber heat incident — current state
+
+Owner confirmed 1200–1800 µs travel after 2000 µs interfered with the EE. During
+a loaded 1800 µs hold the owner reported slight buzzing, then a really hot case.
+It was returned to center on request, then PWM explicitly disabled once heat was
+reported. Readback enable=0; the owned peripheral test server was stopped and
+servo 5 V disconnection requested. Grab/Release endpoints were cleared in the
+saved profile (prior values backed up); the recorded travel window remains but
+is not a qualified loaded-hold range. No more powered tests until cooling and
+mechanical/current inspection. No six-axis arm command was sent.
+
+## Current owner-selected grip and startup defaults
+
+The owner confirmed passive wedging/friction after a brief grip is sufficient
+for the intended writing setup. Current saved `calibration/grabber.json` uses
+bounds 1200–1800 µs, Grab=1800, Release=1200, **grab_pwm_seconds=1.0**.
+Grab now runs for one second then disables PWM without an opening command;
+continuous loaded holding is superseded after reported overheating. Server-owned
+steady-clock cutoff survives client exit and ordinary arm faults, repeated Grab
+cannot extend it, and normal shutdown during a pending Grab disables output.
+Raw Pulse remains a commissioning command. Earlier endpoint-revocation/continuous
+hold entries above are historical. Drawing-load retention still needs physical
+verification; no automatic pen pickup is implemented.
+
+Grab/Release buttons and status are added to both joint-slider and Cartesian
+testing windows using the same single PWM service. Same ROS domain and server
+are required. Startup capture now defaults to **±100°**, clipped to saved/CAD
+ranges, per the latest owner request. The previous no-extra-window default is
+historical. `--max-start-degrees` still overrides the extra cap. No operating
+bounds, calibration, startup speed or powered-hold behavior were changed.
+The TF frame pairs are explained in [tool frames](tool_frames.md#why-the-tf-tree-contains-several-related-frames).
+
+## Shared application startup — motion and jobs
+
+`ros2 run pinchy_motion start_motion` now automatically starts the saved-profile
+grabber server after the same guided capture/zero/hold and ROS handoff. New
+`ros2 run pinchy_jobs start_jobs` calls that same physical startup with `--jobs`,
+then opens the full job application. Both use the common planner/grabber launch
+composition, same ROS domain, current ±100° capture and 1800 µs/1 s/PWM-off grip.
+Headless startup still starts the backend. No automatic grip pulse is sent.
+Preflight checks saved profile, SFIO output, CLK_M servo clock and absence of a
+duplicate grabber server before opening the motor port. `--no-grabber` explicitly
+opts out; `--grabber-calibration PATH` overrides the shared file.
+`job_ui.launch.py` remains window-only for attaching to an existing session;
+`jobs.launch.py` is the full job application layer and `mock_jobs.launch.py`
+adds mock control to it. No second six-joint writer is introduced. Actual
+physical sessions were not started during launcher validation; tests use mock
+controllers or generated motor PTYs.
+Build, 29 composition/peripheral tests, 39 startup tests and a complete mock
+job execution passed; see [shared startup validation](validation/shared_application_startup_2026_11_24/validation.md).
+
+### Reload correction — November 25
+
+Live diagnosis found the grabber server READY but rejecting Grab because the
+previous session retained a valid 1200 µs Release waveform and the application
+launcher did not enable adoption. Both full startup entry points now pass
+`grabber_adopt_existing:=true`. The backend retains exclusive writer locking,
+50 Hz/profile validation and lazy ownership: no startup waveform change.
+Existing running servers need a normal session restart to receive this setting.
+No physical actuation or session restart was performed during diagnosis.
+
+### Measured cylinder example — November 25
+
+Example 11 and job 02 now use the owner's 84.1375 mm diameter/height cylinder
+on a 31.75 mm platform, retaining example 08's 76.2 mm unwrapped circle and
+4–18 mm/s / 80 mm/s² timing settings. XY [400,100] mm, table Z=−2.4 mm and
+the platform footprint remain assumptions. See [measured cylinder test](measured_cylinder_test.md).
+Only the tabletop circle remains in active examples; the square/lifts/grouped
+square job are retired to the historical tabletop validation bundle. No live
+scene, saved joint bounds or physical motors were changed.
+
+Example 12 / job 03 add a 60 mm circle on the same measured cylinder, now
+centered at X=400 mm/Y=0, with the circle at mid-height and 0° (nearest face).
+Matching `front_cylinder_platform_dry_run.yaml` shares the assumed table datum
+and platform footprint. Example 11 remains intact; speeds remain 4–18 mm/s
+and 80 mm/s². Geometry/file/UI tests pass; full-path planning and physical
+execution at the new placement remain unqualified. No motors were moved.
+
+### Live cylinder height recheck and raised air paths
+
+Owner reports both physical circles near/overlapping the platform. Read-only
+live inspection confirmed the expected pen_tip/pointer_tip transform and exact
+unraised file Z ranges in submitted requests. At the held endpoint, controller
+reference TCP Z=71.418749 mm versus feedback/model Z=61.166665 mm: **10.252085 mm
+low**. Shoulder/elbow errors were about 1.34°/1.22°. This proves an encoder/model
+tracking discrepancy at that posture, not physical nib accuracy or the entire
+circle's tracking error. Live scene was generic floor only, not the supplied
+cylinder/platform scene. Physical TCP/table/zero/load effects remain unresolved.
+
+Per owner request, examples 11/12 and jobs 02/03 now add **+25.4 mm Z** as a
+clearly labeled raised air-test offset. Original dimensions, XY, normals, sizes
+and speeds remain; physical collision objects are not shifted. These air loops
+extend above the cylinder and are no longer vertically centered writing paths.
+Lowest modeled tips are 2.40625 inches / 2.72515 inches above the assumed table.
+Reload and replan to replace any old queued data. Original files and read-only
+live evidence are archived under
+`docs/validation/cylinder_height_recheck_2026_11_25/`. No physical commands,
+live scene changes, joint bounds or controller tolerances were modified.
+
+## November 29 wrist stop and table-teaching proposal
+
+Owner reports wrist roll physically stops toward downward use, including by
+hand unpowered; confirmation of physically disconnected 12 V versus torque-off
+is pending. No software limit expansion or remount was performed. Review actual
+interference before deciding whether horn/link re-indexing or a mount reversal
+would improve full tabletop strokes and downward pen pickup/retracts.
+
+Owner proposes flush contact of the bare EE face at multiple table locations.
+Record this under roadmap 13/13a: a separate read-only ROS capture workflow,
+verified rigid contact-face frame, actual joint feedback, spread/fit-quality
+checks, RViz plane preview and explicit saved table-plane/scene activation.
+This is a design proposal, not an implemented executable. See
+[table/wrist proposal](table_plane_calibration_proposal.md). No motor commands,
+live scene changes or joint/TCP calibration edits were made.
+
+## Explicit free drive and confirmed wrist tabs — November 29
+
+Owner identified physical tabs on wrist roll / joint-six holder. The motor's
+encoder wrap is distinct from these assembly stops and cable clearance; no tabs,
+URDF bounds, calibration or servo EEPROM were changed. Current driver mapping
+remains bounded and non-wrapping. A wider finite arc needs verified clearance,
+updated geometry/ranges and appropriate indexing; software limits cannot protect
+torque-off manual cable winding. Prefer relocating physical stops over relying
+only on commanded limits. See [free drive and wrist travel](free_drive.md).
+
+Both Cartesian testing and job windows now expose shared Start/End free drive.
+The same hardware writer releases torque only after explicit support confirmation
+and a paused/stationary/healthy handshake; encoder reads continue. End replaces
+the abandoned trajectory with a measured-pose hold, preloads/verifies all goals
+while off, then enables torque and unpauses. No automatic relock or old-goal
+replay. Free-drive faults retain the explicit-release mode and require healthy
+feedback plus an explicit End. Normal powered Stop/thermal recovery is unchanged.
+A running physical driver needs the normal session restart to load this change;
+no physical session was restarted or commanded during development.
+
+Table-plane teaching remains **on-demand**, never a normal-startup popup. The
+capture/fitting/activation tool is still a proposal, separate from the now
+implemented manual positioning mode. No physical table calibration is claimed.
+Build and 55 C++/ROS/Qt tests pass, including both-window generated-PTY free
+drive/relock, faulted relock, existing powered recovery and complete mock job
+execution. One parallel setup timeout was rerun alone without weakening the
+existing fault guard; see [validation](validation/free_drive_2026_11_29/validation.md).
+
+## November 29 owner-authorized 400° wrist, table tool and free-drive correction
+
+**MANDATORY MODEL OVERRIDE:** owner removed wrist-roll tab and requested
+−200°…+200°. Only wrist roll is expanded. See
+[the authoritative override and startup guide](wrist_roll_400_degrees.md).
+`AGENTS.md`, `src/pinchy_description/HARDWARE_OVERRIDES.md`, generated URDF header
+and `config/joint_limit_overrides.json` record it; the model builder reapplies
+it after CAD import. Other joint geometry/limits remain unchanged. The old
+profile is backed up before the owner-selected wider bounds were saved.
+
+Native multi-turn absolute position mode is required in addition to host
+unwrapping; modulo single-turn goals alone are insufficient. After verifying
+all six torques off and bus ownership, the configuration-only helper changed
+ID 5 max-angle register 4095→0 and phase 12→28, preserving min=0, position-mode
+0, resolution 1, homing offset 85 and all unrelated phase bits. EEPROM lock
+readback=1; position remained1747, goal0, torque0. No goal, speed or torque
+command was sent. Other motors were not configured. This supersedes older
+statements that no EEPROM settings had changed. No physical range sweep occurred.
+
+Startup capture now defaults to **±120°**, clipped to saved/model bounds.
+The wrist selects a nearby native zero branch; after all zero holds the owner
+must press Enter in the startup zero-verification display, confirming definite untwisted CAD zero. The session carries this
+anchor. Driver tracks modulo crossings, checks native signed absolute feedback,
+rejects lost/reset turns, and inhibits automatic recovery/reanchoring. Its joint
+remains bounded, not continuous. Endpoint tick rounding is inward at ±200°.
+
+Latest physical free-drive session log had speed scaling0 and repeated accepted
+hold goals without subsequent scaling1; it contained no servo Safety HOLD.
+This narrows the lockup to an incomplete handoff, not a demonstrated thermal
+fault. End now lets JTC adopt the replacement hold while hardware remains
+torque-off/suppresses writes, then requests a fresh pause before preloading and
+relocking. Phase/result logs and visible free-drive fault reasons were added.
+The original log did not record enough internal phase data to prove every detail
+of the physical failure; new tests cover this handoff and timeout behavior.
+
+**Table plane…** in both windows opens the implemented capture tool only on
+demand; `ros2 run pinchy_motion table_plane` is standalone. Editable contact
+candidate (0,−87,18.8) mm in holder coordinates is the CAD front face around the
+pen exit. Operator verification/removing pen/repeatable spring seating are
+required. Tool captures stationary actual feedback, fits/rejects poor data,
+previews points/normal/patch, saves separate real/mock profiles with signatures,
+and explicitly activates the shared collision patch, invalidating previews.
+Matching activated profiles reload quietly; mismatch blocks readiness.
+No actual table plane or physical Sharpie calibration was fabricated.
+See [table teaching](table_plane_calibration.md).
+
+Final verification includes native signed multi-turn ROS/JTC relocks at both
+ends of the 400° envelope, two consecutive free-drive runs, table scene/profile
+tests, powered startup handoffs and existing driver/calibration regressions.
+The repeat run exposed an acceptance/feedback callback race; phase changes are
+now serialized, with a forced-order regression. Actual physical read-only
+startup preflight passes; all six torques remain off. Physical range/relock and
+table accuracy still require operator verification. See
+[recorded results and configuration readbacks](validation/wrist_plane_2026_11_29/validation.md).
+
+
+## Follow-up: integrated Enter verification and hardware relock rollback
+
+Zero verification is now **inside** the live zeroing dashboard before ROS handoff:
+a large bold/reversed VERIFY ZERO / PRESS ENTER banner retains the six-joint
+status table. Plain startup has the same bordered Enter prompt. Queued old Enter
+input is discarded while queued abort requests remain honored. No literal ZERO
+word is required. Actual zero holds/health are checked while waiting and again
+on confirmation. A wide session cannot be created without explicit verification.
+
+The owner's next physical log reached the driver and failed with Unexpected
+servo torque state, then retries failed the healthy-feedback requirement. This
+is distinct from the earlier controller handoff stall. Generic old error text
+did not identify the motor or whether the mismatch occurred before/after enable.
+The driver now stages/verifies each axis's current-pose goal before enabling
+that axis, accommodates goal-write activation during explicit End, polls exact
+torque state for a bounded 150 ms and retains all health/movement checks. Every
+failed free-drive transition rolls all axes back off with verification, including
+failures before the old final-enable try block; this prevents mixed-state retry
+deadlock. Outside free drive, existing powered fault behavior is unchanged.
+New errors identify motor ID, expected/observed torque and cleanup result.
+
+Generated-PTY tests cover refused enable with successful cleanup/retry, goal-write
+activation, normal health faults, both UI windows, and relock at both ±200° ends.
+Zero tests cover the full dashboard flow and bold Enter/abort behavior without
+new motion during confirmation. No physical motor or firmware commands were sent
+for this follow-up. See [recorded results](validation/relock_zero_confirmation_2026_11_29/validation.md).
+
+
+## RViz graphics startup recovery
+
+The November 29 owner session reached planning but RViz aborted in NVIDIA OpenGL
+with an OGRE index-buffer allocation error. Explicit Mesa/llvmpipe opened the
+unchanged scene. The planning supervisor now logs RViz output and retries once
+with Mesa for that specific error, preserving intentional closes and all control
+processes. Software rendering costs CPU; this does not change planning or safety.
+See [evidence and verification](validation/rviz_graphics_2026_11_29/validation.md).
+
+
+## Horizontal measured table and joint-limit verification
+
+The owner taught ten contacts and confirmed the table/robot are parallel. Their
+original XYZ/joint-feedback samples are retained; the selected fit fixes normal
+to +Z and averages Z to −5.543838 mm (RMS 3.380622 mm, max deviation 5.231466 mm).
+The original tilted profile is backed up. The tool defaults to horizontal mode
+with a visible 6 mm maximum contact-deviation threshold; tilted/local mode keeps
+the 2 mm default. These are acceptance thresholds, not physical accuracy claims.
+The activated horizontal profile replaces the example floor on next startup,
+using the old floor footprint; edges remain unmeasured and the robot origin,
+configured fixtures and raised cylinder air examples remain unchanged.
+
+Joint 6 is pen pitch (saved −0.703125°…+99.140625°, encoder 1280…2416); only joint
+5 wrist roll uses the expanded ±200° range. New adapter tests explicitly reject
+pen-pitch lower/upper overshoot, ±360° and NaN before any grouped goal write and
+verify the powered hold remains latched. These tests do not qualify mechanical
+endpoints or a physical full-range traversal. See the
+[calibration file inventory](calibration_files.md) and
+[results](validation/horizontal_table_joint_limits_2026_11_29/validation.md).
+No physical motor/torque/firmware commands were sent for this follow-up.

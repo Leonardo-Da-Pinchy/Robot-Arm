@@ -1,0 +1,159 @@
+{
+  "success": true,
+  "physical_motors_moved": false,
+  "generated_pty": "/dev/pts/3",
+  "both_windows_tested": true,
+  "manual_move_relock_preserved": true,
+  "old_previews_discarded": true,
+  "planning_and_stop_inhibited": true,
+  "thermal_fault_requires_explicit_relock": true,
+  "final_status": {
+    "ready": true,
+    "reason": "",
+    "stage": "free-drive transition finished; replan",
+    "hardware": true,
+    "active": false,
+    "tcp_frame": "pointer_tip",
+    "frame": "base_link",
+    "current_pose_xyz_rpy_deg": [
+      0.46706103785712894,
+      -0.02219952858133635,
+      0.25454607871208024,
+      -89.99993832892272,
+      -87.21086925015044,
+      -92.81256173245416
+    ],
+    "plan_id": "",
+    "motion_mode": "pose_and_ordered_paths",
+    "contact_motion_supported": false,
+    "contact_timing_planning_supported": false,
+    "safety": "READY",
+    "proxy_tcp": true,
+    "max_speed_deg_s": 29.999999999999996,
+    "max_acceleration_deg_s2": 222.72000000000003,
+    "scene": "scene.yaml",
+    "planning_progress": {
+      "active": false
+    },
+    "free_drive_phase": "idle",
+    "job": null,
+    "current_tcp_speed_m_s": 1.5349993391566266e-17,
+    "commanded_tcp_speed_m_s": null,
+    "tcp_speed_source": "encoder_position_window",
+    "tcp_speed_estimation_window_s": 0.2,
+    "ik_attempts": 0,
+    "ik_report": {},
+    "current_conditioning_modes": {
+      "full": {
+        "mode": "full",
+        "task_dimensions": 6,
+        "smallest_singular_value": 0.011870089527219158,
+        "condition_number": 210.3943018663352,
+        "near_singular": true,
+        "translation_scale_m": 0.4
+      },
+      "tool_axis": {
+        "mode": "tool_axis",
+        "task_dimensions": 5,
+        "smallest_singular_value": 0.03643647735537002,
+        "condition_number": 68.54117983090671,
+        "near_singular": false,
+        "translation_scale_m": 0.4
+      },
+      "position": {
+        "mode": "position",
+        "task_dimensions": 3,
+        "smallest_singular_value": 0.21020027493622853,
+        "condition_number": 7.40020318241401,
+        "near_singular": false,
+        "translation_scale_m": 0.4
+      }
+    },
+    "current_conditioning": {
+      "mode": "tool_axis",
+      "task_dimensions": 5,
+      "smallest_singular_value": 0.03643647735537002,
+      "condition_number": 68.54117983090671,
+      "near_singular": false,
+      "translation_scale_m": 0.4
+    },
+    "target_revision": 1,
+    "workspace": {
+      "frame": "base_link",
+      "minimum_m": [
+        -1.0,
+        -1.0,
+        -0.2
+      ],
+      "maximum_m": [
+        1.0,
+        1.0,
+        1.2
+      ],
+      "meaning": "Numerical planning/input bounds, NOT a guaranteed reachable or collision-free volume",
+      "sample_count": 192,
+      "design_working_region": {
+        "size_m": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "placement_in_base": {
+          "center_m": [
+            0.3,
+            0.0,
+            0.2
+          ],
+          "rpy_deg": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "meaning": "Designated 0.4 m front working cube, owner-authorized placement with 0.10 m front offset selected from modeled base extent and sampled collision checks. Guidance volume, not certified reachability or a collision obstacle.",
+        "minimum_m": [
+          0.1,
+          -0.2,
+          0.0
+        ],
+        "maximum_m": [
+          0.5,
+          0.2,
+          0.4
+        ]
+      }
+    },
+    "joint_limits_deg": {
+      "shoulder_pan": {
+        "minimum": -57.29577951308232,
+        "maximum": 57.29577951308232,
+        "current": 2.8125
+      },
+      "shoulder_lift": {
+        "minimum": -57.29577951308232,
+        "maximum": 57.29577951308232,
+        "current": 0.0
+      },
+      "elbow_flex": {
+        "minimum": -57.29577951308232,
+        "maximum": 57.29577951308232,
+        "current": 0.0
+      },
+      "wrist_flex": {
+        "minimum": -57.29577951308232,
+        "maximum": 57.29577951308232,
+        "current": 0.0
+      },
+      "wrist_roll": {
+        "minimum": -57.29577951308232,
+        "maximum": 57.29577951308232,
+        "current": 0.0
+      },
+      "pen_pitch": {
+        "minimum": 0.0,
+        "maximum": 57.29577951308232,
+        "current": 0.0
+      }
+    }
+  }
+}
