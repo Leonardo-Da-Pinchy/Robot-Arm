@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pinchy.surface_catalog.v1",
+  "title": "Pinchy surface catalog, version 1",
+  "description": "Drawable surface patches the Jetson offers. Jetson -> web server. Geometry here is for display; the Jetson's mapper owns the real geometry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "catalog_version", "robot_id", "patches"],
+  "properties": {
+    "format": { "const": "pinchy.surface_catalog" },
+    "version": { "const": 1 },
+    "catalog_version": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,64}$" },
+    "robot_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+    "patches": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["patch_id", "object", "object_name", "face", "face_name", "extent_mm", "surface", "uv_description", "enabled", "contact_qualified"],
+        "properties": {
+          "patch_id": { "type": "string", "pattern": "^[a-z0-9_]+\\.[a-z0-9_]+$" },
+          "object": { "type": "string", "pattern": "^[a-z0-9_]{1,40}$" },
+          "object_name": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "face": { "type": "string", "pattern": "^[a-z0-9_]{1,40}$" },
+          "face_name": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "extent_mm": {
+            "type": "array",
+            "prefixItems": [
+              { "type": "number", "exclusiveMinimum": 0, "maximum": 200 },
+              { "type": "number", "exclusiveMinimum": 0, "maximum": 200 }
+            ],
+            "items": false,
+            "minItems": 2
+          },
+          "surface": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind"],
+                "properties": { "kind": { "const": "plane" } }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "radius_mm", "wrap_axis"],
+                "properties": {
+                  "kind": { "enum": ["cylinder_convex", "cylinder_concave"] },
+                  "radius_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+                  "wrap_axis": { "enum": ["u", "v"] }
+                }
+              }
+            ]
+          },
+          "uv_description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "enabled": { "type": "boolean" },
+          "contact_qualified": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

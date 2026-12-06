@@ -1,0 +1,85 @@
+{
+  "format": "pinchy.drawing_job",
+  "version": 1,
+  "job_id": "dj_20261206_7f3a9c",
+  "created_at": "2026-12-06T21:04:11Z",
+  "title": "Smiley",
+  "target": {
+    "catalog_version": "2026-12-06.1",
+    "patch_id": "plane_45_deg.slope",
+    "object": "plane_45_deg",
+    "face": "slope"
+  },
+  "tool": "standard_sharpie",
+  "frame": "patch_uv",
+  "units": "mm",
+  "extent_mm": [
+    50,
+    50
+  ],
+  "strokes": [
+    [
+      [
+        -12.0,
+        8.0
+      ],
+      [
+        -12.0,
+        4.0
+      ]
+    ],
+    [
+      [
+        12.0,
+        8.0
+      ],
+      [
+        12.0,
+        4.0
+      ]
+    ],
+    [
+      [
+        -15.0,
+        -6.0
+      ],
+      [
+        -8.0,
+        -12.5
+      ],
+      [
+        0.0,
+        -14.0
+      ],
+      [
+        8.0,
+        -12.5
+      ],
+      [
+        15.0,
+        -6.0
+      ]
+    ],
+    [
+      [
+        0.0,
+        0.0
+      ]
+    ]
+  ],
+  "stats": {
+    "stroke_count": 4,
+    "point_count": 10,
+    "draw_length_mm": 43.4,
+    "travel_length_mm": 69.3
+  },
+  "processing": {
+    "canvas_px": [
+      500,
+      500
+    ],
+    "simplify_tolerance_mm": 0.3,
+    "min_point_spacing_mm": 0.2
+  },
+  "content_sha256": "17da1a788729d12fa187554a5608b062d7b83ba2bdf5617fd2b8de2731951556"
+}
