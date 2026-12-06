@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pinchy.drawing_job.v1",
+  "title": "Pinchy drawing job, version 1",
+  "description": "2D strokes in millimetres on one surface patch. No robot coordinates, speeds, contact flags or commands. See README.md for checks beyond this schema (bounds, spacing, stats, hash, catalog match).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "job_id",
+    "created_at",
+    "title",
+    "target",
+    "tool",
+    "frame",
+    "units",
+    "extent_mm",
+    "strokes",
+    "stats",
+    "processing",
+    "content_sha256"
+  ],
+  "properties": {
+    "format": {
+      "const": "pinchy.drawing_job"
+    },
+    "version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalog_version",
+        "patch_id",
+        "object",
+        "face"
+      ],
+      "properties": {
+        "catalog_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+        },
+        "patch_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+\\.[a-z0-9_]+$"
+        },
+        "object": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,40}$"
+        },
+        "face": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,40}$"
+        }
+      }
+    },
+    "tool": {
+      "const": "standard_sharpie"
+    },
+    "frame": {
+      "const": "patch_uv"
+    },
+    "units": {
+      "const": "mm"
+    },
+    "extent_mm": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 200
+        },
+        {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 200
+        }
+      ],
+      "items": false,
+      "minItems": 2
+    },
+    "strokes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 80,
+        "items": {
+          "$ref": "#/$defs/point"
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stroke_count",
+        "point_count",
+        "draw_length_mm",
+        "travel_length_mm"
+      ],
+      "properties": {
+        "stroke_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "point_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "draw_length_mm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3000
+        },
+        "travel_length_mm": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "processing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canvas_px",
+        "simplify_tolerance_mm",
+        "min_point_spacing_mm"
+      ],
+      "properties": {
+        "canvas_px": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            }
+          ],
+          "items": false,
+          "minItems": 2
+        },
+        "simplify_tolerance_mm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "min_point_spacing_mm": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 5
+        }
+      }
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        }
+      ],
+      "items": false,
+      "minItems": 2
+    }
+  }
+}

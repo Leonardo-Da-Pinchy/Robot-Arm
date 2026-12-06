@@ -17,3 +17,6 @@ total, with six degrees of freedom for positioning and orienting the pen.
 - [`robot_software/`](robot_software/README.md) — ROS 2 arm workspace, reference
   SO-101 description, and visualization launch files.
 - [`website/`](website/README.md) — Draw on a canvas and view the SVG payload.
+  [Plan: web server → Jetson → robot](website/PLAN.md).
+- [`interfaces/drawing_job/`](interfaces/drawing_job/README.md) — Drawing job format
+  shared by the website and the Jetson.
