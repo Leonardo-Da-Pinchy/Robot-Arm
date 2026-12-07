@@ -8,18 +8,20 @@ whether it runs. There are no user accounts: the only credential is the robot
 token. The design is in [PLAN.md](PLAN.md); what was built and how it differs
 is in [LOG.md](LOG.md).
 
+For Vercel deployment and SQLite migration, see [the deployment guide](deploy/VERCEL.md).
+
 ## Layout
 
 ```text
 app/__init__.py      create_app(config): config, database, blueprints, error pages, security headers
 app/config.py        settings from PINCHY_* environment variables
-app/db.py            SQLite schema, per-request connection, write transactions, `flask init-db`
+app/db.py            PostgreSQL schema, per-request connection, write transactions, `flask init-db`
 app/jobs.py          drawing_job v1 builder and validator, content hash, stats, state machine
 app/schemas/         copies of interfaces/drawing_job/*.schema.json (a test checks they match)
 app/drawing.py       canvas pixels -> mm strokes (pure functions)
 app/catalog.py       catalog storage, robot online status, selection screen
 app/public.py        canvas page, submit, status page, cancel link, /healthz
-app/job_store.py     queue in SQLite: leases, acks, robot events, cancel relay
+app/job_store.py     queue in PostgreSQL: leases, acks, robot events, cancel relay
 app/limits.py        per-IP submit limit and queue cap
 app/robot_api.py     /api/robot/v1 and `flask robot create-token`
 app/previews.py      SVG pictures for the pages
@@ -38,12 +40,12 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 
 # Load the example surface catalog (development only) and start the server.
+# Set DATABASE_URL to the local PostgreSQL database first.
 export PINCHY_DEV_SEED_CATALOG=1
 flask --app app run --host 127.0.0.1 --port 5000
 ```
 
-Open <http://127.0.0.1:5000>. The database goes to `instance/pinchy.sqlite3`
-unless `PINCHY_DB_PATH` says otherwise. Plain HTTP on 127.0.0.1 is fine for
+Open <http://127.0.0.1:5000>. The server requires a PostgreSQL database. Plain HTTP on 127.0.0.1 is fine for
 development; use HTTPS (e.g. Caddy, see `deploy/`) anywhere else.
 
 Without the seed flag, the selection screen stays empty until the robot (or
@@ -60,7 +62,7 @@ python -m app.tools.robot_token             # the same, without the flask comman
 export PINCHY_ROBOT_TOKEN_SHA256=$(printf %s "$TOKEN" | sha256sum | cut -d' ' -f1)   # takes precedence
 ```
 
-Run the first two from `website/` with the same `PINCHY_DB_PATH` as the
+Run the first two from `website/` with the same `DATABASE_URL` as the
 server. On the Jetson the token lives in `~/.config/pinchy/web_bridge.token`
 (`chmod 600`).
 
@@ -86,6 +88,7 @@ catalog in `interfaces/`). Watch the job's status page while it runs.
 
 ```sh
 cd website
+# Set PINCHY_TEST_DATABASE_URL to a disposable PostgreSQL database.
 python -m pytest -q
 ```
 
@@ -93,7 +96,7 @@ python -m pytest -q
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `PINCHY_DB_PATH` | `website/instance/pinchy.sqlite3` | SQLite file |
+| `DATABASE_URL` | required | PostgreSQL connection URL |
 | `PINCHY_DEV_SEED_CATALOG` | off | Load the example catalog if the database has none. Development only. |
 | `PINCHY_DEV_SEED_CATALOG_PATH` | `interfaces/drawing_job/examples/surface_catalog.example.json` | Catalog to seed |
 | `PINCHY_ROBOT_TOKEN_SHA256` | unset | Robot token hash; overrides the stored one |

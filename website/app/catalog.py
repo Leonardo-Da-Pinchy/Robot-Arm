@@ -47,7 +47,7 @@ def store_catalog(conn, catalog, ts):
             ]
         return []
     conn.execute(
-        "UPDATE robot SET catalog_json = ?, catalog_version = ?, catalog_updated_at = ? WHERE id = 1",
+        "UPDATE robot SET catalog_json = %s, catalog_version = %s, catalog_updated_at = %s WHERE id = 1",
         (jobs.canonical_json(catalog), catalog["catalog_version"], ts),
     )
     cancel_stale_catalog_jobs(conn, catalog["catalog_version"], ts)

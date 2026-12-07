@@ -46,16 +46,16 @@ class EventConflict(Exception):
 
 
 def get_job(conn, job_id):
-    return conn.execute("SELECT * FROM jobs WHERE job_id = ?", (job_id,)).fetchone()
+    return conn.execute("SELECT * FROM jobs WHERE job_id = %s", (job_id,)).fetchone()
 
 
 def job_events(conn, job_id):
-    return conn.execute("SELECT * FROM job_events WHERE job_id = ? ORDER BY id", (job_id,)).fetchall()
+    return conn.execute("SELECT * FROM job_events WHERE job_id = %s ORDER BY id", (job_id,)).fetchall()
 
 
 def count_waiting(conn):
-    marks = ",".join("?" * len(jobs.WAITING_STATES))
-    return conn.execute(f"SELECT COUNT(*) FROM jobs WHERE state IN ({marks})", jobs.WAITING_STATES).fetchone()[0]
+    marks = ",".join(["%s"] * len(jobs.WAITING_STATES))
+    return conn.execute(f"SELECT COUNT(*) FROM jobs WHERE state IN ({marks})", jobs.WAITING_STATES).fetchone()["count"]
 
 
 def queue_position(conn, row):
@@ -63,16 +63,16 @@ def queue_position(conn, row):
     if row["state"] != "queued":
         return None
     ahead = conn.execute(
-        "SELECT COUNT(*) FROM jobs WHERE state = 'queued' AND queue_rank < ?",
+        "SELECT COUNT(*) FROM jobs WHERE state = 'queued' AND queue_rank < %s",
         (row["queue_rank"],),
-    ).fetchone()[0]
+    ).fetchone()["count"]
     return ahead + 1
 
 
 def cancel_relay_ids(conn, now, relay_hours):
     """Cancelled jobs the robot may still hold, for the heartbeat reply."""
     rows = conn.execute(
-        "SELECT job_id FROM jobs WHERE state = 'cancelled' AND cancel_relay = 1 AND cancelled_at >= ? "
+        "SELECT job_id FROM jobs WHERE state = 'cancelled' AND cancel_relay = 1 AND cancelled_at >= %s "
         "ORDER BY cancelled_at, job_id",
         (now - relay_hours * 3600.0,),
     ).fetchall()
@@ -88,7 +88,7 @@ def add_event(conn, job_id, *, source, state, now, detail=None, seq=None, at=Non
               progress=None):
     conn.execute(
         "INSERT INTO job_events (job_id, source, seq, at, received_at, state, detail, part, parts, progress) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
         (job_id, source, seq, at or iso(now, millis=True), now, state, detail, part, parts, progress),
     )
 
@@ -97,7 +97,7 @@ def create_job(conn, job, cancel_key_hash, now):
     """Store a validated job as ``queued``."""
     conn.execute(
         "INSERT INTO jobs (job_id, job_json, format_version, catalog_version, patch_id, title, state, "
-        "cancel_key_hash, created_at, updated_at, queue_rank) VALUES (?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, (SELECT COALESCE(MAX(queue_rank), 0) + 1 FROM jobs))",
+        "cancel_key_hash, created_at, updated_at, queue_rank) VALUES (%s, %s, %s, %s, %s, %s, 'queued', %s, %s, %s, (SELECT COALESCE(MAX(queue_rank), 0) + 1 FROM jobs))",
         (
             job["job_id"],
             jobs.canonical_json(job),
@@ -114,26 +114,26 @@ def create_job(conn, job, cancel_key_hash, now):
 
 
 def _set_state(conn, job_id, state, now, **columns):
-    assignments = ", ".join(f"{name} = ?" for name in columns)
-    sql = "UPDATE jobs SET state = ?, updated_at = ?" + (f", {assignments}" if assignments else "")
-    conn.execute(sql + " WHERE job_id = ?", (state, now, *columns.values(), job_id))
+    assignments = ", ".join(f"{name} = %s" for name in columns)
+    sql = "UPDATE jobs SET state = %s, updated_at = %s" + (f", {assignments}" if assignments else "")
+    conn.execute(sql + " WHERE job_id = %s", (state, now, *columns.values(), job_id))
 
 
 def has_expired_leases(conn, now):
     return conn.execute(
-        "SELECT EXISTS (SELECT 1 FROM leases WHERE status = 'active' AND expires_at <= ?)", (now,)
-    ).fetchone()[0] == 1
+        "SELECT EXISTS (SELECT 1 FROM leases WHERE status = 'active' AND expires_at <= %s)", (now,)
+    ).fetchone()["exists"]
 
 
 def expire_leases(conn, now):
     """Return delivered jobs whose lease has run out to the queue."""
     rows = conn.execute(
         "SELECT l.lease_id, l.job_id, j.state FROM leases l JOIN jobs j ON j.job_id = l.job_id "
-        "WHERE l.status = 'active' AND l.expires_at <= ?",
+        "WHERE l.status = 'active' AND l.expires_at <= %s",
         (now,),
     ).fetchall()
     for row in rows:
-        conn.execute("UPDATE leases SET status = 'expired' WHERE lease_id = ?", (row["lease_id"],))
+        conn.execute("UPDATE leases SET status = 'expired' WHERE lease_id = %s", (row["lease_id"],))
         if row["state"] == "delivered":
             _set_state(conn, row["job_id"], "queued", now)
             add_event(conn, row["job_id"], source="server", state="queued", now=now,
@@ -151,10 +151,10 @@ def lease_next_job(conn, now, lease_seconds, accepted_versions, catalog_version)
     versions = sorted({int(v) for v in accepted_versions})
     if not versions or not catalog_version:
         return None
-    marks = ",".join("?" * len(versions))
+    marks = ",".join(["%s"] * len(versions))
     row = conn.execute(
         f"SELECT job_id, job_json, delivery_count FROM jobs WHERE state = 'queued' AND format_version IN ({marks}) "
-        "AND catalog_version = ? ORDER BY queue_rank LIMIT 1",
+        "AND catalog_version = %s ORDER BY queue_rank LIMIT 1",
         (*versions, catalog_version),
     ).fetchone()
     if row is None:
@@ -162,7 +162,7 @@ def lease_next_job(conn, now, lease_seconds, accepted_versions, catalog_version)
     lease_id = "ls_" + secrets.token_urlsafe(18)
     expires_at = now + lease_seconds
     conn.execute(
-        "INSERT INTO leases (lease_id, job_id, issued_at, expires_at, status) VALUES (?, ?, ?, ?, 'active')",
+        "INSERT INTO leases (lease_id, job_id, issued_at, expires_at, status) VALUES (%s, %s, %s, %s, 'active')",
         (lease_id, row["job_id"], now, expires_at),
     )
     attempt = row["delivery_count"] + 1
@@ -189,7 +189,7 @@ def ack_job(conn, job_id, lease_id, result, reason, now):
     job = get_job(conn, job_id)
     if job is None:
         return ACK_JOB_NOT_FOUND, "No such job."
-    lease = conn.execute("SELECT * FROM leases WHERE lease_id = ?", (lease_id,)).fetchone()
+    lease = conn.execute("SELECT * FROM leases WHERE lease_id = %s", (lease_id,)).fetchone()
     if lease is None or lease["job_id"] != job_id:
         return ACK_LEASE_UNKNOWN, "Unknown lease for this job."
     if lease["status"] == "acked":
@@ -204,7 +204,7 @@ def ack_job(conn, job_id, lease_id, result, reason, now):
     if job["state"] != "delivered":
         return ACK_CONFLICT, f"The job is {job['state']}, not delivered."
 
-    conn.execute("UPDATE leases SET status = 'acked', result = ?, acked_at = ? WHERE lease_id = ?",
+    conn.execute("UPDATE leases SET status = 'acked', result = %s, acked_at = %s WHERE lease_id = %s",
                  (result, now, lease_id))
     _set_state(conn, job_id, result, now)
     default = "The robot has the job." if result == "received" else "The robot couldn't accept the job."
@@ -222,7 +222,7 @@ def apply_robot_events(conn, job_id, events, now):
     job = get_job(conn, job_id)
     stored = {
         row["seq"]
-        for row in conn.execute("SELECT seq FROM job_events WHERE job_id = ? AND seq IS NOT NULL", (job_id,))
+        for row in conn.execute("SELECT seq FROM job_events WHERE job_id = %s AND seq IS NOT NULL", (job_id,))
     }
     state = job["state"]
     relay_open = bool(job["cancel_relay"])
@@ -255,7 +255,7 @@ def apply_robot_events(conn, job_id, events, now):
                              "so it goes on.")
         if effect in (jobs.APPLY, jobs.LATE_CANCEL):
             if state == "delivered" and new != "delivered":
-                conn.execute("UPDATE leases SET status = 'closed' WHERE job_id = ? AND status = 'active'", (job_id,))
+                conn.execute("UPDATE leases SET status = 'closed' WHERE job_id = %s AND status = 'active'", (job_id,))
             state = new
         if effect in (jobs.NOTE, jobs.LATE_CANCEL):
             relay_open = False
@@ -272,8 +272,8 @@ def apply_robot_events(conn, job_id, events, now):
 
     if applied:
         conn.execute(
-            "UPDATE jobs SET state = ?, updated_at = ?, last_seq = ?, cancel_relay = ?, part = ?, parts = ?, "
-            "progress = ?, started_at = COALESCE(started_at, ?) WHERE job_id = ?",
+            "UPDATE jobs SET state = %s, updated_at = %s, last_seq = %s, cancel_relay = %s, part = %s, parts = %s, "
+            "progress = %s, started_at = COALESCE(started_at, %s) WHERE job_id = %s",
             (state, now, last_seq, int(relay_open), *latest.values(), now if started else None, job_id),
         )
     return applied
@@ -308,7 +308,7 @@ def cancel_refusal(state, started):
 def cancel_stale_catalog_jobs(conn, catalog_version, now):
     """Cancel queued jobs drawn for another catalog version; they can't be delivered."""
     rows = conn.execute(
-        "SELECT job_id, delivery_count FROM jobs WHERE state = 'queued' AND catalog_version != ?",
+        "SELECT job_id, delivery_count FROM jobs WHERE state = 'queued' AND catalog_version != %s",
         (catalog_version,),
     ).fetchall()
     for row in rows:

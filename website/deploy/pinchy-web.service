@@ -10,7 +10,7 @@ Wants=network-online.target
 User=pinchy
 Group=pinchy
 WorkingDirectory=/opt/pinchy/website
-Environment=PINCHY_DB_PATH=/var/lib/pinchy/pinchy.sqlite3
+EnvironmentFile=/etc/pinchy/web.env
 # Caddy is the one proxy in front: trust one X-Forwarded-For hop for the per-IP limit.
 Environment=PINCHY_TRUST_PROXY_HOPS=1
 Environment=PINCHY_LOG_LEVEL=INFO

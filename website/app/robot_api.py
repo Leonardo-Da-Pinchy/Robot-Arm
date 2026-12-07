@@ -120,7 +120,7 @@ def create_token(conn, ts):
     """Make a new robot token, store its SHA-256, and return the token itself."""
     token = secrets.token_urlsafe(32)
     with transaction(conn):
-        conn.execute("UPDATE robot SET token_sha256 = ?, token_created_at = ? WHERE id = 1", (hash_token(token), ts))
+        conn.execute("UPDATE robot SET token_sha256 = %s, token_created_at = %s WHERE id = 1", (hash_token(token), ts))
     return token
 
 
@@ -163,7 +163,7 @@ def heartbeat():
     conn = get_db()
     ts = now()
     with transaction(conn):
-        conn.execute("UPDATE robot SET last_heartbeat_at = ?, heartbeat_json = ? WHERE id = 1",
+        conn.execute("UPDATE robot SET last_heartbeat_at = %s, heartbeat_json = %s WHERE id = 1",
                      (ts, json.dumps(known)))
         cancel_ids = job_store.cancel_relay_ids(conn, ts, current_app.config["CANCEL_RELAY_HOURS"])
     return jsonify({"server_time": iso(ts, millis=True), "cancel_job_ids": cancel_ids})

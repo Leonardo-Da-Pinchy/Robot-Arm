@@ -1,0 +1,38 @@
+{
+  "framework": "nextjs",
+  "functions": {
+    "api/backend.py": {
+      "includeFiles": "{app,templates,static}/**/*"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/objects/:path*",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/draw/:path*",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/jobs/:path*",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/healthz",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/static/:path*",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/backend"
+    }
+  ]
+}

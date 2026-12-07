@@ -12,13 +12,13 @@ from conftest import submit
 
 def job_state(client, job_id):
     with client.application.app_context():
-        return get_db().execute("SELECT state FROM jobs WHERE job_id = ?", (job_id,)).fetchone()[0]
+        return get_db().execute("SELECT state FROM jobs WHERE job_id = %s", (job_id,)).fetchone()["state"]
 
 
 def robot_events(client, job_id):
     with client.application.app_context():
         rows = get_db().execute(
-            "SELECT seq, state FROM job_events WHERE job_id = ? AND source = 'robot' ORDER BY id", (job_id,)
+            "SELECT seq, state FROM job_events WHERE job_id = %s AND source = 'robot' ORDER BY id", (job_id,)
         )
         return [(row["seq"], row["state"]) for row in rows]
 
@@ -87,20 +87,18 @@ def test_create_token_cli_rotates(app):
     assert client.get("/api/robot/v1/jobs/next", headers={"Authorization": f"Bearer {token2}"}).status_code == 204
     assert client.get("/api/robot/v1/jobs/next", headers={"Authorization": f"Bearer {token1}"}).status_code == 401
     with app.app_context():
-        stored = get_db().execute("SELECT token_sha256 FROM robot").fetchone()[0]
+        stored = get_db().execute("SELECT token_sha256 FROM robot").fetchone()["token_sha256"]
     assert stored == hashlib.sha256(token2.encode()).hexdigest()
 
 
 def test_robot_token_module(make_app, tmp_path, monkeypatch, capsys):
     from app.tools import robot_token
 
-    db_path = tmp_path / "module.sqlite3"
-    monkeypatch.setenv("PINCHY_DB_PATH", str(db_path))
     monkeypatch.delenv("PINCHY_ROBOT_TOKEN_SHA256", raising=False)
     monkeypatch.delenv("PINCHY_DEV_SEED_CATALOG", raising=False)
     robot_token.main()
     token = capsys.readouterr().out.strip()
-    app = make_app(DB_PATH=str(db_path))
+    app = make_app()
     response = app.test_client().get("/api/robot/v1/jobs/next", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 204
 
@@ -161,7 +159,7 @@ def test_lease_and_job(client, submitted, ready, example_catalog, clock):
     assert lease["lease_expires_at"] == "2026-12-06T21:01:00.000Z"
     assert jobs.validate_job(lease["job"], example_catalog) == []
     with client.application.app_context():
-        stored = get_db().execute("SELECT job_json FROM jobs WHERE job_id = ?", (job_id,)).fetchone()[0]
+        stored = get_db().execute("SELECT job_json FROM jobs WHERE job_id = %s", (job_id,)).fetchone()["job_json"]
     assert jobs.canonical_json(lease["job"]) == stored
     assert job_state(client, job_id) == "delivered"
     assert ready.next().status_code == 204  # nothing else queued

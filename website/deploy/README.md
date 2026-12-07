@@ -1,14 +1,14 @@
 # Example VM deployment (not deployed)
 
-Hosting is still undecided (PLAN.md milestone M0/M8). These files show the
-recommended setup, a small VM with gunicorn, Caddy and SQLite. Nothing here has
+For Vercel, see [the deployment guide](VERCEL.md). These VM examples use
+gunicorn, Caddy and PostgreSQL. Set DATABASE_URL in /etc/pinchy/web.env. Nothing here has
 been deployed or tested on a real host.
 
 | File | What it is |
 | --- | --- |
 | `pinchy-web.service` | systemd unit running gunicorn on `127.0.0.1:8000` |
 | `Caddyfile` | Caddy reverse proxy with automatic HTTPS and a 1 MB body limit |
-| `pinchy-backup.sh` | daily `sqlite3 .backup`, keeping 14 days |
+| `pinchy-backup.sh` | daily `pg_dump`, keeping 14 days |
 
 ## Steps (Debian/Ubuntu VM)
 
@@ -28,7 +28,7 @@ and put it on the Jetson in `~/.config/pinchy/web_bridge.token` (`chmod 600`):
 
 ```sh
 cd /opt/pinchy/website
-sudo -u pinchy env PINCHY_DB_PATH=/var/lib/pinchy/pinchy.sqlite3 \
+sudo -u pinchy env DATABASE_URL="$DATABASE_URL" \
   /opt/pinchy/venv/bin/flask --app app robot create-token
 ```
 

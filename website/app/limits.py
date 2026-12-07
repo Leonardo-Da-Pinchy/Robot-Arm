@@ -29,9 +29,9 @@ class LimitError(Exception):
 def check_submit_allowed(conn, ip, now):
     """Raise ``LimitError`` if this address or the queue is over its limit."""
     config = current_app.config
-    conn.execute("DELETE FROM submit_log WHERE at <= ?", (now - WINDOW_S,))
+    conn.execute("DELETE FROM submit_log WHERE at <= %s", (now - WINDOW_S,))
     limit = config["SUBMIT_LIMIT_PER_HOUR"]
-    rows = conn.execute("SELECT at FROM submit_log WHERE ip = ? ORDER BY at", (ip,)).fetchall()
+    rows = conn.execute("SELECT at FROM submit_log WHERE ip = %s ORDER BY at", (ip,)).fetchall()
     if len(rows) >= limit:
         retry_after = max(1, math.ceil(rows[0]["at"] + WINDOW_S - now))
         minutes = max(1, math.ceil(retry_after / 60))
@@ -51,4 +51,4 @@ def check_submit_allowed(conn, ip, now):
 
 
 def record_submit(conn, ip, now):
-    conn.execute("INSERT INTO submit_log (ip, at) VALUES (?, ?)", (ip, now))
+    conn.execute("INSERT INTO submit_log (ip, at) VALUES (%s, %s)", (ip, now))

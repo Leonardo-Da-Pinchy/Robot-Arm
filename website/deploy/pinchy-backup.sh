@@ -1,9 +1,11 @@
 #!/bin/sh
-# Example daily backup of the SQLite database (run from cron or a systemd timer
-# as the pinchy user). Keeps 14 days. `.backup` is safe while the app runs.
 set -eu
-DB=${PINCHY_DB_PATH:-/var/lib/pinchy/pinchy.sqlite3}
+umask 077
+: "${DATABASE_URL:?Set the PostgreSQL connection URL}"
 DEST=${PINCHY_BACKUP_DIR:-/var/lib/pinchy/backups}
 mkdir -p "$DEST"
-sqlite3 "$DB" ".backup '$DEST/pinchy-$(date +%Y%m%d).sqlite3'"
-find "$DEST" -name 'pinchy-*.sqlite3' -mtime +14 -delete
+out="$DEST/pinchy-$(date +%Y%m%d).dump"
+trap 'rm -f "$out.tmp"' EXIT
+PGDATABASE="$DATABASE_URL" pg_dump --format=custom --file="$out.tmp"
+mv "$out.tmp" "$out"
+find "$DEST" -name 'pinchy-*.dump' -mtime +14 -delete

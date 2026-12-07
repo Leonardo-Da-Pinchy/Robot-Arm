@@ -1,3 +1,10 @@
+import os
+import uuid
+
+import psycopg
+from psycopg import sql
+from psycopg.conninfo import make_conninfo
+
 import copy
 import json
 from datetime import datetime, timezone
@@ -49,11 +56,26 @@ def clock():
 
 
 @pytest.fixture
-def make_app(tmp_path, clock):
+def database_url(monkeypatch):
+    url = os.environ["PINCHY_TEST_DATABASE_URL"]
+    schema = "test_" + uuid.uuid4().hex
+    with psycopg.connect(url, autocommit=True) as conn:
+        conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+        scoped = make_conninfo(url, options="-c search_path=" + schema)
+        monkeypatch.setenv("DATABASE_URL", scoped)
+        try:
+            yield scoped
+        finally:
+            conn.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
+
+
+@pytest.fixture
+def make_app(database_url, clock):
     def factory(**overrides):
         config = {
             "TESTING": True,
-            "DB_PATH": str(tmp_path / "test.sqlite3"),
+            "DATABASE_URL": database_url,
+            "DEV_ASSUME_ONLINE": False,
             "CLOCK": clock,
             "DEV_SEED_CATALOG": False,
             "ROBOT_TOKEN_SHA256": "",

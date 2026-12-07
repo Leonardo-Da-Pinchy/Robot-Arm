@@ -11,7 +11,7 @@ from conftest import drawing_payload, submit
 
 def stored_job(app, job_id):
     with app.app_context():
-        row = get_db().execute("SELECT * FROM jobs WHERE job_id = ?", (job_id,)).fetchone()
+        row = get_db().execute("SELECT * FROM jobs WHERE job_id = %s", (job_id,)).fetchone()
         return dict(row) if row else None
 
 
@@ -167,7 +167,7 @@ def test_rate_limit_rows_are_purged_after_an_hour(client, ready, clock):
     clock.advance(3601)
     submit(client, ip="198.51.100.2")
     with client.application.app_context():
-        ips = [row[0] for row in get_db().execute("SELECT ip FROM submit_log")]
+        ips = [row["ip"] for row in get_db().execute("SELECT ip FROM submit_log")]
     assert ips == ["198.51.100.2"]
 
 

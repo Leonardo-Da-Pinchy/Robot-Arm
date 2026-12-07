@@ -107,6 +107,8 @@ def submit_job():
         return json_error(409, "patch_unavailable", "That surface isn't available for drawing any more.")
 
     ip = request.remote_addr or "unknown"
+    if current_app.config["ON_VERCEL"]:
+        ip = request.headers.get("X-Vercel-Forwarded-For", ip).split(",")[0].strip()
     try:
         with transaction(conn):  # cheap early refusal before processing
             check_submit_allowed(conn, ip, now())
@@ -256,9 +258,9 @@ def move_job(job_id):
         direction = "up" if target < rank else "down"
         if rank == target or direction != body["direction"] or any(j["state"] != "queued" for j in (row, other)):
             return json_error(409, "queue_changed", "The queue changed. Try again.")
-        conn.execute("UPDATE jobs SET queue_rank = NULL WHERE job_id = ?", (job_id,))
-        conn.execute("UPDATE jobs SET queue_rank = ? WHERE job_id = ?", (rank, other["job_id"]))
-        conn.execute("UPDATE jobs SET queue_rank = ? WHERE job_id = ?", (target, job_id))
+        conn.execute("UPDATE jobs SET queue_rank = NULL WHERE job_id = %s", (job_id,))
+        conn.execute("UPDATE jobs SET queue_rank = %s WHERE job_id = %s", (rank, other["job_id"]))
+        conn.execute("UPDATE jobs SET queue_rank = %s WHERE job_id = %s", (target, job_id))
         return jsonify({"position": job_store.queue_position(conn, job_store.get_job(conn, job_id)),
                         "other_position": job_store.queue_position(conn, job_store.get_job(conn, other["job_id"]))})
 

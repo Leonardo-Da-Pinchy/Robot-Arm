@@ -1,17 +1,17 @@
 """M1: app factory, config and database."""
 
-import sqlite3
+from app.db import get_db
 
 from app import create_app
 from app.config import load_config
 
 
 def test_config_comes_from_environment(monkeypatch, tmp_path):
-    monkeypatch.setenv("PINCHY_DB_PATH", str(tmp_path / "env.sqlite3"))
+    monkeypatch.setenv("DATABASE_URL", "postgresql://test/db")
     monkeypatch.setenv("PINCHY_QUEUE_CAP", "7")
     monkeypatch.setenv("PINCHY_DEV_SEED_CATALOG", "yes")
     config = load_config()
-    assert config["DB_PATH"] == str(tmp_path / "env.sqlite3")
+    assert config["DATABASE_URL"] == "postgresql://test/db"
     assert config["QUEUE_CAP"] == 7
     assert config["DEV_SEED_CATALOG"] is True
 
@@ -22,8 +22,8 @@ def test_seeding_is_off_by_default(monkeypatch):
 
 
 def test_database_tables_are_created(app):
-    conn = sqlite3.connect(app.config["DB_PATH"])
-    tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    with app.app_context():
+        tables = {r["tablename"] for r in get_db().execute("SELECT tablename FROM pg_tables WHERE schemaname = current_schema()")}
     assert {"jobs", "job_events", "robot", "leases", "submit_log"} <= tables
     # No table about people.
     assert not any("user" in name for name in tables)
@@ -60,7 +60,7 @@ def test_pages_have_no_inline_scripts_or_styles(client, robot, example_catalog):
             assert 'src="' in chunk.split(">")[0] or 'type="application/json"' in chunk.split(">")[0]
 
 
-def test_create_app_twice_on_same_database(tmp_path):
-    config = {"DB_PATH": str(tmp_path / "twice.sqlite3"), "DEV_SEED_CATALOG": False}
+def test_create_app_twice_on_same_database(database_url):
+    config = {"DATABASE_URL": database_url, "DEV_SEED_CATALOG": False}
     create_app(config)
     create_app(config)
