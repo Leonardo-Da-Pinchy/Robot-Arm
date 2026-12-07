@@ -8,7 +8,7 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/api/backend"
+      "destination": "/studio"
     },
     {
       "source": "/objects/:path*",
