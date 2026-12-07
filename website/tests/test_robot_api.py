@@ -455,3 +455,13 @@ def test_status_page_shows_parts_and_progress(client, submitted, ready):
     data = client.get(f"/api/jobs/{job_id}", headers={"X-Job-Key": key}).get_json()
     assert json.dumps(data)  # serializable
     assert data["parts"] == 3
+
+
+@pytest.mark.parametrize("token", ["NaN", "Infinity", "-Infinity"])
+def test_non_finite_numbers_are_a_bad_request_not_a_crash(client, robot, example_catalog, token):
+    catalog = json.loads(json.dumps(example_catalog))
+    catalog["patches"][0]["extent_mm"][0] = 1234.5
+    raw = json.dumps(catalog).replace("1234.5", token)
+    response = client.put("/api/robot/v1/catalog", data=raw, content_type="application/json", headers=robot.headers())
+    assert response.status_code == 400
+    assert client.get("/api/status").status_code == 200

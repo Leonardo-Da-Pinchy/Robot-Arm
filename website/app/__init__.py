@@ -4,9 +4,11 @@
 environment variables (see ``app/config.py``); ``config`` overrides them.
 """
 
+import json
 import logging
 
 from flask import Flask, jsonify, render_template, request
+from flask.json.provider import DefaultJSONProvider
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -25,12 +27,24 @@ ERROR_MESSAGES = {
 }
 
 
+def _reject_constant(name):
+    raise ValueError(f"{name} is not valid JSON")
+
+
+class StrictJSONProvider(DefaultJSONProvider):
+    """Request bodies are RFC 8259 JSON: NaN and Infinity are a bad request, as on the Jetson."""
+
+    def loads(self, s, **kwargs):
+        return json.loads(s, parse_constant=_reject_constant, **kwargs)
+
+
 def create_app(config=None):
     app = Flask(
         __name__,
         template_folder=str(WEBSITE_DIR / "templates"),
         static_folder=str(WEBSITE_DIR / "static"),
     )
+    app.json = StrictJSONProvider(app)
     app.config.update(load_config())
     if config:
         app.config.update(config)

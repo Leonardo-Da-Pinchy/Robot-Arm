@@ -262,6 +262,14 @@ class Validation(unittest.TestCase):
                 self.assertTrue(errors)
                 self.assertRegex(' '.join(errors), '(?i)' + expected)
 
+    def test_nan_and_infinity_from_the_server_are_rejected_not_a_crash(self):
+        for token in ('NaN', 'Infinity', '-Infinity'):
+            job = example_job(self.setup)
+            job['strokes'][0][1][0] = 1234.5
+            raw = json.dumps(job).replace('1234.5', token)  # Python's parser accepts these tokens
+            with self.subTest(token=token):  # the schema's bounds catch infinity; NaN fails every comparison
+                self.assertRegex(' '.join(validate.check_job(json.loads(raw), self.catalog, len(raw))), 'not finite' if token == 'NaN' else 'maximum|minimum')
+
     def test_disabled_patch_is_rejected(self):
         disabled = copy.deepcopy(self.catalog)
         disabled['patches'][0]['enabled'] = False
