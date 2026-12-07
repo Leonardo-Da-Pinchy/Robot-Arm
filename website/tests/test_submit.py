@@ -216,3 +216,14 @@ def test_proxy_hops_use_forwarded_address(make_app, example_catalog):
     assert client.post("/api/jobs", json=drawing_payload(), headers=headers).status_code == 429
     other = {"X-Forwarded-For": "192.0.2.11"}
     assert client.post("/api/jobs", json=drawing_payload(), headers=other).status_code == 201
+
+
+def test_reorder_controls_robot_delivery(client, ready, robot):
+    first, second = (submit(client).get_json() for _ in range(2))
+    key = lambda job: job["status_url"].split("key=")[1]
+    body = {"direction": "up", "other": first["job_id"], "other_key": key(first)}
+    url = "/api/jobs/" + second["job_id"] + "/move"
+    response = client.post(url, json=body, headers={"X-Job-Key": key(second)})
+    assert response.get_json() == {"position": 1, "other_position": 2}
+    delivered = robot.next().get_json()
+    assert delivered["job"]["job_id"] == second["job_id"]

@@ -1,20 +1,19 @@
+import ObjectCarousel from "./ObjectCarousel"
+import { paperGeometry } from "./paper"
 import { useEffect, useRef, useState } from "react"
 import * as THREE from "three"
 import { STLLoader } from "three/addons/loaders/STLLoader.js"
 import { OrbitControls } from "three/addons/controls/OrbitControls.js"
 
 const objects = {
-  cylinder: { label: "Drawing cylinder", file: "Drawing_Cylinder.stl", detail: "CAD mesh · Ø85 × 100 mm" },
-  panel: { label: "Flat panel", detail: "Nominal drawing face · 100 × 100 mm" },
-  pipe: { label: "Quarter pipe", detail: "Nominal inner surface · R100 × 100 mm" },
-  platform: { label: "Drawing platform", file: "Drawing_Platform.stl", detail: "CAD fixture · 177.5 × 150 × 41 mm" },
+  plane: { label: "45° plane", file: "Object_45Deg_Plane.stl" },
+  cylinder: { label: "Cylinder", file: "Object_Cylinder.stl" },
+  mug: { label: "Big mug", file: "Object_Mug.stl" },
+  pipe: { label: "Quarter pipe", file: "Object_Quarter_Pipe.stl" },
+  cube: { label: "Cube", file: "Object_Cube.stl" },
 }
 
 async function geometryFor(key, signal) {
-  if (key === "panel") return new THREE.PlaneGeometry(100, 100)
-  if (key === "pipe") {
-    return new THREE.CylinderGeometry(100, 100, 100, 64, 1, true, Math.PI * 0.75, Math.PI / 2)
-  }
   const response = await fetch("/models/" + objects[key].file, { signal })
   if (!response.ok) throw new Error("Model unavailable")
   const geometry = new STLLoader().parse(await response.arrayBuffer())
@@ -22,7 +21,7 @@ async function geometryFor(key, signal) {
 }
 
 export default function ObjectPreview() {
-  const [selected, setSelected] = useState("cylinder")
+  const [selected, setSelected] = useState("plane")
   const [message, setMessage] = useState("")
   const viewport = useRef(null)
   useEffect(() => {
@@ -57,15 +56,38 @@ export default function ObjectPreview() {
     const light = new THREE.DirectionalLight(0xffffff, 2.6)
     light.position.set(-2, 5, 4)
     scene.add(light)
-    const material = new THREE.MeshStandardMaterial({ color: 0x5a9086, roughness: 0.65, side: THREE.DoubleSide })
+    const material = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.65, side: THREE.DoubleSide })
+    const source = document.getElementById("drawing-canvas")
+    const bitmap = document.createElement("canvas")
+    bitmap.width = source.width
+    bitmap.height = source.height
+    const ink = bitmap.getContext("2d")
+    const texture = new THREE.CanvasTexture(bitmap)
+    texture.colorSpace = THREE.SRGBColorSpace
+    const sheet = paperGeometry(selected)
+    const paper = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide })
+    function refreshInk() {
+      ink.fillStyle = "#fffdf7"
+      ink.fillRect(0, 0, bitmap.width, bitmap.height)
+      ink.drawImage(source, 0, 0)
+      texture.needsUpdate = true
+      render()
+    }
+    refreshInk()
+    source.addEventListener("drawingchange", refreshInk)
     let geometry
     geometryFor(selected, abort.signal).then(result => {
       if (abort.signal.aborted) { result.dispose(); return }
-      geometry = result.center()
+      geometry = result
+      geometry.computeBoundingBox()
+      const offset = geometry.boundingBox.getCenter(new THREE.Vector3()).negate()
+      geometry.translate(offset.x, offset.y, offset.z)
+      sheet.translate(offset.x, offset.y, offset.z)
+      scene.add(new THREE.Mesh(sheet, paper))
       geometry.computeBoundingSphere()
       const radius = geometry.boundingSphere.radius
       scene.add(new THREE.Mesh(geometry, material))
-      camera.position.set(0.56, 0.48, 1).normalize().multiplyScalar(radius * 3.9)
+      camera.position.set(-1, 0.4, 0.28).normalize().multiplyScalar(radius * 3.9)
       controls.minDistance = radius * 1.3
       controls.maxDistance = radius * 8
       controls.update()
@@ -79,22 +101,21 @@ export default function ObjectPreview() {
       observer.disconnect()
       controls.dispose()
       geometry?.dispose()
+      source.removeEventListener("drawingchange", refreshInk)
+      texture.dispose()
+      sheet.dispose()
+      paper.dispose()
       material.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       renderer.domElement.remove()
     }
   }, [selected])
-  return <section aria-label="Object preview">
-    <label htmlFor="object" className="block text-sm font-semibold mb-2">Mapping object</label>
-    <select id="object" value={selected} onChange={e => setSelected(e.target.value)} className="w-full py-2 text-xl font-semibold bg-white">
-      {Object.entries(objects).map(([key, obj]) => <option key={key} value={key}>{obj.label}</option>)}
-    </select>
+  return <section className="object-preview" aria-label="Object preview" data-object={selected}>
+    <ObjectCarousel objects={objects} onSelect={setSelected} />
     <div className="relative">
       <div ref={viewport} role="img" aria-label={objects[selected].label + " 3D preview"} className="aspect-square w-full" />
       {message && <p role="status" className="absolute inset-x-0 top-1/2 text-center text-sm">{message}</p>}
     </div>
-    <p className="text-sm">{objects[selected].detail}</p>
-    <p className="mt-1 text-xs text-gray-600">Drag to rotate · Scroll or pinch to zoom</p>
   </section>
 }

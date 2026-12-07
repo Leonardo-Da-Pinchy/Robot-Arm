@@ -1,8 +1,21 @@
+import { makeBudget } from "/static/drawing-budget.js";
+import { strokeHistory } from "/static/stroke-history.js";
 const canvas = document.getElementById("drawing-canvas");
 const context = canvas.getContext("2d");
-const clearButton = document.getElementById("clear-drawing");
-const sendButton = document.getElementById("send-drawing");
-const strokeCount = document.getElementById("stroke-count");
+const inks = document.querySelectorAll("[data-ink]");
+let selectedColor = inks[0].dataset.ink;
+function setPenCursor(button) {
+  canvas.style.cursor = `url("${button.querySelector("img").src}") 23 4, crosshair`;
+}
+setPenCursor(inks[0]);
+for (const button of inks) {
+  button.addEventListener("click", () => {
+    selectedColor = button.dataset.ink;
+    setPenCursor(button);
+    for (const ink of inks) ink.setAttribute("aria-pressed", String(ink === button));
+  });
+}
+function drawingChanged() { canvas.dispatchEvent(new Event("drawingchange")); }
 const drawing = {
   width: canvas.width,
   height: canvas.height,
@@ -28,21 +41,43 @@ function getPoint(event) {
   ];
 }
 
+let rules, budget, rawCount = 0, overBudget = false, sending = false;
+const mappedStrokes = () => drawing.strokes.map(stroke => stroke.points.map(([x,y]) => [x,y+100]));
+function checkBudget() {
+  if (!rules) return;
+  const result = budget(mappedStrokes());
+  const {limits} = rules;
+  const wasOver = overBudget;
+  overBudget = result.strokeCount > limits.strokes || result.pointCount > limits.points || result.length > limits.draw_length_mm;
+  send.disabled = sending || overBudget || activePointerId !== null;
+  if (overBudget) status.textContent = "Drawing exceeds the processed size limit. Undo a stroke to send.";
+  else if (wasOver) status.textContent = "";
+}
+
 function startDrawing(event) {
   if (activePointerId !== null || event.button !== 0) {
     return;
   }
 
+  if (!rules || overBudget) return;
+  if (drawing.strokes.length >= rules.limits.strokes || rawCount >= rules.limits.raw_points) {
+    status.textContent = "Drawing capture limit reached. Undo a stroke to continue."; return;
+  }
+  send.disabled = true;
+  status.textContent = "";
+  rawCount++;
   activePointerId = event.pointerId;
   canvas.setPointerCapture(event.pointerId);
   const point = getPoint(event);
-  currentStroke = [point];
+  currentStroke = { color: selectedColor, points: [point] };
+  context.fillStyle = context.strokeStyle = selectedColor;
   drawing.strokes.push(currentStroke);
-  strokeCount.value = drawing.strokes.length;
+  history.added(currentStroke);
 
   context.beginPath();
   context.arc(point[0], point[1], 1, 0, Math.PI * 2);
   context.fill();
+  drawingChanged();
 }
 
 function draw(event) {
@@ -51,16 +86,21 @@ function draw(event) {
   }
 
   const point = getPoint(event);
-  const previousPoint = currentStroke[currentStroke.length - 1];
+  const previousPoint = currentStroke.points.at(-1);
   if (point[0] === previousPoint[0] && point[1] === previousPoint[1]) {
     return;
   }
 
+  if (currentStroke.points.length >= rules.limits.raw_points_per_stroke || rawCount >= rules.limits.raw_points) {
+    status.textContent = "Point capture limit reached."; return;
+  }
+  rawCount++;
   context.beginPath();
   context.moveTo(previousPoint[0], previousPoint[1]);
   context.lineTo(point[0], point[1]);
   context.stroke();
-  currentStroke.push(point);
+  currentStroke.points.push(point);
+  drawingChanged();
 }
 
 function stopDrawing(event) {
@@ -73,74 +113,80 @@ function stopDrawing(event) {
   }
   activePointerId = null;
   currentStroke = null;
+  history.sync();
+  checkBudget();
 }
 
-function clearDrawing() {
-  if (activePointerId !== null && canvas.hasPointerCapture(activePointerId)) {
-    canvas.releasePointerCapture(activePointerId);
-  }
-  activePointerId = null;
-  currentStroke = null;
-  drawing.strokes = [];
-  strokeCount.value = drawing.strokes.length;
+function redraw() {
+  rawCount = drawing.strokes.reduce((n, stroke) => n + stroke.points.length, 0);
+  status.textContent = "";
+  checkBudget();
   context.clearRect(0, 0, canvas.width, canvas.height);
+  for (const { color, points: [first, ...rest] } of drawing.strokes) {
+    context.fillStyle = context.strokeStyle = color;
+    context.beginPath();
+    context.arc(...first, 1, 0, Math.PI * 2);
+    context.fill();
+    context.beginPath();
+    context.moveTo(...first);
+    for (const point of rest) context.lineTo(...point);
+    context.stroke();
+  }
+  drawingChanged();
 }
 
-const output = document.getElementById("payload");
-
-function drawingToSvg() {
-  const lines = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${drawing.width} ${drawing.height}" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`
-  ];
-
-  for (const stroke of drawing.strokes) {
-    if (stroke.length === 1) {
-      const point = stroke[0];
-      lines.push(`  <circle cx="${point[0]}" cy="${point[1]}" r="1" fill="black" stroke="none" />`);
-      continue;
-    }
-
-    const points = [];
-    for (const point of stroke) {
-      points.push(`${point[0]},${point[1]}`);
-    }
-    lines.push(`  <polyline points="${points.join(" ")}" />`);
-  }
-
-  lines.push("</svg>");
-  return lines.join("\n");
-}
-
-async function sendDrawing() {
-  if (drawing.strokes.length === 0) {
-    output.textContent = "Draw something before sending.";
-    return;
-  }
-
-  sendButton.disabled = true;
-  output.textContent = "Sending...";
-
-  try {
-    const svg = drawingToSvg();
-    const response = await fetch(sendButton.dataset.url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "image/svg+xml"
-      },
-      body: svg
-    });
-    output.textContent = await response.text();
-  } catch {
-    output.textContent = "Could not send the payload.";
-  } finally {
-    sendButton.disabled = false;
-  }
-}
+const history = strokeHistory(drawing.strokes, redraw, () => activePointerId !== null);
 
 canvas.addEventListener("pointerdown", startDrawing);
 canvas.addEventListener("pointermove", draw);
 canvas.addEventListener("pointerup", stopDrawing);
 canvas.addEventListener("pointercancel", stopDrawing);
 canvas.addEventListener("lostpointercapture", stopDrawing);
-clearButton.addEventListener("click", clearDrawing);
-sendButton.addEventListener("click", sendDrawing);
+
+const send = document.getElementById("studio-send");
+const status = document.getElementById("send-status");
+const patches = { plane: "plane_45_deg.slope", pipe: "quarter_pipe.curve", cube: "cube.front", cylinder: "cylinder.side" };
+send.addEventListener("click", async () => {
+  if (!drawing.strokes.length) { status.textContent = "Draw a stroke first."; return; }
+  const object = document.querySelector("[data-object]")?.dataset.object;
+  const patch = patches[object];
+  if (!patch) { status.textContent = "The mug is preview-only. Select an available drawing surface."; return; }
+  if (!rules || overBudget || sending || activePointerId !== null) return;
+  const strokes = mappedStrokes();
+  sending = true;
+  const preview = document.createElement("canvas");
+  preview.width = 150;
+  preview.height = 100;
+  preview.getContext("2d").drawImage(canvas, 0, 0, 150, 100);
+  send.disabled = true;
+  status.textContent = "Checking surface…";
+  try {
+    const config = await fetch("/draw/" + patch, { headers: { Accept: "application/json" } });
+    if (config.status === 404) { status.textContent = "This surface is unavailable. Try the 45° plane."; return; }
+    if (!config.ok) throw new Error("Could not check the drawing surface.");
+    const { catalog_version, extent_mm } = await config.json();
+    if (extent_mm[0] !== 50 || extent_mm[1] !== 50) throw new Error("The surface size has changed. Use the robot catalog to draw on this face.");
+    status.textContent = "Sending…";
+    const response = await fetch("/api/jobs", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ catalog_version, patch_id: patch, title: "", canvas_px: [600, 600], strokes })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message || "The drawing could not be queued.");
+    window.dispatchEvent(new CustomEvent("studio-job-queued", { detail: {
+      id: result.job_id,
+      key: new URL(result.status_url, location.origin).searchParams.get("key"),
+      preview: preview.toDataURL(),
+    }}));
+    status.textContent = "Added to the queue.";
+  } catch (error) { status.textContent = error.message; }
+  finally { sending = false; checkBudget(); }
+});
+
+send.disabled = true;
+fetch("/api/drawing-rules").then(async response => {
+  if (!response.ok) throw new Error();
+  rules = await response.json();
+  budget = makeBudget(rules, [600,600], [50,50]);
+  checkBudget();
+}).catch(() => { status.textContent = "Could not load drawing limits. Reload to try again."; });
