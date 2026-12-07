@@ -83,7 +83,6 @@ object can be enabled, so the setup enables one object's patches at a time.
 - **Air drawing only.** Every catalog patch has `contact_qualified: false`;
   contact-tagged paths stay mock-only in the motion server.
 - **Hosting is undecided** (PLAN.md M0/M8). The bridge works with any HTTPS URL.
-- **The job window shows text, not an SVG thumbnail**, for each drawing.
 - The part time estimate is conservative and approximate; the planner's own
   3000-sample / 120 s check is the real limit, and a part over it is rejected
   whole at Plan.

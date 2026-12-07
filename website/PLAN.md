@@ -27,7 +27,7 @@ robot, and is not a login for people.
 | Adjustment 2: step cap | ✅ 16 → 64 | same |
 | Adjustment 4: real geometry | ✅ New mapper, checked against every object mesh | same |
 | Adjustment 5: reach per patch | ✅ Slope, cube top, cylinder top, quarter pipe reachable at the design pose; cylinder side partly; cube front not | same |
-| Adjustment 6: canvas | ✅ Patch-shaped, JSON, SVG preview and download | [`LOG.md`](LOG.md) |
+| Adjustment 6: canvas | ✅ Patch-shaped, posts JSON (SVG preview and download removed on 6 Dec: not needed) | [`LOG.md`](LOG.md) |
 | Adjustment 1: hosting (M0, M8) | ⏳ Decision needed | — |
 | Adjustment 7: measure the placement | ⏳ Physical work; the design pose is flagged unverified everywhere | — |
 | Physical work below | ⏳ Not started | — |
@@ -49,7 +49,7 @@ robot, and is not a login for people.
 | 3 | **120 s / 3,000 samples per job** | It's what planning and execution are tested at. | Keep it. The converter splits drawings into parts. Raise it only after benchmarking. | Nothing; parts handle it |
 | 4 | **Existing surface helpers use made-up shapes** (`nominal_paths.py`: 40 mm cylinder, R100 pipe) | The real objects are a 35 mm cylinder and an R60 pipe. | The new mapper uses the real geometry from the spec. Don't reuse `surface_pose`. | J2, J6 |
 | 5 | **Patch sizes (50 × 50 mm) are guesses** | Only 2-inch dry runs have been checked. A 50 mm wrap on the cylinder is 82° of its circumference, and the top faces need the pen pointing straight down. | Check each patch's reach in the mock session before enabling it; shrink it if needed. Only the slope is enabled to start. | J6 |
-| 6 | **Today's canvas** | Fixed 600 × 400 px, and it posts SVG. | Canvas shaped like the patch, posting JSON; SVG kept for preview and download. | M4 |
+| 6 | **Today's canvas** | Fixed 600 × 400 px, and it posts SVG. | Canvas shaped like the patch, posting JSON. No SVG. | M4 |
 | 7 | **Object placement** | The platform's design pose (240 mm in front of the turning axis) isn't measured, and the new tag layout is pending. | Use the design pose, flagged unverified, for mock work. Measure it on the real setup before hardware runs. | Real-arm runs |
 
 ### 🔧 Physical work before the real arm draws
@@ -72,7 +72,7 @@ flowchart LR
   subgraph USER["Browser, no login"]
     direction TB
     U1["Object and face selection screen"]
-    U2["Canvas sized to the patch, mm grid,<br/>undo, clear, size budget, SVG preview"]
+    U2["Canvas sized to the patch, mm grid,<br/>undo, clear, size budget"]
     U3["Job status page, private link,<br/>cancel before it runs"]
   end
 
@@ -171,7 +171,7 @@ flowchart LR
 
 | Zone | Owns | Must never |
 | --- | --- | --- |
-| **Browser** | Collecting pointer strokes, the SVG preview and download, showing status. | Be trusted. The server re-checks everything it sends. |
+| **Browser** | Collecting pointer strokes, showing status. | Be trusted. The server re-checks everything it sends. |
 | **Web server** | The catalog it was given, turning canvas input into `drawing_job` files, the job queue and history, request limits, the robot API. | Store anything about who drew (no accounts, no names, and IP addresses only in short-lived rate-limit counters). Hold robot coordinates, speeds, contact flags or joint values. Connect to the Jetson, or have any way to start or stop motion. |
 | **Jetson bridge** | The robot token, polling, validating jobs, the inbox, reporting status. | Plan, execute or command hardware. It only writes job files to the inbox and reads status. |
 | **Converter** | Where the object is, 2D to 3D mapping, pen-up moves, splitting into parts. | Execute anything. Its output is ordinary local job files that go through the existing checks. |
@@ -185,7 +185,7 @@ flowchart LR
 | **Request limits** | No login, so limits take its place: a per-IP submit limit (about 10 jobs an hour), a cap on waiting jobs (about 20; new submissions are refused while the queue is full), a 1 MB request limit, and strict input checks. |
 | **Catalog service** | Stores the catalog the robot last uploaded. The selection screen shows only `enabled` patches, labels unqualified ones as *air drawing*, and shows the robot as online or offline from its heartbeat. |
 | **Selection screen** | Cards per object, then per face, each with the face's size and a preview picture. |
-| **Canvas page** | Canvas with the patch's aspect ratio, a mm grid and a border. Undo and clear. A live budget meter for points and drawn length. Posts the raw pointer strokes as JSON. Today's SVG code stays, as the on-page preview and a **Download SVG** button, but it is no longer what the server processes. |
+| **Canvas page** | Canvas with the patch's aspect ratio, a mm grid and a border. Undo and clear. A live budget meter for points and drawn length. Posts the raw pointer strokes as JSON. |
 | **Drawing processor** | Pure functions, unit-tested: check the canvas aspect matches the patch; px → mm (`u = (x/w − ½)·width`, `v = (½ − y/h)·height`); clamp to the patch; simplify (Ramer–Douglas–Peucker, 0.3 mm); enforce 0.2 mm point spacing; round to 0.01 mm; turn taps into dots; split strokes over 80 points; compute stats; enforce the limits. |
 | **Job builder and validator** | Assigns `job_id`, builds `drawing_job` v1, validates it with the shared JSON Schema plus the extra checks, adds `content_sha256`. Jobs are immutable once built. |
 | **Job store** | Tables: `jobs` (JSON, state, timestamps, a hash of the cancel secret), `job_events`, `robot` (token hash, last heartbeat, catalog), `leases`. No user table. |
@@ -203,8 +203,8 @@ the simplest and safest input:
 - **No arbitrary SVG.** A real SVG file can contain paths, curves and
   transforms that would all have to be flattened.
 
-SVG stays useful for people: as the preview, a download, and in the operator's
-inbox view. **Uploading an SVG file** could be added later. It would need a
+The site shows drawings as small inline pictures drawn from the JSON; it has no
+SVG preview, download or endpoint (removed on 6 Dec). **Uploading an SVG file** could be added later. It would need a
 strict parser that flattens paths into points, and it would produce the same
 `drawing_job`.
 
@@ -342,7 +342,7 @@ stateDiagram-v2
 | **Stroke ordering and pen-up moves** | New | Nearest-neighbour order to cut travel. Lift along the normal between strokes. |
 | **Splitter into parts** | New | Each part is a valid local job: at most 64 steps (raised from 16), 512 waypoints, and an estimated 90 s (the planner's limit is 120 s). |
 | **Scene objects** | New | Adds the platform and the mounted object, from the fixture meshes, to the planning scene at the resolved pose. |
-| **Job window inbox** | New, in the existing job window | Lists inbox jobs with an SVG thumbnail. **Run** loads part 1 into the existing plan, preview and Execute flow; **Skip** drops the job and reports `skipped`. |
+| **Job window inbox** | New, in the existing job window | Lists inbox jobs with a text summary. **Run** loads part 1 into the existing plan, preview and Execute flow; **Skip** drops the job and reports `skipped`. |
 | **Job window, MotionServer, MoveIt, force monitor, grabber, tracker, hardware adapter** | Existing | Unchanged. All motion still goes through `PlanJob` → RViz preview → operator Execute. |
 
 ## 5. Robot hardware
@@ -366,7 +366,7 @@ Each milestone ends with tests passing and a short demo.
 | **M1** | ✅ | Restructure | App factory, config, database layer, pytest set-up; the current canvas and SVG output still work. | Existing tests pass under the new layout. |
 | **M2** | ✅ | Format library | `app/jobs.py` builds and validates `drawing_job` v1 with the shared schema and the extra checks. | Golden tests: `interfaces/drawing_job/examples/` pass, and a set of broken jobs fail with clear reasons. |
 | **M3** | ✅ | Catalog and selection screen | Stores the catalog, seeded from the example during development; object and face cards; air-drawing labels; robot online badge. | Disabled patches can't be chosen; an old catalog version is refused. |
-| **M4** | ✅ | Canvas page | Canvas with the patch aspect, mm grid, undo and clear, budget meter, SVG preview and download; posts raw strokes as JSON. | Works with mouse, pen and touch; a drawing over budget can't be submitted. |
+| **M4** | ✅ | Canvas page | Canvas with the patch aspect, mm grid, undo and clear, budget meter; posts raw strokes as JSON. | Works with mouse, pen and touch; a drawing over budget can't be submitted. |
 | **M5** | ✅ | Processing, submit and status | Server-side drawing processor and job creation; private status link with the event timeline and Cancel. | Unit tests for px → mm, simplify, spacing, splitting and stats; a submitted job validates against the schema; the wrong cancel key is refused. |
 | **M6** | ✅ | Request limits | Per-IP rate limit, queue cap, request-size limits. | Tests show the 11th submit in an hour and submits to a full queue are refused, with a clear message. |
 | **M7** | ✅ | Robot API and fake robot | The five endpoints; robot token, leases, idempotent events, cancel; `tools/fake_robot.py` replays a full event sequence. | Tests cover lost acks (re-delivery), duplicate events, invalid state changes, a missing or wrong token, and expired leases. |

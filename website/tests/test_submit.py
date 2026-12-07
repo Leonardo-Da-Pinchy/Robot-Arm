@@ -44,7 +44,8 @@ def test_submit_returns_private_link_and_valid_job(client, ready, example_catalo
     job = json.loads(row["job_json"])
     assert jobs.validate_job(job, example_catalog) == []
     assert job["title"] == "Smiley"
-    assert job["processing"]["canvas_px"] == [600, 600]
+    assert set(job) == {"format", "version", "job_id", "created_at", "title", "target", "extent_mm",
+                        "strokes", "stats", "content_sha256"}
     assert job["stats"]["stroke_count"] == 4
     assert data["stats"] == job["stats"]
 

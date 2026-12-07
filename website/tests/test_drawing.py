@@ -132,8 +132,7 @@ def test_process_drawing_output_is_a_valid_job(example_catalog):
     job = jobs.build_job(
         job_id="dj_test", created_at="2026-12-06T21:00:00Z", title="t",
         patch=jobs.find_patch(example_catalog, "plane_45_deg.slope"),
-        catalog_version=example_catalog["catalog_version"], strokes=processed.strokes, canvas_px=[600, 600],
-        simplify_tolerance_mm=0.3, min_point_spacing_mm=0.2,
+        catalog_version=example_catalog["catalog_version"], strokes=processed.strokes,
     )
     assert jobs.validate_job(job, example_catalog) == []
 

@@ -1,8 +1,7 @@
 "use strict";
 
 // Canvas page: collect pointer strokes on a canvas shaped like the patch,
-// show a live size budget, an SVG preview and download, and post the raw
-// strokes as JSON. The server re-checks everything.
+// show a live size budget, and post the raw strokes as JSON. The server re-checks everything.
 
 (function () {
   const config = JSON.parse(document.getElementById("draw-config").textContent);
@@ -10,11 +9,9 @@
   const context = canvas.getContext("2d");
   const undoButton = document.getElementById("undo");
   const clearButton = document.getElementById("clear");
-  const downloadButton = document.getElementById("download-svg");
   const submitButton = document.getElementById("submit");
   const titleInput = document.getElementById("title");
   const message = document.getElementById("message");
-  const preview = document.getElementById("svg-preview");
 
   const [patchWidth, patchHeight] = config.extent_mm;
   const [canvasWidth, canvasHeight] = config.canvas_px;
@@ -30,7 +27,6 @@
   let activeStroke = null;
   let activePointerId = null;
   let rawPointCount = 0;
-  let previewUrl = null;
   let submitting = false;
   let budgetOk = false;
   let showingBudgetMessage = false;
@@ -361,47 +357,6 @@
   }
 
   // ------------------------------------------------------------------
-  // SVG preview and download
-  // ------------------------------------------------------------------
-
-  function drawingToSvg() {
-    const lines = [
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${patchWidth}mm" height="${patchHeight}mm" ` +
-        `viewBox="0 0 ${canvasWidth} ${canvasHeight}" fill="none" stroke="black" ` +
-        `stroke-width="${penWidthPx.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">`
-    ];
-    for (const stroke of strokes) {
-      if (stroke.length === 1) {
-        const point = stroke[0];
-        lines.push(`  <circle cx="${point[0]}" cy="${point[1]}" r="${(penWidthPx / 2).toFixed(2)}" fill="black" stroke="none" />`);
-        continue;
-      }
-      lines.push(`  <polyline points="${stroke.map((point) => `${point[0]},${point[1]}`).join(" ")}" />`);
-    }
-    lines.push("</svg>");
-    return lines.join("\n");
-  }
-
-  function refreshPreview() {
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-    }
-    previewUrl = URL.createObjectURL(new Blob([drawingToSvg()], { type: "image/svg+xml" }));
-    preview.src = previewUrl;
-  }
-
-  function downloadSvg() {
-    const url = URL.createObjectURL(new Blob([drawingToSvg()], { type: "image/svg+xml" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${config.patch_id.replace(/[^a-z0-9_.-]/gi, "_")}-drawing.svg`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  // ------------------------------------------------------------------
   // State and submit
   // ------------------------------------------------------------------
 
@@ -441,7 +396,6 @@
 
     undoButton.disabled = empty || submitting;
     clearButton.disabled = empty || submitting;
-    downloadButton.disabled = empty;
     submitButton.disabled = empty || !budgetOk || submitting;
     if (!budgetOk) {
       showMessage(`Over the size limit (${over.join(", ")}). Undo or simplify to send it.`, true);
@@ -450,7 +404,6 @@
       showMessage("");
       showingBudgetMessage = false;
     }
-    refreshPreview();
   }
 
   async function submit() {
@@ -500,7 +453,6 @@
   canvas.addEventListener("contextmenu", (event) => event.preventDefault());
   undoButton.addEventListener("click", undo);
   clearButton.addEventListener("click", clearAll);
-  downloadButton.addEventListener("click", downloadSvg);
   submitButton.addEventListener("click", submit);
   document.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && event.target !== titleInput) {

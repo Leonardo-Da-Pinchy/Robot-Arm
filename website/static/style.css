@@ -148,15 +148,6 @@ label.field input { display: block; width: 100%; box-sizing: border-box; font: i
 .budget meter { flex: 1; height: 1rem; }
 .over { color: var(--bad); font-weight: 600; }
 
-#svg-preview {
-  display: block;
-  width: 100%;
-  max-width: 240px;
-  height: auto;
-  background: #fff;
-  border: 1px solid var(--line);
-}
-
 .message { min-height: 1.5em; }
 .message.error { color: var(--bad); }
 .message ul { margin: 0.25rem 0; padding-left: 1.25rem; }

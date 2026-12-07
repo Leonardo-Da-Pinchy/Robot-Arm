@@ -12,13 +12,9 @@
     "created_at",
     "title",
     "target",
-    "tool",
-    "frame",
-    "units",
     "extent_mm",
     "strokes",
     "stats",
-    "processing",
     "content_sha256"
   ],
   "properties": {
@@ -68,15 +64,6 @@
           "pattern": "^[a-z0-9_]{1,40}$"
         }
       }
-    },
-    "tool": {
-      "const": "standard_sharpie"
-    },
-    "frame": {
-      "const": "patch_uv"
-    },
-    "units": {
-      "const": "mm"
     },
     "extent_mm": {
       "type": "array",
@@ -136,44 +123,6 @@
         "travel_length_mm": {
           "type": "number",
           "minimum": 0
-        }
-      }
-    },
-    "processing": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "canvas_px",
-        "simplify_tolerance_mm",
-        "min_point_spacing_mm"
-      ],
-      "properties": {
-        "canvas_px": {
-          "type": "array",
-          "prefixItems": [
-            {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 4096
-            },
-            {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 4096
-            }
-          ],
-          "items": false,
-          "minItems": 2
-        },
-        "simplify_tolerance_mm": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 2
-        },
-        "min_point_spacing_mm": {
-          "type": "number",
-          "minimum": 0.2,
-          "maximum": 5
         }
       }
     },

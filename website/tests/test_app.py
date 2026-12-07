@@ -1,27 +1,9 @@
-"""M1: app factory, config, database, and the old SVG endpoint."""
+"""M1: app factory, config and database."""
 
 import sqlite3
 
 from app import create_app
 from app.config import load_config
-
-
-def test_svg_is_returned_as_plain_source(client):
-    svg = b'<svg xmlns="http://www.w3.org/2000/svg"><polyline points="0,0 10,20"/></svg>'
-    response = client.post("/api/drawing", data=svg, content_type="image/svg+xml")
-    assert response.status_code == 200
-    assert response.mimetype == "text/plain"
-    assert response.data == svg
-
-
-def test_other_content_types_are_rejected(client):
-    response = client.post("/api/drawing", json={"strokes": []})
-    assert response.status_code == 415
-
-
-def test_empty_svg_is_rejected(client):
-    response = client.post("/api/drawing", data=b" ", content_type="image/svg+xml")
-    assert response.status_code == 400
 
 
 def test_config_comes_from_environment(monkeypatch, tmp_path):

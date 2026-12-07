@@ -10,9 +10,6 @@
     "object": "plane_45_deg",
     "face": "slope"
   },
-  "tool": "standard_sharpie",
-  "frame": "patch_uv",
-  "units": "mm",
   "extent_mm": [
     50,
     50
@@ -73,13 +70,5 @@
     "draw_length_mm": 43.4,
     "travel_length_mm": 69.3
   },
-  "processing": {
-    "canvas_px": [
-      500,
-      500
-    ],
-    "simplify_tolerance_mm": 0.3,
-    "min_point_spacing_mm": 0.2
-  },
-  "content_sha256": "17da1a788729d12fa187554a5608b062d7b83ba2bdf5617fd2b8de2731951556"
+  "content_sha256": "5f5e44bde3cc511d5c048f16f1ae397e2945d84775b3ed86c97dde12ddb76eda"
 }

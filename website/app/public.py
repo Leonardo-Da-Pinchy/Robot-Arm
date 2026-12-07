@@ -127,9 +127,6 @@ def submit_job():
         patch=patch,
         catalog_version=catalog["catalog_version"],
         strokes=processed.strokes,
-        canvas_px=submission.canvas_px,
-        simplify_tolerance_mm=drawing.SIMPLIFY_TOLERANCE_MM,
-        min_point_spacing_mm=drawing.MIN_POINT_SPACING_MM,
     )
     errors = jobs.validate_job(job, catalog)
     if errors:
@@ -285,13 +282,3 @@ def healthz():
         return jsonify({"status": "error"}), 503
     return jsonify({"status": "ok"})
 
-
-@bp.post("/api/drawing")
-def receive_payload():
-    """Old SVG echo endpoint, kept for compatibility. Not used by the canvas."""
-    if request.mimetype != "image/svg+xml":
-        return Response("Send SVG source.", status=415, mimetype="text/plain")
-    svg = request.get_data()
-    if not svg.strip():
-        return Response("The drawing is empty.", status=400, mimetype="text/plain")
-    return Response(svg, mimetype="text/plain")

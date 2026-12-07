@@ -92,9 +92,6 @@ Quarter-pipe surface: `(−32.5 + 60 sin φ, y, 63 − 60 cos φ)` for φ from 0
     "object": "plane_45_deg",
     "face": "slope"
   },
-  "tool": "standard_sharpie",
-  "frame": "patch_uv",
-  "units": "mm",
   "extent_mm": [50, 50],
   "strokes": [
     [[-12.0, 8.0], [-12.0, 4.0]],
@@ -103,8 +100,7 @@ Quarter-pipe surface: `(−32.5 + 60 sin φ, y, 63 − 60 cos φ)` for φ from 0
     [[0.0, 0.0]]
   ],
   "stats": { "stroke_count": 4, "point_count": 10, "draw_length_mm": 43.4, "travel_length_mm": 69.3 },
-  "processing": { "canvas_px": [500, 500], "simplify_tolerance_mm": 0.3, "min_point_spacing_mm": 0.2 },
-  "content_sha256": "17da1a788729d12fa187554a5608b062d7b83ba2bdf5617fd2b8de2731951556"
+  "content_sha256": "5f5e44bde3cc511d5c048f16f1ae397e2945d84775b3ed86c97dde12ddb76eda"
 }
 ```
 
@@ -115,12 +111,9 @@ Quarter-pipe surface: `(−32.5 + 60 sin φ, y, 63 − 60 cos φ)` for φ from 0
 | `created_at` | UTC, RFC 3339, ending in `Z`. |
 | `title` | 1–80 characters. Display only. There are no user accounts, so a job carries no information about who drew it. |
 | `target` | `catalog_version` and `patch_id` must match the Jetson's current catalog. `object` and `face` repeat the patch for readability and must agree with it. |
-| `tool` | v1 allows only `"standard_sharpie"`. |
-| `frame`, `units` | Exactly `"patch_uv"` and `"mm"`. |
-| `extent_mm` | `[width, height]` of the patch. Must equal the catalog's value. |
+| `extent_mm` | `[width, height]` of the patch in mm. Must equal the catalog's value. |
 | `strokes` | 1–200 strokes. Each stroke is 1–80 `[u, v]` points; one point is a dot. 2,000 points in total at most. |
 | `stats` | Computed by the server. The Jetson recomputes them and rejects the job if they disagree. `travel_length_mm` is the pen-up distance between strokes, in the order given. |
-| `processing` | How the server reduced the raw canvas input. For the record only. |
 | `content_sha256` | SHA-256 (lowercase hex) of the canonical JSON of the job **without** this field. Catches corruption and partial writes; it is not security (TLS and tokens are). |
 
 **Canonical JSON:** UTF-8, keys sorted, no whitespace (`separators=(",", ":")`),

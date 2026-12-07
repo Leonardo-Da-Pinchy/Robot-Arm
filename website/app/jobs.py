@@ -22,7 +22,6 @@ SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
 FORMAT = "pinchy.drawing_job"
 VERSION = 1
 CATALOG_FORMAT = "pinchy.surface_catalog"
-TOOL = "standard_sharpie"
 
 # Limits from the format README ("Checks beyond the schema").
 MAX_STROKES = 200
@@ -132,8 +131,7 @@ def new_job_id(now_ts):
     return f"dj_{day}_{secrets.token_hex(6)}"
 
 
-def build_job(*, job_id, created_at, title, patch, catalog_version, strokes, canvas_px,
-              simplify_tolerance_mm, min_point_spacing_mm):
+def build_job(*, job_id, created_at, title, patch, catalog_version, strokes):
     """Assemble a drawing_job v1 with stats and ``content_sha256``.
 
     ``patch`` is the catalog entry the drawing is for. The result still has to
@@ -151,17 +149,9 @@ def build_job(*, job_id, created_at, title, patch, catalog_version, strokes, can
             "object": patch["object"],
             "face": patch["face"],
         },
-        "tool": TOOL,
-        "frame": "patch_uv",
-        "units": "mm",
         "extent_mm": list(patch["extent_mm"]),
         "strokes": strokes,
         "stats": compute_stats(strokes),
-        "processing": {
-            "canvas_px": list(canvas_px),
-            "simplify_tolerance_mm": simplify_tolerance_mm,
-            "min_point_spacing_mm": min_point_spacing_mm,
-        },
     }
     job["content_sha256"] = content_sha256(job)
     return job
