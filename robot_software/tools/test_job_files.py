@@ -48,8 +48,12 @@ class JobFileTests(unittest.TestCase):
             data=self.example();mutate(data)
             with self.assertRaises(ValueError):job_files.normalize(data)
     def test_resource_and_pen_up_contact_limits_are_explicit(self):
-        data=self.example();data['steps']*=5
-        with self.assertRaisesRegex(ValueError,'16'):job_files.normalize(data)
+        data=self.example();data['steps']*=17
+        with self.assertRaisesRegex(ValueError,'1..64'):job_files.normalize(data)
+        data=self.example();base=data['steps'];data['steps']=[]
+        for copy_index in range(16):
+            for step in base:data['steps'].append(dict(step,step_id=f"{step['step_id']}-{copy_index}"))
+        self.assertEqual(len(job_files.normalize(data)['steps']),64)
         data=self.example();data['steps'][1]['point_set']['waypoints'][0]['contact']=True
         with self.assertRaisesRegex(ValueError,'Pen-up'):job_files.normalize(data)
         data=self.example();data['steps'][0]['point_set']['style']='visits'

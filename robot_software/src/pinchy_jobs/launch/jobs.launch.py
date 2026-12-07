@@ -1,3 +1,4 @@
+from pinchy_perception.paths import default_layout
 """Complete job application attached to an existing control stack; one planner/PWM owner."""
 from pathlib import Path
 from ament_index_python.packages import get_package_share_directory
@@ -12,8 +13,9 @@ from launch_ros.parameter_descriptions import ParameterValue
 
 def generate_launch_description():
     config=Path(get_package_share_directory('pinchy_moveit_config'))
-    names=('hardware','rviz','grabber','grabber_config','grabber_pinmux_confirmed','grabber_adopt_existing','scene')
-    defaults=dict(hardware='false',rviz='true',job_panel='true',grabber='true',grabber_config='',grabber_pinmux_confirmed='false',grabber_adopt_existing='false',scene=str(config/'config/scene.yaml'))
+    names=('force_sensor','hardware','rviz','grabber','grabber_config','grabber_pinmux_confirmed','grabber_adopt_existing','scene','platform_tracking','platform_layout','camera_serial','camera_view')
+    perception=Path(get_package_share_directory('pinchy_perception'))
+    defaults=dict(force_sensor='true',camera_view='true',platform_tracking='false',platform_layout=str(default_layout()),camera_serial='',hardware='false',rviz='true',job_panel='true',grabber='true',grabber_config='',grabber_pinmux_confirmed='false',grabber_adopt_existing='false',scene=str(config/'config/scene.yaml'))
     return LaunchDescription([
         *[DeclareLaunchArgument(name,default_value=value) for name,value in defaults.items()],
         IncludeLaunchDescription(PythonLaunchDescriptionSource(str(config/'launch/planning.launch.py')),

@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Separate job UI, offscreen and mock clients; never commands a motor."""
-import json,time,unittest
+import json,os,tempfile,time,unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -43,6 +43,86 @@ class JobPanelTests(unittest.TestCase):
     def test_air_job_load_groups_all_four_steps_without_motion(self):
         w=self.window;w.execution=Mock();w.load_path(ROOT/'src/pinchy_jobs/examples/01_two_air_strokes.json')
         self.assertEqual(w.steps.count(),4);self.assertEqual(len(w.document()['steps']),4);w.execution.send_goal_async.assert_not_called()
+
+    def test_complete_run_selector_and_nonmotion_operations_do_not_move(self):
+        w=self.window;w.execution=Mock();w.grabber=Mock()
+        original=w.job['job_id'];w.add_operation('pickup');self.assertEqual(w.document()['steps'][-1]['kind'],'pickup')
+        w.add_operation('grab');w.add_operation('wait');self.assertEqual(w.steps.count(),7)
+        w.new_job();self.assertIn(original,w.library.jobs);self.assertFalse(w.job['steps'])
+        w.job_selector.setCurrentIndex(w.job_selector.findData(original))
+        self.assertEqual(len(w.document()['steps']),7);self.assertFalse(w.plan_id)
+        w.execution.send_goal_async.assert_not_called();w.grabber.call_async.assert_not_called()
+
+    def test_unreachable_or_nonmotion_rows_have_no_editable_pose_table(self):
+        w=self.window;w.add_operation('pickup');self.assertEqual(w.poses.rowCount(),0)
+        w.append_current();self.assertEqual(w.poses.rowCount(),0)
+        w.add_operation('release');self.assertEqual(w.document()['steps'][-1]['kind'],'release')
+
+    def test_pressure_selection_invalidates_and_lift_clears_stroke_only_mode(self):
+        w=self.window;w.plan_id='old';w.pressure_mode.setCurrentIndex(w.pressure_mode.findData('supervise'))
+        self.assertFalse(w.plan_id);self.assertEqual(w.document()['steps'][0]['pressure'],'supervise')
+        w.kind.setCurrentIndex(w.kind.findData('pen_up'))
+        self.assertNotIn('pressure',w.document()['steps'][0])
+
+
+class WebsiteInboxTests(unittest.TestCase):
+    """The job window's website row: loading a part and the events it records."""
+    @classmethod
+    def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
+    def setUp(self):
+        from pinchy_web_bridge.inbox import Inbox
+        from pinchy_web_bridge import validate
+        from pinchy_motion.drawing_surfaces import read_setup,catalog
+        from pinchy_motion.drawing_jobs import convert
+        self.folder=tempfile.TemporaryDirectory();self.previous=os.environ.get('PINCHY_INBOX');os.environ['PINCHY_INBOX']=self.folder.name
+        setup=read_setup(ROOT/'calibration/drawing_setup.json')
+        job=json.loads((ROOT.parent/'interfaces/drawing_job/examples/drawing_job.example.json').read_text())
+        job['target']['catalog_version']=catalog(setup)['catalog_version'];job['content_sha256']=validate.content_hash(job)
+        setup['drawing']['max_part_steps']=4  # two parts for the example's four strokes
+        result=convert(job,setup);self.job_id=job['job_id'];self.inbox=Inbox()
+        self.inbox.store(self.job_id,json.dumps(job).encode(),'received');self.inbox.write_conversion(self.job_id,result['parts'],result['summary'])
+        self.inbox.append(self.job_id,'converted',parts=2);self.inbox.append(self.job_id,'awaiting_operator',part=1,parts=2)
+        self.context=Context();rclpy.init(context=self.context,domain_id=218);self.node=rclpy.create_node('job_panel_inbox_unit',context=self.context)
+        self.window=JobPanel(self.node);self.window.timer.stop()
+    def tearDown(self):
+        self.window.busy=False;self.window.executing=False;self.window.timer.stop();self.window.executor.shutdown();self.window.close();self.app.processEvents();self.node.destroy_node();self.context.shutdown()
+        if self.previous is None:os.environ.pop('PINCHY_INBOX',None)
+        else:os.environ['PINCHY_INBOX']=self.previous
+        self.folder.cleanup()
+    def states(self):return [e['state'] for e in self.inbox.events(self.job_id)]
+    def finish(self,success=True):
+        w=self.window;w.busy=w.executing=True
+        w.finished(SimpleNamespace(result=lambda:SimpleNamespace(status=4 if success else 5,result=SimpleNamespace(success=success,message='done' if success else 'Stopped by operator'))))
+    def test_parts_are_loaded_planned_and_reported_without_motion(self):
+        w=self.window;rows=w.inbox_controls;rows.tick()
+        self.assertEqual(rows.selector.count(),1);self.assertIn('NOT measured',rows.info.text())
+        self.assertEqual(json.loads((Path(self.folder.name)/'session.json').read_text())['session'],'mock')
+        rows.load_next();self.assertEqual(w.library_active,self.job_id+'.p1of2');self.assertEqual(w.steps.count(),4)
+        w.status={'ready':True,'hardware':False};w.status_at=time.monotonic();w.planner=Mock();w.execution=Mock()
+        w.plan();self.assertEqual(self.states()[-1],'planning')
+        w.planned(SimpleNamespace(result=lambda:SimpleNamespace(success=False,plan_id='',message='No IK at /home/x/y.json')),w.generation)
+        self.assertEqual(self.states()[-1],'plan_failed');self.assertNotIn('/home',json.dumps(self.inbox.events(self.job_id)))
+        w.plan();self.assertEqual(self.states()[-2:],['awaiting_operator','planning'])
+        w.planned(SimpleNamespace(result=lambda:SimpleNamespace(success=True,plan_id='p1',message='ok')),w.generation)
+        w.accepted(SimpleNamespace(result=lambda:SimpleNamespace(accepted=True,get_result_async=lambda:Mock())))
+        self.assertEqual(self.states()[-1],'executing');self.finish()
+        self.assertEqual(self.states()[-1],'awaiting_operator');self.assertEqual(self.inbox.events(self.job_id)[-1]['progress'],.5)
+        rows.load_next();self.assertEqual(w.library_active,self.job_id+'.p2of2')
+        w.plan();w.planned(SimpleNamespace(result=lambda:SimpleNamespace(success=True,plan_id='p2',message='ok')),w.generation)
+        w.accepted(SimpleNamespace(result=lambda:SimpleNamespace(accepted=True,get_result_async=lambda:Mock())));self.finish(False)
+        self.assertEqual(self.states()[-1],'stopped')
+        w.plan();w.planned(SimpleNamespace(result=lambda:SimpleNamespace(success=True,plan_id='p3',message='ok')),w.generation)
+        w.accepted(SimpleNamespace(result=lambda:SimpleNamespace(accepted=True,get_result_async=lambda:Mock())));self.finish()
+        self.assertEqual(self.states()[-1],'completed');rows.refreshed=0.;rows.tick();self.assertEqual(rows.selector.count(),0)
+        w.execution.send_goal_async.assert_not_called()
+        self.assertEqual([e['seq'] for e in self.inbox.events(self.job_id)],list(range(1,len(self.states())+1)))
+    def test_other_jobs_do_not_report_and_no_inbox_means_no_writes(self):
+        w=self.window;rows=w.inbox_controls;rows.tick();rows.load_next()
+        w.load_path(ROOT/'src/pinchy_jobs/examples/01_two_air_strokes.json')
+        w.status={'ready':True,'hardware':False};w.status_at=time.monotonic();w.planner=Mock();w.plan()
+        self.assertEqual(self.states()[-1],'awaiting_operator')  # a local job's planning is not a website event
+        os.environ['PINCHY_INBOX']=str(Path(self.folder.name)/'missing');rows.connect_inbox()
+        self.assertIsNone(rows.inbox);self.assertFalse((Path(self.folder.name)/'missing').exists())
 
 
 if __name__=='__main__':unittest.main()

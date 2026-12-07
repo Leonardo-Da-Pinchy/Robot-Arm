@@ -50,7 +50,7 @@ must be checked against the actual assembled arm's reachable poses.
 | Owner | Deliverable and boundary |
 | --- | --- |
 | Web/server teammate | Hosted HTTPS service, job storage/endpoints and browser workflow. Existing `website/` is a canvas/SVG payload prototype, not proof of an implemented robot job queue. |
-| AprilTag teammate | Camera acquisition/calibration and tag-based pose estimation, with timestamps, frames and quality/validity output. Exact exported interface still needs agreement. |
+| AprilTag teammate | Camera/detector code supplied; coordinate installed tag layout, camera calibration and physical validation with the ROS platform wrapper. |
 | Robot software | HTTPS client on Jetson; validation and job lifecycle; ROS adapter for tag output and frame calibration; drawing geometry, planning, execution, progress and Stop/recovery integration. |
 | Shared hardware/integration | Fixture geometry/seating, camera-to-base registration, final pen calibration, operating limits and measured product acceptance. |
 
@@ -134,25 +134,26 @@ measurements have already passed.
 | 2 | ✅ **Complete** | **Assembly and calibration** — Model, zeros, directions and bounds recorded; physical accuracy still needs measurement. |
 | 3 | ✅ **Complete** | **ROS control** — Real/mock control, feedback, RViz and sliders demonstrated. |
 | 4 | ✅ **Complete** | **Startup and safety** — Guided zero/hold, Stop/recovery and explicit free drive/relock implemented; physical qualification remains. [Guide](free_drive.md). |
-| 5 | 🟨 **Partial — nominal geometries selected** | **Scope and objects** — Panel 100 × 100 mm; supplied cylinder Ø85 × 100 mm; quarter pipe R100 × L100 mm, 90°. Placement/acceptance pending. [Details](nominal_geometries.md). |
+| 5 | 🟨 **Partial — nominal geometries selected** | **Scope and objects** — New CAD fixtures: cube, Ø70 × 80 mm cylinder, 45° plane and R60 quarter pipe; placement/coverage pending. [Assets](assembly_2026_12_02.md). |
 | 6 | ⬜ **Remaining — coordinate now** | **Team interfaces** — Agree HTTPS and AprilTag contracts; obtain sample payloads and recordings. |
-| 7 | ✅ **Software complete — nominal Sharpie TCP** | **TCP definition** — Standard Sharpie CAD tip active as `pointer_tip`; physical seating/compression unmeasured. [Frames](tool_frames.md). |
+| 7 | ✅ **Software complete — nominal Sharpie TCP** | **TCP definition** — December 4 V2 Sharpie CAD tip active as `pointer_tip` (166.548 mm axial); physical seating/compression unmeasured. [Frames](tool_frames.md). |
 | 8 | ✅ **Complete — owner accepted** | **Hardware qualification** — Accepted for moving forward; remaining measurements carried into verification steps 23–24. |
 | 9 | ✅ **Software complete — current model** | **MoveIt setup** — IK, collision planning and controller integration implemented; final scene geometry pending. |
 | 10 | ✅ **Complete — owner accepted** | **Poses and saved points** — Functional workflow accepted for moving forward; refinements and physical measurements continue through steps 23–24. [Usage](point_sets.md). |
 | 11 | ✅ **Software complete — dry-run tested** | **Continuous strokes** — Fixed-speed/range timing and execution pass mock/PTY tests; broader reliability remains in step 12. [Timing](bounded_speed_proposal.md). |
 | 12 | 🟨 **Partial — reliability/coverage work remaining** | **Drawing feasibility and reliability** — Improve complete-stroke configuration selection, joint reserve and qualified drawing regions. [Work plan](complete_stroke_reliability.md). |
-| 13 | 🟨 **Partial — table tool implemented** | **Pen and table calibration** — Ten contacts saved as horizontal table/floor; verify accuracy, edges and nib/seating/compliance physically. [Guide](table_plane_calibration.md). |
-| 13a | 🟨 **Partial — CAD integrated** | **Base and end-effector updates** — CAD frames incorporated; verify installed fit/TF and tab removal; wrist roll now has a tracked ±200° override. [Override](wrist_roll_400_degrees.md). |
-| 13b | 🟨 **Partial — grip implemented; pickup pending** | **Grabber and pen pickup** — Timed PWM grip works; add TF-based vertical insertion/extraction and verify seating/clearance. [Pickup plan](pen_pickup_plan.md). |
-| 13c | ⬜ **Remaining — optional** | **Force-sensor ADC** — Communication verified; sensor response/calibration pending. Later optional rear-contact stop during pen pickup. [Guide](force_sensor_ads1115.md). |
-| 14 | ⬜ **Remaining** | **Surface mapping** — Map lines/curves onto the plane, cylinder and quarter pipe, including normals and pen-up transitions. |
+| 13 | 🟨 **Partial — table accepted visually** | **Pen and table calibration** — Table looks accurate per owner; pen tip/seating/compliance and measured accuracy remain. [Guide](table_plane_calibration.md). |
+| 13a | ✅ **Complete — model integration** | **Base and end-effector updates** — December 4 V2/Plate 38/Key 1 integrated; base/rack/camera and ±200° override retained. [Current model](hand_v2_integration.md). |
+| 13b | 🟨 **Partial — pickup software added** | **Grabber and pen pickup** — Ordered approach/insertion/grip/extraction and sensor stop implemented; installed rack reach/clearance and physical qualification pending. [Workflow](force_runtime_and_ordered_jobs.md). |
+| 13c | 🟨 **Partial — monitoring/supervision implemented** | **Force-sensor ADC** — Live/logged pressure bands, axial advice and optional stop added; measured force calibration and automatic drawing correction remain. [Workflow](force_runtime_and_ordered_jobs.md). |
+| 14 | ⬜ **Remaining** | **Surface mapping** — Map curves onto the plane/cylinder/quarter pipe; normals, transitions and proposed optional travel-following pen tilt. [Design](drawing_force_and_pen_tilt.md). |
 | 15 | ⬜ **Remaining** | **SVG import** — Handle units, transforms and curves; preserve strokes and reject unsupported input. |
-| 16 | 🟨 **Partial — local jobs tested** | **Job executor** — Separate window, complete preview, execute/progress/Stop pass mock/PTY; SVG, HTTPS and registered objects pending. [Guide](job_executor.md). |
+| 16 | 🟨 **Partial — local jobs tested** | **Job executor** — Select complete runs with ordered strokes/pickups/grip/waits; preview/execute/Stop tested. SVG, remote lifecycle and registration pending. [Guide](force_runtime_and_ordered_jobs.md). |
 | 17 | ⬜ **Remaining** | **Physical drawing** — Local-file dry runs, then lines, curves and separate strokes; measure the marks. |
-| 18 | ⬜ **Remaining — external integration** | **AprilTag integration** — Consume teammate poses through verified camera/base transforms; reject stale registration. |
+| 18 | 🟨 **Partial — platform tracker implemented** | **AprilTag integration** — Live platform tracking/view tested; measure suspected camera angle/pose offset and verify tag placement/calibration. [Guide](platform_tracking.md). |
+| 18a | ⬜ **Remaining** | **Attached object loading** — New platform/four-object CAD catalog stored; runtime selection, new tag placement, transforms and seating checks pending. |
 | 19 | ⬜ **Remaining — shared validation** | **Registration testing** — Measure placement/reseating error; invalidate plans when the object moves. |
-| 20 | ⬜ **Remaining — external integration** | **HTTPS client** — Retrieve/claim jobs and report status; handle duplicates, downloads and reconnects. |
+| 20 | 🟨 **Partial — read-only import adapter** | **HTTPS client** — Bounded HTTPS job import added; real endpoint/auth contract, claim/status and reconnect lifecycle pending. |
 | 21 | 🟨 **Partial — external integration** | **Browser workflow** — Connect upload, placement, preview, Start, Stop and progress; prototype exists. |
 | 22 | ⬜ **Remaining** | **End-to-end integration** — Browser → HTTPS → registration → checked trajectory → drawing, without per-stroke terminal commands. |
 | 23 | ⬜ **Remaining** | **Verification** — Check accuracy/repeatability, loads, speeds, temperatures, faults and recovery; prevent unintended replay. |

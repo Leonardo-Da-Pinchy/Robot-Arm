@@ -1,0 +1,14 @@
+test_wrist_bound_failure_is_fixed_without_changing_held_start (__main__.WholeStrokeTests.test_wrist_bound_failure_is_fixed_without_changing_held_start) ... FAIL
+
+======================================================================
+FAIL: test_wrist_bound_failure_is_fixed_without_changing_held_start (__main__.WholeStrokeTests.test_wrist_bound_failure_is_fixed_without_changing_held_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/leo/Robot-Arm/robot_software/tools/test_strokes.py", line 61, in test_wrist_bound_failure_is_fixed_without_changing_held_start
+    with self.assertRaisesRegex(ValueError,'bounds'):finish(d,p)
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 8.579s
+
+FAILED (failures=1)

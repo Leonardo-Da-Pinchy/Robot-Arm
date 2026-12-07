@@ -1,0 +1,14 @@
+Submitted dj_20261206_538291f5c0ce (201); status page /jobs/dj_20261206_538291f5c0ce?key=aCDVX4LQUqBp4dQz6QFp2R7VmBT5GtEL
+In the inbox: {"drawing_job_id": "dj_20261206_538291f5c0ce", "patch_id": "plane_45_deg.slope", "mode": "air", "stroke_order": [1, 2, 3], "pieces": 3, "parts": 1, "estimated_seconds": [29.3], "placement_verified": false}
+Part 1: plan ok in 69 s, trajectory 20.9 s. Complete run ready: 6 steps / 6 ordered operations, estimated 20.92 seconds. Each stroke executes continuously; gripper/wait/pickup operations execute in order. No motion sent. Minimum modeled joint r
+Part 1: execute rc=0: Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified.
+
+Website status: completed | part 1 of 1 | progress 1.0
+  2026-12-06T22:46:16.794Z  server queued             Submitted.
+  2026-12-06T22:46:19.928Z  server delivered          Sent to the robot.
+  2026-12-06T22:46:20.036Z  robot  received           The robot has the job.
+  2026-12-06T22:46:20.026Z  robot  converted          1 part, air drawing
+  2026-12-06T22:46:20.029Z  robot  awaiting_operator  Waiting for the operator to run part 1
+  2026-12-06T22:46:20.815Z  robot  planning           Planning part 1 of 1
+  2026-12-06T22:47:30.020Z  robot  executing          Drawing part 1 of 1
+  2026-12-06T22:48:07.492Z  robot  completed          All parts drawn

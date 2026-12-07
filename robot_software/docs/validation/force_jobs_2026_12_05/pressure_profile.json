@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "baseline_v": 3.43,
+  "contact_drop_v": 0.12,
+  "target_drop_min_v": 0.45,
+  "target_drop_max_v": 0.85,
+  "overload_drop_v": 1.30,
+  "hysteresis_v": 0.03,
+  "filter_tau_s": 0.04,
+  "debounce_s": 0.06,
+  "stale_s": 0.15,
+  "valid_min_v": 0.01,
+  "valid_max_v": 3.60,
+  "max_offset_m": 0.0005,
+  "max_speed_m_s": 0.0002,
+  "max_acceleration_m_s2": 0.001,
+  "gain_m_s_v": 0.0004,
+  "hardware_qualified": false,
+  "notes": "Provisional VOLTAGE bands from December 5 installed-pen response, NOT Newtons or proven safe writing loads. Positive offset is holder-to-nib tool +Z (closer); negative is retract. Physical automatic contact requires measured load/travel/latency qualification."
+}

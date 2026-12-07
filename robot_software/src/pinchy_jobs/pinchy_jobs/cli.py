@@ -15,7 +15,7 @@ def main():
     args=parser.parse_args(remove_ros_args(sys.argv)[1:]);node=None
     try:
         data=read(args.file)
-        if args.command=='check':print(json.dumps(dict(job_id=data['job_id'],name=data['name'],steps=len(data['steps']),waypoints=sum(len(s['point_set']['waypoints']) for s in data['steps']),valid_file=True,planned=False),indent=2));return 0
+        if args.command=='check':print(json.dumps(dict(job_id=data['job_id'],name=data['name'],steps=len(data['steps']),waypoints=sum(len(s.get('point_set',{}).get('waypoints',[])) for s in data['steps']),valid_file=True,planned=False),indent=2));return 0
         rclpy.init();node=rclpy.create_node('pinchy_job_client');client=node.create_client(PlanJob,'/pinchy_motion/plan_job')
         if not client.wait_for_service(timeout_sec=5):raise RuntimeError('Updated job planning service unavailable; reopen planning layer')
         future=client.call_async(PlanJob.Request(job_json=json.dumps(data)));deadline=time.monotonic()+940

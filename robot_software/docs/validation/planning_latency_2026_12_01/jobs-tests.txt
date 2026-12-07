@@ -1,0 +1,7 @@
+
+JobSystem artifacts: /tmp/pinchy-cartesian-tests-9ilak78j
+....
+----------------------------------------------------------------------
+Ran 4 tests in 122.474s
+
+OK

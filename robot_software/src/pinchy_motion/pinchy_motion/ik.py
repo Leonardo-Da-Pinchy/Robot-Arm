@@ -78,6 +78,25 @@ class BoundedIK:
         position_jac=np.cross(axes,transform[:3,3]-origins).T
         return transform,position_jac,axes.T
 
+    def evaluate_many(self,positions):
+        """Identical FK/Jacobians for a batch; no changed sampling or tolerances."""
+        positions=np.asarray(positions,dtype=float)
+        if positions.ndim!=2 or positions.shape[1]!=6 or not np.isfinite(positions).all():
+            raise ValueError('Expected a finite N x 6 joint-position array')
+        count=len(positions)
+        transform=np.broadcast_to(np.eye(4),(count,4,4)).copy()
+        axes=np.zeros((count,6,3));origins=np.zeros_like(axes)
+        for index,origin,axis in self.chain:
+            transform=transform@origin
+            if index is not None:
+                axes[:,index]=transform[:,:3,:3]@axis;origins[:,index]=transform[:,:3,3]
+                if count:
+                    rotation=np.broadcast_to(np.eye(4),(count,4,4)).copy()
+                    rotation[:,:3,:3]=Rotation.from_rotvec(positions[:,index,None]*axis).as_matrix()
+                    transform=transform@rotation
+        position_jac=np.cross(axes,transform[:,None,:3,3]-origins).transpose(0,2,1)
+        return transform,position_jac,axes.transpose(0,2,1)
+
     def errors(self,q,target,mode):
         actual,_,_=self.evaluate(q)
         position=float(np.linalg.norm(actual[:3,3]-target[:3,3]))
@@ -118,16 +137,25 @@ class BoundedIK:
                 if valid(q.tolist()):self.remember(q);reason='solved';return q.tolist()
                 rejected+=1
             return None
+        last_system_key=None;last_system=None
+        def system_at(q):
+            nonlocal last_system_key,last_system
+            # SciPy requests residual and Jacobian separately at the same q.
+            # Copy the key: its working array may be mutated between calls.
+            key=q.tobytes()
+            if key!=last_system_key:
+                last_system=self.system(q,target,mode);last_system_key=key
+            return last_system
         try:
             for seed in seeds[:attempts]:
                 check();tries+=1;seed=np.clip(seed,self.lower,self.upper)
                 candidate=consider(seed)
                 if candidate is not None:return candidate
                 def fun(q):
-                    check();residual=self.system(q,target,mode)[0]
+                    check();residual=system_at(q)[0]
                     return np.r_[residual,anchor_weight*(q-np.array(start))] if anchor_weight else residual
                 def jac(q):
-                    check();jacobian=self.system(q,target,mode)[1]
+                    check();jacobian=system_at(q)[1]
                     return np.vstack([jacobian,anchor_weight*np.eye(6)]) if anchor_weight else jacobian
                 fit=least_squares(fun,np.clip(seed,self.lower+1e-9,self.upper-1e-9),jac=jac,
                     bounds=(self.lower,self.upper),max_nfev=120,ftol=1e-10,xtol=1e-10,gtol=1e-10)

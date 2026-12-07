@@ -48,3 +48,14 @@ from 80 to **85 mm**; the platform body is **177.5 × 150 × 35 mm**, with pegs 
 examples/studies remain explicitly Ø80. The new scene uses Ø85 conservative
 geometry; neither placement nor physical drawing coverage follows from this
 size update. See [supplied assembly](assembly_2026_11_24.md).
+
+## December 2 supplied fixture set — received December 4
+
+The new printable fixture set is cataloged separately: **120 × 120 × 35 mm**
+platform, **60 mm cube**, **Ø70 × 80 mm cylinder**, **45° plane** (60 mm deep,
+70 mm wide, heights 3–63 mm) and **R60 quarter pipe** (65 mm deep, 70 mm wide).
+Each object has four 12 mm downward pegs; peg length is not added to its
+above-platform height. These are the current supplied CAD assets. The older
+nominal targets and example paths above remain historical design/test cases
+with their original dimensions; the new assets do not establish drawing coverage.
+[Asset catalog, coordinate frames and storage](assembly_2026_12_02.md).

@@ -1,5 +1,6 @@
 """Validated nominal collision geometry; no scene mutation or motor access."""
 import math
+from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 from geometry_msgs.msg import Point,Pose
@@ -42,6 +43,37 @@ def quarter_pipe_mesh(radius,height,thickness,angle_deg=90.,segments=48):
     return mesh
 
 
+MAX_MESH_TRIANGLES=60000
+
+
+def resolve_package_mesh(resource):
+    """package://<package>/<relative path>.stl inside that package's share folder only."""
+    if not isinstance(resource,str) or not resource.startswith('package://') or not resource.lower().endswith('.stl'):
+        raise ValueError('Scene mesh must be a package:// STL resource')
+    package,_,relative=resource[len('package://'):].partition('/')
+    if not package or not relative or '..' in Path(relative).parts or relative.startswith('/'):raise ValueError('Invalid scene mesh path')
+    from ament_index_python.packages import get_package_share_directory
+    path=Path(get_package_share_directory(package))/relative  # symlink installs point back into src/
+    if not path.is_file():raise ValueError('Scene mesh not found: '+resource)
+    return path
+
+
+def stl_mesh(path,scale):
+    """Binary STL to shape_msgs/Mesh with shared vertices, scaled to metres."""
+    scale=finite_vector(scale,'mesh scale')
+    if any(v<=0 for v in scale):raise ValueError('Invalid mesh scale')
+    data=Path(path).read_bytes()
+    if len(data)<84:raise ValueError('Mesh file is too short')
+    count=int.from_bytes(data[80:84],'little')
+    if not 0<count<=MAX_MESH_TRIANGLES or len(data)!=84+50*count:raise ValueError('Scene mesh must be a binary STL with at most %d triangles'%MAX_MESH_TRIANGLES)
+    corners=np.frombuffer(data,offset=84,count=count,dtype=np.dtype([('n','<f4',3),('v','<f4',(3,3)),('a','<u2')]))['v'].reshape(-1,3).astype(float)
+    if not np.isfinite(corners).all():raise ValueError('Scene mesh has invalid vertices')
+    vertices,indices=np.unique(np.round(corners*scale,9),axis=0,return_inverse=True)
+    mesh=Mesh();mesh.vertices=[Point(x=float(x),y=float(y),z=float(z)) for x,y,z in vertices]
+    mesh.triangles=[MeshTriangle(vertex_indices=[int(i) for i in tri]) for tri in indices.reshape(-1,3)]
+    return mesh
+
+
 def collision_object(item):
     if not isinstance(item,dict) or not isinstance(item.get('id'),str) or not item['id']:raise ValueError('Scene object needs an ID')
     if not isinstance(item.get('frame'),str) or not item['frame']:raise ValueError('Scene object needs a frame')
@@ -58,6 +90,8 @@ def collision_object(item):
         obj.primitives=[SolidPrimitive(type=SolidPrimitive.CYLINDER,dimensions=[positive(item.get('height'),'cylinder height'),positive(item.get('radius'),'cylinder radius')])];obj.primitive_poses=[pose]
     elif kind=='quarter_pipe':
         obj.meshes=[quarter_pipe_mesh(item.get('inner_radius'),item.get('height'),item.get('wall_thickness'),item.get('angle_deg',90.),item.get('segments',48))];obj.mesh_poses=[pose]
+    elif kind=='mesh':
+        obj.meshes=[stl_mesh(resolve_package_mesh(item.get('resource')),item.get('scale',[1.,1.,1.]))];obj.mesh_poses=[pose]
     else:raise ValueError('Unknown scene object type: '+str(kind))
     return obj
 

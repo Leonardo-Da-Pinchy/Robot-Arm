@@ -1,5 +1,11 @@
 # Standalone ADS1115 + DF9-16 force-sensor tool
 
+> December 5 implementation update: see [force monitoring and ordered complete
+> runs](force_runtime_and_ordered_jobs.md). This adds the ROS ADC monitor,
+> logging/supervision and ordered pickup/gripper operations. Earlier statements
+> below describe the prior implementation; automatic drawing-force motion and
+> physical pickup qualification remain pending.
+
 `tools/force_sensor.py` reads the ADC, reports electrical values and optionally
 uses measured force calibration. It is standalone: no ROS integration,
 grabber-force loop or automatic arm movement. Default operation is mock;
@@ -90,6 +96,23 @@ High readings exceed the nominal 3.3 V excitation and are correctly flagged.
 Connect the complete divider and check excitation before load calibration.
 See [physical recording/report](validation/peripherals_jobs_2026_11_24/physical_connected/report.json).
 
+## Connected sensor follow-up — December 3
+
+The owner connected the DF9-16/10 kΩ divider to A0. A 300-sample physical
+recording over 29.96 seconds captured repeated manual presses: unloaded
+readings were approximately 3.41 V; pressed intervals fell to roughly
+2.0–2.4 V and recovered on release, with a later press reaching 1.336 V.
+This confirms an electrical pressure response, superseding the November 24
+unconnected-sensor result. Applied force was not measured, so no newton
+calibration or robot pressure-control capability is claimed.
+
+The unloaded reading exceeds the configured 3.3 V excitation. The tool correctly
+flags that discrepancy rather than reporting a resistance or force from it.
+Measure the actual divider supply/A0 with a meter and resolve the supply-versus-
+ADC reading before force calibration. No supply value, calibration or electrical
+validation threshold was changed to hide the discrepancy.
+See [recording and validation](validation/camera_adc_2026_12_03/validation.md).
+
 ## Calibrate the assembled force path
 
 Mount the sensor with the same pad/contact area, preload and backing it will use
@@ -130,3 +153,23 @@ travel/speed bounds. Invalid/stale readings or reaching the depth limit without
 contact must stop/hold and report failure in this mode. Integrate through the
 shared motion gateway, without a second servo writer. Drawing-force regulation
 is a separate capability.
+
+## Drawing-pressure integration design — December 3
+
+The owner now intends to use the sensor for writing pressure. See the
+[detailed pressure/tilt design](drawing_force_and_pen_tilt.md) for mechanical
+load-path requirements, ROS acquisition, bounded normal correction through the
+shared controller, real-time limits and interactions with a tilted pen. This
+is analysis only; the standalone script and production execution remain
+unchanged. Pressure sensing/control is tracked in roadmap 13c; the separate
+rear-contact pickup stop remains optional.
+
+## Installed pen response — December 5
+
+With the sensor installed, the owner manually pressed/released the pen during a
+600-sample/30-second A0 recording. Voltage dropped from about 3.42 V to 1.992 V
+and returned to about 3.42–3.45 V, demonstrating a clear electrical response.
+Timing was not synchronized precisely; no force value was measured. The earlier
+above-3.3 V discrepancy persists and must be checked before force calibration.
+No pressure-control or motor action was enabled.
+[Recording and limits](validation/pen_force_2026_12_05/validation.md).

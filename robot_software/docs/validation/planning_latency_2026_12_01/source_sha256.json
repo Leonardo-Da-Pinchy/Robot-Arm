@@ -1,0 +1,11 @@
+{
+  "src/pinchy_motion/pinchy_motion/geometry.py": "bb38aef580b3a85fa1e411f2671cef14817139a86450f7d62ce372851255cecd",
+  "src/pinchy_motion/pinchy_motion/ik.py": "7c90541400f41953b4826656aea7554e4cc2068a846a34e5b57c9679d3c95f18",
+  "src/pinchy_motion/pinchy_motion/paths.py": "646ecd5ad5b8441798502f041a9b681100dde139fe565958209a1122c19edb5f",
+  "tools/benchmark_job_planning.py": "d4308c1d78ad986c33de375afffad01b7f319be80c4f9a98119339f79ef5e46e",
+  "tools/test_planning_math.py": "9d8780f1824a9555b760e5ab680a940c94f4b0bf063d72a4685dd4692f68fad6",
+  "tools/test_strokes.py": "e982c534ef32b93de8afc9217c8f90ae509ee05911eeecda1f354544583e8aae",
+  "src/pinchy_jobs/examples/03_front_cylinder_circle_60mm.json": "f42ead316a2338046bf4b4dece87e8c08629ed5c2a486a54ea8332844c0537cd",
+  "calibration/arm.json": "740cc461bff171cd6f1633b8b5ded6660960d890330527ade113e3e790fa7c03",
+  "tools/analyze_motion_feasibility.py": "93499f5b218cb8da065e1698c86a606563c8f65691ef2e5fe6d18c4635619d85"
+}

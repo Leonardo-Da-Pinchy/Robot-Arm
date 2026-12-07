@@ -1,0 +1,8 @@
+{
+  "samples": 100,
+  "solved": 99,
+  "median_ms": 6.744633006746881,
+  "p95_ms": 7.256882599904202,
+  "includes_collision_checks": false,
+  "physical_motors_moved": false
+}

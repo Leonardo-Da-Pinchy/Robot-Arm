@@ -1,0 +1,17 @@
+{
+  "installed": "Plate 38 / Key 1",
+  "pen": "standard Sharpie",
+  "grip_pulse_us": 1800,
+  "hold_seconds": 3,
+  "pwm_after_grab": "off",
+  "operator_acceptance": "Ok this works",
+  "release_pulse_us": 1400,
+  "release_default_clarification_pending": false,
+  "physical_observation": "Brief supported-pen sequence accepted; no claim of drawing-load, thermal duty or long-term passive retention qualification.",
+  "release_operator_observation": "1400 us: Fully clear; 1450 us still partly covering opening.",
+  "software_operating_range_us": [
+    1400,
+    1800
+  ],
+  "release_behavior": "Move to 1400 us and maintain PWM until another command/disable"
+}

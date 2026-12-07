@@ -1,0 +1,10 @@
+test_camera_shift_and_rack_spacing (__main__.SelectiveAssemblyTests.test_camera_shift_and_rack_spacing) ... ok
+test_catalog_mesh_units_bounds_and_seating (__main__.SelectiveAssemblyTests.test_catalog_mesh_units_bounds_and_seating) ... ok
+test_only_whitelisted_geometry_and_fixed_frames_change (__main__.SelectiveAssemblyTests.test_only_whitelisted_geometry_and_fixed_frames_change) ... ok
+test_source_hashes_and_deterministic_rebuild (__main__.SelectiveAssemblyTests.test_source_hashes_and_deterministic_rebuild) ... ok
+test_table_migration_preserves_measurements_and_rejects_protected_changes (__main__.SelectiveAssemblyTests.test_table_migration_preserves_measurements_and_rejects_protected_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.339s
+
+OK

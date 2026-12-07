@@ -1,0 +1,47 @@
+{"time_unix": 1796443218.4027112, "command": "pulse", "pulse_us": 1500, "success": true, "message": "Moving toward 1500 us at 300.0 us/s; PWM remains enabled at destination."}
+{"time_unix": 1796443219.4148078, "event": "target_pwm_reached", "pulse_us": 1500, "actual_shaft_position_verified": false}
+{"time_unix": 1796443221.4223924, "command": "disable", "pulse_us": 0, "success": true, "message": "PWM disabled explicitly."}
+{"time_unix": 1796443355.5256073, "event": "operator_observation", "test_pulse_us": 1500, "installed": "Plate 38 / Key 1", "observation": "Started at default position not covering hole; stopped around 70% of travel, horn pen-contact edge around halfway; operator reports three movements.", "interpretation": "Partial closure only; not yet a calibrated open/grip endpoint. Direction/timing of three movements pending."}
+{"time_unix": 1796443473.7806256, "event": "repeat_initial_status", "pulse_us": 1500, "pwm_enabled": false}
+{"time_unix": 1796443473.788825, "command": "pulse", "pulse_us": 1500, "success": true, "message": "pulse: 1500 us at 50 Hz; PWM remains enabled until another command or explicit disable."}
+{"time_unix": 1796443473.788948, "event": "constant_1500_hold_started", "actual_shaft_angle_unknown": true}
+{"time_unix": 1796443475.8163908, "command": "disable", "pulse_us": 0, "success": true, "message": "PWM disabled explicitly."}
+{"time_unix": 1796443537.4776633, "event": "operator_observation", "test_pulse_us": 1500, "observation": "Repeat from reset: one movement, no recoil."}
+{"time_unix": 1796443711.143051, "event": "two_stage_start", "previous_pulse_us": 1800}
+{"time_unix": 1796443711.148797, "command": "pulse", "pulse_us": 1500, "success": true, "message": "Moving toward 1500 us at 300.0 us/s; PWM remains enabled at destination."}
+{"time_unix": 1796443712.154353, "event": "holding_target", "pulse_us": 1500, "shaft_angle_not_measured": true}
+{"time_unix": 1796443712.879239, "command": "pulse", "pulse_us": 1550, "success": true, "message": "Moving toward 1550 us at 300.0 us/s; PWM remains enabled at destination."}
+{"time_unix": 1796443713.0554893, "event": "holding_target", "pulse_us": 1550, "shaft_angle_not_measured": true}
+{"time_unix": 1796443715.065563, "command": "disable", "pulse_us": 0, "success": true, "message": "PWM disabled explicitly."}
+{"time_unix": 1796443820.3392556, "event": "operator_ready", "setup": "Plate 38 / Key 1, standard Sharpie inserted and supported, servo cool", "next_test_pulse_us": 1550}
+{"time_unix": 1796443821.3346415, "event": "increment_start", "previous_pulse_us": 1550, "target_pulse_us": 1550}
+{"time_unix": 1796443821.3436227, "command": "pulse", "pulse_us": 1550, "success": true, "message": "pulse: 1550 us at 50 Hz; PWM remains enabled until another command or explicit disable."}
+{"time_unix": 1796443821.3438668, "event": "constant_hold_started", "target_pulse_us": 1550, "actual_shaft_angle_unknown": true}
+{"time_unix": 1796443823.358087, "command": "disable", "pulse_us": 0, "success": true, "message": "PWM disabled explicitly."}
+{"time_unix": 1796443879.696558, "event": "operator_observation", "test_pulse_us": 1550, "pen_present": true, "observation": "No visible movement when the same 1550 us target was repeated. Grip/contact not established."}
+{"time_unix": 1796443880.6953497, "event": "increment_start", "previous_pulse_us": 1550, "target_pulse_us": 1575}
+{"time_unix": 1796443880.7011871, "command": "pulse", "pulse_us": 1575, "success": true, "message": "Moving toward 1575 us at 300.0 us/s; PWM remains enabled at destination."}
+{"time_unix": 1796443880.7944648, "event": "constant_hold_started", "target_pulse_us": 1575, "actual_shaft_angle_unknown": true}
+{"time_unix": 1796443882.8149056, "command": "disable", "pulse_us": 0, "success": true, "message": "PWM disabled explicitly."}
+{"time_unix": 1796443912.1295772, "event": "operator_observation", "test_pulse_us": 1575, "pen_present": true, "observation": "Moved closer but no grip at all."}
+{"time_unix": 1796443913.147604, "event": "increment_start", "previous_pulse_us": 1575, "target_pulse_us": 1600}
+{"time_unix": 1796443913.151696, "command": "pulse", "pulse_us": 1600, "success": true, "message": "Moving toward 1600 us at 300.0 us/s; PWM remains enabled at destination."}
+{"time_unix": 1796443913.2553515, "event": "constant_hold_started", "target_pulse_us": 1600, "actual_shaft_angle_unknown": true}
+{"time_unix": 1796443915.2756088, "command": "disable", "pulse_us": 0, "success": true, "message": "PWM disabled explicitly."}
+{"time_unix": 1796444029.5479088, "command": "pulse", "pulse_us": 1800, "success": true, "message": "Moving toward 1800 us at 300.0 us/s; PWM remains enabled at destination."}
+{"time_unix": 1796444030.2149513, "event": "authorized_max_hold_started", "target_pulse_us": 1800, "hold_seconds": 3, "shaft_angle_not_measured": true}
+{"time_unix": 1796444033.2339206, "command": "disable", "pulse_us": 0, "success": true, "message": "PWM disabled explicitly."}
+{"time_unix": 1796444075.7555294, "command": "pulse", "pulse_us": 1800, "success": true, "message": "pulse: 1800 us at 50 Hz; PWM remains enabled until another command or explicit disable."}
+{"time_unix": 1796444078.7730207, "command": "disable", "pulse_us": 0, "success": true, "message": "PWM disabled explicitly."}
+{"time_unix": 1796444176.8199685, "event": "owner_acceptance", "setup": "Plate 38 / Key 1, standard Sharpie", "grip_pulse_us": 1800, "hold_seconds": 3, "finish": "PWM off", "observation": "After repeat: Ok this works", "release_endpoint_confirmed": false}
+{"time_unix": 1796444477.7935853, "command": "pulse", "pulse_us": 1500, "success": true, "message": "Moving toward 1500 us at 300.0 us/s; PWM remains enabled at destination."}
+{"time_unix": 1796444478.8050303, "event": "open_test_hold", "pulse_us": 1500, "hold_seconds": 0.5}
+{"time_unix": 1796444479.3254807, "command": "pulse", "pulse_us": 1450, "success": true, "message": "Moving toward 1450 us at 300.0 us/s; PWM remains enabled at destination."}
+{"time_unix": 1796444479.506146, "event": "open_test_hold", "pulse_us": 1450, "hold_seconds": 2.0}
+{"time_unix": 1796444481.51532, "command": "disable", "pulse_us": 0, "success": true, "message": "PWM disabled explicitly."}
+{"time_unix": 1796444630.5603402, "event": "operator_observation", "test_pulse_us": 1450, "observation": "Still partly covering the pen opening."}
+{"time_unix": 1796444631.8079357, "event": "increment_start", "previous_pulse_us": 1450, "target_pulse_us": 1400}
+{"time_unix": 1796444631.814187, "command": "pulse", "pulse_us": 1400, "success": true, "message": "Moving toward 1400 us at 300.0 us/s; PWM remains enabled at destination."}
+{"time_unix": 1796444631.9850225, "event": "constant_hold_started", "target_pulse_us": 1400, "actual_shaft_angle_unknown": true}
+{"time_unix": 1796444633.993266, "command": "disable", "pulse_us": 0, "success": true, "message": "PWM disabled explicitly."}
+{"time_unix": 1796444852.9712331, "event": "operator_observation", "test_pulse_us": 1400, "observation": "Fully clear", "accepted_as": "Release/open endpoint", "software_operating_range_us": [1400, 1800]}

@@ -1,3 +1,9 @@
+> Current model: the owner-authorized [December 4 V2 hand](hand_v2_integration.md)
+> uses nominal Sharpie TCP **(−0.070206, −166.548363, 18.779862) mm** in the holder.
+> `pointer_tip` and `pen_tip` remain coincident, +Z out of the nib; `tool0` is
+> unchanged. Older 151 mm / Mini numbers below describe the previous hand.
+> Physical tip/compression remain unverified; Mini is historical analysis-only.
+
 # Active end-effector point
 
 The active tool is the **standard Sharpie nominal uncompressed CAD nib** from

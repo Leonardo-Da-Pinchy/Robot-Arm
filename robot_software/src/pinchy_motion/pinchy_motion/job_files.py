@@ -1,5 +1,5 @@
 """Local job manifests: explicit ordered strokes/pen-up moves, no execution."""
-import copy,json,re
+import copy,json,re,math
 from pathlib import Path
 from . import point_sets
 
@@ -12,26 +12,48 @@ def label(value,default):
     return value
 
 
+# Raised from 16 on 2026-12-06 so a drawing part can hold up to 32 stroke+lift pairs.
+# The waypoint, trajectory-sample/duration and planning-time limits are unchanged and
+# still bound every job; a job exceeding any of them is rejected whole.
+MAX_STEPS=64
+
+
 def normalize(data,bounds=None):
     if not isinstance(data,dict) or set(data)-{'schema_version','job_id','name','steps','settings','notes'}:raise ValueError('Unknown job fields or invalid job object')
-    if type(data.get('schema_version')) is not int or data['schema_version']!=1:raise ValueError('Unsupported job schema version')
+    if type(data.get('schema_version')) is not int or data['schema_version'] not in (1,2):raise ValueError('Unsupported job schema version')
     identity=data.get('job_id')
     if not isinstance(identity,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,80}',identity):raise ValueError('Job ID needs 1..80 letters, digits, underscore, dot or hyphen')
     steps=data.get('steps')
-    if not isinstance(steps,list) or not 1<=len(steps)<=16:raise ValueError('Job requires 1..16 ordered steps')
+    if not isinstance(steps,list) or not 1<=len(steps)<=MAX_STEPS:raise ValueError(f'Job requires 1..{MAX_STEPS} ordered steps')
     settings=data.get('settings',{})
     if not isinstance(settings,dict) or set(settings)-set(SPEED_FIELDS):raise ValueError('Unknown job speed setting')
-    result=dict(schema_version=1,job_id=identity,name=label(data.get('name'),identity),settings=copy.deepcopy(settings),steps=[])
+    result=dict(schema_version=data['schema_version'],job_id=identity,name=label(data.get('name'),identity),settings=copy.deepcopy(settings),steps=[])
     if 'notes' in data:
         if not isinstance(data['notes'],str) or len(data['notes'])>4096:raise ValueError('Job notes must be text up to 4096 characters')
         result['notes']=data['notes']
     ids=set();total=0
     for row in steps:
-        if not isinstance(row,dict) or set(row)-{'step_id','name','kind','point_set'}:raise ValueError('Job steps require inline point_set data, not paths or executable plan tokens')
+        if not isinstance(row,dict) or set(row)-{'step_id','name','kind','point_set','pickup','duration_s','pressure'}:raise ValueError('Job steps require inline point_set data, not paths or executable plan tokens')
         sid=row.get('step_id')
         if not isinstance(sid,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,80}',sid) or sid in ids:raise ValueError('Each step requires a unique stable step_id')
         ids.add(sid);kind=row.get('kind','stroke')
-        if kind not in ('stroke','pen_up'):raise ValueError('Step kind must be stroke or pen_up')
+        if kind not in ('stroke','pen_up','pickup','grab','release','wait'):raise ValueError('Unknown job operation kind')
+        if kind in ('pickup','grab','release','wait'):
+            allowed={'step_id','name','kind'}|({'pickup'} if kind=='pickup' else {'duration_s'} if kind=='wait' else set())
+            if set(row)-allowed:raise ValueError('Unexpected fields for '+kind)
+            op=dict(step_id=sid,name=label(row.get('name'),kind),kind=kind)
+            if kind=='wait':
+                seconds=row.get('duration_s')
+                if type(seconds) not in (int,float) or not math.isfinite(seconds) or not 0<seconds<=10:raise ValueError('Wait must be in (0,10] seconds')
+                op['duration_s']=seconds
+            if kind=='pickup':
+                from .pickup import normalize_pickup
+                op['pickup']=normalize_pickup(row.get('pickup'))
+            result['steps'].append(op);continue
+        if set(row)-{'step_id','name','kind','point_set','pressure'}:raise ValueError('Unexpected motion operation fields')
+        pressure=row.get('pressure','monitor')
+        if pressure not in ('monitor','supervise'):raise ValueError('Pressure mode must be monitor or supervise; automatic drawing correction requires a qualified controller')
+        if kind!='stroke' and pressure!='monitor':raise ValueError('Pressure supervision applies to drawing strokes')
         data=copy.deepcopy(row.get('point_set'))
         if not isinstance(data,dict):raise ValueError('Each step requires a point_set object')
         data.update(settings)
@@ -40,7 +62,7 @@ def normalize(data,bounds=None):
         if data['style'] not in ('polyline','spline','spline_axis'):raise ValueError('Job steps require continuous trace point sets; visits/fixed-TCP commissioning files are not drawing strokes')
         if kind=='pen_up' and any(p['contact'] for p in data['waypoints']):raise ValueError('Pen-up steps cannot contain contact segments')
         total+=len(data['waypoints'])
-        result['steps'].append(dict(step_id=sid,name=label(row.get('name'),data['name']),kind=kind,point_set=data))
+        result['steps'].append(dict(step_id=sid,name=label(row.get('name'),data['name']),kind=kind,point_set=data,**({'pressure':pressure} if 'pressure' in row else {})))
     if total>512:raise ValueError('Job exceeds 512 input waypoints')
     if len(json.dumps(result,allow_nan=False).encode())>1_000_000:raise ValueError('Job exceeds 1 MB')
     return result

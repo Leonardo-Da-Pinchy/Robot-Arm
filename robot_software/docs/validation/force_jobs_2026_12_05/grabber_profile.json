@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "servo_model": "FS90",
+  "frequency_hz": 50,
+  "minimum_pulse_us": 1200,
+  "maximum_pulse_us": 1800,
+  "grab_pulse_us": 1800,
+  "release_pulse_us": 1200,
+  "grab_pwm_seconds": 1.0
+}

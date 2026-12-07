@@ -1,0 +1,45 @@
+usage: start_arm.py [-h] [--hardware] [--plain] [--calibration CALIBRATION]
+                    [--domain DOMAIN] [--ros-distro ROS_DISTRO]
+                    [--motion | --jobs] [--no-grabber] [--platform-tracking]
+                    [--platform-layout PLATFORM_LAYOUT]
+                    [--camera-serial CAMERA_SERIAL]
+                    [--grabber-calibration GRABBER_CALIBRATION] [--no-gui]
+                    [--wizard-only] [--max-start-degrees MAX_START_DEGREES]
+                    [--log LOG]
+
+Live physical startup dashboard: sequential zero holds, then ROS/UI. No
+autonomous recovery from a folded pose. Support the arm; bring each selected
+joint near its CAD zero for automatic capture. Previously locked joints remain
+powered. Faults retain established holds; explicit abort/exit attempts torque
+release, so keep support available. The original calibration file is never
+changed. No EEPROM writes are made.
+
+options:
+  -h, --help            show this help message and exit
+  --hardware            Required: enable physical startup
+  --plain               Use the original Enter-per-joint prompts instead of
+                        the live dashboard
+  --calibration CALIBRATION
+  --domain DOMAIN
+  --ros-distro ROS_DISTRO
+  --motion              After shared startup, open Cartesian controls and the
+                        configured grabber server
+  --jobs                After shared startup, open the complete job
+                        application and configured grabber server
+  --no-grabber          Explicit arm-only application startup; do not start or
+                        configure an auxiliary server
+  --platform-tracking   Start read-only RGB AprilTag platform tracking with
+                        the application
+  --platform-layout PLATFORM_LAYOUT
+                        Reviewed platform tag-layout YAML (optional tracking
+                        override)
+  --camera-serial CAMERA_SERIAL
+                        D455 serial for optional platform tracking
+  --grabber-calibration GRABBER_CALIBRATION
+                        Shared saved PWM profile for motion/job applications
+  --no-gui              Start ROS after zero holds, without RViz/sliders
+  --wizard-only         Keep prompted holds without starting ROS; q releases
+  --max-start-degrees MAX_START_DEGREES
+                        Starting-angle cap in (0,180] degrees, clipped to
+                        saved/CAD limits; default: +/-120 degrees
+  --log LOG

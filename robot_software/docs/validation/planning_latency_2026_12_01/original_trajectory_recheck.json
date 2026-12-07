@@ -1,0 +1,14 @@
+{
+  "original_trajectory_still_passes": true,
+  "cold_and_warm_validation_seconds": [
+    3.119024267012719,
+    0.1634488060080912
+  ],
+  "cache": {
+    "hits": 2655,
+    "misses": 2655,
+    "maxsize": 16384,
+    "currsize": 2655
+  },
+  "physical_motors_moved": false
+}

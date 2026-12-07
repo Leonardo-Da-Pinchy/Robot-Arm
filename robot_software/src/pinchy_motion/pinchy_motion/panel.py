@@ -142,7 +142,8 @@ class PosePanel(QWidget):
         grid.addWidget(files,18,0,1,4)
         self.point_set_label=QLabel('Unsaved point set — Plan queued path, inspect preview, then Execute previewed plan.');self.point_set_label.setWordWrap(True)
         grid.addWidget(self.point_set_label,19,0,1,4)
-        self.grabber_controls=GrabberControls(node,self.hardware,blocked=lambda:self.busy or self.status_data.get('safety','').startswith('HOLD:'),parent=self)
+        self.force_info=QLabel('Pressure: waiting for ADC');self.force_info.setWordWrap(True);grid.addWidget(self.force_info,24,0,1,4)
+        self.grabber_controls=GrabberControls(node,self.hardware,blocked=lambda:self.busy or self.status_data.get('active',False) or self.status_data.get('safety','').startswith('HOLD:'),parent=self)
         grid.addWidget(self.grabber_controls,20,0,1,4)
         self.free_drive_controls=FreeDriveControls(node,self.hardware,blocked=lambda:self.busy or self.grabber_controls.grabbing(),invalidate=self.invalidate,parent=self)
         grid.addWidget(self.free_drive_controls,21,0,1,4)
@@ -463,6 +464,8 @@ class PosePanel(QWidget):
         self.executor.spin_once(timeout_sec=0)
         self.update_planning_display()
         self.grabber_controls.refresh()
+        force=self.status_data.get('force_sensor',{});v=force.get('filtered_voltage_v')
+        self.force_info.setText('Pressure: '+(f'{v:.3f} V | ' if isinstance(v,(int,float)) else '')+str(force.get('state','unavailable'))+' | '+str(force.get('recommendation','stop'))+' along pen Z; automatic correction inactive')
         self.free_drive_controls.refresh()
         ready=self.status_data.get('ready',False) and time.monotonic()-self.last_status<1.5 and self.free_drive_controls.pending is None
         self.plan_button.setEnabled(ready and not self.busy)

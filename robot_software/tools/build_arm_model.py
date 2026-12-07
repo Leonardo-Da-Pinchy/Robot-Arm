@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preserve CAD 4 positioning kinematics and overlay the November 24 assembly.
+"""Preserve CAD 4 kinematics; December 2 base/rack and December 6 V4 hand.
 
 Source exports stay unchanged. Runtime velocity is a software setting, not a
 motor rating. Effort remains unspecified. Collision geometry is not avoidance.
@@ -136,6 +136,119 @@ def apply_current_assembly(root):
                 mesh.set('scale', '1 1 1')
 
 
+def apply_base_rack_camera(root):
+    """Strict whitelist: the December EE/TCP/inertias/limits are NOT imported."""
+    directory = PACKAGE / 'cad/2026_12_02'
+    manifest = json.loads((directory / 'provenance.json').read_text())
+    for path, expected in manifest['files'].items():
+        if hashlib.sha256((PACKAGE / path).read_bytes()).hexdigest() != expected:
+            raise ValueError(f'Assembly source hash mismatch: {path}')
+    supplied = ET.parse(directory / 'so101_pen_arm.urdf').getroot()
+    # Reject changes in the reference chain rather than accidentally adopting them.
+    for joint in root.findall("joint[@type='revolute']"):
+        source = supplied.find(f"joint[@name='{joint.get('name')}']")
+        if source is None or source.get('type') != 'revolute':
+            raise ValueError('Missing positioning joint in dated export')
+        for tag in ('parent', 'child', 'origin', 'axis'):
+            old, new = joint.find(tag).attrib, source.find(tag).attrib
+            same = old == new
+            if tag in ('origin', 'axis'):
+                same = old.keys() == new.keys() and all(
+                    len(values(old[key])) == len(values(new[key])) and
+                    all(abs(a-b) < 1e-7 for a, b in zip(values(old[key]), values(new[key])))
+                    for key in old)
+            if not same:
+                raise ValueError(f'Changed positioning joint: {joint.get("name")} {tag}')
+    for name in ('base_link', 'camera_link'):
+        target = root.find(f"link[@name='{name}']")
+        for item in list(target):
+            if item.tag in ('visual', 'collision'):
+                target.remove(item)
+        for item in supplied.find(f"link[@name='{name}']"):
+            if item.tag not in ('visual', 'collision'):
+                continue
+            item = deepcopy(item)
+            for mesh in item.findall('.//mesh'):
+                filename = Path(mesh.get('filename')).name
+                path = 'meshes/2026_12_02/' + filename
+                if not (PACKAGE / path).is_file():
+                    raise FileNotFoundError(path)
+                mesh.set('filename', 'package://pinchy_description/' + path)
+                if mesh.get('scale') is None:
+                    mesh.set('scale', '1 1 1')
+            target.append(item)
+    children = ('camera_link', 'camera_depth_optical_frame', 'camera_color_optical_frame',
+                'pen_hole_1', 'pen_hole_1_tip', 'pen_hole_2', 'pen_hole_2_tip',
+                'pen_hole_3', 'pen_hole_3_tip')
+    for child in children:
+        matches = [joint for joint in supplied.findall('joint')
+                   if joint.find('child').get('link') == child]
+        if len(matches) != 1 or matches[0].get('type') != 'fixed':
+            raise ValueError('Expected exactly one fixed source frame: ' + child)
+        source = matches[0]
+        old = root.find(f"joint[@name='{source.get('name')}']")
+        if old is None or old.get('type') != 'fixed':
+            raise ValueError('Missing existing fixed frame: ' + child)
+        root.remove(old)
+        root.append(deepcopy(source))
+
+
+def apply_hand_v4(root):
+    """Install the December 6 V4 hand from its supplier URDF (owner request, Dec 6).
+
+    Only pen_holder_link geometry/inertial and the pen_tip/pen_tip_mini frames come
+    from the export; build_hand_v4_assets.py has already proved every joint and
+    other frame equals the December 2 export and the mount equals V2's.
+    """
+    directory = PACKAGE / 'cad/2026_12_06_hand_v4'
+    manifest = json.loads((directory / 'provenance.json').read_text())
+    for path, expected in {**manifest['files'], **manifest['generated_files']}.items():
+        if hashlib.sha256((PACKAGE / path).read_bytes()).hexdigest() != expected:
+            raise ValueError('V4 hand source/derived hash mismatch: ' + path)
+    registration = json.loads((directory / 'registration.json').read_text())
+    supplied = ET.parse(directory / 'so101_pen_arm.urdf').getroot()
+    rotating = set(registration['key_collision']['parts'])
+    holder = root.find("link[@name='pen_holder_link']")
+    for item in list(holder):
+        if item.tag in ('visual', 'collision', 'inertial'):
+            holder.remove(item)
+    holder.insert(0, deepcopy(supplied.find("link[@name='pen_holder_link']/inertial")))
+    prefix = 'package://pinchy_description/meshes/2026_12_06_hand_v4/'
+    for item in supplied.find("link[@name='pen_holder_link']"):
+        if item.tag not in ('visual', 'collision'):
+            continue
+        filename = Path(item.find('geometry/mesh').get('filename')).name
+        if item.tag == 'collision' and filename in rotating:
+            continue  # Replaced by the full rotary envelope below.
+        if not (PACKAGE / 'meshes/2026_12_06_hand_v4' / filename).is_file():
+            raise FileNotFoundError(filename)
+        item = deepcopy(item)
+        item.set('name', f"hand_v4_{Path(filename).stem.removeprefix('HandV4_').lower()}")
+        item.find('geometry/mesh').set('filename', prefix + filename)
+        holder.append(item)
+    origin, rpy = registration['assembly_xyz_m'], registration['assembly_rpy_rad']
+    envelope = registration['key_collision']
+    x, y, z = envelope['center_assembly_mm']
+    center = [origin[0]-y/1000, origin[1]+z/1000, origin[2]-x/1000]  # source +X->-Z, +Y->-X, +Z->+Y
+    add_shape(holder, 'collision', 'key_rotary_envelope', center, [math.pi/2, 0, 0],
+              'cylinder', radius=envelope['radius_mm']/1000, length=envelope['length_mm']/1000)
+    tip = registration['tip_xyz_m']
+    add_shape(holder, 'collision', 'standard_sharpie_body', [tip[0], tip[1]+.070, tip[2]],
+              [math.pi/2, 0, 0], 'cylinder', radius='.0065', length='.136')
+    for joint, xyz, frame_rpy in (('pen_tip_fixed', tip, registration['tip_rpy_rad']),
+                                  ('pen_tip_mini_fixed', registration['mini_tip_xyz_m'], registration['mini_tip_rpy_rad'])):
+        root.find(f"joint[@name='{joint}']/origin").set('xyz', numbers(xyz))
+        root.find(f"joint[@name='{joint}']/origin").set('rpy', numbers(frame_rpy))
+    pen = root.find("link[@name='pen_tip']")
+    for item in list(pen):
+        if item.tag in ('visual', 'collision'):
+            pen.remove(item)
+    item = deepcopy(supplied.find("link[@name='pen_tip']/visual"))
+    item.set('name', 'standard_sharpie')
+    item.find('geometry/mesh').set('filename', prefix + 'Sharpie_FinePoint.stl')
+    pen.append(item)
+
+
 def build():
     cad = PACKAGE / 'cad/cad4'
     provenance = json.loads((cad / 'source/provenance.json').read_text())
@@ -166,6 +279,8 @@ def build():
                 collision = deepcopy(geom); collision.set('class', 'collision')
                 add_geometry(link, collision, index, materials, assets)
     apply_current_assembly(root)
+    apply_base_rack_camera(root)
+    apply_hand_v4(root)
     # Explicit active TCP, separate from the CAD pen reference and motor origin.
     profile = json.loads((PACKAGE / 'config/active_tool.json').read_text())
     attachment = profile['attachment']
@@ -197,11 +312,13 @@ def build():
     ET.indent(root, space='  ')
     destination = PACKAGE / 'urdf/pinchy_arm.urdf'
     destination.write_text('<?xml version="1.0"?>\n'
-        '<!-- Generated: CAD 4 positioning chain plus 2026-11-24 team assembly.\n'
-        '     Standard Sharpie nominal uncompressed TCP: axial 151 mm, lateral 18.8 mm.\n'
+        '<!-- Generated: CAD 4 chain; 2026-12-02 base/rack/camera; 2026-12-06 V4 hand.\n'
+        '     V4 hand per owner request 2026-12-06. Source: cad/2026_12_06_hand_v4/ (registration.json).\n'
+        '     Standard Sharpie nominal uncompressed axial reach: 166.548 mm. Physical nib unmeasured.\n'
         '     IMPORTANT: wrist_roll limits overridden to +/-200 degrees by config/joint_limit_overrides.json.\n'
         '     REAPPLY THIS OVERRIDE AFTER ANY CAD/URDF REPLACEMENT. Other joint limits remain unchanged.\n'
-        '     FS90 geometry is a fixed snapshot. Camera and TCP are unmeasured. -->\n'
+        '     Key collision covers its full rotary envelope. Hand meshes are the CAD rest pose.\n'
+        '     pen_holder_link inertial is the supplier estimate (86 g with pen), not weighed. -->\n'
         + ET.tostring(root, encoding='unicode') + '\n')
     print(destination)
 

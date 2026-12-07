@@ -1,0 +1,11 @@
+test_localized_pen_and_rotary_collision_envelope (__main__.HandV2Tests.test_localized_pen_and_rotary_collision_envelope) ... ok
+test_only_authorized_ee_geometry_and_tip_change (__main__.HandV2Tests.test_only_authorized_ee_geometry_and_tip_change) ... ok
+test_source_provenance_units_and_deterministic_rebuild (__main__.HandV2Tests.test_source_provenance_units_and_deterministic_rebuild) ... ok
+test_table_migration_keeps_raw_fit_but_rejects_chain_zero_or_face_changes (__main__.HandV2Tests.test_table_migration_keeps_raw_fit_but_rejects_chain_zero_or_face_changes) ... ok
+test_tip_matches_source_nib_and_preserves_tool_axes_at_107_poses (__main__.HandV2Tests.test_tip_matches_source_nib_and_preserves_tool_axes_at_107_poses) ... ok
+test_wrist_interface_and_face_datums (__main__.HandV2Tests.test_wrist_interface_and_face_datums) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.635s
+
+OK

@@ -1,0 +1,95 @@
+{
+  "tests": 75,
+  "all_passed": true,
+  "suites": [
+    {
+      "name": "force-cli-test",
+      "tests": 5,
+      "duration_s": 0.001,
+      "passed": true
+    },
+    {
+      "name": "pressure-policy",
+      "tests": 10,
+      "duration_s": 0.006,
+      "passed": true
+    },
+    {
+      "name": "force-monitor-test",
+      "tests": 3,
+      "duration_s": 3.915,
+      "passed": true
+    },
+    {
+      "name": "job-files-test",
+      "tests": 6,
+      "duration_s": 0.066,
+      "passed": true
+    },
+    {
+      "name": "job-operations",
+      "tests": 10,
+      "duration_s": 0.028,
+      "passed": true
+    },
+    {
+      "name": "pickup-execution",
+      "tests": 9,
+      "duration_s": 0.119,
+      "passed": true
+    },
+    {
+      "name": "job-panel-test",
+      "tests": 9,
+      "duration_s": 0.92,
+      "passed": true
+    },
+    {
+      "name": "force-startup",
+      "tests": 9,
+      "duration_s": 0.246,
+      "passed": true
+    },
+    {
+      "name": "force-grabber-system",
+      "tests": 5,
+      "duration_s": 15.809,
+      "passed": true
+    },
+    {
+      "name": "job-launch",
+      "tests": 1,
+      "duration_s": 36.418,
+      "passed": true
+    },
+    {
+      "name": "jobs-ordered-test",
+      "tests": 4,
+      "duration_s": 154.811,
+      "passed": true
+    },
+    {
+      "name": "ordered-operations-system",
+      "tests": 4,
+      "duration_s": 44.696,
+      "passed": true
+    }
+  ],
+  "physical_arm_or_pwm_commands": false,
+  "hardware_adc_only": {
+    "hardware_adc": true,
+    "physical_motors_moved": false,
+    "pwm_commands_sent": false,
+    "samples": 101,
+    "valid_samples": 101,
+    "minimum_v": 3.395,
+    "maximum_v": 3.4210000000000003,
+    "recording": "20261205T154515-344a6429.jsonl",
+    "io_error": "",
+    "recording_error": "",
+    "force_calibrated": false
+  },
+  "automatic_drawing_force_correction_implemented": false,
+  "physical_pickup_qualified": false,
+  "real_https_endpoint_connected": false
+}

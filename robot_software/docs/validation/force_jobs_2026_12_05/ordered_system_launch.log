@@ -1,0 +1,293 @@
+[INFO] [launch]: All log files can be found below /tmp/pinchy-cartesian-tests-zbf27jnd/ros_logs/2026-12-05-15-48-26-773678-leo-232358
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [232414]
+[INFO] [ros2_control_node-2]: process started with pid [232415]
+[INFO] [spawner-3]: process started with pid [232416]
+[INFO] [force_sensor-4]: process started with pid [232417]
+[INFO] [planning_stack.py-5]: process started with pid [232418]
+[INFO] [motion_server-6]: process started with pid [232419]
+[robot_state_publisher-1] [WARN] [1796503707.524321032] [kdl_parser]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.
+[robot_state_publisher-1] [INFO] [1796503707.524650795] [robot_state_publisher]: Robot initialized
+[ros2_control_node-2] [INFO] [1796503707.576782610] [controller_manager]: Using Steady (Monotonic) clock for triggering controller manager cycles.
+[ros2_control_node-2] [INFO] [1796503707.625790623] [controller_manager]: Subscribing to '/robot_description' topic for robot description.
+[ros2_control_node-2] [INFO] [1796503707.626033473] [controller_manager]: update rate is 50 Hz
+[ros2_control_node-2] [INFO] [1796503707.626060450] [controller_manager]: Overruns handling is : enabled
+[ros2_control_node-2] [INFO] [1796503707.626073890] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50
+[ros2_control_node-2] [WARN] [1796503707.626524485] [controller_manager]: Could not enable FIFO RT scheduling policy: with error number <1>(Operation not permitted). See [https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html] for details on how to enable realtime scheduling.
+[ros2_control_node-2] [INFO] [1796503707.634944522] [controller_manager]: Received robot description from topic.
+[ros2_control_node-2] [INFO] [1796503707.635085515] [controller_manager]: Enforcing command limits is disabled. Command limits from URDF will be ignored.
+[ros2_control_node-2] [INFO] [1796503707.644305526] [controller_manager]: Loading hardware 'MockArm' 
+[ros2_control_node-2] [INFO] [1796503707.651327631] [controller_manager]: Loaded hardware 'MockArm' from plugin 'mock_components/GenericSystem'
+[ros2_control_node-2] [INFO] [1796503707.652258326] [controller_manager]: Initialize hardware 'MockArm' 
+[ros2_control_node-2] [INFO] [1796503707.689112161] [controller_manager]: Successful initialization of hardware 'MockArm'
+[ros2_control_node-2] [INFO] [1796503707.693699750] [controller_manager]: Activating component 'MockArm'.
+[ros2_control_node-2] [INFO] [1796503707.693771847] [resource_manager]: 'configure' hardware 'MockArm' 
+[ros2_control_node-2] [INFO] [1796503707.693805639] [resource_manager]: Successful 'configure' of hardware 'MockArm'
+[ros2_control_node-2] [INFO] [1796503707.693817959] [resource_manager]: 'activate' hardware 'MockArm' 
+[ros2_control_node-2] [INFO] [1796503707.693836807] [resource_manager]: Successful 'activate' of hardware 'MockArm'
+[ros2_control_node-2] [INFO] [1796503707.693993353] [controller_manager]: Registering statistics for : MockArm
+[ros2_control_node-2] [INFO] [1796503707.694150794] [controller_manager]: Resource Manager has been successfully initialized. Starting Controller Manager services...
+[force_sensor-4] [INFO] [1796503708.999094021] [pinchy_force]: Force monitor mock; recording /home/leo/.ros/pinchy_force/20261205T154828-311d2b93.jsonl; no motor commands
+[ros2_control_node-2] [INFO] [1796503709.112265916] [controller_manager]: Loading controller : 'joint_state_broadcaster' of type 'joint_state_broadcaster/JointStateBroadcaster'
+[ros2_control_node-2] [INFO] [1796503709.112396573] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[ros2_control_node-2] [INFO] [1796503709.117968458] [controller_manager]: Controller 'joint_state_broadcaster' node arguments: --ros-args --params-file /home/leo/Robot-Arm/robot_software/install/pinchy_bringup/share/pinchy_bringup/config/arm_controllers.yaml 
+[spawner-3] [INFO] [1796503709.173669870] [spawner_joint_state_broadcaster]: Loaded joint_state_broadcaster
+[ros2_control_node-2] [INFO] [1796503709.258052987] [controller_manager]: Configuring controller: 'joint_state_broadcaster'
+[ros2_control_node-2] [INFO] [1796503709.258416414] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[ros2_control_node-2] [INFO] [1796503709.291791981] [controller_manager]: Activating controllers: [ joint_state_broadcaster ]
+[ros2_control_node-2] [INFO] [1796503709.307345003] [controller_manager]: Successfully switched controllers!
+[spawner-3] [INFO] [1796503709.331567951] [spawner_joint_state_broadcaster]: Configured and activated joint_state_broadcaster
+[ros2_control_node-2] [INFO] [1796503709.334564232] [controller_manager]: Loading controller : 'arm_controller' of type 'joint_trajectory_controller/JointTrajectoryController'
+[ros2_control_node-2] [INFO] [1796503709.334658185] [controller_manager]: Loading controller 'arm_controller'
+[ros2_control_node-2] [INFO] [1796503709.340304470] [controller_manager]: Controller 'arm_controller' node arguments: --ros-args --params-file /home/leo/Robot-Arm/robot_software/install/pinchy_bringup/share/pinchy_bringup/config/arm_controllers.yaml 
+[spawner-3] [INFO] [1796503709.389905481] [spawner_joint_state_broadcaster]: Loaded arm_controller
+[ros2_control_node-2] [INFO] [1796503709.390800464] [controller_manager]: Configuring controller: 'arm_controller'
+[ros2_control_node-2] [INFO] [1796503709.391292980] [arm_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[ros2_control_node-2] [INFO] [1796503709.391378101] [arm_controller]: Command interfaces are [position] and state interfaces are [position].
+[ros2_control_node-2] [INFO] [1796503709.391445461] [arm_controller]: Using 'splines' interpolation method.
+[ros2_control_node-2] [INFO] [1796503709.397213316] [arm_controller]: Action status changes will be monitored at 20.00 Hz.
+[ros2_control_node-2] [INFO] [1796503709.411041108] [arm_controller]: Setting initial scaling factor to 1.000000
+[ros2_control_node-2] [INFO] [1796503709.411222934] [arm_controller]: No scaling interface set. This controller will not read speed scaling from the hardware.
+[ros2_control_node-2] [INFO] [1796503709.430248272] [controller_manager]: Activating controllers: [ arm_controller ]
+[ros2_control_node-2] [INFO] [1796503709.447701022] [arm_controller]: action_execution_timeout is disabled (set to 0.0)
+[ros2_control_node-2] [INFO] [1796503709.447886848] [controller_manager]: Successfully switched controllers!
+[spawner-3] [INFO] [1796503709.471336702] [spawner_joint_state_broadcaster]: Configured and activated arm_controller
+[INFO] [spawner-3]: process has finished cleanly [pid 232416]
+[planning_stack.py-5] [INFO] [1796503711.696277102] [pinchy_planning_stack]: MoveIt uses the live calibrated model; execution stays in the powered-hold gateway
+[planning_stack.py-5] [INFO] [1796503712.378886423] [move_group.moveit.moveit.ros.rdf_loader]: Loaded robot model in 0.0131611 seconds
+[planning_stack.py-5] [INFO] [1796503712.379194361] [move_group.moveit.moveit.core.robot_model]: Loading robot model 'pinchy_mock'...
+[planning_stack.py-5] [INFO] [1796503712.379231737] [move_group.moveit.moveit.core.robot_model]: No root/virtual joint specified in SRDF. Assuming fixed joint
+[planning_stack.py-5] [WARN] [1796503713.059037516] [move_group.moveit.moveit.core.robot_model]: Link pen_tip has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[planning_stack.py-5] [WARN] [1796503713.059184141] [move_group.moveit.moveit.core.robot_model]: Link pointer_tip has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[planning_stack.py-5] [WARN] [1796503713.064960732] [kdl_parser]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.
+[planning_stack.py-5] [INFO] [1796503713.065242303] [move_group.moveit.moveit.kinematics.kdl_kinematics_plugin]: Joint weights for group 'arm': 1 1 1 1 1 1
+[planning_stack.py-5] [INFO] [1796503715.322414121] [move_group.moveit.moveit.ros.planning_scene_monitor]: Publishing maintained planning scene on 'monitored_planning_scene'
+[planning_stack.py-5] [INFO] [1796503715.322796940] [move_group.moveit.moveit.ros.moveit_cpp]: Listening to 'joint_states' for joint states
+[planning_stack.py-5] [INFO] [1796503715.324734940] [move_group.moveit.moveit.ros.current_state_monitor]: Listening to joint states on topic 'joint_states'
+[planning_stack.py-5] [INFO] [1796503715.326556971] [move_group.moveit.moveit.ros.planning_scene_monitor]: Listening to '/attached_collision_object' for attached collision objects
+[planning_stack.py-5] [INFO] [1796503715.326634092] [move_group.moveit.moveit.ros.planning_scene_monitor]: Stopping existing planning scene publisher.
+[planning_stack.py-5] [INFO] [1796503715.327222992] [move_group.moveit.moveit.ros.planning_scene_monitor]: Stopped publishing maintained planning scene.
+[planning_stack.py-5] [INFO] [1796503715.328870494] [move_group.moveit.moveit.ros.planning_scene_monitor]: Publishing maintained planning scene on 'monitored_planning_scene'
+[planning_stack.py-5] [INFO] [1796503715.329096800] [move_group.moveit.moveit.ros.planning_scene_monitor]: Starting planning scene monitor
+[planning_stack.py-5] [INFO] [1796503715.330849262] [move_group.moveit.moveit.ros.planning_scene_monitor]: Listening to '/planning_scene'
+[planning_stack.py-5] [INFO] [1796503715.330916686] [move_group.moveit.moveit.ros.planning_scene_monitor]: Starting world geometry update monitor for collision objects, attached objects, octomap updates.
+[planning_stack.py-5] [INFO] [1796503715.332881534] [move_group.moveit.moveit.ros.planning_scene_monitor]: Listening to 'collision_object'
+[planning_stack.py-5] [INFO] [1796503715.334469131] [move_group.moveit.moveit.ros.planning_scene_monitor]: Listening to 'planning_scene_world' for planning scene world geometry
+[planning_stack.py-5] [ERROR] [1796503715.334927407] [move_group.moveit.moveit.ros.occupancy_map_monitor]: No 3D sensor plugin(s) defined for octomap updates
+[planning_stack.py-5] [INFO] [1796503718.041411886] [move_group.moveit.moveit.ros.planning_pipeline]: Successfully loaded planner 'OMPL'
+[planning_stack.py-5] [INFO] [1796503718.043277693] [move_group]: Try loading adapter 'default_planning_request_adapters/ResolveConstraintFrames'
+[planning_stack.py-5] [INFO] [1796503718.044899723] [move_group]: Loaded adapter 'default_planning_request_adapters/ResolveConstraintFrames'
+[planning_stack.py-5] [INFO] [1796503718.044957803] [move_group]: Try loading adapter 'default_planning_request_adapters/ValidateWorkspaceBounds'
+[planning_stack.py-5] [INFO] [1796503718.045548400] [move_group]: Loaded adapter 'default_planning_request_adapters/ValidateWorkspaceBounds'
+[planning_stack.py-5] [INFO] [1796503718.045589968] [move_group]: Try loading adapter 'default_planning_request_adapters/CheckStartStateBounds'
+[planning_stack.py-5] [INFO] [1796503718.045652689] [move_group]: Loaded adapter 'default_planning_request_adapters/CheckStartStateBounds'
+[planning_stack.py-5] [INFO] [1796503718.045670801] [move_group]: Try loading adapter 'default_planning_request_adapters/CheckStartStateCollision'
+[planning_stack.py-5] [INFO] [1796503718.045701521] [move_group]: Loaded adapter 'default_planning_request_adapters/CheckStartStateCollision'
+[planning_stack.py-5] [INFO] [1796503718.047366591] [move_group]: Try loading adapter 'default_planning_response_adapters/AddTimeOptimalParameterization'
+[planning_stack.py-5] [INFO] [1796503718.051625121] [move_group]: Loaded adapter 'default_planning_response_adapters/AddTimeOptimalParameterization'
+[planning_stack.py-5] [INFO] [1796503718.051686914] [move_group]: Try loading adapter 'default_planning_response_adapters/ValidateSolution'
+[planning_stack.py-5] [INFO] [1796503718.056569001] [move_group]: Loaded adapter 'default_planning_response_adapters/ValidateSolution'
+[planning_stack.py-5] [INFO] [1796503718.056638762] [move_group]: Try loading adapter 'default_planning_response_adapters/DisplayMotionPath'
+[planning_stack.py-5] [INFO] [1796503718.058159766] [move_group]: Loaded adapter 'default_planning_response_adapters/DisplayMotionPath'
+[planning_stack.py-5] [INFO] [1796503718.111642442] [move_group.moveit.moveit.plugins.simple_controller_manager]: Added FollowJointTrajectory controller for arm_controller
+[planning_stack.py-5] [INFO] [1796503718.112217294] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[planning_stack.py-5] [INFO] [1796503718.112315535] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[planning_stack.py-5] [INFO] [1796503718.113450520] [move_group.moveit.moveit.ros.trajectory_execution_manager]: Trajectory execution is not managing controllers
+[planning_stack.py-5] [INFO] [1796503718.113533305] [move_group]: MoveGroup debug mode is ON
+[planning_stack.py-5] [INFO] [1796503718.146098210] [move_group.moveit.moveit.ros.move_group.executable]: 
+[planning_stack.py-5] 
+[planning_stack.py-5] ********************************************************
+[planning_stack.py-5] * MoveGroup using: 
+[planning_stack.py-5] *     - apply_planning_scene_service
+[planning_stack.py-5] *     - clear_octomap_service
+[planning_stack.py-5] *     - get_group_urdf
+[planning_stack.py-5] *     - load_geometry_from_file
+[planning_stack.py-5] *     - CartesianPathService
+[planning_stack.py-5] *     - get_planning_scene_service
+[planning_stack.py-5] *     - kinematics_service
+[planning_stack.py-5] *     - motion_plan_service
+[planning_stack.py-5] *     - query_planners_service
+[planning_stack.py-5] *     - state_validation_service
+[planning_stack.py-5] *     - save_geometry_to_file
+[planning_stack.py-5] ********************************************************
+[planning_stack.py-5] 
+[planning_stack.py-5] [INFO] [1796503718.146261987] [move_group.moveit.moveit.ros.move_group.context]: MoveGroup context using pipeline ompl
+[planning_stack.py-5] [INFO] [1796503718.146299332] [move_group.moveit.moveit.ros.move_group.context]: MoveGroup context initialization complete
+[planning_stack.py-5] [96mLoading 'move_group/ApplyPlanningSceneService'...[0m
+[planning_stack.py-5] [96mLoading 'move_group/ClearOctomapService'...[0m
+[planning_stack.py-5] [96mLoading 'move_group/GetUrdfService'...[0m
+[planning_stack.py-5] [96mLoading 'move_group/LoadGeometryFromFileService'...[0m
+[planning_stack.py-5] [96mLoading 'move_group/MoveGroupCartesianPathService'...[0m
+[planning_stack.py-5] [96mLoading 'move_group/MoveGroupGetPlanningSceneService'...[0m
+[planning_stack.py-5] [96mLoading 'move_group/MoveGroupKinematicsService'...[0m
+[planning_stack.py-5] [96mLoading 'move_group/MoveGroupPlanService'...[0m
+[planning_stack.py-5] [96mLoading 'move_group/MoveGroupQueryPlannersService'...[0m
+[planning_stack.py-5] [96mLoading 'move_group/MoveGroupStateValidationService'...[0m
+[planning_stack.py-5] [96mLoading 'move_group/SaveGeometryToFileService'...[0m
+[planning_stack.py-5] 
+[planning_stack.py-5] [92mYou can start planning now![0m
+[planning_stack.py-5] 
+[motion_server-6] [INFO] [1796503722.400243509] [pinchy_motion]: JOB_EVENT {"event": "requested", "request_id": "15d389743d8f4c44a2f6746b2c0b87ba", "job_id": "two-air-strokes-v1", "steps": 4}
+[motion_server-6] [INFO] [1796503722.426778605] [pinchy_motion]: PLAN_EVENT {"event": "stroke_search_progress", "request_id": "15d389743d8f4c44a2f6746b2c0b87ba", "phase": "starting IK", "configuration_attempt": 1, "configuration_limit": 8, "starting_configurations": 0, "rejected_candidates": 0, "last_rejection": ""}
+[motion_server-6] [INFO] [1796503722.479299961] [pinchy_motion]: PLAN_EVENT {"event": "stroke_search_progress", "request_id": "15d389743d8f4c44a2f6746b2c0b87ba", "phase": "continuous IK", "configuration_attempt": 1, "configuration_limit": 8, "starting_configurations": 1, "rejected_candidates": 0, "last_rejection": ""}
+[motion_server-6] [INFO] [1796503722.797265016] [pinchy_motion]: PLAN_EVENT {"event": "stroke_search_progress", "request_id": "15d389743d8f4c44a2f6746b2c0b87ba", "phase": "complete trajectory and approach validation", "configuration_attempt": 1, "configuration_limit": 8, "starting_configurations": 1, "rejected_candidates": 0, "last_rejection": ""}
+[motion_server-6] [INFO] [1796503722.798071743] [pinchy_motion]: PLAN_EVENT {"event": "stroke_validation_progress", "request_id": "15d389743d8f4c44a2f6746b2c0b87ba", "phase": "controller polynomial timing"}
+[motion_server-6] [INFO] [1796503723.922322922] [pinchy_motion]: PLAN_EVENT {"event": "stroke_validation_progress", "request_id": "15d389743d8f4c44a2f6746b2c0b87ba", "phase": "stroke collision samples"}
+[motion_server-6] [INFO] [1796503724.499875535] [pinchy_motion]: PLAN_EVENT {"event": "stroke_validation_progress", "request_id": "15d389743d8f4c44a2f6746b2c0b87ba", "phase": "pen-up approach planning"}
+[planning_stack.py-5] [INFO] [1796503724.503406828] [move_group.moveit.moveit.ros.move_group.plan_service]: Received new planning service request...
+[planning_stack.py-5] [INFO] [1796503724.503627438] [move_group.moveit.moveit.ros.move_group.capability]: Using planning pipeline 'ompl'
+[planning_stack.py-5] [INFO] [1796503724.504074097] [move_group]: Calling PlanningRequestAdapter 'ResolveConstraintFrames'
+[planning_stack.py-5] [INFO] [1796503724.504173970] [move_group]: Calling PlanningRequestAdapter 'ValidateWorkspaceBounds'
+[planning_stack.py-5] [INFO] [1796503724.504218770] [move_group]: Calling PlanningRequestAdapter 'CheckStartStateBounds'
+[planning_stack.py-5] [INFO] [1796503724.504309747] [move_group]: Calling PlanningRequestAdapter 'CheckStartStateCollision'
+[planning_stack.py-5] [INFO] [1796503724.505992801] [move_group.moveit.moveit.planners.ompl.model_based_planning_context]: Planner configuration 'arm[RRTConnectkConfigDefault]' will use planner 'geometric::RRTConnect'. Additional configuration parameters will be set when the planner is constructed.
+[planning_stack.py-5] [INFO] [1796503724.506685799] [move_group]: Calling Planner 'OMPL'
+[planning_stack.py-5] [INFO] [1796503724.562735664] [move_group]: Calling PlanningResponseAdapter 'AddTimeOptimalParameterization'
+[planning_stack.py-5] [INFO] [1796503724.568573023] [move_group]: Calling PlanningResponseAdapter 'ValidateSolution'
+[planning_stack.py-5] [INFO] [1796503724.569540007] [move_group]: Calling PlanningResponseAdapter 'DisplayMotionPath'
+[motion_server-6] [INFO] [1796503724.684014668] [pinchy_motion]: PLAN_EVENT {"event": "stroke_validation_progress", "request_id": "15d389743d8f4c44a2f6746b2c0b87ba", "phase": "pen-up approach collision samples"}
+[motion_server-6] [INFO] [1796503725.152014869] [pinchy_motion]: PLAN_EVENT {"event": "stroke_start_selected", "request_id": "15d389743d8f4c44a2f6746b2c0b87ba", "method": "whole_stroke_start_search", "starting_configurations": 1, "rejections": []}
+[motion_server-6] [INFO] [1796503728.283179328] [pinchy_motion]: JOB_EVENT {"event": "planned", "request_id": "15d389743d8f4c44a2f6746b2c0b87ba", "job_id": "two-air-strokes-v1", "plan_id": "1a12f4eeb73d4054999302570ad30c8f", "duration_s": 8.619272556, "steps": [{"step_id": "open", "name": "release", "kind": "release", "start_s": 0.0, "end_s": 2.0, "timing": [], "operation_start": 0, "operation_count": 1}, {"step_id": "stroke-1", "name": "Air stroke 1", "kind": "stroke", "start_s": 2.0, "end_s": 5.319272556, "timing": [{"requested_tcp_speed_m_s": 0.018, "modeled_peak_tcp_speed_m_s": 0.017920070341744067, "modeled_contact_min_m_s": 0.0, "modeled_contact_max_m_s": 0.0, "modeled_steady_contact_min_m_s": 0.0, "modeled_steady_contact_max_m_s": 0.0, "contact_ramps_allowed": false, "contact_has_constant_speed_plateau": false, "ramp_only": false, "enforced_tcp_speed": true, "speed_range": {"enabled": true, "minimum_m_s": 0.004, "maximum_m_s": 0.018, "length_m": 0.015, "modeled_mean_m_s": 0.011222619028160859, "timing_solver_seconds": 0.013911216985434294, "planned_mean_m_s": 0.01122261505009507, "slowdown_distance_fraction": 0.6378737541528239, "slowdown_intervals_m": [[0.00019226547039969538, 0.004820497339146555], [0.010179502660853445, 0.014807734529600304]], "modeled_peak_tangential_acceleration_m_s2": 0.06798536218415559}, "modeled_cruise_min_m_s": 0.004079811643861578, "modeled_cruise_max_m_s": 0.017920070341744067, "trace_start_s": 1.828454051, "trace_end_s": 3.3192725530000002, "cruise_start_s": 1.922701830599684, "cruise_end_s": 3.225024773400316, "transit_time_scale": 0.9999999999150124, "physical_speed_qualified": false, "configuration_selection": {"method": "whole_stroke_start_search", "starting_configurations": 1, "rejections": []}}], "operation_start": 1, "operation_count": 1}, {"step_id": "grip", "name": "grab", "kind": "grab", "start_s": 5.319272556, "end_s": 8.319272556, "timing": [], "operation_start": 2, "operation_count": 1}, {"step_id": "settle", "name": "wait", "kind": "wait", "start_s": 8.319272556, "end_s": 8.619272556, "timing": [], "operation_start": 3, "operation_count": 1}]}
+[motion_server-6] [INFO] [1796503728.381682020] [pinchy_motion]: JOB_EVENT {"event": "operation_started", "job_id": "two-air-strokes-v1", "index": 0, "step_id": "open", "kind": "grabber", "name": "release release"}
+[motion_server-6] [INFO] [1796503728.397019554] [pinchy_motion]: JOB_EVENT {"event": "operation_completed", "job_id": "two-air-strokes-v1", "index": 0, "step_id": "open", "kind": "grabber"}
+[motion_server-6] [INFO] [1796503728.405649576] [pinchy_motion]: JOB_EVENT {"event": "operation_started", "job_id": "two-air-strokes-v1", "index": 1, "step_id": "stroke-1", "kind": "motion", "name": "Air stroke 1"}
+[ros2_control_node-2] [INFO] [1796503728.412241630] [arm_controller]: Received new action goal
+[ros2_control_node-2] [INFO] [1796503728.412414591] [arm_controller]: Accepted new action goal
+[ros2_control_node-2] [INFO] [1796503731.726965630] [arm_controller]: Goal reached, success!
+[motion_server-6] [INFO] [1796503731.778577028] [pinchy_motion]: JOB_EVENT {"event": "operation_completed", "job_id": "two-air-strokes-v1", "index": 1, "step_id": "stroke-1", "kind": "motion"}
+[motion_server-6] [INFO] [1796503731.796736920] [pinchy_motion]: JOB_EVENT {"event": "operation_started", "job_id": "two-air-strokes-v1", "index": 2, "step_id": "grip", "kind": "grabber", "name": "grab grab"}
+[motion_server-6] [INFO] [1796503732.836893549] [pinchy_motion]: JOB_EVENT {"event": "operation_completed", "job_id": "two-air-strokes-v1", "index": 2, "step_id": "grip", "kind": "grabber"}
+[motion_server-6] [INFO] [1796503732.844269225] [pinchy_motion]: JOB_EVENT {"event": "operation_started", "job_id": "two-air-strokes-v1", "index": 3, "step_id": "settle", "kind": "wait", "name": "wait wait"}
+[motion_server-6] [INFO] [1796503733.179666719] [pinchy_motion]: JOB_EVENT {"event": "operation_completed", "job_id": "two-air-strokes-v1", "index": 3, "step_id": "settle", "kind": "wait"}
+[motion_server-6] [INFO] [1796503733.600668113] [pinchy_motion]: JOB_EVENT {"event": "requested", "request_id": "b0604d65b7bb4197b948c3c486450176", "job_id": "cancel-wait", "steps": 2}
+[motion_server-6] [INFO] [1796503734.630041362] [pinchy_motion]: JOB_EVENT {"event": "planned", "request_id": "b0604d65b7bb4197b948c3c486450176", "job_id": "cancel-wait", "plan_id": "aa97f7c1dc144481bcbd3d0449e51e43", "duration_s": 5.0, "steps": [{"step_id": "wait", "name": "wait", "kind": "wait", "start_s": 0.0, "end_s": 2.0, "timing": [], "operation_start": 0, "operation_count": 1}, {"step_id": "close", "name": "grab", "kind": "grab", "start_s": 2.0, "end_s": 5.0, "timing": [], "operation_start": 1, "operation_count": 1}]}
+[motion_server-6] [INFO] [1796503734.685012820] [pinchy_motion]: JOB_EVENT {"event": "operation_started", "job_id": "cancel-wait", "index": 0, "step_id": "wait", "kind": "wait", "name": "wait wait"}
+[ros2_control_node-2] [INFO] [1796503734.960416768] [arm_controller.speed_scaling]: New scaling factor will be 0.000000
+[ros2_control_node-2] [INFO] [1796503735.006336728] [arm_controller]: Received new action goal
+[ros2_control_node-2] [INFO] [1796503735.006437401] [arm_controller]: Accepted new action goal
+[ros2_control_node-2] [INFO] [1796503735.061359674] [arm_controller.speed_scaling]: New scaling factor will be 1.000000
+[ros2_control_node-2] [INFO] [1796503735.288310106] [arm_controller]: Goal reached, success!
+[motion_server-6] [INFO] [1796503736.342163624] [pinchy_motion]: JOB_EVENT {"event": "requested", "request_id": "09e12f6afbcd401bb18eb7056fad1557", "job_id": "two-air-strokes-v1", "steps": 2}
+[motion_server-6] [INFO] [1796503736.364016123] [pinchy_motion]: PLAN_EVENT {"event": "stroke_search_progress", "request_id": "09e12f6afbcd401bb18eb7056fad1557", "phase": "starting IK", "configuration_attempt": 1, "configuration_limit": 8, "starting_configurations": 0, "rejected_candidates": 0, "last_rejection": ""}
+[motion_server-6] [INFO] [1796503736.396608678] [pinchy_motion]: PLAN_EVENT {"event": "stroke_search_progress", "request_id": "09e12f6afbcd401bb18eb7056fad1557", "phase": "continuous IK", "configuration_attempt": 1, "configuration_limit": 8, "starting_configurations": 1, "rejected_candidates": 0, "last_rejection": ""}
+[motion_server-6] [INFO] [1796503736.699014928] [pinchy_motion]: PLAN_EVENT {"event": "stroke_search_progress", "request_id": "09e12f6afbcd401bb18eb7056fad1557", "phase": "complete trajectory and approach validation", "configuration_attempt": 1, "configuration_limit": 8, "starting_configurations": 1, "rejected_candidates": 0, "last_rejection": ""}
+[motion_server-6] [INFO] [1796503736.699749110] [pinchy_motion]: PLAN_EVENT {"event": "stroke_validation_progress", "request_id": "09e12f6afbcd401bb18eb7056fad1557", "phase": "controller polynomial timing"}
+[motion_server-6] [INFO] [1796503737.899187023] [pinchy_motion]: PLAN_EVENT {"event": "stroke_validation_progress", "request_id": "09e12f6afbcd401bb18eb7056fad1557", "phase": "stroke collision samples"}
+[motion_server-6] [INFO] [1796503738.477239148] [pinchy_motion]: PLAN_EVENT {"event": "stroke_validation_progress", "request_id": "09e12f6afbcd401bb18eb7056fad1557", "phase": "pen-up approach planning"}
+[planning_stack.py-5] [INFO] [1796503738.480555879] [move_group.moveit.moveit.ros.move_group.plan_service]: Received new planning service request...
+[planning_stack.py-5] [INFO] [1796503738.480768201] [move_group.moveit.moveit.ros.move_group.capability]: Using planning pipeline 'ompl'
+[planning_stack.py-5] [INFO] [1796503738.480984107] [move_group]: Calling PlanningRequestAdapter 'ResolveConstraintFrames'
+[planning_stack.py-5] [INFO] [1796503738.481044491] [move_group]: Calling PlanningRequestAdapter 'ValidateWorkspaceBounds'
+[planning_stack.py-5] [INFO] [1796503738.481085451] [move_group]: Calling PlanningRequestAdapter 'CheckStartStateBounds'
+[planning_stack.py-5] [INFO] [1796503738.481159756] [move_group]: Calling PlanningRequestAdapter 'CheckStartStateCollision'
+[planning_stack.py-5] [INFO] [1796503738.481924306] [move_group.moveit.moveit.planners.ompl.model_based_planning_context]: Planner configuration 'arm[RRTConnectkConfigDefault]' will use planner 'geometric::RRTConnect'. Additional configuration parameters will be set when the planner is constructed.
+[planning_stack.py-5] [INFO] [1796503738.482107956] [move_group]: Calling Planner 'OMPL'
+[planning_stack.py-5] [INFO] [1796503738.500770893] [move_group]: Calling PlanningResponseAdapter 'AddTimeOptimalParameterization'
+[planning_stack.py-5] [INFO] [1796503738.501744500] [move_group]: Calling PlanningResponseAdapter 'ValidateSolution'
+[planning_stack.py-5] [INFO] [1796503738.502134200] [move_group]: Calling PlanningResponseAdapter 'DisplayMotionPath'
+[motion_server-6] [INFO] [1796503738.583121711] [pinchy_motion]: PLAN_EVENT {"event": "stroke_validation_progress", "request_id": "09e12f6afbcd401bb18eb7056fad1557", "phase": "pen-up approach collision samples"}
+[motion_server-6] [INFO] [1796503738.780097404] [pinchy_motion]: PLAN_EVENT {"event": "stroke_start_selected", "request_id": "09e12f6afbcd401bb18eb7056fad1557", "method": "whole_stroke_start_search", "starting_configurations": 1, "rejections": []}
+[motion_server-6] [INFO] [1796503741.125217989] [pinchy_motion]: JOB_EVENT {"event": "planned", "request_id": "09e12f6afbcd401bb18eb7056fad1557", "job_id": "two-air-strokes-v1", "plan_id": "f3ee1e93f06a41438eab3e8b0fb2e36c", "duration_s": 4.191755902000001, "steps": [{"step_id": "stroke-1", "name": "Air stroke 1", "kind": "stroke", "start_s": 0.0, "end_s": 2.191755902, "timing": [{"requested_tcp_speed_m_s": 0.018, "modeled_peak_tcp_speed_m_s": 0.01791999051003104, "modeled_contact_min_m_s": 0.0, "modeled_contact_max_m_s": 0.0, "modeled_steady_contact_min_m_s": 0.0, "modeled_steady_contact_max_m_s": 0.0, "contact_ramps_allowed": false, "contact_has_constant_speed_plateau": false, "ramp_only": false, "enforced_tcp_speed": true, "speed_range": {"enabled": true, "minimum_m_s": 0.004, "maximum_m_s": 0.018, "length_m": 0.015, "modeled_mean_m_s": 0.011222661854022441, "timing_solver_seconds": 0.0239092200063169, "planned_mean_m_s": 0.01122261505009507, "slowdown_distance_fraction": 0.6378737541528239, "slowdown_intervals_m": [[0.00019226547039969538, 0.004820497339146555], [0.010179502660853445, 0.014807734529600304]], "modeled_peak_tangential_acceleration_m_s2": 0.06798748985915687}, "modeled_cruise_min_m_s": 0.004079862970995583, "modeled_cruise_max_m_s": 0.01791999051003104, "trace_start_s": 0.700937392, "trace_end_s": 2.191755894, "cruise_start_s": 0.7951851715996839, "cruise_end_s": 2.0975081144003163, "transit_time_scale": 0.9999999999150124, "physical_speed_qualified": false, "configuration_selection": {"method": "whole_stroke_start_search", "starting_configurations": 1, "rejections": []}}], "operation_start": 0, "operation_count": 1}, {"step_id": "do-not-grip", "name": "release", "kind": "release", "start_s": 2.191755902, "end_s": 4.191755902000001, "timing": [], "operation_start": 1, "operation_count": 1}]}
+[motion_server-6] [INFO] [1796503741.233207194] [pinchy_motion]: JOB_EVENT {"event": "operation_started", "job_id": "two-air-strokes-v1", "index": 0, "step_id": "stroke-1", "kind": "motion", "name": "Air stroke 1"}
+[ros2_control_node-2] [INFO] [1796503741.244063763] [arm_controller]: Received new action goal
+[ros2_control_node-2] [INFO] [1796503741.244180115] [arm_controller]: Accepted new action goal
+[ros2_control_node-2] [INFO] [1796503741.459814395] [arm_controller.speed_scaling]: New scaling factor will be 0.000000
+[ros2_control_node-2] [INFO] [1796503741.505231119] [arm_controller]: Received new action goal
+[ros2_control_node-2] [INFO] [1796503741.505356816] [arm_controller]: Accepted new action goal
+[ros2_control_node-2] [INFO] [1796503741.561325370] [arm_controller.speed_scaling]: New scaling factor will be 1.000000
+[ros2_control_node-2] [INFO] [1796503741.787114933] [arm_controller]: Goal reached, success!
+[motion_server-6] [INFO] [1796503743.263241337] [pinchy_motion]: JOB_EVENT {"event": "requested", "request_id": "547afcad7c114ff6beaa0d6daab8b179", "job_id": "two-air-strokes-v1", "steps": 2}
+[motion_server-6] [INFO] [1796503743.285504879] [pinchy_motion]: PLAN_EVENT {"event": "stroke_search_progress", "request_id": "547afcad7c114ff6beaa0d6daab8b179", "phase": "starting IK", "configuration_attempt": 1, "configuration_limit": 8, "starting_configurations": 0, "rejected_candidates": 0, "last_rejection": ""}
+[motion_server-6] [INFO] [1796503743.319670728] [pinchy_motion]: PLAN_EVENT {"event": "stroke_search_progress", "request_id": "547afcad7c114ff6beaa0d6daab8b179", "phase": "continuous IK", "configuration_attempt": 1, "configuration_limit": 8, "starting_configurations": 1, "rejected_candidates": 0, "last_rejection": ""}
+[motion_server-6] [INFO] [1796503743.724773441] [pinchy_motion]: PLAN_EVENT {"event": "stroke_search_progress", "request_id": "547afcad7c114ff6beaa0d6daab8b179", "phase": "complete trajectory and approach validation", "configuration_attempt": 1, "configuration_limit": 8, "starting_configurations": 1, "rejected_candidates": 0, "last_rejection": ""}
+[motion_server-6] [INFO] [1796503743.739773340] [pinchy_motion]: PLAN_EVENT {"event": "stroke_validation_progress", "request_id": "547afcad7c114ff6beaa0d6daab8b179", "phase": "controller polynomial timing"}
+[motion_server-6] [INFO] [1796503745.221560150] [pinchy_motion]: PLAN_EVENT {"event": "stroke_validation_progress", "request_id": "547afcad7c114ff6beaa0d6daab8b179", "phase": "stroke collision samples"}
+[motion_server-6] [INFO] [1796503746.099004213] [pinchy_motion]: PLAN_EVENT {"event": "stroke_validation_progress", "request_id": "547afcad7c114ff6beaa0d6daab8b179", "phase": "pen-up approach planning"}
+[planning_stack.py-5] [INFO] [1796503746.126326869] [move_group.moveit.moveit.ros.move_group.plan_service]: Received new planning service request...
+[planning_stack.py-5] [INFO] [1796503746.126611063] [move_group.moveit.moveit.ros.move_group.capability]: Using planning pipeline 'ompl'
+[planning_stack.py-5] [INFO] [1796503746.126867289] [move_group]: Calling PlanningRequestAdapter 'ResolveConstraintFrames'
+[planning_stack.py-5] [INFO] [1796503746.126980346] [move_group]: Calling PlanningRequestAdapter 'ValidateWorkspaceBounds'
+[planning_stack.py-5] [INFO] [1796503746.127055803] [move_group]: Calling PlanningRequestAdapter 'CheckStartStateBounds'
+[planning_stack.py-5] [INFO] [1796503746.127171484] [move_group]: Calling PlanningRequestAdapter 'CheckStartStateCollision'
+[planning_stack.py-5] [INFO] [1796503746.128736681] [move_group.moveit.moveit.planners.ompl.model_based_planning_context]: Planner configuration 'arm[RRTConnectkConfigDefault]' will use planner 'geometric::RRTConnect'. Additional configuration parameters will be set when the planner is constructed.
+[planning_stack.py-5] [INFO] [1796503746.129062155] [move_group]: Calling Planner 'OMPL'
+[planning_stack.py-5] [INFO] [1796503746.150257529] [move_group]: Calling PlanningResponseAdapter 'AddTimeOptimalParameterization'
+[planning_stack.py-5] [INFO] [1796503746.151501379] [move_group]: Calling PlanningResponseAdapter 'ValidateSolution'
+[planning_stack.py-5] [INFO] [1796503746.152050632] [move_group]: Calling PlanningResponseAdapter 'DisplayMotionPath'
+[motion_server-6] [INFO] [1796503746.220205975] [pinchy_motion]: PLAN_EVENT {"event": "stroke_validation_progress", "request_id": "547afcad7c114ff6beaa0d6daab8b179", "phase": "pen-up approach collision samples"}
+[motion_server-6] [INFO] [1796503746.441895827] [pinchy_motion]: PLAN_EVENT {"event": "stroke_start_selected", "request_id": "547afcad7c114ff6beaa0d6daab8b179", "method": "whole_stroke_start_search", "starting_configurations": 1, "rejections": []}
+[motion_server-6] [INFO] [1796503748.299903814] [pinchy_motion]: JOB_EVENT {"event": "planned", "request_id": "547afcad7c114ff6beaa0d6daab8b179", "job_id": "two-air-strokes-v1", "plan_id": "6af1e4e42fb84879b1569327a596f527", "duration_s": 4.157941587, "steps": [{"step_id": "stroke-1", "name": "Air stroke 1", "kind": "stroke", "start_s": 0.0, "end_s": 2.157941587, "timing": [{"requested_tcp_speed_m_s": 0.018, "modeled_peak_tcp_speed_m_s": 0.017919977441456403, "modeled_contact_min_m_s": 0.0, "modeled_contact_max_m_s": 0.0, "modeled_steady_contact_min_m_s": 0.0, "modeled_steady_contact_max_m_s": 0.0, "contact_ramps_allowed": false, "contact_has_constant_speed_plateau": false, "ramp_only": false, "enforced_tcp_speed": true, "speed_range": {"enabled": true, "minimum_m_s": 0.004, "maximum_m_s": 0.018, "length_m": 0.015, "modeled_mean_m_s": 0.011222666526096567, "timing_solver_seconds": 0.03295326203806326, "planned_mean_m_s": 0.01122261505009507, "slowdown_distance_fraction": 0.6378737541528239, "slowdown_intervals_m": [[0.00019226547039969538, 0.004820497339146555], [0.010179502660853445, 0.014807734529600304]], "modeled_peak_tangential_acceleration_m_s2": 0.06798874915215582}, "modeled_cruise_min_m_s": 0.0040797133540167365, "modeled_cruise_max_m_s": 0.017919977441456403, "trace_start_s": 0.6671230850000001, "trace_end_s": 2.157941587, "cruise_start_s": 0.761370864599684, "cruise_end_s": 2.063693807400316, "transit_time_scale": 0.9999999999150124, "physical_speed_qualified": false, "configuration_selection": {"method": "whole_stroke_start_search", "starting_configurations": 1, "rejections": []}}], "operation_start": 0, "operation_count": 1}, {"step_id": "no-release-after-dropout", "name": "release", "kind": "release", "start_s": 2.157941587, "end_s": 4.157941587, "timing": [], "operation_start": 1, "operation_count": 1}]}
+[motion_server-6] [INFO] [1796503748.360156341] [pinchy_motion]: JOB_EVENT {"event": "operation_started", "job_id": "two-air-strokes-v1", "index": 0, "step_id": "stroke-1", "kind": "motion", "name": "Air stroke 1"}
+[ros2_control_node-2] [INFO] [1796503748.365045981] [arm_controller]: Received new action goal
+[ros2_control_node-2] [INFO] [1796503748.365155454] [arm_controller]: Accepted new action goal
+[ros2_control_node-2] [INFO] [1796503748.767999882] [arm_controller.speed_scaling]: New scaling factor will be 0.000000
+[ros2_control_node-2] [INFO] [1796503748.804955098] [arm_controller]: Received new action goal
+[ros2_control_node-2] [INFO] [1796503748.805071898] [arm_controller]: Accepted new action goal
+[ros2_control_node-2] [INFO] [1796503748.858622578] [arm_controller.speed_scaling]: New scaling factor will be 1.000000
+[INFO] [force_sensor-4]: process has finished cleanly [pid 232417]
+[ros2_control_node-2] [INFO] [1796503749.087074534] [arm_controller]: Goal reached, success!
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[robot_state_publisher-1] [INFO] [1796503749.949748884] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ros2_control_node-2] [INFO] [1796503749.949887061] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ros2_control_node-2] [INFO] [1796503749.950050007] [controller_manager]: Shutdown request received....
+[planning_stack.py-5] [INFO] [1796503749.949888117] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [motion_server-6]: sending signal 'SIGINT' to process[motion_server-6]
+[INFO] [planning_stack.py-5]: sending signal 'SIGINT' to process[planning_stack.py-5]
+[INFO] [ros2_control_node-2]: sending signal 'SIGINT' to process[ros2_control_node-2]
+[INFO] [robot_state_publisher-1]: sending signal 'SIGINT' to process[robot_state_publisher-1]
+[ros2_control_node-2] [INFO] [1796503749.953925974] [controller_manager]: Shutting down all controllers in the controller manager.
+[ros2_control_node-2] [INFO] [1796503749.954066519] [controller_manager]: Deactivating controller 'arm_controller'
+[ros2_control_node-2] [INFO] [1796503749.954197593] [controller_manager]: Shutting down controller 'arm_controller'
+[ros2_control_node-2] [INFO] [1796503749.954400538] [controller_manager]: Deactivating controller 'joint_state_broadcaster'
+[ros2_control_node-2] [INFO] [1796503749.954458011] [controller_manager]: Shutting down controller 'joint_state_broadcaster'
+[ros2_control_node-2] [INFO] [1796503749.954537595] [resource_manager]: 'deactivate' hardware 'MockArm' 
+[ros2_control_node-2] [INFO] [1796503749.954573020] [resource_manager]: Successful 'deactivate' of hardware 'MockArm'
+[ros2_control_node-2] [INFO] [1796503749.954581788] [resource_manager]: 'shutdown' hardware 'MockArm' 
+[ros2_control_node-2] [INFO] [1796503749.954588796] [resource_manager]: Successful 'shutdown' of hardware 'MockArm'
+[ros2_control_node-2] [INFO] [1796503749.954662460] [controller_manager]: Shutting down the controller manager.
+[ros2_control_node-2] [ERROR] [1796503749.956410475] [controller_manager.pal_statistics]: Exception in publisher thread: context cannot be slept with because it's invalid!. Aborting!
+[ros2_control_node-2] Failed to publish log message to rosout: publisher's context is invalid, at ./src/rcl/publisher.c:423
+[ros2_control_node-2] [ERROR] [1796503749.956853134] [controller_manager.pal_statistics]: Exception in publisher thread: context cannot be slept with because it's invalid!. Aborting!
+[ros2_control_node-2] Failed to publish log message to rosout: publisher's context is invalid, at ./src/rcl/publisher.c:423
+[robot_state_publisher-1] [INFO] [1796503749.963562853] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ros2_control_node-2] [INFO] [1796503749.982418432] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ros2_control_node-2] [INFO] [1796503749.983404328] [controller_manager.pal_statistics]: Async messages lost 0
+[ros2_control_node-2] [INFO] [1796503749.983445481] [controller_manager.pal_statistics]: publish_async_failures_ 0
+[ros2_control_node-2] [INFO] [1796503749.995214761] [controller_manager.pal_statistics]: Async messages lost 0
+[ros2_control_node-2] [INFO] [1796503749.995257290] [controller_manager.pal_statistics]: publish_async_failures_ 0
+[planning_stack.py-5] [INFO] [1796503750.020764699] [move_group.moveit.moveit.ros.moveit_cpp]: Deleting MoveItCpp
+[planning_stack.py-5] Stack trace (most recent call last):
+[planning_stack.py-5] #15   Object "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1", at 0xffffffffffffffff, in 
+[planning_stack.py-5] #14   Object "/opt/ros/jazzy/lib/moveit_ros_move_group/move_group", at 0xaaaae06f1d6f, in _start
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 232414]
+[planning_stack.py-5] #13   Source "../csu/libc-start.c", line 360, in __libc_start_main_impl [0xffff86418597]
+[planning_stack.py-5] #12   Source "../sysdeps/nptl/libc_start_call_main.h", line 58, in __aarch64_ldadd4_relax [0xffff864184c3]
+[planning_stack.py-5] #11   Object "/opt/ros/jazzy/lib/moveit_ros_move_group/move_group", at 0xaaaae06f0a67, in main
+[planning_stack.py-5] #10   Object "/opt/ros/jazzy/lib/moveit_ros_move_group/move_group", at 0xaaaae06f36f7, in 
+[planning_stack.py-5] #9    Object "/opt/ros/jazzy/lib/libmoveit_cpp.so.2.12.4", at 0xffff86ea9e5f, in moveit_cpp::MoveItCpp::~MoveItCpp()
+[planning_stack.py-5] #8    Object "/opt/ros/jazzy/lib/libmoveit_cpp.so.2.12.4", at 0xffff86ea9c57, in 
+[planning_stack.py-5] #7    Object "/opt/ros/jazzy/lib/libmoveit_trajectory_execution_manager.so.2.12.4", at 0xffff86005a9f, in trajectory_execution_manager::TrajectoryExecutionManager::~TrajectoryExecutionManager()
+[planning_stack.py-5] #6    Object "/opt/ros/jazzy/lib/libmoveit_trajectory_execution_manager.so.2.12.4", at 0xffff86017dff, in 
+[planning_stack.py-5] #5    Object "/opt/ros/jazzy/lib/librclcpp.so", at 0xffff86a50813, in rclcpp::Node::~Node()
+[planning_stack.py-5] #4    Object "/opt/ros/jazzy/lib/librclcpp.so", at 0xffff869eb83f, in 
+[planning_stack.py-5] #3    Object "/opt/ros/jazzy/lib/librclcpp.so", at 0xffff86a4e8c7, in 
+[planning_stack.py-5] #2    Object "/opt/ros/jazzy/lib/librclcpp.so", at 0xffff86a4e807, in rclcpp::node_interfaces::NodeBase::~NodeBase()
+[planning_stack.py-5] #1    Object "/opt/ros/jazzy/lib/librclcpp.so", at 0xffff869eb91b, in 
+[planning_stack.py-5] #0    Object "/opt/ros/jazzy/lib/librclcpp.so", at 0xffff869f0328, in rclcpp::CallbackGroup::~CallbackGroup()
+[planning_stack.py-5] Segmentation fault (Address not mapped to object [0xffff4e6dddc0])
+[planning_stack.py-5] Traceback (most recent call last):
+[planning_stack.py-5]   File "/home/leo/Robot-Arm/robot_software/install/pinchy_moveit_config/lib/pinchy_moveit_config/planning_stack.py", line 191, in <module>
+[planning_stack.py-5]     if __name__ == '__main__': raise SystemExit(main())
+[planning_stack.py-5]                                                 ^^^^^^
+[planning_stack.py-5]   File "/home/leo/Robot-Arm/robot_software/install/pinchy_moveit_config/lib/pinchy_moveit_config/planning_stack.py", line 185, in main
+[planning_stack.py-5]     try: child.wait(timeout=8)
+[planning_stack.py-5]          ^^^^^^^^^^^^^^^^^^^^^
+[planning_stack.py-5]   File "/usr/lib/python3.12/subprocess.py", line 1264, in wait
+[planning_stack.py-5]     return self._wait(timeout=timeout)
+[planning_stack.py-5]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[planning_stack.py-5]   File "/usr/lib/python3.12/subprocess.py", line 2047, in _wait
+[planning_stack.py-5]     time.sleep(delay)
+[planning_stack.py-5] KeyboardInterrupt
+[INFO] [ros2_control_node-2]: process has finished cleanly [pid 232415]
+[ERROR] [planning_stack.py-5]: process has died [pid 232418, exit code -2, cmd '/home/leo/Robot-Arm/robot_software/install/pinchy_moveit_config/lib/pinchy_moveit_config/planning_stack.py --ros-args --params-file /tmp/launch_params_0rs3wqq7'].
+[INFO] [motion_server-6]: process has finished cleanly [pid 232419]

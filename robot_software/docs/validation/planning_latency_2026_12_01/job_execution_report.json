@@ -1,0 +1,204 @@
+{
+  "success": true,
+  "hardware": "mock",
+  "physical_motors_moved": false,
+  "duration_s": 9.780036005000001,
+  "steps": [
+    {
+      "step_id": "stroke-1",
+      "name": "Air stroke 1",
+      "kind": "stroke",
+      "start_s": 0.0,
+      "end_s": 2.963406381,
+      "timing": [
+        {
+          "requested_tcp_speed_m_s": 0.018,
+          "modeled_peak_tcp_speed_m_s": 0.017920063047322108,
+          "modeled_contact_min_m_s": 0.0,
+          "modeled_contact_max_m_s": 0.0,
+          "modeled_steady_contact_min_m_s": 0.0,
+          "modeled_steady_contact_max_m_s": 0.0,
+          "contact_ramps_allowed": false,
+          "contact_has_constant_speed_plateau": false,
+          "ramp_only": false,
+          "enforced_tcp_speed": true,
+          "speed_range": {
+            "enabled": true,
+            "minimum_m_s": 0.004,
+            "maximum_m_s": 0.018,
+            "length_m": 0.015,
+            "modeled_mean_m_s": 0.011222622415100435,
+            "timing_solver_seconds": 0.012722178013063967,
+            "planned_mean_m_s": 0.01122261505009507,
+            "slowdown_distance_fraction": 0.6378737541528239,
+            "slowdown_intervals_m": [
+              [
+                0.00019226547039969538,
+                0.004820497339146555
+              ],
+              [
+                0.010179502660853445,
+                0.014807734529600304
+              ]
+            ],
+            "modeled_peak_tangential_acceleration_m_s2": 0.06798588196263095
+          },
+          "modeled_cruise_min_m_s": 0.004079836075432056,
+          "modeled_cruise_max_m_s": 0.017920063047322108,
+          "trace_start_s": 1.472587879,
+          "trace_end_s": 2.963406381,
+          "cruise_start_s": 1.5668356585996839,
+          "cruise_end_s": 2.869158601400316,
+          "transit_time_scale": 0.9999999999150124,
+          "physical_speed_qualified": false,
+          "configuration_selection": {
+            "method": "whole_stroke_start_search",
+            "starting_configurations": 1,
+            "rejections": []
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "lift-1",
+      "name": "10 mm pen-up lift",
+      "kind": "pen_up",
+      "start_s": 2.963406381,
+      "end_s": 5.101311938,
+      "timing": [
+        {
+          "requested_tcp_speed_m_s": 0.006,
+          "modeled_peak_tcp_speed_m_s": 0.006000001226746909,
+          "modeled_contact_min_m_s": 0.0,
+          "modeled_contact_max_m_s": 0.0,
+          "modeled_steady_contact_min_m_s": 0.0,
+          "modeled_steady_contact_max_m_s": 0.0,
+          "contact_ramps_allowed": false,
+          "contact_has_constant_speed_plateau": false,
+          "ramp_only": false,
+          "enforced_tcp_speed": true,
+          "speed_range": {
+            "enabled": false,
+            "minimum_m_s": 0.0,
+            "maximum_m_s": 0.006,
+            "length_m": 0.009999999952639544
+          },
+          "modeled_cruise_min_m_s": 0.005999997448127867,
+          "modeled_cruise_max_m_s": 0.006000001226746909,
+          "trace_start_s": 0.0,
+          "trace_end_s": 2.137905557,
+          "cruise_start_s": 0.4712388980799684,
+          "cruise_end_s": 1.6666666589200316,
+          "transit_time_scale": 1.0000000000880644,
+          "physical_speed_qualified": false,
+          "configuration_selection": {
+            "method": "local_continuation",
+            "complete_candidates": 1
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "stroke-2",
+      "name": "Air stroke 2",
+      "kind": "stroke",
+      "start_s": 5.101311938,
+      "end_s": 7.642130440000001,
+      "timing": [
+        {
+          "requested_tcp_speed_m_s": 0.018,
+          "modeled_peak_tcp_speed_m_s": 0.017920062534301916,
+          "modeled_contact_min_m_s": 0.0,
+          "modeled_contact_max_m_s": 0.0,
+          "modeled_steady_contact_min_m_s": 0.0,
+          "modeled_steady_contact_max_m_s": 0.0,
+          "contact_ramps_allowed": false,
+          "contact_has_constant_speed_plateau": false,
+          "ramp_only": false,
+          "enforced_tcp_speed": true,
+          "speed_range": {
+            "enabled": true,
+            "minimum_m_s": 0.004,
+            "maximum_m_s": 0.018,
+            "length_m": 0.015,
+            "modeled_mean_m_s": 0.011222624680802757,
+            "timing_solver_seconds": 0.056526050000684336,
+            "planned_mean_m_s": 0.01122261505009507,
+            "slowdown_distance_fraction": 0.6378737541528239,
+            "slowdown_intervals_m": [
+              [
+                0.00019226547039969538,
+                0.004820497339146555
+              ],
+              [
+                0.010179502660853445,
+                0.014807734529600304
+              ]
+            ],
+            "modeled_peak_tangential_acceleration_m_s2": 0.06800575419940966
+          },
+          "modeled_cruise_min_m_s": 0.004079842391579422,
+          "modeled_cruise_max_m_s": 0.017920062534301916,
+          "trace_start_s": 1.05,
+          "trace_end_s": 2.540818502,
+          "cruise_start_s": 1.144247779599684,
+          "cruise_end_s": 2.446570722400316,
+          "transit_time_scale": 0.9999999999150124,
+          "physical_speed_qualified": false,
+          "configuration_selection": {
+            "method": "whole_stroke_start_search",
+            "starting_configurations": 1,
+            "rejections": []
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "lift-2",
+      "name": "Final 10 mm retract",
+      "kind": "pen_up",
+      "start_s": 7.642130440000001,
+      "end_s": 9.780036005000001,
+      "timing": [
+        {
+          "requested_tcp_speed_m_s": 0.006,
+          "modeled_peak_tcp_speed_m_s": 0.006000000512075392,
+          "modeled_contact_min_m_s": 0.0,
+          "modeled_contact_max_m_s": 0.0,
+          "modeled_steady_contact_min_m_s": 0.0,
+          "modeled_steady_contact_max_m_s": 0.0,
+          "contact_ramps_allowed": false,
+          "contact_has_constant_speed_plateau": false,
+          "ramp_only": false,
+          "enforced_tcp_speed": true,
+          "speed_range": {
+            "enabled": false,
+            "minimum_m_s": 0.0,
+            "maximum_m_s": 0.006,
+            "length_m": 0.010000000003096554
+          },
+          "modeled_cruise_min_m_s": 0.005999997043966098,
+          "modeled_cruise_max_m_s": 0.006000000512075392,
+          "trace_start_s": 0.0,
+          "trace_end_s": 2.137905565,
+          "cruise_start_s": 0.47123889798970575,
+          "cruise_end_s": 1.6666666670102943,
+          "transit_time_scale": 0.9999999998965212,
+          "physical_speed_qualified": false,
+          "configuration_selection": {
+            "method": "local_continuation",
+            "complete_candidates": 1
+          }
+        }
+      ]
+    }
+  ],
+  "step_indices_seen": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "consumed_plan_replay_rejected": true,
+  "endpoint_message": "Controller completed; encoder/model TCP residual: 0.00 mm, 0.00 deg. Independent physical tip accuracy is not measured."
+}

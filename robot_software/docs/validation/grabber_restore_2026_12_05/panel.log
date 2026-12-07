@@ -1,0 +1,19 @@
+test_backend_error_retains_pwm_off_without_pulse_bounds (__main__.GrabberPanelTests.test_backend_error_retains_pwm_off_without_pulse_bounds) ... [INFO] [1796499962.780465780] [pinchy_grabber]: Grabber ready; no startup pulse sent. Timed Grab disables PWM automatically without opening; interrupted timed Grab also disables on shutdown.
+ok
+test_closing_window_does_not_release_or_disable_server (__main__.GrabberPanelTests.test_closing_window_does_not_release_or_disable_server) ... [INFO] [1796499962.865597807] [pinchy_grabber]: Grabber ready; no startup pulse sent. Timed Grab disables PWM automatically without opening; interrupted timed Grab also disables on shutdown.
+ok
+test_confirmed_profile_gui_grab_three_seconds_then_release_fully_open (__main__.GrabberPanelTests.test_confirmed_profile_gui_grab_three_seconds_then_release_fully_open) ... [INFO] [1796499962.982537331] [pinchy_grabber]: Grabber ready; no startup pulse sent. Timed Grab disables PWM automatically without opening; interrupted timed Grab also disables on shutdown.
+ok
+test_grab_release_custom_and_off_via_existing_server (__main__.GrabberPanelTests.test_grab_release_custom_and_off_via_existing_server) ... [INFO] [1796499964.049022888] [pinchy_grabber]: Grabber ready; no startup pulse sent. Timed Grab disables PWM automatically without opening; interrupted timed Grab also disables on shutdown.
+ok
+test_mode_stale_and_arm_interlock_block_motion_but_off_remains (__main__.GrabberPanelTests.test_mode_stale_and_arm_interlock_block_motion_but_off_remains) ... [INFO] [1796499965.143022470] [pinchy_grabber]: Grabber ready; no startup pulse sent. Timed Grab disables PWM automatically without opening; interrupted timed Grab also disables on shutdown.
+ok
+test_no_output_on_open_or_edit_and_server_bounds (__main__.GrabberPanelTests.test_no_output_on_open_or_edit_and_server_bounds) ... [INFO] [1796499965.198970970] [pinchy_grabber]: Grabber ready; no startup pulse sent. Timed Grab disables PWM automatically without opening; interrupted timed Grab also disables on shutdown.
+ok
+test_server_slew_publishes_progress_and_off_interrupts_without_resuming (__main__.GrabberPanelTests.test_server_slew_publishes_progress_and_off_interrupts_without_resuming) ... [INFO] [1796499965.321075744] [pinchy_grabber]: Grabber ready; no startup pulse sent. Timed Grab disables PWM automatically without opening; interrupted timed Grab also disables on shutdown.
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 4.410s
+
+OK

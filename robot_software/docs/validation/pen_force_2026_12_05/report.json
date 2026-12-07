@@ -1,0 +1,62 @@
+{
+  "samples": 600,
+  "duration_s": 30.007327556610107,
+  "minimum_v": 1.9917500000000001,
+  "maximum_v": 3.45375,
+  "five_second_windows": [
+    {
+      "start_s": 0,
+      "end_s": 5,
+      "count": 100,
+      "minimum_v": 1.9917500000000001,
+      "median_v": 2.452125,
+      "maximum_v": 3.417125
+    },
+    {
+      "start_s": 5,
+      "end_s": 10,
+      "count": 100,
+      "minimum_v": 2.2483750000000002,
+      "median_v": 3.416,
+      "maximum_v": 3.4530000000000003
+    },
+    {
+      "start_s": 10,
+      "end_s": 15,
+      "count": 100,
+      "minimum_v": 3.3733750000000002,
+      "median_v": 3.4523125,
+      "maximum_v": 3.453625
+    },
+    {
+      "start_s": 15,
+      "end_s": 20,
+      "count": 100,
+      "minimum_v": 2.9562500000000003,
+      "median_v": 3.4202500000000002,
+      "maximum_v": 3.4535
+    },
+    {
+      "start_s": 20,
+      "end_s": 25,
+      "count": 100,
+      "minimum_v": 3.413625,
+      "median_v": 3.452,
+      "maximum_v": 3.45375
+    },
+    {
+      "start_s": 25,
+      "end_s": 30,
+      "count": 99,
+      "minimum_v": 3.401875,
+      "median_v": 3.415375,
+      "maximum_v": 3.4165
+    }
+  ],
+  "quality_counts": {
+    "outside_excitation_range": 513,
+    "no_load_or_open_sensor": 513
+  },
+  "physical_motors_moved": false,
+  "force_calibrated": false
+}

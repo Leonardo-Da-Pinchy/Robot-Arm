@@ -7,9 +7,10 @@ at startup. Actual grab/release endpoints remain unset until measured.
 
 ## Current owner-selected operation
 
-`calibration/grabber.json` records **1200–1800 µs**, **Grab=1800 µs**,
-**Release=1200 µs**, and **`grab_pwm_seconds: 1.0`**. A normal **Grab** command
-closes for one second and then automatically disables PWM **without opening**.
+`calibration/grabber.json` records **1400–1800 µs**, **Grab=1800 µs**,
+**Release=1400 µs (fully open)**, **`grab_pwm_seconds: 3.0`**, and
+**300 µs/s pulse slew** for Plate 38 / Key 1. A normal **Grab** command
+closes for three seconds after its nominal ramp and then automatically disables PWM **without opening**.
 The owner reports passive friction/wedging retains the pen for writing. This
 supersedes the earlier continuous powered-grip policy; sustained loaded holds
 at 1700/1800 µs overheated. Retention under actual robot drawing loads remains
@@ -24,7 +25,7 @@ cannot guarantee this software-timed completion.
 
 Release still commands the open position continuously. Raw `pulse` commands
 remain explicit commissioning commands with continuous output; use **Grab** for
-the one-second gripping workflow. Status reports `grab_pending` during closure
+the configured timed gripping workflow. Status reports `grab_pending` during closure
 and `grab_pwm_off` when complete. The job, joint-slider and Cartesian testing
 windows call the same service and show completion. Arm Send/Execute is inhibited
 while the window sees a pending grab. No second PWM or arm writer is added.
@@ -32,7 +33,7 @@ while the window sees a pending grab. No second PWM or arm writer is added.
 Both the saved workspace profile and explicit `config_file:=...` are supported.
 Legacy profiles without `grab_pwm_seconds` retain their prior continuous Grab
 behavior; the current saved profile, packaged default and mock demo explicitly
-select the one-second policy. Duration validation permits positive values up to
+select their saved timed policy. Duration validation permits positive values up to
 five seconds; that limit is not thermal qualification of those durations.
 
 ## Wiring and pin configuration
@@ -105,6 +106,40 @@ grabber disable
 The demo's 1400/1600 µs endpoints are **mock-only examples**, not measured jaw
 settings; the hardware server rejects that profile. `tools/grabber.py` is the
 same client if the shell shortcut is unavailable.
+
+## Small standalone control window
+
+With the existing motion/jobs grabber server running, open a separate client:
+
+```bash
+ros2 run pinchy_grabber grabber_panel --hardware
+```
+
+Use the same ROS domain as that server (normal physical startup uses 42).
+If your terminal has not selected that domain, prefix the command with
+`ROS_DOMAIN_ID=42`. Source the ROS/workspace environment first. This window
+starts no server, opens no GPIO and sends no command on startup.
+
+Controls: **Grab**, **Release**, **PWM Off**, and a custom pulse field with
+**Hold pulse**. The pulse field adopts the running server's saved bounds;
+editing it sends nothing. Grab uses the server's saved three-second-then-off
+behavior. Release and Hold pulse run continuously until PWM Off or another
+explicit command. Closing the window leaves the server/output unchanged.
+The status shows PWM state, pulse, bounds, grip timer and arm interlock/errors;
+there is no servo angle feedback. Stale or mismatched server status blocks
+motion. PWM Off remains usable with matching mode even if status becomes stale
+or an arm interlock blocks movement. Server safety and bounds remain authoritative.
+
+For an isolated mock demo, launch the existing mock server in one terminal:
+
+```bash
+ros2 launch pinchy_grabber grabber.launch.py \
+  config_file:="$PWD/src/pinchy_grabber/config/mock_demo.json"
+```
+
+Then run `ros2 run pinchy_grabber grabber_panel` without `--hardware` in a
+terminal on the same domain. Do not launch a second server beside a running one.
+The window does not edit the saved calibration file.
 
 ## Physical commissioning and calibrated commands
 
@@ -307,3 +342,75 @@ server requires shared arm READY/fresh controller feedback for new commands.
 Do not separately launch another server for a full motion/job session.
 `--no-grabber` explicitly suppresses that server (also useful when deliberately
 reusing a separately commissioned server on the same domain).
+
+
+### Boot entry reset after a system update — November 29
+
+A later startup failed the pin-33 SFIO preflight after reboot. The live device
+tree had no custom header pinmux node. The saved overlay still verified SFIO
+output and the 19.2 MHz PWM parent/rate, but `/boot/extlinux/extlinux.conf` selected
+`DEFAULT primary`; the overlay is attached only to `LABEL JetsonIO`. The NVIDIA
+update backup retained `DEFAULT JetsonIO`; comparison showed that default change
+and a trailing blank line, with the custom entry otherwise intact.
+
+For this specific inspected state, preserve the current boot file, restore
+`DEFAULT JetsonIO`, and reboot under operator control after stopping arm control.
+No overlay regeneration or servo pulse is needed. On other systems, inspect the
+entry/overlay before changing selection; do not blindly restore an old boot file
+over newer kernel settings. After reboot, run `tools/jetson_peripherals.py inspect`
+and verify live pinmux and the PWM clock parent before normal startup. Kernel/boot
+updates may require this check again. No physical PWM/arm command was sent during
+this diagnosis; the agent could not edit the root-owned boot file without the
+operator's sudo password.
+
+## December 4: installed open hand and slower moves
+
+The owner now confirms the open-frame hand is physically installed and reports
+Release driving into its stop. The old 1200 µs Release calibration has been unset
+until the new mechanism is measured; its prior profile is backed up. The active
+profile selects `slew_us_per_second: 300.0` (a 600 µs span takes ~2 seconds).
+PWM Off remains immediate; existing timed-grab off behavior is retained, with
+nominal ramp time included in its bounded deadline. No physical angle feedback
+is available, so initial acquisition from an unknown/back-driven position cannot
+be guaranteed slow. [Diagnosis, sources and limits](grabber_open_hand_troubleshooting.md).
+The standalone server and GUI were reloaded only while output was disabled; no
+servo movement command was sent. The URDF still excludes the new EE per owner
+instruction. [Validation](validation/grabber_slew_2026_12_04/validation.md).
+
+## Plate 38 / Key 1 grip accepted — December 4
+
+After supported-pen tests at 1500, 1550, 1575 and 1600 µs, the owner requested
+1800 µs with a three-second hold followed by PWM Off, repeated it, and confirmed
+“this works.” The active Grab profile now saves **1800 µs / 3 seconds / PWM Off**.
+The Release endpoint remains unset pending its own calibration. This is acceptance
+of the observed brief grip sequence, not a thermal/duty-cycle, drawing-load or
+long-duration passive-retention qualification. Backup is
+`calibration/grabber.before-confirmed-3s-grip-20261204.json.bak`.
+
+## Plate 38 / Key 1 Release accepted — December 4
+
+The owner requested Release to match the fully open hand-reset position, not
+1500 µs center. Opening tests at 1450 µs still partly covered the hole; **1400 µs**
+was confirmed fully clear. Release now targets **1400 µs** and remains powered
+at that position until another command/PWM Off, as labeled in the GUI. The
+software envelope is narrowed to **1400–1800 µs** to exclude the old colliding
+1200 µs command. Grab remains **1800 µs / 3 seconds / PWM Off**. The standalone
+server and window were reloaded while output was off; the reload sent no move.
+Backup: `calibration/grabber.before-confirmed-open-1400-20261204.json.bak`.
+
+## Current hand geometry — December 5
+
+The owner subsequently authorized the December 4 V2 Plate 38 / Key 1
+[URDF/CAD integration](hand_v2_integration.md). Earlier statements that the EE
+was excluded are historical. This geometry update does not alter PWM endpoints
+or turn on the servo.
+
+## Original profile restored — December 5
+
+Owner confirmed restoring Grab **1800 µs for one second then PWM off**,
+Release **1200 µs**, bounds **1200–1800 µs**, with **no slow ramp**. Both
+`start_motion` and `start_jobs` use the restored shared `calibration/grabber.json`.
+The newer settings were backed up as
+`calibration/grabber.before-owner-restore-20261205.json.bak`. No live output or
+process was changed; the next normal application startup loads this profile.
+No continuous powered Grab hold was reintroduced.

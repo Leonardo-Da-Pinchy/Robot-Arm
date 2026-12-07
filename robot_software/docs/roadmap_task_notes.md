@@ -129,6 +129,11 @@ moved; original uncommitted work and baseline scenes are retained.
 
 ## Step 13: Pen calibration
 
+The owner reports that the taught table looks accurate (December 3). Record
+this as visual acceptance of the table setup, not an independent measured
+accuracy result. Table teaching is accepted for proceeding; actual table edges,
+pen calibration and quantitative verification remain separate.
+
 Install the actual pen, calibrate tip/axis and holder compression/contact offset, update active tool visuals/collision geometry and check compliance. Prove repeatable contact without bottoming out. Encoder position is not a force measurement.
 
 ## Step 13a: Base and end-effector updates
@@ -138,7 +143,26 @@ standard Sharpie TCP, D455 body/color/depth optical and three pen-hole frames.
 Six calibrated positioning joints and saved bounds are retained. See
 [assembly integration](assembly_2026_11_24.md) for nominal versus measured data,
 collision limitations, Mini/height study and teammate measurements still needed.
-Installed fit, nib seating/compression and camera-to-base calibration remain open.
+Base/end-effector CAD and shared-model integration are complete (step 13a).
+Physical fit/clearance and the legacy tab mesh are verification items, not
+unimplemented model integration. Nib seating/compression remains in step 13;
+camera-to-base calibration and the suspected angular offset remain in step 18.
+Loaded/physical qualification remains in steps 23–24.
+
+December 4 import of the December 2 bundle updates only base/camera geometry and
+camera/rack fixed frames. The current EE, Sharpie/Mini TCP and inertias remain
+unchanged by owner request; its future revision is deferred. The ±200° wrist
+limit override is reapplied last. New platform/four-object CAD is cataloged for
+step 18a. Existing tag IDs/layout are retained until the new placement is taught.
+See [selective import and file locations](assembly_2026_12_02.md).
+
+December 5: the owner authorized the **December 4 V2 / Plate 38 / Key 1**
+EE. It is now integrated from the correct archive using verified shared mount
+geometry. Standard Sharpie nominal axial reach is 166.548 mm; the base/camera,
+positioning chain, inertias/limits and ±200° override remain. The bare-face datum
+is unchanged, with a guarded signature-only table migration and backup. Earlier
+EE-deferral notes are historical. Mini/physical nib/compression/mass remain
+unqualified. [Current integration](hand_v2_integration.md).
 
 ## Step 13b: Grabber servo programming
 
@@ -150,19 +174,44 @@ confirmed standalone servo movement. Attached-linkage pulse/endstop calibration
 remains operator work; mock endpoints cannot actuate hardware. See [guide](grabber_pwm.md).
 An unloaded physical servo test passed; automatic pen pickup is not implemented.
 
-## Step 13c: Optional force-sensor ADC
+December 4: the owner confirms **December 4 V2 / Plate 38 / Key 1** is installed, although the
+URDF EE update remains deferred. Existing Release drove into its stop; that
+preset is now unconfigured pending calibration. Slow pulse ramps are implemented
+in the existing PWM owner. New endpoints, powered holding and signal-off
+retention still need physical qualification. [Investigation](grabber_open_hand_troubleshooting.md).
+
+The owner subsequently accepted the supported-pen **1800 µs / three seconds /
+PWM Off** grip sequence on Plate 38 / Key 1; saved as Grab. Release calibration,
+drawing-load retention and thermal/duty qualification remain open.
+The owner subsequently confirmed 1400 µs fully open (1450 was still partly
+covered). Release is saved at 1400 µs, with the operating envelope narrowed to
+1400–1800 µs; the old 1200 µs command is excluded.
+
+## Step 13c: Force-sensor ADC and drawing pressure
 
 ADS1115 plus DF9-16 is implemented as a standalone reader/calibration script,
 not a control dependency. Pins 3/5 use I2C-7, ADDR grounded selects 0x48; power
 and pull-ups are 3.3 V. The connected ADC now acknowledges address 0x48 and completes conversions.
-The owner clarified the sensor is not connected, so pressure response and
-load calibration remain unverified. No force is reported until calibrated.
-See [circuit and commands](force_sensor_ads1115.md). Closed-loop force control
-remains a separate future decision.
+On December 3 the connected 10 kΩ/A0 divider responded to manual presses and
+release. Unloaded A0 reads about 3.41 V versus configured 3.3 V; measure supply
+and resolve that discrepancy before load calibration. No newtons are reported
+until calibrated. See [physical evidence](validation/camera_adc_2026_12_03/validation.md).
+See [circuit and commands](force_sensor_ads1115.md). The owner now requests drawing-pressure sensing and an implementation design.
+[Pressure/tilt analysis](drawing_force_and_pen_tilt.md) covers the mechanical
+load path, monitoring, bounded feedback through the shared controller and
+qualification. This is design only: no force-control implementation is enabled.
+Resolve the supply discrepancy and calibrate the installed assembly first; the
+rear-contact pickup stop remains optional.
 
 ## Step 14: Surface mapping
 
 Generate surface-following poses from simple 2D lines/curves for the selected plane, convex cylinder and concave quarter pipe, preserving surface distance and the correct surface normals. Add approach, contact, pen-up travel, stroke transitions and retract. Allow only intended pen-tip contact; keep holder/arm/fixture collision checks.
+
+The proposed optional travel-following tilt is documented in the
+[pressure/tilt design](drawing_force_and_pen_tilt.md). Generate a continuous
+orientation field for the whole stroke, retain axial twist freedom and verify
+IK/timing/contact-point shifts before execution. No tilt or normal-cone policy
+has been implemented or silently substituted for strict-normal drawing.
 
 ## Step 15: SVG import
 
@@ -184,7 +233,14 @@ Draw from a local file on the fixed cylinder: start with dry runs, then single l
 
 ## Step 18: AprilTag integration
 
-Consume teammate AprilTag output through the agreed ROS adapter. Establish camera/base/platform/object transforms using the pending base-wing camera mount geometry and verified optical-frame offset, check timestamps/quality, reject stale or missing registration, and associate the approved plan with the specific object pose. Detection implementation belongs to the teammate.
+The owner authorized wrapping the existing in-repository detector. Platform-only D455 tracking, quality/stale status, TF and RViz are now implemented; see [platform tracking](platform_tracking.md). Confirm installed tag positions and camera/base calibration with the teammate. Binding validated pose snapshots to plans and reacting to moved/lost registration remain pending. Attached-object selection/loading is a separate step 18a.
+
+The owner reports a slight apparent camera offset, possibly angular; magnitude
+and cause are unknown. Keep this as an open step-18 calibration item: compare
+independent physical references against camera/base TF and observed platform
+pose, distinguish camera mounting/extrinsics from tag-layout or display error,
+and measure the correction before changing any transform. No offset has been
+estimated or applied from the visual observation alone.
 
 ## Step 19: Registration testing
 
@@ -351,3 +407,16 @@ owner reports friction/wedging retains the pen. Saved settings are in
 Grab/Release are available in job, joint-slider and Cartesian testing windows.
 Startup capture defaults to ±100° clipped to saved/CAD bounds; joint operation
 limits and the existing safety/hold stack are unchanged.
+
+## December 5: force monitoring, pickup operations and complete-run job board
+
+Owner clarified one job means the entire ordered run, containing several strokes,
+pickups and gripper actions; the board selects those complete jobs. The new
+[implementation guide](force_runtime_and_ordered_jobs.md) records schema 2, atomic
+preview, ordered execution, voltage-band configuration, ADC logging and pickup
+contact/depth stop behavior. Physical calibration/clearance and actual continuous
+force regulation remain open, not silently enabled. Multi-pen return/storage and
+inventory remain a follow-up under 13b/16 before unattended pen changes. The HTTPS
+import adapter is provisional and read-only until the team supplies the endpoint
+contract; no claim/status integration is claimed. No roadmap reliability/physical
+acceptance statuses were closed by software sensor or operation tests.

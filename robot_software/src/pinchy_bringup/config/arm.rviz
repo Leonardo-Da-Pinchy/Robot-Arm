@@ -69,6 +69,15 @@ Visualization Manager:
     Tree: {}
     Update Interval: 0
     Value: true
+  - Class: rviz_default_plugins/MarkerArray
+    Enabled: true
+    Name: Observed drawing platform
+    Topic:
+      Value: /pinchy_perception/platform_markers
+      Depth: 1
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Reliability Policy: Reliable
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48

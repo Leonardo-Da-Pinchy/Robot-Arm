@@ -37,7 +37,7 @@ from moveit_msgs.srv import (GetPositionIK, GetPositionFK, GetMotionPlan,
 from control_msgs.action import FollowJointTrajectory
 from control_msgs.msg import JointTrajectoryControllerState
 from tf2_ros import Buffer, TransformListener
-from pinchy_motion_interfaces.srv import PlanPose,PlanPath,PlanJob
+from pinchy_motion_interfaces.srv import PlanPose,PlanPath,PlanJob,GrabberCommand
 from pinchy_motion_interfaces.action import ExecutePlan
 from pinchy_bringup.control_contract import *
 from pinchy_bringup.powered_hold import PoweredHold
@@ -61,6 +61,7 @@ class MotionServer(Node):
         self.declare_parameter('hardware',False); self.declare_parameter('scene_file','')
         from .table_plane import default_path
         self.declare_parameter('table_plane_config',str(default_path(self.get_parameter('hardware').value)))
+        self.declare_parameter('pickup_config',str(Path(default_path(True)).parent/'pickup.json'))
         self.hardware=self.get_parameter('hardware').value
         self.workspace=workspace_configuration();self.workspace_drawn=False
         self.group=ReentrantCallbackGroup(); self.operation=threading.Lock()
@@ -72,6 +73,7 @@ class MotionServer(Node):
         self.planning_progress=PlanningProgress()
         self.tcp_telemetry=TCPSpeedTelemetry()
         self.job_state=None;self.job_deadline=None;self.executing_job=False
+        self.force_data={};self.force_at=0.;self.grabber_data={};self.grabber_at=0.
         self.controller_goal=None; self.goal_dispatched=False; self.stop_future=None; self.stopping=False; self.active_id=''
         self.hold=PoweredHold(self,self.hardware,self.group)
         self.free_drive=FreeDrive(self,self.hold,lambda:([self.actual[n] for n in JOINTS] if len(self.actual)==6 else [],self.actual_at),self.group)
@@ -80,6 +82,9 @@ class MotionServer(Node):
         self.create_subscription(String,'/robot_description',self.description,qos,callback_group=self.group)
         self.create_subscription(JointState,'/joint_states',self.joints,10,callback_group=self.group)
         self.create_subscription(JointTrajectoryControllerState,CONTROLLER_STATE,self.tcp_reference,10,callback_group=self.group)
+        self.create_subscription(String,'/pinchy_force/status',self.force_changed,10,callback_group=self.group)
+        self.create_subscription(String,'/pinchy_grabber/status',self.grabber_changed,qos,callback_group=self.group)
+        self.job_grabber=self.create_client(GrabberCommand,'/pinchy_grabber/command',callback_group=self.group)
         self.status=self.create_publisher(String,'/pinchy_motion/status',qos)
         self.preview=self.create_publisher(DisplayTrajectory,'/display_planned_path',qos)
         self.workspace_pub=self.create_publisher(MarkerArray,'/pinchy_motion/workspace_markers',qos)
@@ -131,6 +136,34 @@ class MotionServer(Node):
 
     def tcp_reference(self,message):
         self.tcp_telemetry.add_reference(message.joint_names,message.reference.positions,message.reference.velocities)
+
+    def force_changed(self,message):
+        try:
+            data=json.loads(message.data)
+            if not isinstance(data,dict):return
+            # Repeated sequence cannot make cached data fresh.
+            if (data.get('session_id'),data.get('sequence'))!=(self.force_data.get('session_id'),self.force_data.get('sequence')):
+                self.force_at=time.monotonic()
+            self.force_data=data
+        except (ValueError,TypeError):self.force_data={};self.force_at=0.
+
+    def force_snapshot(self,required=False):
+        data=copy.deepcopy(self.force_data)
+        age=max(time.monotonic()-self.force_at,float(data.get('age_s') or 0.))
+        valid=data.get('hardware') is self.hardware and data.get('valid') is True and age<=.15
+        data.update(valid=valid,age_s=age if self.force_at else None)
+        if not valid:data.update(state='invalid',recommendation='stop')
+        if required and not valid:raise RuntimeError('Fresh valid force sensor required: '+str(data.get('error') or 'missing/stale/mode mismatch'))
+        return data
+
+    def grabber_changed(self,message):
+        try:self.grabber_data=json.loads(message.data);self.grabber_at=time.monotonic()
+        except (ValueError,TypeError):self.grabber_data={};self.grabber_at=0.
+
+    def grabber_snapshot(self,required=False):
+        data=copy.deepcopy(self.grabber_data)
+        if required and (not self.job_grabber.service_is_ready() or time.monotonic()-self.grabber_at>1. or data.get('hardware') is not self.hardware):raise RuntimeError('Fresh matching single grabber server required')
+        return data
 
     def robot_state(self,positions):
         state=RobotState(); state.joint_state=JointState(name=JOINTS,position=list(positions)); return state
@@ -968,6 +1001,19 @@ class MotionServer(Node):
                 raise RuntimeError('Held command moved during validation; plan again')
             if max(abs(self.actual[name]-value) for name,value in zip(JOINTS,record['start']))>.05:
                 raise RuntimeError('Measured start moved during validation; plan again')
+            if 'operations' in record:
+                from .job_planning import operation_digest
+                from .job_operations import run_operations
+                if operation_digest(record['operations'])!=record['operation_digest']:raise RuntimeError('Previewed operation list changed; replan')
+                if self.hardware and record.get('pickup_qualification'):
+                    from .pickup import qualified
+                    current=[qualified(self.get_parameter('pickup_config').value,self.model,s['pickup'],self.force_snapshot(required=s['pickup']['stop_on_contact'])) for s in record['job']['steps'] if s['kind']=='pickup']
+                    if current!=record['pickup_qualification']:raise RuntimeError('Pickup qualification changed; replan')
+                run_operations(self,handle,record)
+                response.measured_pose=self.estimated_pose()
+                response.position_error_m,response.orientation_error_rad=pose_error(response.measured_pose.pose,record['target'].pose)
+                response.success=True;response.message='Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified.'
+                handle.succeed();self.stage='completed';return response
             goal=FollowJointTrajectory.Goal(); goal.trajectory=copy.deepcopy(record['trajectory'].joint_trajectory)
             goal.trajectory.header.stamp.sec=0; goal.trajectory.header.stamp.nanosec=0
             # A slow scene service must not age out feedback/safety unnoticed.
@@ -1062,6 +1108,8 @@ class MotionServer(Node):
         message['planning_progress']=self.planning_progress.snapshot()
         message['free_drive_phase']=self.free_drive.phase
         message['job']=copy.deepcopy(self.job_state)
+        message['force_sensor']=self.force_snapshot()
+        message['automatic_force_correction']=False
         message.update(self.tcp_telemetry.snapshot(self.ik_solver if self.model and not self.model_changed else None))
         message['ik_attempts']=self.ik_attempt_count
         message['ik_report']=self.last_ik_report
