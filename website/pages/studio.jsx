@@ -1,3 +1,4 @@
+import RobotStatus from "@/components/RobotStatus"
 import ObjectPreview from "@/components/ObjectPreview"
 import Head from "next/head"
 import Script from "next/script"
@@ -9,6 +10,7 @@ export default function DrawingPage() {
   return (
     <main className="studio-page mx-auto w-full max-w-[96rem] px-4 py-6 sm:px-6 lg:px-8">
       <Head><link rel="preload" href="/static/fonts/Jelata.otf" as="font" type="font/otf" crossOrigin="anonymous" /><title>Leonardo da Pinchy · Drawing canvas</title></Head>
+      <RobotStatus />
       <h1 className="studio-title" aria-label="Leonardo da Pinchy">
         {["Leonardo", "da", "Pinchy"].map((word, w) => <span className={"title-word title-" + word.toLowerCase()} aria-hidden="true" key={word}>
           {[...word].map((letter, i) => <span key={i} style={{

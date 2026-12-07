@@ -124,3 +124,24 @@ pre, select, button { font-family: inherit; }
 .queue-badge[data-state=completed] { background:#d9f2df; color:#185a32; }
 .queue-badge[data-state=awaiting_operator] { background:#fff0c1; color:#775400; }
 .queue-badge:is([data-state=cancelled],[data-state=stopped],[data-state=failed],[data-state=plan_failed],[data-state=rejected],[data-state=skipped]) { background:#fae1e3; color:#832b35; }
+
+.robot-status {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .35rem .7rem;
+  border-radius: .65rem;
+  background: #f3f3f3;
+  color: #171717;
+  font-size: .875rem;
+  font-weight: 700;
+}
+.robot-status-dot { width: .6rem; height: .6rem; border-radius: 50%; background: #868686; }
+.robot-status-dot[data-status="Robot connected"] { background: #078343; }
+.robot-status-dot[data-status="Robot offline"] { background: #d13945; }
+@media (max-width: 47.99rem), (max-height: 32rem) {
+  .studio-page { padding-top: 3.5rem; }
+}
