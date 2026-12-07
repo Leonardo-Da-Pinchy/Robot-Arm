@@ -58,12 +58,12 @@ def size_label(extent_mm):
     return f"{_num(extent_mm[0])} × {_num(extent_mm[1])} mm"
 
 
-def job_svg(job, css_class="job-preview"):
+def job_svg(job):
     """The job's strokes in mm (v up), as an inline SVG."""
     width, height = job["extent_mm"]
     pen = 0.8
     parts = [
-        f'<svg class="{css_class}" viewBox="{_num(-width / 2)} {_num(-height / 2)} {_num(width)} {_num(height)}" '
+        f'<svg class="job-preview" viewBox="{_num(-width / 2)} {_num(-height / 2)} {_num(width)} {_num(height)}" '
         f'width="{_num(width)}mm" height="{_num(height)}mm" role="img" aria-label="Processed drawing">',
         f'<rect x="{_num(-width / 2)}" y="{_num(-height / 2)}" width="{_num(width)}" height="{_num(height)}" '
         f'fill="#fffdf8" stroke="#d9d4c7" stroke-width="0.4"/>',
@@ -81,7 +81,5 @@ def job_svg(job, css_class="job-preview"):
 
 
 def register(app):
-    app.add_template_global(patch_preview)
-    app.add_template_global(surface_label)
-    app.add_template_global(size_label)
-    app.add_template_global(job_svg)
+    app.jinja_env.globals.update(patch_preview=patch_preview, surface_label=surface_label, size_label=size_label,
+                                 job_svg=job_svg)

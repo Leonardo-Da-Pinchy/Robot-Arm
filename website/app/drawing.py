@@ -178,7 +178,7 @@ def canvas_size_for(extent_mm, long_side=CANVAS_LONG_SIDE_PX):
     else:
         w = max(CANVAS_SHORT_SIDE_MIN_PX, round(long_side * ratio))
         h = min(MAX_CANVAS_PX, round(w / ratio))
-    return int(w), int(h)
+    return w, h
 
 
 def aspect_matches(canvas_px, extent_mm, tolerance=ASPECT_TOLERANCE):
@@ -275,8 +275,6 @@ def simplify_rdp(points, tolerance):
 
 def split_stroke(points, max_points=jobs.MAX_POINTS_PER_STROKE):
     """Split into pieces of at most ``max_points``; neighbours share a point."""
-    if len(points) <= max_points:
-        return [list(points)]
     pieces = []
     start = 0
     while True:

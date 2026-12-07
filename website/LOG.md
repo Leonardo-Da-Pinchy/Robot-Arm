@@ -241,3 +241,12 @@ resends the events before the refused `seq` and skips only that one.
 - **Job format.** `tool`, `frame`, `units` (each allowed one value) and
   `processing` (written, never read) are removed from `drawing_job` v1.
 - **Strict JSON.** Request bodies with `NaN` or `Infinity` are a 400.
+- **Code clean-up** (from a review; 85 fewer lines in `app/`). JSON errors and
+  SHA-256 have one helper each (`public.json_error`, `public.sha256_hex`).
+  The robot API's body parsing aborts instead of returning a pair. Dead
+  constants and one-caller wrappers are gone. `draw.js` draws a live segment
+  with `drawStroke`, and unused CSS and template arguments are removed.
+  Fixed: a malformed `events` body (`{"events": 5}`) was a 500; it is now a
+  422. 185 tests pass. `draw.js` was run under `gjs` with a fake DOM: draw,
+  tap, send, and a non-JSON 502 reply. The simplified site and bridge were
+  run together: submit → delivered → received → converted → awaiting_operator.

@@ -228,7 +228,7 @@ def apply_robot_events(conn, job_id, events, now):
     relay_open = bool(job["cancel_relay"])
     last_seq = job["last_seq"]
     started = job["started_at"] is not None
-    part, parts, progress = job["part"], job["parts"], job["progress"]
+    latest = {key: job[key] for key in ("part", "parts", "progress")}
     applied = 0
 
     for event in sorted(events, key=lambda e: e["seq"]):
@@ -262,12 +262,7 @@ def apply_robot_events(conn, job_id, events, now):
         if new in jobs.WORK_STARTED_STATES and effect != jobs.NOTE:
             started = True
 
-        if event.get("part") is not None:
-            part = event["part"]
-        if event.get("parts") is not None:
-            parts = event["parts"]
-        if event.get("progress") is not None:
-            progress = event["progress"]
+        latest.update((key, event[key]) for key in latest if event.get(key) is not None)
         add_event(conn, job_id, source="robot", state=new, now=now, seq=seq, at=event["at"],
                   detail=event.get("detail") or None, part=event.get("part"), parts=event.get("parts"),
                   progress=event.get("progress"))
@@ -279,7 +274,7 @@ def apply_robot_events(conn, job_id, events, now):
         conn.execute(
             "UPDATE jobs SET state = ?, updated_at = ?, last_seq = ?, cancel_relay = ?, part = ?, parts = ?, "
             "progress = ?, started_at = COALESCE(started_at, ?) WHERE job_id = ?",
-            (state, now, last_seq, int(relay_open), part, parts, progress, now if started else None, job_id),
+            (state, now, last_seq, int(relay_open), *latest.values(), now if started else None, job_id),
         )
     return applied
 
@@ -291,9 +286,13 @@ def cancel_job(conn, job_id, now, detail):
     started = job["started_at"] is not None
     if not jobs.cancel_allowed(job["state"], started):
         return False, cancel_refusal(job["state"], started)
-    _set_state(conn, job_id, "cancelled", now, cancelled_at=now, cancel_relay=int(job["delivery_count"] > 0))
-    add_event(conn, job_id, source="server", state="cancelled", now=now, detail=detail)
+    _cancel(conn, job, now, detail)
     return True, ""
+
+
+def _cancel(conn, row, now, detail):
+    _set_state(conn, row["job_id"], "cancelled", now, cancelled_at=now, cancel_relay=int(row["delivery_count"] > 0))
+    add_event(conn, row["job_id"], source="server", state="cancelled", now=now, detail=detail)
 
 
 def cancel_refusal(state, started):
@@ -313,9 +312,6 @@ def cancel_stale_catalog_jobs(conn, catalog_version, now):
         (catalog_version,),
     ).fetchall()
     for row in rows:
-        _set_state(conn, row["job_id"], "cancelled", now, cancelled_at=now,
-                   cancel_relay=int(row["delivery_count"] > 0))
-        add_event(conn, row["job_id"], source="server", state="cancelled", now=now,
-                  detail="The robot's surfaces changed before this drawing was sent, so it can't be drawn. "
-                         "Please draw it again.")
+        _cancel(conn, row, now, "The robot's surfaces changed before this drawing was sent, so it can't be drawn. "
+                                "Please draw it again.")
     return len(rows)

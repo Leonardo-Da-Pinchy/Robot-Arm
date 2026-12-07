@@ -21,7 +21,6 @@ SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
 
 FORMAT = "pinchy.drawing_job"
 VERSION = 1
-CATALOG_FORMAT = "pinchy.surface_catalog"
 
 # Limits from the format README ("Checks beyond the schema").
 MAX_STROKES = 200
@@ -46,14 +45,6 @@ def _validator(name):
     schema = json.loads((SCHEMA_DIR / name).read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
     return Draft202012Validator(schema)
-
-
-def job_validator():
-    return _validator("drawing_job.v1.schema.json")
-
-
-def catalog_validator():
-    return _validator("surface_catalog.v1.schema.json")
 
 
 def _json_path(root, parts):
@@ -98,13 +89,9 @@ def content_sha256(job):
 # --------------------------------------------------------------------------
 
 
-def stroke_length(stroke):
-    return sum(math.dist(a, b) for a, b in zip(stroke, stroke[1:]))
-
-
 def raw_lengths(strokes):
     """(drawn length, pen-up travel in the order given), unrounded, in mm."""
-    draw = sum(stroke_length(stroke) for stroke in strokes)
+    draw = sum(math.dist(a, b) for stroke in strokes for a, b in zip(stroke, stroke[1:]))
     travel = sum(math.dist(strokes[i][-1], strokes[i + 1][0]) for i in range(len(strokes) - 1))
     return draw, travel
 
@@ -206,7 +193,7 @@ def validate_job(job, catalog=None):
     if size > MAX_JOB_BYTES:
         errors.append(f"job: serialized size is {size} bytes; the limit is {MAX_JOB_BYTES} (256 KiB)")
 
-    schema_errors = _schema_errors(job_validator(), job, "job")
+    schema_errors = _schema_errors(_validator("drawing_job.v1.schema.json"), job, "job")
     if schema_errors:
         # The checks below assume the schema's structure.
         return errors + schema_errors
@@ -298,7 +285,7 @@ def validate_catalog(catalog):
     """Return a list of reasons a surface catalog is invalid (empty when valid)."""
     if not isinstance(catalog, dict):
         return ["catalog: must be a JSON object"]
-    errors = _schema_errors(catalog_validator(), catalog, "catalog")
+    errors = _schema_errors(_validator("surface_catalog.v1.schema.json"), catalog, "catalog")
     if errors:
         return errors
     seen = set()
@@ -319,12 +306,10 @@ def validate_catalog(catalog):
 # Job states (PLAN.md section 3, "Job states")
 # --------------------------------------------------------------------------
 
-SERVER_STATES = ("queued", "delivered", "cancelled")
 ROBOT_STATES = (
     "received", "rejected", "converted", "awaiting_operator", "skipped",
     "planning", "plan_failed", "executing", "stopped", "completed", "failed",
 )
-ALL_STATES = SERVER_STATES + ROBOT_STATES
 # States the robot may send in an event. ``cancelled`` confirms a cancel the
 # server relayed in a heartbeat (or cancels from awaiting_operator).
 ROBOT_EVENT_STATES = ROBOT_STATES + ("cancelled",)

@@ -118,3 +118,18 @@ Changes made along the way:
 - The job window attaches only to an inbox that already exists, so test and
   offline windows never write a session file.
 
+
+Clean-up, 6 Dec evening (from a review; behaviour checked against the old code
+on 360 random conversions and 40 randomized bridge runs against a flaky server):
+
+- The bridge converts in one place (`convert_pending`, after each poll), sends
+  each job's events without a folder indirection, and sleeps on a
+  `threading.Event`, so SIGINT/SIGTERM stop it at once.
+- The inbox uses `itertools.pairwise` for finished parts, `received_jobs()` for
+  the open list, and `shutil.rmtree` for a failed store.
+- Fixed three crash paths: a garbled HTTP reply (`http.client` errors) is now
+  retried like a network error; a reply that isn't a JSON object is refused;
+  a malformed `cancel_job_ids` is ignored; and the job window's Skip can no
+  longer close the window on an inbox error.
+- `drawing_job` v1 lost `tool`, `frame`, `units` and `processing` (unused).
+- Tests: drawing pipeline 31, job window 11.

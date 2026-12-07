@@ -9,6 +9,7 @@ import http.server
 import json
 import math
 import os
+import socketserver
 import struct
 import tempfile
 import threading
@@ -396,6 +397,14 @@ class BridgeFlow(unittest.TestCase):
     def tearDown(self):
         self.folder.cleanup()
 
+    def test_malformed_cancel_list_is_ignored(self):
+        for cancels in (5, 'dj_x', None, {'a': 1}):
+            self.server.heartbeat = lambda body, cancels=cancels: (200, dict(server_time='now', cancel_job_ids=cancels))
+            self.bridge.next_heartbeat = 0.
+            with self.subTest(cancels=cancels):
+                self.bridge.step()
+                self.assertEqual(self.bridge.backoff, 0)
+
     def test_job_goes_from_queue_to_awaiting_operator_once(self):
         job = example_job(read_setup(self.setup_path))
         self.server.queue.append(job)
@@ -511,11 +520,28 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b'{"server_time":"t","cancel_job_ids":[]}')
 
+    def do_PUT(self):
+        Handler.seen.append(dict(self.headers))
+        self.rfile.read(int(self.headers['Content-Length']))
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json')
+        self.end_headers()
+        self.wfile.write(b'[1, 2]')
+
     def log_message(self, *args):
         pass
 
 
+class Garbled(socketserver.StreamRequestHandler):
+    def handle(self):
+        self.rfile.readline()
+        self.wfile.write(b'NOT-HTTP garbage\r\n\r\n')
+
+
 class HttpClient(unittest.TestCase):
+    def setUp(self):
+        Handler.seen.clear()
+
     def test_only_https_or_explicit_localhost(self):
         for url in ('http://example.org', 'ftp://x', 'https://user:pw@x.org', 'https://x.org/?a=1'):
             with self.subTest(url=url), self.assertRaises(ValueError):
@@ -537,6 +563,20 @@ class HttpClient(unittest.TestCase):
             with self.assertRaises(Transient):
                 client.request('GET', '/other')
         finally:
+            server.shutdown()
+
+    def test_garbled_replies_are_retried_and_non_objects_refused(self):
+        garbled = socketserver.TCPServer(('127.0.0.1', 0), Garbled)
+        threading.Thread(target=garbled.serve_forever, daemon=True).start()
+        server = http.server.HTTPServer(('127.0.0.1', 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with self.assertRaises(Transient):  # http.client.BadStatusLine used to escape and stop the bridge
+                Client(f'http://127.0.0.1:{garbled.server_address[1]}', 'secret-token', True).heartbeat({'a': 1})
+            with self.assertRaisesRegex(Refused, 'not a JSON object'):
+                Client(f'http://127.0.0.1:{server.server_port}', 'secret-token', True).put_catalog({'a': 1})
+        finally:
+            garbled.shutdown()
             server.shutdown()
 
     def test_token_file_must_be_private(self):

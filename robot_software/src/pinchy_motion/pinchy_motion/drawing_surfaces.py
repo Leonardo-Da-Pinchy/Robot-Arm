@@ -195,12 +195,12 @@ def catalog(setup):
     return dict(body, catalog_version='s-' + digest[:16])
 
 
-def scene_definition(setup, floor=None):
+def scene_definition(setup):
     """Planning-scene YAML content: platform and mounted object meshes at the setup pose."""
     platform = platform_pose(setup)
     mesh_base = platform.copy()
     mesh_base[:3, 3] -= platform[:3, :3] @ [0., 0., PLATFORM_HEIGHT_M]  # the platform mesh origin is on the table
-    objects = [floor or dict(id='example_floor', frame='base_link', size=[1.2, 1.2, .04], center=[0., 0., -.04])]
+    objects = [dict(id='example_floor', frame='base_link', size=[1.2, 1.2, .04], center=[0., 0., -.04])]
     for identity, pose, mesh in (('drawing_platform', mesh_base, OBJECT_MESHES['platform']),
                                  ('drawing_object_' + setup['mounted']['object'], object_pose(setup), OBJECT_MESHES[setup['mounted']['object']])):
         objects.append(dict(id=identity, frame='base_link', type='mesh', resource=mesh, scale=[.001, .001, .001],

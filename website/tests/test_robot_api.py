@@ -465,3 +465,10 @@ def test_non_finite_numbers_are_a_bad_request_not_a_crash(client, robot, example
     response = client.put("/api/robot/v1/catalog", data=raw, content_type="application/json", headers=robot.headers())
     assert response.status_code == 400
     assert client.get("/api/status").status_code == 200
+
+
+@pytest.mark.parametrize("events", [5, None, "x", [5], [{"seq": 1}]])
+def test_malformed_events_are_a_422_not_a_crash(robot, ready, events):
+    response = robot.client.post("/api/robot/v1/jobs/dj_20261206_abcdef123456/events", json={"events": events},
+                                 headers=robot.headers())
+    assert response.status_code == 422

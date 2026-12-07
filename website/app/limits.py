@@ -26,14 +26,10 @@ class LimitError(Exception):
         self.retry_after = retry_after
 
 
-def purge_submit_log(conn, now):
-    conn.execute("DELETE FROM submit_log WHERE at <= ?", (now - WINDOW_S,))
-
-
 def check_submit_allowed(conn, ip, now):
     """Raise ``LimitError`` if this address or the queue is over its limit."""
     config = current_app.config
-    purge_submit_log(conn, now)
+    conn.execute("DELETE FROM submit_log WHERE at <= ?", (now - WINDOW_S,))
     limit = config["SUBMIT_LIMIT_PER_HOUR"]
     rows = conn.execute("SELECT at FROM submit_log WHERE ip = ? ORDER BY at", (ip,)).fetchall()
     if len(rows) >= limit:

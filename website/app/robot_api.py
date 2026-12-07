@@ -5,14 +5,13 @@ only the token's SHA-256: in the database (``flask robot create-token``) or in
 ``PINCHY_ROBOT_TOKEN_SHA256``, which takes precedence.
 """
 
-import hashlib
 import hmac
 import json
 import re
 import secrets
 
 import click
-from flask import Blueprint, Response, current_app, jsonify, request
+from flask import Blueprint, Response, abort, current_app, jsonify, request
 from flask.cli import AppGroup
 from jsonschema import Draft202012Validator
 
@@ -20,6 +19,7 @@ from . import jobs, job_store
 from .catalog import store_catalog
 from .clock import iso, now
 from .db import get_db, transaction
+from .public import json_error as _error, sha256_hex as hash_token
 
 bp = Blueprint("robot_api", __name__, url_prefix="/api/robot/v1")
 
@@ -87,24 +87,9 @@ EVENTS_SCHEMA = {
     },
 }
 
-_validators = {}
-
-
 def _body_errors(schema, body):
-    validator = _validators.get(id(schema))
-    if validator is None:
-        validator = _validators[id(schema)] = Draft202012Validator(schema)
-    errors = []
-    for error in sorted(validator.iter_errors(body), key=lambda e: list(map(str, e.absolute_path))):
-        path = "".join(f"[{p}]" if isinstance(p, int) else f".{p}" for p in error.absolute_path)
-        errors.append(f"body{path}: {error.message}")
-    return errors
-
-
-def _error(status, error, message, **extra):
-    response = jsonify({"error": error, "message": message, **extra})
-    response.status_code = status
-    return response
+    errors = sorted(Draft202012Validator(schema).iter_errors(body), key=lambda e: list(map(str, e.absolute_path)))
+    return [f"{jobs._json_path('body', e.absolute_path)}: {e.message}" for e in errors]
 
 
 def _no_content():
@@ -114,17 +99,13 @@ def _no_content():
 def _json_body():
     body = request.get_json(silent=True)
     if body is None:
-        return None, _error(400, "bad_request", "Send a JSON body with Content-Type: application/json.")
-    return body, None
+        abort(_error(400, "bad_request", "Send a JSON body with Content-Type: application/json."))
+    return body
 
 
 # --------------------------------------------------------------------------
 # Token
 # --------------------------------------------------------------------------
-
-
-def hash_token(token):
-    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def expected_token_hash():
@@ -163,9 +144,7 @@ def require_robot_token():
 
 @bp.put("/catalog")
 def put_catalog():
-    body, error = _json_body()
-    if error:
-        return error
+    body = _json_body()
     conn = get_db()
     with transaction(conn):
         errors = store_catalog(conn, body, now())
@@ -176,9 +155,7 @@ def put_catalog():
 
 @bp.post("/heartbeat")
 def heartbeat():
-    body, error = _json_body()
-    if error:
-        return error
+    body = _json_body()
     errors = _body_errors(HEARTBEAT_SCHEMA, body)
     if errors:
         return _error(422, "invalid_heartbeat", "The heartbeat is not valid.", errors=errors)
@@ -196,17 +173,13 @@ def heartbeat():
 def next_job():
     conn = get_db()
     row = conn.execute("SELECT heartbeat_json FROM robot WHERE id = 1").fetchone()
-    heartbeat = json.loads(row["heartbeat_json"]) if row["heartbeat_json"] else None
+    # Without a heartbeat we don't know which versions or catalog it has: nothing is leased.
+    heartbeat = json.loads(row["heartbeat_json"] or '{"accepts": {}}')
     with transaction(conn):
-        if heartbeat is None:
-            # Without a heartbeat we don't know which versions or catalog it has.
-            job_store.expire_leases(conn, now())
-            lease = None
-        else:
-            lease = job_store.lease_next_job(
-                conn, now(), current_app.config["LEASE_SECONDS"],
-                heartbeat["accepts"].get("drawing_job", []), heartbeat.get("catalog_version"),
-            )
+        lease = job_store.lease_next_job(
+            conn, now(), current_app.config["LEASE_SECONDS"],
+            heartbeat["accepts"].get("drawing_job", []), heartbeat.get("catalog_version"),
+        )
     if lease is None:
         return _no_content()
     current_app.logger.info("job leased job_id=%s", lease["job"]["job_id"])
@@ -217,9 +190,7 @@ def next_job():
 
 @bp.post("/jobs/<job_id>/ack")
 def ack(job_id):
-    body, error = _json_body()
-    if error:
-        return error
+    body = _json_body()
     errors = _body_errors(ACK_SCHEMA, body)
     if errors:
         return _error(422, "invalid_ack", "The ack is not valid.", errors=errors)
@@ -237,14 +208,11 @@ def ack(job_id):
 
 @bp.post("/jobs/<job_id>/events")
 def events(job_id):
-    body, error = _json_body()
-    if error:
-        return error
-    errors = _body_errors(EVENTS_SCHEMA, body)
-    for index, event in enumerate(body.get("events", []) if isinstance(body, dict) else []):
-        if isinstance(event, dict) and isinstance(event.get("part"), int) and isinstance(event.get("parts"), int) \
-                and event["part"] > event["parts"]:
-            errors.append(f"body.events[{index}]: part {event['part']} is more than parts {event['parts']}")
+    body = _json_body()
+    errors = _body_errors(EVENTS_SCHEMA, body) or [
+        f"body.events[{i}]: part {e['part']} is more than parts {e['parts']}"
+        for i, e in enumerate(body["events"]) if e.get("part") and e.get("parts") and e["part"] > e["parts"]
+    ]
     if errors:
         return _error(422, "invalid_events", "The events are not valid.", errors=errors)
     conn = get_db()
