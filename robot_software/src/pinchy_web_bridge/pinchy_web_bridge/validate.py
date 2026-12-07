@@ -19,7 +19,8 @@ _validators = {}
 
 
 def canonical(data):
-    return json.dumps(data, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+    """As the website: keys sorted, no whitespace; NaN and infinity raise ValueError."""
+    return json.dumps(data, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
 
 
 def content_hash(job):
@@ -50,10 +51,14 @@ def check_job(job, catalog, raw_size=None):
     errors = schema_errors(job, 'drawing_job.v1.schema.json')
     if errors:
         return errors[:5]
-    size = raw_size if raw_size is not None else len(canonical(job).encode())
+    try:  # JSON allows no NaN or infinity, but Python's parser accepts them
+        size = raw_size if raw_size is not None else len(canonical(job).encode())
+        expected = content_hash(job)
+    except ValueError:
+        return ['Job contains a number that is not finite']
     if size > MAX_BYTES:
         return ['Job is larger than 256 KiB']
-    if job['content_sha256'] != content_hash(job):
+    if job['content_sha256'] != expected:
         return ['content_sha256 does not match the job']
     patch = next((p for p in catalog['patches'] if p['patch_id'] == job['target']['patch_id']), None)
     if job['target']['catalog_version'] != catalog['catalog_version']:
