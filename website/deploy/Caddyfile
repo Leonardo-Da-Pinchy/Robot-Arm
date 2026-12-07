@@ -1,0 +1,12 @@
+# Example Caddyfile: automatic HTTPS in front of gunicorn. Replace the domain.
+# No `log` directive on purpose: access logs would keep IP addresses and the
+# private status-link keys.
+draw.example.org {
+	encode gzip
+
+	request_body {
+		max_size 1MB
+	}
+
+	reverse_proxy 127.0.0.1:8000
+}

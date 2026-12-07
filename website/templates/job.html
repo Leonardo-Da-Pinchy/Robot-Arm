@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ info.title }} · Job status · Leonardo Da Pinchy{% endblock %}
+{% block head %}
+  <meta name="robots" content="noindex">
+  <script src="{{ url_for('static', filename='job.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+  <section id="job-status"
+           data-api="{{ url_for('public.job_status_api', job_id=info.job_id) }}"
+           data-cancel="{{ url_for('public.cancel', job_id=info.job_id) }}"
+           data-terminal="{{ 'true' if info.terminal else 'false' }}">
+    <h1>{{ info.title }}</h1>
+    <p class="notice">Keep this page's address: it's the only way to see or cancel this drawing.
+      There are no accounts, so we can't find it for you later.</p>
+
+    <p class="meta">{{ info.surface }} · {{ size_label(info.extent_mm) }} ·
+      {{ info.stats.stroke_count }} lines, {{ info.stats.point_count }} points,
+      {{ info.stats.draw_length_mm }} mm drawn</p>
+
+    <p class="state-big" id="state-label">{{ info.label }}</p>
+    <p id="state-extra" class="meta">
+      {%- if info.queue_position %}Position in the queue: {{ info.queue_position }}.{% endif -%}
+      {%- if info.parts %} Part {{ info.part or 1 }} of {{ info.parts }}.{% endif -%}
+    </p>
+    <p><meter id="progress" min="0" max="1" value="{{ info.progress or 0 }}"
+              {% if info.progress is none %}hidden{% endif %}></meter></p>
+
+    <p>
+      <button id="cancel" class="danger" type="button" {% if not info.cancellable %}hidden{% endif %}>Cancel this drawing</button>
+    </p>
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+    <p class="meta">Planning the arm's motion can take a few minutes for each part, and an operator at the
+      robot checks every drawing before it runs.</p>
+
+    <h2>Timeline</h2>
+    <ol class="timeline" id="timeline">
+      {% for event in info.events %}
+        <li><time datetime="{{ event.at }}">{{ event.at[11:19] }}</time>
+          <span>{{ event.label }}{% if event.parts %} (part {{ event.part or 1 }} of {{ event.parts }}){% endif %}
+            {% if event.detail %}<span class="detail">{{ event.detail }}</span>{% endif %}</span></li>
+      {% endfor %}
+    </ol>
+
+    <h2>Your drawing</h2>
+    {{ job_svg(job) }}
+  </section>
+{% endblock %}

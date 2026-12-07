@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Draw on {{ patch.object_name }}, {{ patch.face_name }} · Leonardo Da Pinchy{% endblock %}
+{% block head %}
+  <script id="draw-config" type="application/json">{{ config|tojson }}</script>
+  <script src="{{ url_for('static', filename='draw.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+  <p><a href="{{ url_for('catalog.object_faces', object_id=patch.object) }}">← {{ patch.object_name }}</a></p>
+  <h1>{{ patch.object_name }}: {{ patch.face_name }}</h1>
+  <p class="meta">
+    {{ size_label(patch.extent_mm) }} · {{ surface_label(patch) }} · {{ patch.uv_description }}.
+    Grid lines every 5 mm.
+    {% if not patch.contact_qualified %}
+      <span class="badge air">Air drawing</span> The pen traces your drawing a few millimetres above the surface.
+    {% endif %}
+  </p>
+  {% if status.queue.waiting >= status.queue.cap %}
+    <p class="notice bad">The queue is full right now ({{ status.queue.cap }} drawings waiting), so new drawings
+      can't be sent. You can still draw and download it.</p>
+  {% elif not status.robot.online %}
+    <p class="notice warn">The robot is offline. Your drawing will wait in the queue until it's back.</p>
+  {% endif %}
+
+  <div class="draw-layout">
+    <section aria-label="Canvas">
+      <canvas id="drawing-canvas" width="{{ canvas_px[0] }}" height="{{ canvas_px[1] }}"
+              aria-label="Drawing area, shaped like the {{ patch.face_name|lower }}">
+        Your browser can't show the drawing canvas.
+      </canvas>
+      <div class="toolbar">
+        <button id="undo" type="button" disabled>Undo</button>
+        <button id="clear" type="button" disabled>Clear</button>
+        <button id="download-svg" type="button" disabled>Download SVG</button>
+      </div>
+      <p class="meta">Draw with a mouse, pen or finger. Lift to end a line; tap for a dot.</p>
+    </section>
+
+    <aside>
+      <h2>Size budget</h2>
+      <dl class="budget">
+        <div>
+          <dt>Lines</dt>
+          <dd><meter id="meter-strokes" min="0" max="{{ config.limits.strokes }}" value="0"></meter>
+            <output id="out-strokes">0 / {{ config.limits.strokes }}</output></dd>
+        </div>
+        <div>
+          <dt>Points</dt>
+          <dd><meter id="meter-points" min="0" max="{{ config.limits.points }}" value="0"></meter>
+            <output id="out-points">0 / {{ config.limits.points }}</output></dd>
+        </div>
+        <div>
+          <dt>Drawn length</dt>
+          <dd><meter id="meter-length" min="0" max="{{ config.limits.draw_length_mm }}" value="0"></meter>
+            <output id="out-length">0 / {{ config.limits.draw_length_mm|int }} mm</output></dd>
+        </div>
+      </dl>
+
+      <label class="field">Title (optional)
+        <input id="title" type="text" maxlength="{{ config.limits.title_chars }}" autocomplete="off"
+               placeholder="Untitled drawing">
+      </label>
+      <button id="submit" class="primary" type="button" disabled>Send to the robot</button>
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+
+      <h2>Preview</h2>
+      <img id="svg-preview" alt="SVG preview of your drawing" width="{{ canvas_px[0] }}" height="{{ canvas_px[1] }}"
+           src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
+    </aside>
+  </div>
+{% endblock %}

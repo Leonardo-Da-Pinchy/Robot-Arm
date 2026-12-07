@@ -15,6 +15,52 @@ it is planned and can run it or skip it. The single credential in the system is
 the **robot token** (section 3): it stops strangers from pretending to be the
 robot, and is not a login for people.
 
+## 0. Where we are (6 Dec): what we can do today, what needs adjusting
+
+### Done on 6 Dec (software, mock only)
+
+| Item | Status | Log |
+| --- | --- | --- |
+| M1–M7 web server | ✅ Built; 180 tests pass; run locally on 127.0.0.1 | [`LOG.md`](LOG.md) |
+| J1 bridge, J2 mapper and setup, J3 converter, J4 job window row, J5 scene | ✅ Built and tested | [`drawing_pipeline.md`](../robot_software/docs/drawing_pipeline.md) |
+| M9 end to end | ✅ In mock: website → bridge → plan → mock execute → *completed* on the status page | same |
+| Adjustment 2: step cap | ✅ 16 → 64 | same |
+| Adjustment 4: real geometry | ✅ New mapper, checked against every object mesh | same |
+| Adjustment 5: reach per patch | ✅ Slope, cube top, cylinder top, quarter pipe reachable at the design pose; cylinder side partly; cube front not | same |
+| Adjustment 6: canvas | ✅ Patch-shaped, JSON, SVG preview and download | [`LOG.md`](LOG.md) |
+| Adjustment 1: hosting (M0, M8) | ⏳ Decision needed | — |
+| Adjustment 7: measure the placement | ⏳ Physical work; the design pose is flagged unverified everywhere | — |
+| Physical work below | ⏳ Not started | — |
+
+### ✅ Can do today, with no hardware and no open decisions
+
+| Area | Work | Milestones |
+| --- | --- | --- |
+| **Web server** | Everything except public hosting: restructure, format library, catalog and selection screen, patch-shaped canvas, processing and status page, request limits, robot API with a fake robot. It can run on a laptop on the lab network today. | M1–M7 |
+| **Jetson** | The web bridge, the surface mapper for the 45° slope (its geometry is checked against the mesh), the converter, the inbox in the job window, and the object in the planning scene. All in the mock session. | J1–J5 |
+| **Together** | The whole pipeline in the mock session: draw on the website, the job reaches the Jetson, the operator runs it, and RViz shows the arm tracing it in the air. | M9 |
+
+### ⚠️ Needs adjusting first
+
+| # | What | Why | Fix | Blocks |
+| --- | --- | --- | --- | --- |
+| 1 | **Hosting** | Vercel's serverless Python can't keep a SQLite file. | Choose a small VM (recommended), or Vercel with a hosted Postgres. | M8, public site only |
+| 2 | **Job step cap: 16** (`job_files.py`) | Every stroke needs a pen-up move after it, so 16 steps is only about 8 strokes per part. | Raise to about 64. It's only a format check; add tests. | Fewer parts per drawing; not a blocker |
+| 3 | **120 s / 3,000 samples per job** | It's what planning and execution are tested at. | Keep it. The converter splits drawings into parts. Raise it only after benchmarking. | Nothing; parts handle it |
+| 4 | **Existing surface helpers use made-up shapes** (`nominal_paths.py`: 40 mm cylinder, R100 pipe) | The real objects are a 35 mm cylinder and an R60 pipe. | The new mapper uses the real geometry from the spec. Don't reuse `surface_pose`. | J2, J6 |
+| 5 | **Patch sizes (50 × 50 mm) are guesses** | Only 2-inch dry runs have been checked. A 50 mm wrap on the cylinder is 82° of its circumference, and the top faces need the pen pointing straight down. | Check each patch's reach in the mock session before enabling it; shrink it if needed. Only the slope is enabled to start. | J6 |
+| 6 | **Today's canvas** | Fixed 600 × 400 px, and it posts SVG. | Canvas shaped like the patch, posting JSON; SVG kept for preview and download. | M4 |
+| 7 | **Object placement** | The platform's design pose (240 mm in front of the turning axis) isn't measured, and the new tag layout is pending. | Use the design pose, flagged unverified, for mock work. Measure it on the real setup before hardware runs. | Real-arm runs |
+
+### 🔧 Physical work before the real arm draws
+
+| What | Why |
+| --- | --- |
+| **Wire and test the e-stop** | Anyone with the link can queue a drawing. The operator is the gate, and the e-stop is the backstop. |
+| **Qualify pen contact** | Contact is disabled on hardware. That needs the real nib position and pressure from the force sensor. Until then, everything draws in the air. |
+| **Measure the V4 hand** | Its nib position and mass are unmeasured, and its rods clear the rack by only 2.3 mm at hole 3. |
+| **Jetson plate** | It isn't in the collision model. Keep the arm away from it (`shoulder_lift` beyond about −75°), and calibrate with it off. |
+
 ## 1. System boundaries
 
 Arrows point the way requests go. Every link between the web server and the
@@ -294,7 +340,7 @@ stateDiagram-v2
 | **Placement resolver** | New | Reads an operator setup file: which object is mounted, its seating yaw, and the platform pose (CAD design pose for now, flagged unverified). Later, the AprilTag tracker's pose. |
 | **Surface mapper** | New | Patch `u, v` → `base_link` point and outward normal, using the real Dec 2 geometry ([table](../interfaces/drawing_job/README.md#v1-patches-reference-geometry-for-the-jetsons-mapper)). Pen direction is the inward normal. In air mode, an offset of a few mm along the normal. |
 | **Stroke ordering and pen-up moves** | New | Nearest-neighbour order to cut travel. Lift along the normal between strokes. |
-| **Splitter into parts** | New | Each part is a valid local job: at most 16 steps, 512 waypoints, and an estimated 120 s. |
+| **Splitter into parts** | New | Each part is a valid local job: at most 64 steps (raised from 16), 512 waypoints, and an estimated 90 s (the planner's limit is 120 s). |
 | **Scene objects** | New | Adds the platform and the mounted object, from the fixture meshes, to the planning scene at the resolved pose. |
 | **Job window inbox** | New, in the existing job window | Lists inbox jobs with an SVG thumbnail. **Run** loads part 1 into the existing plan, preview and Execute flow; **Skip** drops the job and reports `skipped`. |
 | **Job window, MotionServer, MoveIt, force monitor, grabber, tracker, hardware adapter** | Existing | Unchanged. All motion still goes through `PlanJob` → RViz preview → operator Execute. |
@@ -314,29 +360,29 @@ stateDiagram-v2
 
 Each milestone ends with tests passing and a short demo.
 
-| # | Milestone | Deliverables | Done when |
-| --- | --- | --- | --- |
-| **M0** | Decisions | Where it's hosted, domain and TLS. (Decided: no user accounts; the operator is the only gate.) | Written down in this file. |
-| **M1** | Restructure | App factory, config, database layer, pytest set-up; the current canvas and SVG output still work. | Existing tests pass under the new layout. |
-| **M2** | Format library | `app/jobs.py` builds and validates `drawing_job` v1 with the shared schema and the extra checks. | Golden tests: `interfaces/drawing_job/examples/` pass, and a set of broken jobs fail with clear reasons. |
-| **M3** | Catalog and selection screen | Stores the catalog, seeded from the example during development; object and face cards; air-drawing labels; robot online badge. | Disabled patches can't be chosen; an old catalog version is refused. |
-| **M4** | Canvas page | Canvas with the patch aspect, mm grid, undo and clear, budget meter, SVG preview and download; posts raw strokes as JSON. | Works with mouse, pen and touch; a drawing over budget can't be submitted. |
-| **M5** | Processing, submit and status | Server-side drawing processor and job creation; private status link with the event timeline and Cancel. | Unit tests for px → mm, simplify, spacing, splitting and stats; a submitted job validates against the schema; the wrong cancel key is refused. |
-| **M6** | Request limits | Per-IP rate limit, queue cap, request-size limits. | Tests show the 11th submit in an hour and submits to a full queue are refused, with a clear message. |
-| **M7** | Robot API and fake robot | The five endpoints; robot token, leases, idempotent events, cancel; `tools/fake_robot.py` replays a full event sequence. | Tests cover lost acks (re-delivery), duplicate events, invalid state changes, a missing or wrong token, and expired leases. |
-| **M8** | Deployment | Chosen host; HTTPS; gunicorn (or the platform's runtime); backups; logs; `/healthz`. | The fake robot completes a job against the deployed server from another network. |
-| **M9** | End to end with the Jetson | The Jetson bridge in a mock session takes a real job through to *completed*, drawing in the air in RViz. | One drawing goes from the website to an RViz preview and a mock execution, with status shown on the website. |
+| # | Today? | Milestone | Deliverables | Done when |
+| --- | --- | --- | --- | --- |
+| **M0** | ⚠️ Hosting to decide | Decisions | Where it's hosted, domain and TLS. (Decided: no user accounts; the operator is the only gate.) | Written down in this file. |
+| **M1** | ✅ | Restructure | App factory, config, database layer, pytest set-up; the current canvas and SVG output still work. | Existing tests pass under the new layout. |
+| **M2** | ✅ | Format library | `app/jobs.py` builds and validates `drawing_job` v1 with the shared schema and the extra checks. | Golden tests: `interfaces/drawing_job/examples/` pass, and a set of broken jobs fail with clear reasons. |
+| **M3** | ✅ | Catalog and selection screen | Stores the catalog, seeded from the example during development; object and face cards; air-drawing labels; robot online badge. | Disabled patches can't be chosen; an old catalog version is refused. |
+| **M4** | ✅ | Canvas page | Canvas with the patch aspect, mm grid, undo and clear, budget meter, SVG preview and download; posts raw strokes as JSON. | Works with mouse, pen and touch; a drawing over budget can't be submitted. |
+| **M5** | ✅ | Processing, submit and status | Server-side drawing processor and job creation; private status link with the event timeline and Cancel. | Unit tests for px → mm, simplify, spacing, splitting and stats; a submitted job validates against the schema; the wrong cancel key is refused. |
+| **M6** | ✅ | Request limits | Per-IP rate limit, queue cap, request-size limits. | Tests show the 11th submit in an hour and submits to a full queue are refused, with a clear message. |
+| **M7** | ✅ | Robot API and fake robot | The five endpoints; robot token, leases, idempotent events, cancel; `tools/fake_robot.py` replays a full event sequence. | Tests cover lost acks (re-delivery), duplicate events, invalid state changes, a missing or wrong token, and expired leases. |
+| **M8** | ⚠️ After hosting is chosen (a lab laptop works today) | Deployment | Chosen host; HTTPS; gunicorn (or the platform's runtime); backups; logs; `/healthz`. | The fake robot completes a job against the deployed server from another network. |
+| **M9** | ✅ In mock, once J1–J5 are done | End to end with the Jetson | The Jetson bridge in a mock session takes a real job through to *completed*, drawing in the air in RViz. | One drawing goes from the website to an RViz preview and a mock execution, with status shown on the website. |
 
 ### Jetson work needed for M9 (in `robot_software`)
 
-| # | Work | Done when |
-| --- | --- | --- |
-| **J1** | `pinchy_web_bridge`: heartbeat, catalog, polling, ack, events, inbox | It runs against the deployed server and the fake job flow. |
-| **J2** | Placement setup file and surface mapper for `plane_45_deg.slope` | Mapped points lie on the mesh surface (checked against `Object_45Deg_Plane.stl`). |
-| **J3** | Converter: ordering, pen-up moves, air mode, splitting, `job_files.normalize` | The example job becomes valid parts that plan in the mock session. |
-| **J4** | Inbox in the job window (run or skip), and status events | The operator runs part 1 from the inbox; the website shows *planning* and *executing*. |
-| **J5** | Platform and object in the planning scene | Collision checks include the mounted object at its resolved pose. |
-| **J6** | The other patches (cube, cylinder, quarter pipe) | Each one maps and plans in the mock session. |
+| # | Today? | Work | Done when |
+| --- | --- | --- | --- |
+| **J1** | ✅ | `pinchy_web_bridge`: heartbeat, catalog, polling, ack, events, inbox | It runs against the deployed server and the fake job flow. |
+| **J2** | ✅ Design pose, unverified | Placement setup file and surface mapper for `plane_45_deg.slope` | Mapped points lie on the mesh surface (checked against `Object_45Deg_Plane.stl`). |
+| **J3** | ✅ Mock | Converter: ordering, pen-up moves, air mode, splitting, `job_files.normalize` | The example job becomes valid parts that plan in the mock session. |
+| **J4** | ✅ Mock | Inbox in the job window (run or skip), and status events | The operator runs part 1 from the inbox; the website shows *planning* and *executing*. |
+| **J5** | ✅ Mock | Platform and object in the planning scene | Collision checks include the mounted object at its resolved pose. |
+| **J6** | ⚠️ Flat cube faces yes; curved patches need reach checks | The other patches (cube, cylinder, quarter pipe) | Each one maps and plans in the mock session. |
 
 ### Decision still needed (M0)
 
