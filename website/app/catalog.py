@@ -81,7 +81,8 @@ def robot_status(conn=None):
     ts = now()
     online = last is not None and ts - last <= current_app.config["ROBOT_OFFLINE_AFTER_S"]
     return {
-        "online": online,
+        "online": online or current_app.config["DEV_ASSUME_ONLINE"],
+        "assumed_online": not online and current_app.config["DEV_ASSUME_ONLINE"],
         "ever_seen": last is not None,
         "last_seen_at": iso(last),
         "seconds_since_heartbeat": None if last is None else max(0, round(ts - last)),

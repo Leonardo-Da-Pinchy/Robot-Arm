@@ -63,8 +63,8 @@ def queue_position(conn, row):
     if row["state"] != "queued":
         return None
     ahead = conn.execute(
-        "SELECT COUNT(*) FROM jobs WHERE state = 'queued' AND (created_at < ? OR (created_at = ? AND job_id < ?))",
-        (row["created_at"], row["created_at"], row["job_id"]),
+        "SELECT COUNT(*) FROM jobs WHERE state = 'queued' AND queue_rank < ?",
+        (row["queue_rank"],),
     ).fetchone()[0]
     return ahead + 1
 
@@ -97,7 +97,7 @@ def create_job(conn, job, cancel_key_hash, now):
     """Store a validated job as ``queued``."""
     conn.execute(
         "INSERT INTO jobs (job_id, job_json, format_version, catalog_version, patch_id, title, state, "
-        "cancel_key_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)",
+        "cancel_key_hash, created_at, updated_at, queue_rank) VALUES (?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, (SELECT COALESCE(MAX(queue_rank), 0) + 1 FROM jobs))",
         (
             job["job_id"],
             jobs.canonical_json(job),
@@ -154,7 +154,7 @@ def lease_next_job(conn, now, lease_seconds, accepted_versions, catalog_version)
     marks = ",".join("?" * len(versions))
     row = conn.execute(
         f"SELECT job_id, job_json, delivery_count FROM jobs WHERE state = 'queued' AND format_version IN ({marks}) "
-        "AND catalog_version = ? ORDER BY created_at, job_id LIMIT 1",
+        "AND catalog_version = ? ORDER BY queue_rank LIMIT 1",
         (*versions, catalog_version),
     ).fetchone()
     if row is None:

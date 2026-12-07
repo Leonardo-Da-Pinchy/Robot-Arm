@@ -2,7 +2,7 @@
 {% block title %}Draw on {{ patch.object_name }}, {{ patch.face_name }} · Leonardo Da Pinchy{% endblock %}
 {% block head %}
   <script id="draw-config" type="application/json">{{ config|tojson }}</script>
-  <script src="{{ url_for('static', filename='draw.js') }}" defer></script>
+  <script type="module" src="{{ url_for('static', filename='draw.js') }}"></script>
 {% endblock %}
 {% block content %}
   <p><a href="{{ url_for('catalog.object_faces', object_id=patch.object) }}">← {{ patch.object_name }}</a></p>
@@ -29,6 +29,7 @@
       </canvas>
       <div class="toolbar">
         <button id="undo" type="button" disabled>Undo</button>
+        <button id="redo" type="button" disabled>Redo</button>
         <button id="clear" type="button" disabled>Clear</button>
       </div>
       <p class="meta">Draw with a mouse, pen or finger. Lift to end a line; tap for a dot.</p>

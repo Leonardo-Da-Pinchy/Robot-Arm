@@ -38,19 +38,9 @@ def _enabled_patch(catalog, patch_id):
     return patch if patch is not None and patch["enabled"] else None
 
 
-@bp.get("/draw/<patch_id>")
-def draw(patch_id):
-    catalog = get_catalog()
-    patch = _enabled_patch(catalog, patch_id)
-    if patch is None:
-        abort(404, description="That surface isn't available for drawing. Pick another one.")
-    canvas_px = drawing.canvas_size_for(patch["extent_mm"])
-    config = {
-        "catalog_version": catalog["catalog_version"],
-        "patch_id": patch["patch_id"],
-        "extent_mm": patch["extent_mm"],
-        "canvas_px": canvas_px,
-        "submit_url": url_for("public.submit_job"),
+@bp.get("/api/drawing-rules")
+def drawing_rules():
+    return {
         "processing": {
             "simplify_tolerance_mm": drawing.SIMPLIFY_TOLERANCE_MM,
             "min_point_spacing_mm": drawing.MIN_POINT_SPACING_MM,
@@ -66,6 +56,25 @@ def draw(patch_id):
             "title_chars": drawing.MAX_TITLE_CHARS,
         },
     }
+
+
+@bp.get("/draw/<patch_id>")
+def draw(patch_id):
+    catalog = get_catalog()
+    patch = _enabled_patch(catalog, patch_id)
+    if patch is None:
+        abort(404, description="That surface isn't available for drawing. Pick another one.")
+    canvas_px = drawing.canvas_size_for(patch["extent_mm"])
+    config = {
+        "catalog_version": catalog["catalog_version"],
+        "patch_id": patch["patch_id"],
+        "extent_mm": patch["extent_mm"],
+        "canvas_px": canvas_px,
+        "submit_url": url_for("public.submit_job"),
+        **drawing_rules(),
+    }
+    if request.accept_mimetypes.best == "application/json":
+        return jsonify(config)
     return render_template("draw.html", patch=patch, config=config, canvas_px=canvas_px,
                            status=public_status())
 
@@ -228,6 +237,30 @@ def job_status_api(job_id):
     response = jsonify(job_status(row))
     response.headers["Cache-Control"] = "no-store"
     return response
+
+
+@bp.post("/api/jobs/<job_id>/move")
+def move_job(job_id):
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not all(isinstance(body.get(k), str) for k in ("other", "other_key", "direction")):
+        return json_error(400, "bad_request", "Choose a waiting job to move.")
+    conn = get_db()
+    with transaction(conn):
+        row, error = _job_for_key(job_id, request.headers.get("X-Job-Key", ""))
+        if error:
+            return error
+        other, error = _job_for_key(body["other"], body["other_key"])
+        if error:
+            return error
+        rank, target = row["queue_rank"], other["queue_rank"]
+        direction = "up" if target < rank else "down"
+        if rank == target or direction != body["direction"] or any(j["state"] != "queued" for j in (row, other)):
+            return json_error(409, "queue_changed", "The queue changed. Try again.")
+        conn.execute("UPDATE jobs SET queue_rank = NULL WHERE job_id = ?", (job_id,))
+        conn.execute("UPDATE jobs SET queue_rank = ? WHERE job_id = ?", (rank, other["job_id"]))
+        conn.execute("UPDATE jobs SET queue_rank = ? WHERE job_id = ?", (target, job_id))
+        return jsonify({"position": job_store.queue_position(conn, job_store.get_job(conn, job_id)),
+                        "other_position": job_store.queue_position(conn, job_store.get_job(conn, other["job_id"]))})
 
 
 @bp.post("/api/jobs/<job_id>/cancel")
