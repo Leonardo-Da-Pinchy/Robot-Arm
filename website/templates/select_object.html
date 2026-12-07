@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Draw something for the robot</h1>
+  <p>Pick an object, then a face. You draw on a canvas shaped like that face, and the robot arm traces
+    your drawing with a pen. Someone at the robot checks every drawing before it runs.</p>
+
+  {% if not status.robot.online %}
+    <p class="notice warn">The robot is offline right now. You can still draw: your drawing waits in the
+      queue until the robot is back.</p>
+  {% endif %}
+
+  {% if catalog is none %}
+    <p class="notice">The robot hasn't told us which surfaces it can draw on yet. Please check back later.</p>
+  {% elif not available %}
+    <p class="notice">No surfaces are available for drawing right now. Please check back later.</p>
+  {% else %}
+    <h2>1. Choose an object</h2>
+    <ul class="cards">
+      {% for obj in available %}
+        <li>
+          <a class="card" href="{{ url_for('catalog.object_faces', object_id=obj.object) }}">
+            {{ patch_preview(obj.patches[0], 120) }}
+            <h3>{{ obj.name }}</h3>
+            <p class="meta">{{ obj.patches|length }} face{{ 's' if obj.patches|length != 1 }} to draw on</p>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if unavailable %}
+    <p class="meta">Not available yet: {{ unavailable|map(attribute='name')|join(', ') }}.</p>
+  {% endif %}
+{% endblock %}

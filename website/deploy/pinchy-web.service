@@ -1,0 +1,32 @@
+# Example systemd unit for a small VM. Not installed anywhere yet (M8).
+# Assumes the repo's website/ folder is at /opt/pinchy/website and a virtualenv
+# at /opt/pinchy/venv with requirements.txt and gunicorn installed.
+[Unit]
+Description=Leonardo Da Pinchy web server (gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pinchy
+Group=pinchy
+WorkingDirectory=/opt/pinchy/website
+Environment=PINCHY_DB_PATH=/var/lib/pinchy/pinchy.sqlite3
+# Caddy is the one proxy in front: trust one X-Forwarded-For hop for the per-IP limit.
+Environment=PINCHY_TRUST_PROXY_HOPS=1
+Environment=PINCHY_LOG_LEVEL=INFO
+# No --access-logfile: access logs would keep visitors' IP addresses and the
+# private status-link keys in the URLs.
+ExecStart=/opt/pinchy/venv/bin/gunicorn --workers 2 --threads 4 --bind 127.0.0.1:8000 --timeout 30 wsgi:app
+Restart=on-failure
+RestartSec=3
+
+StateDirectory=pinchy
+StateDirectoryMode=0700
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pinchy
+
+[Install]
+WantedBy=multi-user.target
