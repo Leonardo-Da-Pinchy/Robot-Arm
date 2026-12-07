@@ -110,14 +110,14 @@ class InboxControls(QWidget):
         job_id = self.selector.currentData()
         if not self.inbox or not job_id or self.panel.busy:
             return
-        state = self.inbox.state(job_id)
-        target = 'skipped' if state == 'awaiting_operator' else 'failed' if state in ('plan_failed', 'stopped') else None
-        if target is None:
-            self.info.setText(f'A {state} job cannot be skipped now')
-            return
-        if QMessageBox.question(self, 'Website drawing', f'Mark this drawing as {target}? It will leave the list.') != QMessageBox.Yes:
-            return
-        try:
+        try:  # an exception escaping a Qt slot would close the job window
+            state = self.inbox.state(job_id)
+            target = 'skipped' if state == 'awaiting_operator' else 'failed' if state in ('plan_failed', 'stopped') else None
+            if target is None:
+                self.info.setText(f'A {state} job cannot be skipped now')
+                return
+            if QMessageBox.question(self, 'Website drawing', f'Mark this drawing as {target}? It will leave the list.') != QMessageBox.Yes:
+                return
             self.inbox.append(job_id, target, 'Skipped by the operator' if target == 'skipped' else 'Operator gave up')
             if self.active and self.active['job_id'] == job_id:
                 self.active = None
@@ -145,18 +145,16 @@ class InboxControls(QWidget):
             self.info.setText(str(error))
 
     def tick(self):
+        ready = bool(self.inbox) and not self.panel.busy and self.selector.count() > 0
+        self.load_button.setEnabled(ready)
+        self.skip_button.setEnabled(ready)
         if not self.inbox:
-            self.load_button.setEnabled(False)
-            self.skip_button.setEnabled(False)
             if time.monotonic() - self.refreshed > 5.:
                 self.refreshed = time.monotonic()
                 self.connect_inbox()
                 if self.inbox:
                     self.refreshed = 0.
             return
-        idle = not self.panel.busy
-        self.load_button.setEnabled(idle and self.selector.count() > 0)
-        self.skip_button.setEnabled(idle and self.selector.count() > 0)
         if time.monotonic() - self.refreshed < REFRESH_S:
             return
         self.refreshed = time.monotonic()

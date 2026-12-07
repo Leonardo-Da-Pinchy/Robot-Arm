@@ -1,7 +1,8 @@
 """Outbound HTTPS to the drawing website. Nothing here listens or moves the arm."""
 import json
 import ssl
-from urllib.error import HTTPError, URLError
+from http.client import HTTPException
+from urllib.error import HTTPError
 from urllib.parse import urlparse, quote
 from urllib.request import Request, build_opener, HTTPRedirectHandler, HTTPSHandler, HTTPHandler
 
@@ -29,9 +30,7 @@ def check_base(url, allow_insecure_localhost=False):
     parsed = urlparse(url)
     if parsed.username or parsed.password or parsed.query or parsed.fragment or not parsed.hostname:
         raise ValueError('Server URL must be a plain https://host[:port][/path] address')
-    if parsed.scheme == 'https':
-        return url.rstrip('/')
-    if parsed.scheme == 'http' and allow_insecure_localhost and parsed.hostname in LOCAL_HOSTS:
+    if parsed.scheme == 'https' or (parsed.scheme == 'http' and allow_insecure_localhost and parsed.hostname in LOCAL_HOSTS):
         return url.rstrip('/')
     raise ValueError('Server URL must use HTTPS (plain HTTP only to this computer, with --allow-insecure-localhost)')
 
@@ -46,7 +45,7 @@ class Client:
         self.opener = build_opener(NoRedirects(), HTTPHandler(), HTTPSHandler(context=ssl.create_default_context()))
 
     def request(self, method, path, body=None):
-        """Returns (status, parsed JSON or None) for 2xx, 409 and 422. Raises Transient or Refused otherwise."""
+        """Returns (status, JSON object or None) for 2xx, 409 and 422. Raises Transient or Refused otherwise."""
         data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
         headers = {'Authorization': 'Bearer ' + self.token, 'Accept': 'application/json'}
         if data is not None:
@@ -61,16 +60,19 @@ class Client:
                 raise Transient(f'HTTP {status}') from None
             if status not in (409, 422):
                 raise Refused(status, raw.decode('utf-8', 'replace')) from None
-        except (URLError, TimeoutError, ConnectionError, OSError) as error:
+        except (OSError, HTTPException) as error:  # URLError, timeouts, dropped connections, garbled replies
             raise Transient(str(getattr(error, 'reason', error))) from None
         if len(raw) > MAX_RESPONSE:
             raise Refused(status, 'Response larger than 1 MB')
         if not raw.strip():
             return status, None
-        try:
-            return status, json.loads(raw)
+        try:  # lenient on purpose: a job with NaN must arrive to be rejected by its ID, not re-offered forever
+            answer = json.loads(raw)
         except ValueError:
             raise Refused(status, 'Response is not JSON') from None
+        if not isinstance(answer, dict):  # every robot endpoint answers with an object
+            raise Refused(status, 'Response is not a JSON object')
+        return status, answer
 
     # The five robot endpoints (website/PLAN.md section 3).
     def put_catalog(self, catalog):

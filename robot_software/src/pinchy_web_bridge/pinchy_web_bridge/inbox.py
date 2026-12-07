@@ -16,9 +16,11 @@ talks to the network. Every state change is checked against the job state
 machine in website/PLAN.md before it is written.
 """
 import fcntl
+from itertools import pairwise
 import json
 import os
 import re
+import shutil
 import tempfile
 import time
 from datetime import datetime, timezone
@@ -101,10 +103,7 @@ class Inbox:
             _write_atomic(staging / 'ack.json', json.dumps(dict(result=result, reason=clean_detail(reason), at=now())))
             os.rename(staging, folder)
         except BaseException:
-            for item in sorted(staging.rglob('*'), reverse=True):
-                item.chmod(0o644) if item.is_file() else None
-                item.unlink() if item.is_file() else item.rmdir()
-            staging.rmdir()
+            shutil.rmtree(staging)
             raise
         return True
 
@@ -184,27 +183,17 @@ class Inbox:
 
     # Parts and progress ------------------------------------------------------
     def parts_done(self, job_id):
-        done, previous = set(), None
-        for event in self.events(job_id):
-            if previous and previous['state'] == 'executing' and event['state'] in ('awaiting_operator', 'completed'):
-                done.add(previous.get('part'))
-            previous = event
-        return done
+        return {a.get('part') for a, b in pairwise(self.events(job_id))
+                if a['state'] == 'executing' and b['state'] in ('awaiting_operator', 'completed')}
 
     def next_part(self, job_id):
-        summary = self.conversion(job_id) or {}
-        remaining = [n for n in range(1, summary.get('parts', 0) + 1) if n not in self.parts_done(job_id)]
-        return remaining[0] if remaining else None
+        done, parts = self.parts_done(job_id), (self.conversion(job_id) or {}).get('parts', 0)
+        return next((n for n in range(1, parts + 1) if n not in done), None)
 
     def open_jobs(self):
         """Jobs waiting for, or in the hands of, the operator; oldest first."""
-        jobs = []
-        for folder in self.root.iterdir():
-            if folder.is_dir() and valid_job_id(folder.name) and (folder / 'events.jsonl').exists():
-                state = self.state(folder.name)
-                if state not in TERMINAL and state not in ('received', 'converted'):
-                    jobs.append((self.ack(folder.name)['at'], folder.name))
-        return [job_id for _, job_id in sorted(jobs)]
+        jobs = [job_id for job_id in self.received_jobs() if self.state(job_id) not in TERMINAL | {'received', 'converted'}]
+        return sorted(jobs, key=lambda job_id: (self.ack(job_id)['at'], job_id))
 
     # Cancel ------------------------------------------------------------------
     def request_cancel(self, job_id):
@@ -227,9 +216,8 @@ class Inbox:
         return (self.folder(job_id) / 'cancel_requested').exists()
 
     # Session -----------------------------------------------------------------
-    def write_session(self, session, active_job_id=None, contact_enabled=False):
-        _write_atomic(self.root / 'session.json', json.dumps(dict(session=session, active_job_id=active_job_id,
-            contact_enabled=bool(contact_enabled), at=time.time())))
+    def write_session(self, session, active_job_id=None):
+        _write_atomic(self.root / 'session.json', json.dumps(dict(session=session, active_job_id=active_job_id, at=time.time())))
 
     def session(self):
         try:
@@ -238,4 +226,4 @@ class Inbox:
                 raise ValueError
             return data
         except (OSError, ValueError, KeyError, TypeError):
-            return dict(session='offline', active_job_id=None, contact_enabled=False)
+            return dict(session='offline', active_job_id=None)

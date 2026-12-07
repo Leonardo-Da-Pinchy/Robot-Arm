@@ -7,7 +7,7 @@ environment variables (see ``app/config.py``); ``config`` overrides them.
 import json
 import logging
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, render_template, request
 from flask.json.provider import DefaultJSONProvider
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -83,9 +83,7 @@ def create_app(config=None):
         else:
             message = ERROR_MESSAGES.get(error.code, error.description or error.name)
         if request.path.startswith("/api/") or request.path == "/healthz":
-            response = jsonify({"error": error.name.lower().replace(" ", "_"), "message": message})
-            response.status_code = error.code
-            return response
+            return public.json_error(error.code, error.name.lower().replace(" ", "_"), message)
         return render_template("message.html", title=error.name, message=message), error.code
 
     return app

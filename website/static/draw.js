@@ -79,17 +79,6 @@
     context.fill();
   }
 
-  function drawSegment(from, to) {
-    context.strokeStyle = "#1d1d1f";
-    context.lineWidth = penWidthPx;
-    context.lineCap = "round";
-    context.lineJoin = "round";
-    context.beginPath();
-    context.moveTo(from[0], from[1]);
-    context.lineTo(to[0], to[1]);
-    context.stroke();
-  }
-
   function drawStroke(stroke) {
     if (stroke.length === 1) {
       drawDot(stroke[0]);
@@ -165,7 +154,7 @@
       // Very long line: carry on in a new stroke that starts where this ends.
       startStroke(last);
     }
-    drawSegment(last, point);
+    drawStroke([last, point]);
     activeStroke.push(point);
     rawPointCount += 1;
   }
@@ -321,9 +310,6 @@
     points = dropClosePoints(points, p.min_point_spacing_mm, 1e-6);
     const pieces = [];
     const max = limits.points_per_stroke;
-    if (points.length <= max) {
-      return [points];
-    }
     for (let start = 0; ; start += max - 1) {
       pieces.push(points.slice(start, start + max));
       if (start + max >= points.length) {
@@ -426,12 +412,7 @@
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(body)
       });
-      let data = {};
-      try {
-        data = await response.json();
-      } catch (error) {
-        data = {};
-      }
+      const data = await response.json().catch(() => ({}));
       if (response.status === 201 && data.status_url) {
         showMessage("Sent! Opening your drawing's private status page…");
         window.location.assign(data.status_url);

@@ -76,7 +76,7 @@ a.card:hover, a.card:focus-visible {
   outline-offset: 1px;
 }
 
-.card h2, .card h3 { margin: 0; font-size: 1.1rem; }
+.card h3 { margin: 0; font-size: 1.1rem; }
 .card .meta { color: var(--muted); font-size: 0.9rem; margin: 0; }
 .patch-preview { align-self: center; }
 
@@ -119,7 +119,7 @@ a.card:hover, a.card:focus-visible {
   margin: 0.75rem 0;
 }
 
-button, .button {
+button {
   font: inherit;
   padding: 0.45rem 0.9rem;
   border-radius: 6px;
@@ -165,4 +165,3 @@ label.field input { display: block; width: 100%; box-sizing: border-box; font: i
 
 .state-big { font-size: 1.5rem; font-weight: 700; margin: 0.25rem 0; }
 .job-preview { width: 100%; max-width: 280px; height: auto; background: #fff; border: 1px solid var(--line); }
-.private-link { word-break: break-all; }

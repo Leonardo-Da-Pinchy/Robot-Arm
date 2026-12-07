@@ -13,6 +13,7 @@ import logging
 import os
 import signal
 import stat
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -86,7 +87,8 @@ class Bridge:
                     catalog_version=self.catalog_sent, session=session['session'], contact_enabled=False,
                     active_job_id=session.get('active_job_id'), inbox_count=len(open_jobs))
         _, answer = self.client.heartbeat(body)
-        for job_id in (answer or {}).get('cancel_job_ids', []):
+        cancels = (answer or {}).get('cancel_job_ids')
+        for job_id in cancels if isinstance(cancels, list) else []:
             if valid_job_id(job_id):
                 self.pending_cancels.add(job_id)
         for job_id in sorted(self.pending_cancels):
@@ -113,27 +115,24 @@ class Bridge:
         if not isinstance(lease, str) or not valid_job_id(job_id):
             log.warning('Ignoring a delivery without a lease or a usable job ID')
             return
-        new = not self.inbox.has(job_id)
-        if new:
+        if not self.inbox.has(job_id):
             raw = json.dumps(job, ensure_ascii=False).encode()
             errors = check_job(job, self.catalog, len(raw))
             result, reason = ('rejected', '; '.join(errors)) if errors else ('received', '')
             self.inbox.store(job_id, raw, result, reason)
             log.info('Job %s %s%s', job_id, result, (': ' + reason) if reason else '')
-        # A re-delivery (lost ack or expired lease) gets the same answer, and is never converted twice.
+        # A re-delivery (lost ack or expired lease) gets the same answer; convert_pending() converts once.
         previous = self.inbox.ack(job_id)
         status, _ = self.client.ack(job_id, lease, previous['result'], previous['reason'])
         if status == 409:
             log.warning('Lease for %s expired before the ack; the server will offer it again', job_id)
         elif previous['result'] == 'received':
             self.inbox.confirm_ack(job_id)
-        if new and previous['result'] == 'received':
-            self.convert(job_id)  # if the ack failed instead, convert_pending() does this on the next pass
 
     def convert_pending(self):
-        """Convert received jobs that have no conversion yet (after a crash or a failed ack)."""
+        """Convert received jobs that have no conversion yet: new, after a crash or after a failed ack."""
         for job_id in self.inbox.received_jobs():
-            if self.inbox.ack(job_id)['result'] == 'received' and self.inbox.state(job_id) == 'received':
+            if self.inbox.state(job_id) == 'received':
                 self.convert(job_id)
 
     def convert(self, job_id):
@@ -150,33 +149,29 @@ class Bridge:
 
     def send_events(self):
         for job_id in self.inbox.received_jobs():
-            folder = self.inbox.folder(job_id)
-            if not self.inbox.ack(job_id).get('confirmed'):
-                continue
-            events = self.inbox.unsent(folder.name)
-            if not events:
+            batch = self.inbox.unsent(job_id)[:50] if self.inbox.ack(job_id).get('confirmed') else []
+            if not batch:
                 continue
             try:
-                status, body = self.client.events(folder.name, events[:50])
+                status, body = self.client.events(job_id, batch)
             except Refused as error:
                 if error.status != 404:
                     raise
                 status, body = 409, {'error': 'server does not know this job'}
-            batch = events[:50]
             last = batch[-1]['seq']
             if status == 409:
                 # The server stores a batch all or nothing and names the refused seq. Send what came
                 # before it again on its own, then skip only that event.
-                log.warning('Server refused events for %s: %s', folder.name, json.dumps(body)[:300])
+                log.warning('Server refused events for %s: %s', job_id, json.dumps(body)[:300])
                 refused = body.get('seq') if isinstance(body, dict) else None
                 if isinstance(refused, int) and not isinstance(refused, bool):
                     before = [e for e in batch if e['seq'] < refused]
                     if before:
-                        self.client.events(folder.name, before)
+                        self.client.events(job_id, before)
                     last = min(refused, last)
             elif status == 422:
-                log.warning('Server says these events are malformed for %s: %s', folder.name, json.dumps(body)[:300])
-            self.inbox.mark_sent(folder.name, last)  # a refusal is final; never resend it forever
+                log.warning('Server says these events are malformed for %s: %s', job_id, json.dumps(body)[:300])
+            self.inbox.mark_sent(job_id, last)  # a refusal is final; never resend it forever
 
     # Loop ----------------------------------------------------------------------
     def step(self):
@@ -194,6 +189,7 @@ class Bridge:
                 self.next_heartbeat = now + HEARTBEAT_S
             if now >= self.next_poll:
                 got = self.poll()
+                self.convert_pending()
                 self.send_events()
                 self.next_poll = now if got else now + POLL_S
             self.backoff = 0.
@@ -229,11 +225,11 @@ def main(argv=None):
     except (OSError, ValueError) as error:
         log.error('%s', error)
         return 1
-    running = [True]
+    stop = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(sig, lambda *_: running.__setitem__(0, False))
+        signal.signal(sig, lambda *_: stop.set())
     log.info('Bridge %s → %s, inbox %s', VERSION, bridge.client.base, bridge.inbox.root)
-    while running[0]:
+    while not stop.is_set():
         try:
             wait = bridge.step()
         except (OSError, ValueError) as error:  # bad setup file and similar: keep running, say why
@@ -242,7 +238,5 @@ def main(argv=None):
             wait = 10.
         if args.once:
             break
-        end = time.monotonic() + wait
-        while running[0] and time.monotonic() < end:
-            time.sleep(min(.2, end - time.monotonic()) if end > time.monotonic() else 0)
+        stop.wait(wait)
     return 0

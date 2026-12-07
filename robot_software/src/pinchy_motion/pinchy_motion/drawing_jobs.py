@@ -10,8 +10,8 @@ Air mode (default) traces each stroke a few millimetres off the surface with
 no contact labels. Contact mode labels the trace as contact; the motion server
 rejects contact on hardware until physical contact is qualified.
 """
-import copy
 import math
+from collections import Counter
 
 import numpy as np
 
@@ -104,10 +104,8 @@ def convert(job, setup):
     budget = drawing['max_part_seconds']
     max_steps = drawing['max_part_steps'] - drawing['max_part_steps'] % 2
     order = order_strokes(job['strokes'])
-    pieces = []
-    for index in order:
-        for piece in _chunks(job['strokes'][index], drawing, budget):
-            pieces.append((index, piece))
+    pieces = [(index, piece) for index in order for piece in _chunks(job['strokes'][index], drawing, budget)]
+    pieces_per_stroke = Counter(index for index, _ in pieces)
 
     parts, estimates, current, seconds, waypoints = [], [], [], 0., 0
     previous_end = None
@@ -127,7 +125,7 @@ def convert(job, setup):
             current, seconds, waypoints = [], 0., 0
             approach_s = APPROACH_SECONDS + 6.
             pair_s = approach_s + stroke_s + lift_s
-        label = f'Stroke {index + 1}' + (f' piece {number}' if sum(1 for i, _ in pieces if i == index) > 1 else '')
+        label = f'Stroke {index + 1}' + (f' piece {number}' if pieces_per_stroke[index] > 1 else '')
         stroke_step = dict(step_id=f's{number:03d}', name=label, kind='stroke',
             point_set=_point_set(label, trace, drawing, approach=True, speed=drawing['stroke_speed_m_s'],
                                  acceleration=drawing['stroke_acceleration_m_s2'], enforce=enforce))
@@ -152,9 +150,8 @@ def convert(job, setup):
              'Plan, check the RViz preview, then Execute.')
     result = []
     for number, steps in enumerate(parts, start=1):
-        part = dict(schema_version=2, job_id=f"{job['job_id']}.p{number}of{total}", name=f"{job['title']} ({number}/{total})",
-                    settings={}, steps=steps, notes=notes)
-        result.append(job_files.normalize(copy.deepcopy(part)))
+        result.append(job_files.normalize(dict(schema_version=2, job_id=f"{job['job_id']}.p{number}of{total}",
+                                               name=f"{job['title']} ({number}/{total})", settings={}, steps=steps, notes=notes)))
     summary = dict(drawing_job_id=job['job_id'], patch_id=patch_id, mode=drawing['mode'], stroke_order=[i + 1 for i in order],
                    pieces=len(pieces), parts=total, estimated_seconds=[round(s, 1) for s in estimates],
                    placement_verified=placement['verified'])

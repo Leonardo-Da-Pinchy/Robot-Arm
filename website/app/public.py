@@ -9,7 +9,7 @@ import hmac
 import json
 import secrets
 
-from flask import Blueprint, Response, abort, current_app, jsonify, render_template, request, url_for
+from flask import Blueprint, Response, abort, current_app, jsonify, make_response, render_template, request, url_for
 
 from . import drawing, jobs, job_store
 from .catalog import get_catalog, public_status
@@ -20,18 +20,12 @@ from .limits import LimitError, check_submit_allowed, record_submit
 bp = Blueprint("public", __name__)
 
 
-def _error(status, error, message, **extra):
-    response = jsonify({"error": error, "message": message, **extra})
-    response.status_code = status
-    return response
+def json_error(status, error, message, **extra):
+    return make_response(jsonify({"error": error, "message": message, **extra}), status)
 
 
-def hash_key(key):
-    return hashlib.sha256(key.encode("utf-8")).hexdigest()
-
-
-def client_ip():
-    return request.remote_addr or "unknown"
+def sha256_hex(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 # --------------------------------------------------------------------------
@@ -61,7 +55,6 @@ def draw(patch_id):
             "simplify_tolerance_mm": drawing.SIMPLIFY_TOLERANCE_MM,
             "min_point_spacing_mm": drawing.MIN_POINT_SPACING_MM,
             "jitter_mm": drawing.JITTER_MM,
-            "round_decimals": drawing.ROUND_DECIMALS,
         },
         "limits": {
             "strokes": jobs.MAX_STROKES,
@@ -73,7 +66,7 @@ def draw(patch_id):
             "title_chars": drawing.MAX_TITLE_CHARS,
         },
     }
-    return render_template("draw.html", patch=patch, catalog=catalog, config=config, canvas_px=canvas_px,
+    return render_template("draw.html", patch=patch, config=config, canvas_px=canvas_px,
                            status=public_status())
 
 
@@ -86,25 +79,25 @@ def draw(patch_id):
 def submit_job():
     payload = request.get_json(silent=True)
     if payload is None:
-        return _error(400, "bad_request", "Send the drawing as JSON.")
+        return json_error(400, "bad_request", "Send the drawing as JSON.")
     try:
         submission = drawing.parse_submission(payload)
     except drawing.DrawingError as exc:
         status = 400 if exc.code == "bad_request" else 422
-        return _error(status, exc.code, exc.errors[0], errors=exc.errors)
+        return json_error(status, exc.code, exc.errors[0], errors=exc.errors)
 
     conn = get_db()
     catalog = get_catalog(conn)
     if catalog is None:
-        return _error(503, "no_catalog", "The robot hasn't published its drawing surfaces yet.")
+        return json_error(503, "no_catalog", "The robot hasn't published its drawing surfaces yet.")
     if submission.catalog_version != catalog["catalog_version"]:
-        return _error(409, "catalog_changed",
+        return json_error(409, "catalog_changed",
                       "The robot's surfaces changed since this page was opened. Reload the page and draw again.")
     patch = _enabled_patch(catalog, submission.patch_id)
     if patch is None:
-        return _error(409, "patch_unavailable", "That surface isn't available for drawing any more.")
+        return json_error(409, "patch_unavailable", "That surface isn't available for drawing any more.")
 
-    ip = client_ip()
+    ip = request.remote_addr or "unknown"
     try:
         with transaction(conn):  # cheap early refusal before processing
             check_submit_allowed(conn, ip, now())
@@ -114,10 +107,10 @@ def submit_job():
     try:
         processed = drawing.process_drawing(submission.strokes, submission.canvas_px, patch["extent_mm"])
     except drawing.DrawingError as exc:
-        return _error(422, exc.code, exc.errors[0], errors=exc.errors)
+        return json_error(422, exc.code, exc.errors[0], errors=exc.errors)
     over = drawing.limit_errors(processed)
     if over:
-        return _error(422, "over_budget", over[0], errors=over, stats=processed.stats)
+        return json_error(422, "over_budget", over[0], errors=over, stats=processed.stats)
 
     ts = now()
     job = jobs.build_job(
@@ -131,13 +124,13 @@ def submit_job():
     errors = jobs.validate_job(job, catalog)
     if errors:
         current_app.logger.error("built job failed validation: %s", errors)
-        return _error(422, "invalid_job", errors[0], errors=errors)
+        return json_error(422, "invalid_job", errors[0], errors=errors)
 
     key = secrets.token_urlsafe(24)
     try:
         with transaction(conn):
             check_submit_allowed(conn, ip, ts)
-            job_store.create_job(conn, job, hash_key(key), ts)
+            job_store.create_job(conn, job, sha256_hex(key), ts)
             record_submit(conn, ip, ts)
     except LimitError as exc:
         return _limit_response(exc)
@@ -145,14 +138,11 @@ def submit_job():
     current_app.logger.info("job queued job_id=%s patch=%s points=%d", job["job_id"],
                             job["target"]["patch_id"], job["stats"]["point_count"])
     status_url = url_for("public.job_page", job_id=job["job_id"], key=key)
-    response = jsonify({"job_id": job["job_id"], "status_url": status_url, "stats": job["stats"]})
-    response.status_code = 201
-    response.headers["Location"] = status_url
-    return response
+    return jsonify({"job_id": job["job_id"], "status_url": status_url, "stats": job["stats"]}), 201, {"Location": status_url}
 
 
 def _limit_response(exc):
-    response = _error(exc.status, exc.error, exc.message)
+    response = json_error(exc.status, exc.error, exc.message)
     if exc.retry_after:
         response.headers["Retry-After"] = str(exc.retry_after)
     return response
@@ -168,23 +158,15 @@ def _job_for_key(job_id, key):
     conn = get_db()
     row = job_store.get_job(conn, job_id)
     if row is None:
-        return None, _error(404, "job_not_found", "There's no job with that link.")
-    if not key or not hmac.compare_digest(hash_key(key), row["cancel_key_hash"]):
-        return None, _error(403, "wrong_key", "This link's key doesn't match the job.")
+        return None, json_error(404, "job_not_found", "There's no job with that link.")
+    if not key or not hmac.compare_digest(sha256_hex(key), row["cancel_key_hash"]):
+        return None, json_error(403, "wrong_key", "This link's key doesn't match the job.")
     return row, None
 
 
 def _event_view(row):
-    return {
-        "at": row["at"],
-        "source": row["source"],
-        "state": row["state"],
-        "label": job_store.STATE_LABELS.get(row["state"], row["state"]),
-        "detail": row["detail"],
-        "part": row["part"],
-        "parts": row["parts"],
-        "progress": row["progress"],
-    }
+    view = {key: row[key] for key in ("at", "source", "state", "detail", "part", "parts", "progress")}
+    return dict(view, label=job_store.STATE_LABELS.get(row["state"], row["state"]))
 
 
 def job_status(row):
@@ -259,7 +241,7 @@ def cancel(job_id):
     with transaction(conn):
         ok, message = job_store.cancel_job(conn, job_id, now(), "Cancelled with the private link.")
     if not ok:
-        return _error(409, "not_cancellable", message)
+        return json_error(409, "not_cancellable", message)
     current_app.logger.info("job cancelled job_id=%s", job_id)
     return jsonify(job_status(job_store.get_job(conn, job_id)))
 

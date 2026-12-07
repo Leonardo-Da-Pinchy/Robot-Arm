@@ -136,4 +136,4 @@ def object_faces(object_id):
     match = next((o for o in group_objects(catalog) if o["object"] == object_id), None)
     if match is None or not match["patches"]:
         abort(404, description="That object isn't available for drawing.")
-    return render_template("select_face.html", obj=match, catalog=catalog, status=public_status())
+    return render_template("select_face.html", obj=match, status=public_status())

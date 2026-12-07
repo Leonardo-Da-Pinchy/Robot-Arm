@@ -17,6 +17,4 @@ def iso(ts, millis=False):
     if ts is None:
         return None
     moment = datetime.fromtimestamp(ts, tz=timezone.utc)
-    if millis:
-        return moment.strftime("%Y-%m-%dT%H:%M:%S.") + f"{moment.microsecond // 1000:03d}Z"
-    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return moment.isoformat(timespec="milliseconds" if millis else "seconds").replace("+00:00", "Z")

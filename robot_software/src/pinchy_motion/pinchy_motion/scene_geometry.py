@@ -60,8 +60,7 @@ def resolve_package_mesh(resource):
 
 def stl_mesh(path,scale):
     """Binary STL to shape_msgs/Mesh with shared vertices, scaled to metres."""
-    scale=finite_vector(scale,'mesh scale')
-    if any(v<=0 for v in scale):raise ValueError('Invalid mesh scale')
+    scale=[positive(v,'mesh scale') for v in finite_vector(scale,'mesh scale')]
     data=Path(path).read_bytes()
     if len(data)<84:raise ValueError('Mesh file is too short')
     count=int.from_bytes(data[80:84],'little')
@@ -69,8 +68,8 @@ def stl_mesh(path,scale):
     corners=np.frombuffer(data,offset=84,count=count,dtype=np.dtype([('n','<f4',3),('v','<f4',(3,3)),('a','<u2')]))['v'].reshape(-1,3).astype(float)
     if not np.isfinite(corners).all():raise ValueError('Scene mesh has invalid vertices')
     vertices,indices=np.unique(np.round(corners*scale,9),axis=0,return_inverse=True)
-    mesh=Mesh();mesh.vertices=[Point(x=float(x),y=float(y),z=float(z)) for x,y,z in vertices]
-    mesh.triangles=[MeshTriangle(vertex_indices=[int(i) for i in tri]) for tri in indices.reshape(-1,3)]
+    mesh=Mesh();mesh.vertices=[Point(x=x,y=y,z=z) for x,y,z in vertices.tolist()]
+    mesh.triangles=[MeshTriangle(vertex_indices=tri) for tri in indices.reshape(-1,3).tolist()]
     return mesh
 
 

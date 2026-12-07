@@ -3,6 +3,7 @@
 The rules are in interfaces/drawing_job/README.md. The web server runs the same
 checks; the Jetson runs them again and never trusts the server's result.
 """
+import functools
 import hashlib
 import json
 import math
@@ -15,7 +16,6 @@ MAX_BYTES = 256 * 1024
 MAX_DRAW_MM = 3000.
 MIN_SPACING_MM = .2
 STATS_TOLERANCE_MM = .1
-_validators = {}
 
 
 def canonical(data):
@@ -27,12 +27,11 @@ def content_hash(job):
     return hashlib.sha256(canonical({k: v for k, v in job.items() if k != 'content_sha256'}).encode()).hexdigest()
 
 
+@functools.cache
 def validator(name):
-    if name not in _validators:
-        schema = json.loads((SCHEMAS / name).read_text())
-        jsonschema.Draft202012Validator.check_schema(schema)
-        _validators[name] = jsonschema.Draft202012Validator(schema)
-    return _validators[name]
+    schema = json.loads((SCHEMAS / name).read_text())
+    jsonschema.Draft202012Validator.check_schema(schema)
+    return jsonschema.Draft202012Validator(schema)
 
 
 def schema_errors(data, name):
