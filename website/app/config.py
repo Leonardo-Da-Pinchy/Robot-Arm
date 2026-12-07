@@ -31,6 +31,7 @@ def load_config():
         # SQLite file. The folder is created if it doesn't exist.
         "DB_PATH": os.environ.get("PINCHY_DB_PATH", str(WEBSITE_DIR / "instance" / "pinchy.sqlite3")),
         # Load the example surface catalog when the database has none. Development only.
+        "DEV_ASSUME_ONLINE": _env_bool("PINCHY_DEV_ASSUME_ONLINE"),
         "DEV_SEED_CATALOG": _env_bool("PINCHY_DEV_SEED_CATALOG", False),
         "DEV_SEED_CATALOG_PATH": os.environ.get("PINCHY_DEV_SEED_CATALOG_PATH", str(DEFAULT_SEED_CATALOG)),
         # Request limits (PLAN.md section 2).

@@ -1,7 +1,7 @@
 {% macro robot_badge(status) -%}
   {%- set robot = status.robot -%}
   {%- if robot.online -%}
-    <p class="badge online">Robot online{% if robot.session %} ({{ robot.session }} session){% endif %}</p>
+    <p class="badge online">Robot online{% if robot.assumed_online %} (local preview){% endif %}{% if robot.session %} ({{ robot.session }} session){% endif %}</p>
   {%- elif robot.ever_seen -%}
     <p class="badge offline" title="Last heartbeat {{ robot.last_seen_at }}">Robot offline</p>
   {%- else -%}

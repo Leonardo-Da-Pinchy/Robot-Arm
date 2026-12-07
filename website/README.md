@@ -128,3 +128,20 @@ ambiguities in LOG.md): `PUT catalog`, `POST heartbeat`, `GET jobs/next`,
 Nothing about who drew a job is stored: no names, no accounts. IP addresses
 are kept only in `submit_log` for the rate limit and deleted after an hour.
 Keep web server access logs off in deployment (see `deploy/README.md`).
+
+## Local WebGL drawing studio
+
+With Docker Engine in Ubuntu WSL and the shared Traefik router running, run
+these commands from this directory:
+
+```sh
+docker compose run --rm frontend npm ci
+docker compose run --rm frontend npm run build
+docker compose up -d --build
+```
+
+Open http://web.leonardo-da-pinchy.localhost/ for the surface catalog and job
+workflow, or /studio for the standalone Next.js drawing canvas and CAD preview.
+The studio sends SVG to a plain-text preview endpoint. To queue a drawing for
+the robot, start from the catalog. For a separate worktree set a unique
+COMPOSE_PROJECT_NAME and open web.<project-name>.localhost.
