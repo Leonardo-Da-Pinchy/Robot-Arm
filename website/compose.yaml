@@ -13,7 +13,7 @@ services:
       - .:/app:ro
       - studio-db:/data
       - ../interfaces:/interfaces:ro
-    environment: {PYTHONDONTWRITEBYTECODE: "1", PINCHY_DB_PATH: /data/pinchy.sqlite3}
+    environment: {PYTHONDONTWRITEBYTECODE: "1", PINCHY_DB_PATH: /data/pinchy.sqlite3, PINCHY_DEV_ASSUME_ONLINE: "1", PINCHY_DEV_SEED_CATALOG: "1"}
     command: python -m flask --app app run --host=0.0.0.0 --port=8000
     restart: unless-stopped
     networks: [traefik]
@@ -36,7 +36,7 @@ services:
     labels:
       - worktree=${COMPOSE_PROJECT_NAME}
       - traefik.enable=true
-      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-frontend.rule=Host(`web.${COMPOSE_PROJECT_NAME}.localhost`) && (Path(`/studio`) || Path(`/studio/`) || Path(`/studio-drawing.js`) || PathPrefix(`/_next/`) || PathPrefix(`/models/`))
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-frontend.rule=Host(`web.${COMPOSE_PROJECT_NAME}.localhost`) && (Path(`/studio`) || Path(`/studio/`) || Path(`/studio-drawing.js`) || PathPrefix(`/_next/`) || PathPrefix(`/models/`) || PathPrefix(`/icons/`))
       - traefik.http.routers.${COMPOSE_PROJECT_NAME}-frontend.priority=100
       - traefik.http.services.${COMPOSE_PROJECT_NAME}-frontend.loadbalancer.server.port=3000
 networks:

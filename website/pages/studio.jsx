@@ -1,32 +1,32 @@
-import dynamic from "next/dynamic"
+import ObjectPreview from "@/components/ObjectPreview"
 import Head from "next/head"
 import Script from "next/script"
-import { Button } from "@/components/ui/button"
+import JobQueue from "@/components/JobQueue"
+import DrawingTools from "@/components/DrawingTools"
 
-const ObjectPreview = dynamic(() => import("@/components/ObjectPreview"), { ssr: false })
 
 export default function DrawingPage() {
   return (
-    <main className="mx-auto max-w-5xl px-5 py-10 sm:px-10">
-      <Head><title>Leonardo da Pinchy · Drawing canvas</title></Head>
-      <header className="mb-8 pb-5 font-medium text-sm"><a href="/">Leonardo da Pinchy</a></header>
-      <h1 className="mb-7 font-semibold text-5xl tracking-tight">Drawing canvas</h1>
-      <div className="grid items-start gap-10 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section className="min-w-0">
+    <main className="studio-page mx-auto w-full max-w-[96rem] px-4 py-6 sm:px-6 lg:px-8">
+      <Head><link rel="preload" href="/static/fonts/Jelata.otf" as="font" type="font/otf" crossOrigin="anonymous" /><title>Leonardo da Pinchy · Drawing canvas</title></Head>
+      <h1 className="studio-title" aria-label="Leonardo da Pinchy">
+        {["Leonardo", "da", "Pinchy"].map((word, w) => <span className={"title-word title-" + word.toLowerCase()} aria-hidden="true" key={word}>
+          {[...word].map((letter, i) => <span key={i} style={{
+            "--tilt": (i % 2 ? -5 : 5) + "deg",
+            "--delay": (w * 40 + i * 13) + "ms",
+            color: ["#ff245d", "#0084ff", "#ffc400", "#9233ff", "#00c881"][(w + i) % 5]
+          }}>{letter}</span>)}
+        </span>)}
+      </h1>
+      <div className="studio-workspace grid items-start gap-6 lg:gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section className="drawing-panel min-w-0">
           <canvas id="drawing-canvas" width="600" height="400" aria-label="Drawing area" className="h-auto w-full drawing-surface" />
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Button id="send-drawing" data-url="/api/drawing">Send drawing</Button>
-            <Button id="clear-drawing" variant="ghost">Clear drawing</Button>
-            <span className="ml-auto text-sm">Strokes: <output id="stroke-count">0</output></span>
-          </div>
-          <div className="mt-8">
-          <h2 className="mb-3 font-semibold text-lg">SVG source</h2>
-          <pre id="payload" role="status" className="max-h-96 overflow-auto whitespace-pre-wrap break-all text-xs leading-5">Send a drawing to see its SVG.</pre>
-          </div>
+          <DrawingTools />
         </section>
         <ObjectPreview />
+        <JobQueue />
       </div>
-      <Script src="/studio-drawing.js" strategy="afterInteractive" />
+      <Script type="module" src="/studio-drawing.js" strategy="afterInteractive" />
     </main>
   )
 }

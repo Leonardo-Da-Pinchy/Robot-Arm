@@ -20,7 +20,7 @@ from pathlib import Path
 import click
 from flask import current_app, g
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -108,7 +108,14 @@ def connect(path):
 
 def init_db(conn):
     conn.executescript(SCHEMA)
-    conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+    with transaction(conn):
+        if "queue_rank" not in {r["name"] for r in conn.execute("PRAGMA table_info(jobs)")}:
+            conn.execute("ALTER TABLE jobs ADD COLUMN queue_rank INTEGER")
+            conn.execute("""WITH ranks AS MATERIALIZED (
+                SELECT job_id, ROW_NUMBER() OVER (ORDER BY created_at, job_id) AS rank FROM jobs
+            ) UPDATE jobs SET queue_rank = (SELECT rank FROM ranks WHERE ranks.job_id = jobs.job_id)""")
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS jobs_queue_rank ON jobs(queue_rank)")
+        conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
 
 def get_db():
