@@ -1,0 +1,19 @@
+{
+  "src/pinchy_perception/launch/platform_tracking.launch.py": "3b71f192f387282cf23d3f33c21bb1bda6c1b758bb4e3927935b9a4a9ab91f14",
+  "src/pinchy_perception/pinchy_perception/platform.py": "a8d17bfe50a180202509b9aca5361a5cc1d3fc2e9496a2a5de0f601721315de4",
+  "src/pinchy_perception/pinchy_perception/camera.py": "a3caf5999bee4be1f460cd55dee8cd16049ccba86e37057a80dcc003fecec1c9",
+  "src/pinchy_perception/pinchy_perception/__init__.py": "a3ad11b12792aff28246973205168d56f886dd2f666fd4cee7406add43ad7f43",
+  "src/pinchy_perception/pinchy_perception/paths.py": "0f736d74834fd73c255242fcea5e229d0061662eae0a66e15739423329b1a08b",
+  "src/pinchy_perception/pinchy_perception/node.py": "c94ace254c74ae830b664709077a43cf04d78c116b80cc3f0ed889b705a6d0bb",
+  "src/pinchy_perception/config/platform_nominal.yaml": "a754c6fb1bd8ce76df528b1307afce9047f213c4e69f9674f5f5ef38d2f8410f",
+  "calibration/platform_tags.yaml": "a754c6fb1bd8ce76df528b1307afce9047f213c4e69f9674f5f5ef38d2f8410f",
+  "apriltag/apriltag_test.py": "d88bb2c222703bf9598190d4cbd7cd11b70a80c99153267d16150821ebd0a3cd",
+  "src/pinchy_moveit_config/launch/planning.launch.py": "141e844e5d10bb3eaa6b660e98ed6c089f5d33dec9d58c67481707b901897546",
+  "src/pinchy_jobs/launch/jobs.launch.py": "b99e2f7857b01b998d1faac2a3ed2c478169c0bb735a284042c5dbab57bc71b7",
+  "tools/start_arm.py": "b60d1c68c0ee3c08934988ccb113054e3d80cad4aafdc292cf6ca37feee87b3b",
+  "src/pinchy_bringup/config/arm.rviz": "86fa12e8d60274bf1d4a3addda3a3006fb960baa38a2da084e1799bc320254c4",
+  "tools/test_platform_tracking.py": "42ec2201a3ee42ee1adf42ab0f000d9ddfeddef4440784753fb665292730f46d",
+  "src/pinchy_moveit_config/launch/mock_motion.launch.py": "54916877f030a6feb6145228792ca066d395c0bf5608860cce64637dd525f92f",
+  "src/pinchy_jobs/launch/mock_jobs.launch.py": "872c291dac3f18022c9346ca2db8354d0b2402ba46ef77dfac145728f8c7b286",
+  "tools/test_application_startup.py": "ef2b05a4194c29d422f0e791e51e38ec469de3aeb5429e5836db84c2beaaa186"
+}

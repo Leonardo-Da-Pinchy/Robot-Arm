@@ -4,6 +4,7 @@ No motor I/O. All generated states and actual JTC interpolation are checked by
 our gateway/MoveIt before a preview token can exist.
 """
 import math
+from itertools import islice
 import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.optimize import brentq
@@ -224,6 +225,39 @@ def select_trace(curve,mode,start,solver,valid,stop,finish,step=.002,width=4,pro
     raise original
 
 
+def timed_kinematics(trajectory,solver,ranged,stop=None,batch_size=256):
+    """Keep every original TCP validation sample; batch only FK arithmetic."""
+    def rows():
+        for index,(first,last) in enumerate(zip(trajectory.joint_trajectory.points,trajectory.joint_trajectory.points[1:]),1):
+            if stop and stop():raise RuntimeError('Stopped during TCP timing validation')
+            duration,coeff=segment_coefficients(first,last)
+            sampling_duration=max(duration,seconds(last)-seconds(first))
+            for local in np.linspace(0,duration,max(2,math.ceil(sampling_duration/(.01 if ranged else .02))+1)):
+                q=coeff@np.array([local**i for i in range(6)])
+                qdot=coeff[:,1:]@np.array([i*local**(i-1) for i in range(1,6)])
+                qddot=coeff[:,2:]@np.array([i*(i-1)*local**(i-2) for i in range(2,6)]) if ranged else None
+                yield index,seconds(first)+local,q,qdot,qddot
+    source=iter(rows());eps=1e-5
+    while True:
+        if stop and stop():raise RuntimeError('Stopped during TCP timing validation')
+        batch=list(islice(source,batch_size))
+        if not batch:return
+        if hasattr(solver,'evaluate_many'):
+            positions=np.array([row[2] for row in batch]);velocities=np.array([row[3] for row in batch])
+            actual,jacobian,_=solver.evaluate_many(positions)
+            if ranged:
+                plus=solver.evaluate_many(positions+velocities*eps)[1]
+                minus=solver.evaluate_many(positions-velocities*eps)[1]
+                jdot=(plus-minus)/(2*eps)
+            else:jdot=[None]*len(batch)
+            for row,pose,jp,jd in zip(batch,actual,jacobian,jdot):yield row[0],row[1],pose,jp,row[3],row[4],jd
+        else:
+            for index,absolute,q,qdot,qddot in batch:
+                actual,jp,_=solver.evaluate(q)
+                jd=(solver.evaluate(q+qdot*eps)[1]-solver.evaluate(q-qdot*eps)[1])/(2*eps) if ranged else None
+                yield index,absolute,actual,jp,qdot,qddot,jd
+
+
 def timed_trace(curve,distances,positions,solver,limits,mode,speed,acceleration,contacts,velocity_scale=1.,acceleration_scale=1.,allow_contact_ramps=False,enforce_tcp_speed=False,progress=None,tcp_min_speed=0.,stop=None):
     if not math.isfinite(tcp_min_speed) or tcp_min_speed<0:raise ValueError('Minimum TCP speed must be finite and nonnegative')
     spline=CubicSpline(distances,positions,axis=0)
@@ -264,34 +298,26 @@ def timed_trace(curve,distances,positions,solver,limits,mode,speed,acceleration,
     contact_speeds=[];steady_contact_speeds=[];cruise_speeds=[];cruise_samples=[];peak=0.;ramp_error=0.;law_error=0.;range_peak_acceleration=0.
     total=len(trajectory.joint_trajectory.points)-1
     if progress:progress('Checking TCP speed and surface normal',0,total,'intervals')
-    for index,(first,last) in enumerate(zip(trajectory.joint_trajectory.points,trajectory.joint_trajectory.points[1:]),1):
+    for index,absolute,actual,jp,qdot,qddot,jdot in timed_kinematics(trajectory,solver,ranged,stop):
         if progress and (index%10==0 or index==total):progress('Checking TCP speed and surface normal',index-1,total,'intervals')
-        if stop and stop():raise RuntimeError('Stopped during TCP timing validation')
-        duration,coeff=segment_coefficients(first,last)
-        for local in np.linspace(0,duration,max(2,math.ceil(duration/(.01 if ranged else .02))+1)):
-            q=coeff@np.array([local**i for i in range(6)])
-            qdot=coeff[:,1:]@np.array([i*local**(i-1) for i in range(1,6)])
-            absolute=seconds(first)+local;s,_,_=law.at(absolute/factor);expected=curve.evaluate(s,mode)
-            actual,jp,_=solver.evaluate(q);distance=np.linalg.norm(actual[:3,3]-expected[:3,3])
-            angle=Rotation.from_matrix(expected[:3,:3].T@actual[:3,:3]).magnitude() if mode=='full' else math.acos(float(np.clip(actual[:3,2]@expected[:3,2],-1,1))) if mode=='tool_axis' else 0.
-            if distance>.001 or angle>.01:raise ValueError(f'Timed trace leaves requested geometry ({distance*1000:.2f} mm / {math.degrees(angle):.2f} deg); refine waypoints or choose another route')
-            linear=float(np.linalg.norm(jp@qdot));peak=max(peak,linear)
-            if ranged and linear>1e-7:
-                qddot=coeff[:,2:]@np.array([i*(i-1)*local**(i-2) for i in range(2,6)])
-                eps=1e-5
-                jdot=(solver.evaluate(q+qdot*eps)[1]-solver.evaluate(q-qdot*eps)[1])/(2*eps)
-                tangential=abs(float((jp@qdot)@(jp@qddot+jdot@qdot))/linear)
-                range_peak_acceleration=max(range_peak_acceleration,tangential)
-                if tangential>acceleration*1.05+1e-7:raise ValueError('Controller interpolation exceeds requested TCP range acceleration; no plan retained')
-            expected_speed=law.at(absolute/factor)[1]/factor
-            law_error=max(law_error,abs(linear-expected_speed))
-            if law.plateau_time>1e-6 and law.ramp_distance-1e-9<=s<=curve.length-law.ramp_distance+1e-9:
-                cruise_speeds.append(linear)
-                if ranged:cruise_samples.append((absolute,linear))
-            if any(a-1e-9<=s<=b+1e-9 for a,b in contact_intervals):
-                contact_speeds.append(linear)
-                ramp_error=max(ramp_error,abs(linear-expected_speed))
-                if law.plateau_time>1e-6 and law.ramp_distance-1e-9<=s<=curve.length-law.ramp_distance+1e-9:steady_contact_speeds.append(linear)
+        s,_,_=law.at(absolute/factor);expected=curve.evaluate(s,mode)
+        distance=np.linalg.norm(actual[:3,3]-expected[:3,3])
+        angle=Rotation.from_matrix(expected[:3,:3].T@actual[:3,:3]).magnitude() if mode=='full' else math.acos(float(np.clip(actual[:3,2]@expected[:3,2],-1,1))) if mode=='tool_axis' else 0.
+        if distance>.001 or angle>.01:raise ValueError(f'Timed trace leaves requested geometry ({distance*1000:.2f} mm / {math.degrees(angle):.2f} deg); refine waypoints or choose another route')
+        linear=float(np.linalg.norm(jp@qdot));peak=max(peak,linear)
+        if ranged and linear>1e-7:
+            tangential=abs(float((jp@qdot)@(jp@qddot+jdot@qdot))/linear)
+            range_peak_acceleration=max(range_peak_acceleration,tangential)
+            if tangential>acceleration*1.05+1e-7:raise ValueError('Controller interpolation exceeds requested TCP range acceleration; no plan retained')
+        expected_speed=law.at(absolute/factor)[1]/factor
+        law_error=max(law_error,abs(linear-expected_speed))
+        if law.plateau_time>1e-6 and law.ramp_distance-1e-9<=s<=curve.length-law.ramp_distance+1e-9:
+            cruise_speeds.append(linear)
+            if ranged:cruise_samples.append((absolute,linear))
+        if any(a-1e-9<=s<=b+1e-9 for a,b in contact_intervals):
+            contact_speeds.append(linear)
+            ramp_error=max(ramp_error,abs(linear-expected_speed))
+            if law.plateau_time>1e-6 and law.ramp_distance-1e-9<=s<=curve.length-law.ramp_distance+1e-9:steady_contact_speeds.append(linear)
     if progress:progress('Checking TCP speed and surface normal',total,total,'intervals')
     checked_speeds=steady_contact_speeds if allow_contact_ramps else contact_speeds
     if not ranged and checked_speeds and max(abs(v-speed) for v in checked_speeds)>speed*.05:

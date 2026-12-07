@@ -1,0 +1,13 @@
+{
+  "hardware_adc": true,
+  "physical_motors_moved": false,
+  "pwm_commands_sent": false,
+  "samples": 101,
+  "valid_samples": 101,
+  "minimum_v": 3.395,
+  "maximum_v": 3.4210000000000003,
+  "recording": "20261205T154515-344a6429.jsonl",
+  "io_error": "",
+  "recording_error": "",
+  "force_calibrated": false
+}

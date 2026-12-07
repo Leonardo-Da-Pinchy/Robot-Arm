@@ -1,0 +1,23 @@
+{
+  "archive": "/home/leo/Downloads/2026-12-04 - Redesigned first hand (V2) - latest models and keys-20261205T034541Z-1-001.zip",
+  "archive_sha256": "57a25432cc06459a2bc065b63b6520d51f5853bc0a9554b196d6772371e8d1cd",
+  "owner_confirmed_installed": "Plate 38 platform with Key 1",
+  "files": {
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/2 - Keys (STL)/Key 3 - on the hand until now (Plate 34, 3 dots).stl": "c0fbfa1c8a308a9adebd11f08a007ed8f3ea12f99432d025c57456e513c7a35e",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/1 - Hand parts (STL)/Redo_Cartridge.stl": "94adfe1f9827362dea2e0fc9f63284f45755a575d394d7b1edc9601a2646e902",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/1 - Hand parts (STL)/Redo_Button.stl": "69f41ab3dde124cc32f521a4d6615b54fc383f4caaa0143c7233ffb4b22a7bbd",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/READ ME FIRST.txt": "a64915d4922d41227820d783718197b28bae26daef5af547b69a8bd51cb9836e",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/1 - Hand parts (STL)/Redo_Platform.stl": "faa03498d7e14683115bfd1902cf8ad9e2c698ff112db5edbb816ffcf93c2dfb",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/1 - Hand parts (STL)/Redo_Bottom.stl": "9b8c5f44283fb63e223ee0f40d6e1b3922bcedce69e9fa7cb29fde8f8b1d919e",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/1 - Hand parts (STL)/Redo_Rod_Short.stl": "4b2c76393128cd866ab627a1199dd01be0487e7d3d698b1ba81f2675a4700802",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/2 - Keys (STL)/Key 2 - NEW (Plate 38), 4 dots and a groove - looser on the horn.stl": "a5f5bcf1c5b7a9ac36e1f753ae5b4887b5fc1a61b8b16330f18f687e0e79ee8b",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/2 - Keys (STL)/Key 1 - NEW (Plate 38), 3 dots and a groove - try this one first.stl": "5bd2759db061d3b3739c18789eb009a81d798b3da592e544072c8ef3cc2a56a5",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/1 - Hand parts (STL)/Redo_Frame.stl": "60a9d2f045868eab6c8717e2dba9c2b4797c80b93799359c6a2a370f4259bc5e",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/2 - Keys (STL)/Key 4 - the first hand_s (November, Plate 11).stl": "40b924851903c22ea96d82a147e4ba5a84ead03b413d3f6578489ee8e993380b",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/1 - Hand parts (STL)/Redo_Rod_Long.stl": "c0ce5b5d7ec93d142ac1943c4f2e5f38386eee562186353e266de6a2cc06a03c",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/Whole hand - every part in place (for looking at, not for printing).stl": "b1530118c84bb5fb9e9db816c6758285186aceac9516841d9f65154aa08b2379",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/3 - Ready to print (Bambu Lab A1, PETG)/Plate 38 - newest platform and the two new keys - PETG.gcode.3mf": "f8ad44bab06c24ed303ea0b97b3b334caa5eb3b1dd0d70a5e12db975b84bf4ea",
+    "2026-12-04 - Redesigned first hand (V2) - latest models and keys/3 - Ready to print (Bambu Lab A1, PETG)/Plate 36 - frame and bottom (its platform is the older one) - PETG.gcode.3mf": "f62fb01167a53f549a8c7718e65e2895f67f15fc963521e8150c11cce14a4506"
+  },
+  "runtime_ee_imported": false
+}

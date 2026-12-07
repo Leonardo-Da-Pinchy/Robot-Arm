@@ -1,0 +1,3 @@
+#!/usr/bin/python3
+from pinchy_web_bridge.bridge import main
+raise SystemExit(main())

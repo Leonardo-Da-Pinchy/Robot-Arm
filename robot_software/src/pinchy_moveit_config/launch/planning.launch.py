@@ -1,3 +1,4 @@
+from pinchy_perception.paths import default_layout
 """Planning/application layer only; attaches to existing bringup without owning motors."""
 from pathlib import Path
 from launch import LaunchDescription
@@ -25,11 +26,24 @@ def grabber_setup(context):
             'require_arm_ready':LaunchConfiguration('hardware')}.items())]
 
 
+def perception_setup(context):
+    if LaunchConfiguration('platform_tracking').perform(context).lower()!='true':return []
+    source='realsense' if LaunchConfiguration('hardware').perform(context).lower()=='true' else 'synthetic'
+    perception=Path(get_package_share_directory('pinchy_perception'))
+    return [IncludeLaunchDescription(PythonLaunchDescriptionSource(str(perception/'launch/platform_tracking.launch.py')),
+        launch_arguments={'layout':LaunchConfiguration('platform_layout'),'camera_serial':LaunchConfiguration('camera_serial'),'source':source,'camera_view':LaunchConfiguration('camera_view')}.items())]
+
+
 def generate_launch_description():
+    perception=Path(get_package_share_directory('pinchy_perception'))
     hardware=ParameterValue(LaunchConfiguration('hardware'),value_type=bool)
     rviz=ParameterValue(LaunchConfiguration('rviz'),value_type=bool)
     scene=Path(get_package_share_directory('pinchy_moveit_config'))/'config/scene.yaml'
     return LaunchDescription([
+        DeclareLaunchArgument('platform_tracking',default_value='false'),
+        DeclareLaunchArgument('platform_layout',default_value=str(default_layout())),
+        DeclareLaunchArgument('camera_serial',default_value=''),
+        DeclareLaunchArgument('camera_view',default_value='true'),
         DeclareLaunchArgument('hardware',default_value='false'),
         DeclareLaunchArgument('rviz',default_value='true'),
         DeclareLaunchArgument('panel',default_value='true'),
@@ -38,7 +52,10 @@ def generate_launch_description():
         DeclareLaunchArgument('grabber_config',default_value=''),
         DeclareLaunchArgument('grabber_pinmux_confirmed',default_value='false'),
         DeclareLaunchArgument('grabber_adopt_existing',default_value='false'),
+        DeclareLaunchArgument('force_sensor',default_value='true'),
+        Node(package='pinchy_force',executable='force_sensor',parameters=[{'hardware':hardware}],condition=IfCondition(LaunchConfiguration('force_sensor')),output='screen'),
         OpaqueFunction(function=grabber_setup),
+        OpaqueFunction(function=perception_setup),
         Node(package='pinchy_moveit_config',executable='planning_stack.py',
              parameters=[{'hardware':hardware,'rviz':rviz}],output='screen'),
         Node(package='pinchy_motion',executable='motion_server',

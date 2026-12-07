@@ -1,0 +1,14 @@
+[
+  {
+    "application": "pinchy_moveit_config",
+    "synthetic_only": true,
+    "base_pose_available": true,
+    "physical_motors_moved": false
+  },
+  {
+    "application": "pinchy_jobs",
+    "synthetic_only": true,
+    "base_pose_available": true,
+    "physical_motors_moved": false
+  }
+]

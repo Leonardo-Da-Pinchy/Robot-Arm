@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "source_date": "2026-12-04",
+  "selection": "Plate 38 / Key 1",
+  "source_assembly_units": "mm",
+  "parent_frame": "pen_holder_link",
+  "assembly_xyz_m": [
+    0.0,
+    -0.087,
+    0.0188
+  ],
+  "assembly_rpy_rad": [
+    -1.5707963267948966,
+    1.5707963267948966,
+    0.0
+  ],
+  "source_tip_center_mm": [
+    0.020137819234986563,
+    0.07020596213437416,
+    -79.5483627319336
+  ],
+  "tip_xyz_m": [
+    -7.020596213437416e-05,
+    -0.16654836273193357,
+    0.018779862180765015
+  ],
+  "tip_rpy_rad": [
+    1.5707963267948966,
+    0.0,
+    0.0
+  ],
+  "bare_contact_xyz_m": [
+    0.0,
+    -0.087,
+    0.0188
+  ],
+  "bare_contact_normal": [
+    0.0,
+    -1.0,
+    0.0
+  ],
+  "key_collision": {
+    "center_assembly_mm": [
+      -5.1,
+      -17.78,
+      6.0
+    ],
+    "radius_mm": 20.354928718139842,
+    "length_mm": 4.02,
+    "coverage": "Full 360 degree rotary envelope of selected Key 1; deliberately conservative, no PWM angle inferred"
+  },
+  "mount_evidence": {
+    "vertices_per_interface": 1271,
+    "maximum_symmetric_vertex_error_mm": 3.9000000064959295e-06,
+    "frame_assembly_match_max_mm": 2.700390671190605e-07,
+    "platform_assembly_match_max_mm": 9.5367431640625e-07,
+    "source_mount_center_assembly_mm": [
+      0.0,
+      0.0,
+      87.0
+    ]
+  },
+  "limitations": [
+    "Nominal uncompressed CAD pose; physical nib/compression unmeasured.",
+    "Body is the source assembled rest snapshot; compression/jaw contact not physically qualified.",
+    "Existing inertias are retained estimates; finished mass/inertias need measurement.",
+    "Mini frame is historical analysis only; no December 4 Mini datum supplied."
+  ]
+}

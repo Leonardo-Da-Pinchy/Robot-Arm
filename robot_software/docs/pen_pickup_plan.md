@@ -1,5 +1,11 @@
 # Pen pickup sequence and calibration plan
 
+> December 5 implementation update: see [force monitoring and ordered complete
+> runs](force_runtime_and_ordered_jobs.md). This adds the ROS ADC monitor,
+> logging/supervision and ordered pickup/gripper operations. Earlier statements
+> below describe the prior implementation; automatic drawing-force motion and
+> physical pickup qualification remain pending.
+
 Owner decision: include automatic pen pickup explicitly under roadmap 13b. The
 existing 1200 µs release / 1800 µs grip-for-one-second-then-off behavior is already
 implemented; automatic arm insertion/extraction and grip retention under drawing

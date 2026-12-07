@@ -46,3 +46,24 @@ STLs are installed in `meshes/2026_11_24`, including T-base, FS90 hand, Sharpie,
 D455, platform and cylinder. Upstream SO-101 reference attribution above remains.
 Team geometry is owner-supplied; inclusion does not assign a new third-party
 license. Original CAD 4 files remain preserved as historical sources.
+
+## December 2 owner-supplied base/rack/camera and fixture assets
+
+`cad/2026_12_02/provenance.json` records archive/source hashes and selection.
+The runtime imports only base/camera geometry and camera/rack fixed transforms;
+the November 24 EE/TCP and CAD 4 positioning chain remain. Native base/rack/camera
+SolidWorks files and object generation references are retained with their source
+notes. Runtime meshes and the separate platform/four-object asset catalog are
+in `meshes/2026_12_02` and `config/fixtures_2026_12_02.json`. Existing upstream
+SO-101 attribution is retained. Owner-supplied CAD inclusion assigns no new
+third-party license. New EE and print parts remain in the original source ZIP.
+
+## December 4 V2 hand — owner-authorized December 5
+
+Original source STLs/README and hashes are preserved in `cad/2026_12_04_hand_v2`.
+Derived body, selected Key 1 snapshot and nib-local Sharpie mesh are installed
+in `meshes/2026_12_04_hand_v2`; no surface decimation is used. Source retains the
+owner-supplied FS90/Sharpie/mechanism geometry; upstream SO-101 attribution for
+the unchanged arm remains above. This import grants no new license. Printed
+parts are STL-only in this archive; sliced files remain in the Downloads ZIP.
+The verified derivation is `tools/build_hand_v2_assets.py`.

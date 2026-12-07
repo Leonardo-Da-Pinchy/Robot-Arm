@@ -23,11 +23,23 @@ class ApplicationStartupTests(unittest.TestCase):
         self.assertEqual(motion[2:4],('pinchy_moveit_config','planning.launch.py'))
         self.assertEqual(jobs[2:4],('pinchy_jobs','jobs.launch.py'))
         for command in (motion,jobs):
-            self.assertIn('grabber:=true',command);self.assertIn('grabber_pinmux_confirmed:=true',command)
+            self.assertIn('force_sensor:=true',command);self.assertIn('grabber:=true',command);self.assertIn('grabber_pinmux_confirmed:=true',command)
             self.assertIn('grabber_adopt_existing:=true',command)
             self.assertIn('hardware:=true',command);self.assertIn('rviz:=false',command)
             self.assertIn('grabber_config:='+str((ROOT/'calibration/grabber.json').resolve()),command)
         self.assertIn('grabber:=false',application_launch_command(self.args(no_grabber=True)))
+        self.assertIn('force_sensor:=false',application_launch_command(self.args(no_force_sensor=True)))
+    def test_both_apps_accept_the_same_optional_platform_tracker(self):
+        for jobs in [False,True]:
+            args=self.args(jobs=jobs,motion=not jobs,platform_tracking=True,platform_layout=Path('/tmp/owner_platform.yaml'),camera_serial='camera-serial')
+            command=application_launch_command(args)
+            self.assertIn('platform_tracking:=true',command)
+            self.assertIn('platform_layout:=/tmp/owner_platform.yaml',command)
+            self.assertIn('camera_serial:=camera-serial',command)
+            self.assertIn('camera_view:=false',command)
+            self.assertIn('camera_view:=true',application_launch_command(self.args(jobs=jobs,motion=not jobs,platform_tracking=True,no_gui=False)))
+        self.assertNotIn('platform_tracking:=true',application_launch_command(self.args()))
+
     def test_low_level_attach_opt_out_does_not_start_another_grabber(self):
         context=LaunchContext();context.launch_configurations['grabber']='false'
         self.assertEqual(planning().grabber_setup(context),[])
@@ -48,6 +60,14 @@ class ApplicationStartupTests(unittest.TestCase):
                 if success:check_application_requirements(self.args())
                 else:
                     with self.assertRaisesRegex(RuntimeError,'19.2 MHz'):check_application_requirements(self.args())
+    def test_mock_platform_tracking_never_opens_real_camera(self):
+        for hardware,expected in [('false','synthetic'),('true','realsense')]:
+            context=LaunchContext();context.launch_configurations.update(platform_tracking='true',hardware=hardware,platform_layout='layout.yaml',camera_serial='')
+            actions=planning().perception_setup(context);self.assertEqual(len(actions),1)
+            self.assertEqual(dict(actions[0].launch_arguments)['source'],expected)
+        context=LaunchContext();context.launch_configurations['platform_tracking']='false'
+        self.assertEqual(planning().perception_setup(context),[])
+
     def test_physical_application_rejects_mock_grabber_profile(self):
         with patch('start_arm.ros_command',side_effect=lambda args,*command:list(command)),patch('start_arm.subprocess.run',return_value=SimpleNamespace(returncode=0)),patch('pinchy_grabber.control.Configuration.load',return_value=SimpleNamespace(mock_only=True)):
             with self.assertRaisesRegex(ValueError,'mock-only'):check_application_requirements(self.args())

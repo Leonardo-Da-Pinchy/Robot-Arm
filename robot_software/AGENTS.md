@@ -33,6 +33,15 @@ Only wrist roll is expanded; pen pitch and all other joints retain their limits.
 Runtime requires confirmed zero anchoring and native multi-turn absolute servo
 configuration. See `docs/wrist_roll_400_degrees.md`.
 
+**CURRENT EE SOURCE:** On December 6 the owner asked to update the model with
+the **December 6 V4 hand** URDF. Use `cad/2026_12_06_hand_v4/registration.json`
+and `tools/build_hand_v4_assets.py`; the V2 (Plate 38 / Key 1) overlay is kept
+only as history. Only `pen_holder_link` geometry/inertial and the
+`pen_tip`/`pen_tip_mini` origins come from that export. The Sharpie nominal
+axial reach is 166.548 mm; physical seating/compression is unmeasured.
+The bare-face datum remains `(0,-87,18.8)` mm. Reapply the wrist override above
+after every dated geometry overlay. See `docs/hand_v4_integration.md`.
+
 Keep planning and commissioning layered on the same live robot description,
 active-tool profile, calibrated limits, controllers and hardware adapter.
 Use `pinchy_bringup.control_contract` for joint order, limit interpretation,

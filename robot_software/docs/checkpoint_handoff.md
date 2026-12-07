@@ -11,6 +11,80 @@ repository. This file records technical decisions; the final-product roadmap
 is the authority for current statuses and ordering. It is a starting map,
 not a substitute for checking the implementation and working-tree changes.
 
+## December 5: force monitor and ordered complete-run jobs
+
+Read [runtime design, configuration and limits](force_runtime_and_ordered_jobs.md).
+`pinchy_force` is the single ADC acquisition/logging owner, automatically started
+by the shared planning application for motion/jobs. It publishes fresh raw/filtered
+voltage, debounced contact and provisional load bands; logs correlate job, TCP,
+speeds and joints. Both windows show closer/further/hold advice. Persistent
+`calibration/pressure.json` is **unqualified**; these are voltage bands, not Newtons.
+Automatic force motion is **not implemented/enabled**: the current controller's
+whole trajectory must not be preempted for each ADC sample. Preserve its timing
+and shared writer until a combined bounded correction controller is qualified.
+
+A job is one entire run with an ordered operation list. Schema 2 adds pickup,
+grab/release/wait alongside continuous strokes/pen-up moves. Preview is atomic;
+execution dispatches whole strokes and non-motion operations in order. Nominal
+pickup uses rack seated-nib TFs, bounded downward insertion, optional contact stop,
+server-owned timed grip, then exact reverse extraction. Early-stop branches are
+validated before Grip; external Stop is never cleared. Physical pickup remains
+gated by `calibration/pickup.json`, model-bound installed collision/stop-distance
+qualification and qualified pressure thresholds. No rack coverage is claimed.
+Automatic pen return/storage remains a follow-up for unattended multi-pen changes.
+
+The board now selects complete runs and imports bounded, same-origin HTTPS job
+manifests read-only under a provisional contract. Real endpoint/auth/payload and
+claim/status lifecycle remain pending owner/team input. No remote writes, arm,
+PWM or GPIO output commands were issued in this implementation. Existing saved
+Grab 1800 µs/1 s/off, Release 1200 µs, no-ramp behavior is retained.
+
+## December 5: original grabber profile restored by owner
+
+Owner explicitly requested the original shared motion/jobs profile:
+`calibration/grabber.json` now restores bounds 1200–1800 µs, Grab 1800 µs
+for **one second then PWM off**, Release 1200 µs, **no slow ramp**.
+Both physical entry points already use this same file; no launcher/control-stack
+rollback was needed. The later 1400/1800, three-second, 300 µs/s profile is backed
+up as `calibration/grabber.before-owner-restore-20261205.json.bak`.
+This supersedes that profile, not the December 4 V2 geometry integration.
+The live server was not restarted or commanded; restart the application normally
+to load the restored profile. Single-writer ownership and safety interlocks remain.
+
+## December 5: December 4 V2 hand integrated
+
+The owner now authorizes **Plate 38 / Key 1** from the December 4 V2 archive.
+Read [current hand integration](hand_v2_integration.md). The shared wrist mount
+is verified geometrically, body meshes/TCP are updated, six-joint chain and
+base/rack/camera are preserved, and the ±200° wrist override remains. Standard
+Sharpie axial reach is now 166.548 mm (formerly 151 mm); physical nib/compression
+remain unmeasured. Bare-face datum is still (0,−87,18.8) mm, so a guarded table
+signature migration preserves all raw contacts/fit and activation with backup.
+Old EE-deferral/151 mm statements below are historical. The Mini frame is
+historical analysis-only; this bundle has no updated Mini datum. No live hardware
+restart or physical movement was performed.
+
+## December 4: selective December 2 assembly import
+
+Read [current selective import](assembly_2026_12_02.md). Base/rack/camera visuals,
+collisions and fixed frames are updated; the owner explicitly deferred the new
+EE. Existing hand/TCP/inertias, positioning chain, calibration and ±200° wrist
+override remain. Platform/four-object meshes and native base CAD are cataloged;
+existing tag IDs/layout remain until new placement is configured. The accepted
+table's measurements are preserved by a guarded signature-only migration with
+backup; runtime signature checks are unchanged. No live hardware restart or
+physical motor movement occurred. Older assembly notes below are historical.
+
+## December 3: camera view and connected force sensor
+
+The platform tracker now has a separate image-subscriber Qt window, opened by
+default with tracking; `ros2 run pinchy_perception camera_view` reopens just the
+view on the current ROS domain. No second camera owner or control writer is
+started. The connected A0/10 kΩ/DF9-16 divider responded to manual pressure and
+release. Unloaded voltage reads about 3.41 V against configured 3.3 V; supply
+verification and force calibration remain pending. This supersedes the older
+unconnected-sensor notes below. See [validation](validation/camera_adc_2026_12_03/validation.md).
+
 ## November 24: peripherals, local jobs and supplied assembly
 
 The previous working tree was committed as `6dcb6dc` before this work. New
@@ -790,3 +864,45 @@ endpoints or a physical full-range traversal. See the
 [calibration file inventory](calibration_files.md) and
 [results](validation/horizontal_table_joint_limits_2026_11_29/validation.md).
 No physical motor/torque/firmware commands were sent for this follow-up.
+
+
+## December 1: complete-job planning latency
+
+The owner reported the front-cylinder job taking about 80 seconds; the actual
+log confirms 81.60 seconds, with substantial timing/collision/finalization work
+after IK. A private calibrated-mock benchmark measured 65.98 seconds before and
+40.07 seconds after with RViz enabled same-point numerical-system reuse, batched FK/Jacobian checks,
+and exact mathematical-extrema reuse. Sample density, geometric/speed tolerances,
+limits, whole-stroke requirements, Stop and shared motor ownership are unchanged.
+The current owner's running planner retains the old imported code until normal
+restart; no physical commands were sent. Complete reliability/coverage and further
+latency work remain under step 12. See
+[benchmark and regressions](validation/planning_latency_2026_12_01/validation.md).
+
+
+## December 1: RGB platform tracker
+
+Implemented `pinchy_perception`, reusing the standalone demo's rectification
+function and pyapriltags. Owner-confirmed tag size 23.8125 mm; top-down IDs:
+NNE=12, NNW=13, ENE=11, ESE=10, WNW=14, WSW=15; SSE/SSW unknown and excluded.
++X east/+Y north-front/+Z up, origin plate top center. The STL front face is
+150 mm wide and depth is 177.5 mm, not the initially reversed axis assignment.
+Active nominal layout is `calibration/platform_tags.yaml`; edge inset 3 mm and
+vertical centering remain unmeasured, `layout_verified: false`. Camera mounting
+remains unverified. No guessed physical calibration is claimed.
+
+Node publishes joint-PnP platform pose, existing-frame base composition when
+available, quality/stale status, one observed-platform TF and finite-life STL
+markers. It does not command arm/grabber, change collisions, load an attached
+object, or retarget drawing. Use `--platform-tracking` on both normal launchers;
+standalone `ros2 launch pinchy_perception platform_tracking.launch.py` attaches
+to an existing stack. Mock applications force synthetic camera input.
+
+The connected D455 passed a final 15-second run with 111 valid camera frames and
+111 platform pose messages using 12/13; acquisition global-time stamps are used
+when aligned. Physical registration remains explicitly unqualified. Unit/rendered
+tag, ROS stale/loss, both-app composition and shared-launch regressions passed.
+Attached-object loading is now separate roadmap 18a. See
+[guide](platform_tracking.md) and
+[evidence](validation/platform_tracking_2026_12_01/validation.md). No motor or
+PWM/firmware command was issued in this follow-up.

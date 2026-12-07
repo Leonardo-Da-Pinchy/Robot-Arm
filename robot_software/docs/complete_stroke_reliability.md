@@ -6,6 +6,33 @@ This is the detailed work plan for **step 12** of the canonical
 numbered product roadmap. Complete-stroke reliability remains open even though
 the step-11 timing/execution infrastructure passes its documented dry-run tests.
 
+## Planning latency follow-up — December 1, 2026
+
+The owner's 60 mm front-cylinder job took 81.60 seconds in the recorded live
+session. A matched isolated calibrated-mock comparison on this Jetson measured
+**65.98 seconds before / 40.07 seconds after** (RViz enabled) the numerical/validation changes,
+with no physical execution. Individual nearby-pose IK measured 6.74 ms median
+without collision checks (99/100 one-seed attempts solved); this is not a complete
+job or global-reachability timing.
+
+The revised path batches identical FK/Jacobian arithmetic, reuses the numerical
+solver's same-point residual/Jacobian calculation, and caches exact polynomial
+extrema across repeated checks. Integer-nanosecond interval subtraction preserves
+segment coefficients when job concatenation shifts timestamps. Collision sampling,
+geometry/normal/speed tolerances, limits, checks and planner budgets remain intact.
+This improves latency without closing stroke reliability or full coverage.
+Later headless results varied widely (141.46/102.66 s before/after); do not
+promise fixed latency from one benchmark. Legacy floating-boundary oversampling
+is also preserved in the final revision.
+
+The test still needs tens of seconds, and difficult starts or larger jobs can take
+longer. Further work should measure/accelerate the initial polynomial checks and
+ROS collision-service round trips, using equivalent batched/compiled evaluation
+rather than thinning validation or accepting partial strokes. The current
+3000-point / 120-second job limit also remains; large SVGs need an explicit job
+segmentation/lifecycle design rather than unbounded whole-job accumulation.
+See [recorded before/after results](validation/planning_latency_2026_12_01/validation.md).
+
 ## Current assembly follow-up — November 24, 2026
 
 The supplied assembly now uses a nominal 151 mm standard Sharpie projection.

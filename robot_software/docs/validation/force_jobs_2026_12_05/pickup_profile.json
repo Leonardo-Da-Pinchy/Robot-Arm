@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "hardware_qualified": false,
+  "model_sha256": null,
+  "empty_and_loaded_collision_states_verified": false,
+  "contact_stop_distance_verified": false,
+  "maximum_insertion_m": 0.06,
+  "maximum_speed_m_s": 0.002,
+  "notes": "Nominal rack TF only. Measure installed holder/pen alignment, grip depth, empty and loaded clearance, passive retention and sensor-to-hold travel before physical qualification."
+}

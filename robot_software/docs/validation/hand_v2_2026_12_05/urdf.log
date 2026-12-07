@@ -1,0 +1,22 @@
+robot name is: pinchy_arm
+---------- Successfully Parsed XML ---------------
+root Link: base_link has 8 child(ren)
+    child(1):  camera_link
+        child(1):  camera_color_optical_frame
+        child(2):  camera_depth_optical_frame
+    child(2):  pen_hole_1
+    child(3):  pen_hole_1_tip
+    child(4):  pen_hole_2
+    child(5):  pen_hole_2_tip
+    child(6):  pen_hole_3
+    child(7):  pen_hole_3_tip
+    child(8):  shoulder_link
+        child(1):  upper_arm_link
+            child(1):  forearm_link
+                child(1):  wrist_pitch_link
+                    child(1):  wrist_roll_link
+                        child(1):  pen_holder_link
+                            child(1):  pen_tip
+                                child(1):  pointer_tip
+                            child(2):  pen_tip_mini
+                            child(3):  tool0

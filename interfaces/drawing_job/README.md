@@ -148,7 +148,7 @@ them to 3D.
 ### Why these limits
 
 They keep a job inside what the robot side can plan today. The robot's limits
-are 80 waypoints per stroke, 16 steps and 512 waypoints per job, and
+are 80 waypoints per stroke, 64 steps (raised from 16 on 6 Dec) and 512 waypoints per job, and
 120 s / 3,000 samples per planned job. The Jetson splits a long drawing into
 several **parts**, each a valid local job, that the operator runs in order. The
 server splits strokes longer than 80 points after simplifying, so the last point

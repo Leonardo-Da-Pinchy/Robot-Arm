@@ -55,14 +55,15 @@ class WholeStrokeTests(unittest.TestCase):
         self.assertIn(report.get('seed_method',report['method']),('whole_stroke_start_search','whole_stroke_bidirectional'))
         self.assertTrue(report['rejections'])
 
-    def test_wrist_bound_failure_is_fixed_without_changing_held_start(self):
+    def test_historical_wrist_bound_case_preserves_held_start_and_checks_complete_path(self):
         curve,solver,start,stop,finish=self.problem(.35,.15)
-        d,p=sample_ik(curve,'tool_axis',start,solver,lambda q:True,stop)
-        with self.assertRaisesRegex(ValueError,'bounds'):finish(d,p)
+        # The current Sharpie model and expanded wrist no longer reproduce this
+        # old proxy-model greedy failure (also confirmed on the pre-change code).
+        # Require the complete validated trace without forcing needless retries.
         d,p,result,report=select_trace(curve,'tool_axis',start,solver,lambda q:True,stop,finish)
         self.check_complete(curve,solver,d,p,result)
         np.testing.assert_array_equal(p[0],start)
-        self.assertEqual(report['method'],'whole_stroke_optimization')
+        self.assertIn(report['method'],('local_continuation','whole_stroke_optimization','whole_stroke_beam'))
 
 
 if __name__=='__main__':unittest.main(verbosity=2)

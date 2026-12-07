@@ -18,10 +18,13 @@ PWM servo clamps the pen; it is independent of the six positioning axes.
 - `src/pinchy_motion_interfaces`: typed planning, grabber and plan-execution interfaces.
 - `src/pinchy_grabber`: sustained auxiliary FS90 hardware PWM and ROS command service.
 - `src/pinchy_jobs`: separate local job window and CLI through the shared motion gateway.
+- `src/pinchy_perception`: RGB AprilTag platform pose, quality status, TF and visualization; no motor commands.
+- `src/pinchy_web_bridge`: outbound-only bridge from the drawing website to a local job inbox; no ROS motion interfaces. See [the drawing pipeline](docs/drawing_pipeline.md).
 
 See [local job control](docs/job_executor.md), [grabber wiring/commands](docs/grabber_pwm.md),
-[standalone ADS1115 force sensing](docs/force_sensor_ads1115.md), and
-[assembly/tool/camera frames](docs/assembly_2026_11_24.md) for their setup and interfaces.
+[standalone ADS1115 force sensing](docs/force_sensor_ads1115.md),
+[platform tracking](docs/platform_tracking.md), and
+[assembly imports and fixture asset locations](docs/assembly_2026_12_02.md) and [current hand integration](docs/hand_v4_integration.md) for their setup and interfaces.
 
 See [motion feasibility diagnostics](docs/motion_feasibility.md) for read-only
 reach, posture and singularity analysis.
@@ -71,7 +74,9 @@ for the job application use `ros2 run pinchy_jobs start_jobs`. Both use the same
 guided arm startup and start the configured auxiliary grabber server afterward.
 Use one full entry point for a session. The job window can also attach to an
 existing session with `ros2 launch pinchy_jobs job_ui.launch.py hardware:=true`.
-See [job startup and usage](docs/job_executor.md).
+Add `--platform-tracking` to either entry point for optional camera/platform
+visualization. See [platform layout and commands](docs/platform_tracking.md) and
+[job startup and usage](docs/job_executor.md).
 
 For ROS-only/mock work without an adapter, use `./connect.sh --no-port --domain 0`.
 Use `--build` to rebuild an existing workspace or `--help` for all options.
@@ -137,3 +142,7 @@ For bounded wrist-roll multi-turn configuration and CAD override requirements,
 see [wrist-roll setup](docs/wrist_roll_400_degrees.md).
 Use **Table plane…** in either control window, or
 `ros2 run pinchy_motion table_plane`, for [on-demand table teaching](docs/table_plane_calibration.md).
+
+Pressure acquisition/logging and complete-run job operations are described in
+[the force and jobs guide](docs/force_runtime_and_ordered_jobs.md). `pinchy_force`
+is the shared ADS1115 reader; `pinchy_jobs` selects and previews ordered runs.

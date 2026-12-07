@@ -12,4 +12,6 @@
   <exec_depend>moveit_ros_visualization</exec_depend><exec_depend>rclpy</exec_depend>
   <exec_depend>python3-yaml</exec_depend><exec_depend>launch_ros</exec_depend>
   <export><build_type>ament_cmake</build_type></export>
+  <exec_depend>pinchy_perception</exec_depend>
+  <exec_depend>pinchy_force</exec_depend>
 </package>

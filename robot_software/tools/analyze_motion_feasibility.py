@@ -19,7 +19,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class MockChecks:
-    def __init__(self,folder,profile,scene=None):
+    def __init__(self,folder,profile,scene=None,rviz=False):
         import rclpy
         from rclpy.qos import QoSProfile,DurabilityPolicy
         from std_msgs.msg import String
@@ -28,7 +28,7 @@ class MockChecks:
         self.status={}
         self.domain=225+os.getpid()%6;env=dict(os.environ,ROS_DOMAIN_ID=str(self.domain),ROS_LOG_DIR=str(folder/'ros_logs'))
         self.log=(folder/'mock_launch.log').open('w')
-        command=['ros2','launch','pinchy_moveit_config','mock_motion.launch.py','rviz:=false','panel:=false',f'calibration:={profile}']
+        command=['ros2','launch','pinchy_moveit_config','mock_motion.launch.py',f'rviz:={str(rviz).lower()}','panel:=false',f'calibration:={profile}']
         if scene:command.append(f'scene:={scene}')
         self.process=subprocess.Popen(command,env=env,stdout=self.log,stderr=subprocess.STDOUT,start_new_session=True)
         rclpy.init(domain_id=self.domain);self.node=rclpy.create_node('read_only_motion_feasibility')

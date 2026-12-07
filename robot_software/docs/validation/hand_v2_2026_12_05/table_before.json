@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "frame": "base_link",
+  "kind": "taught_table_plane",
+  "created": "2026-11-30T01:52:32.095729+00:00",
+  "model_signature": "39c2fe8f62ed04bdab1fc887ccc03bd4930794291ce990dcfbf01f0e0dc456f7",
+  "contact": {
+    "frame": "pen_holder_link",
+    "xyz_m": [
+      0.0,
+      -0.087,
+      0.0188
+    ],
+    "normal": [
+      0.0,
+      -1.0,
+      0.0
+    ],
+    "verified": true,
+    "source": "CAD front-face candidate; operator verified",
+    "spring_state": "operator-confirmed repeatable contact"
+  },
+  "samples": [
+    {
+      "xyz_m": [
+        0.2045460123589924,
+        0.231257160656306,
+        -0.010302429614219899
+      ],
+      "normal_into_table": [
+        -0.10860888291895028,
+        0.005560680313531257,
+        -0.9940690063499352
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 0.22089323345553233,
+        "pen_pitch": 1.3621749396424494,
+        "shoulder_lift": 0.4924078329112908,
+        "shoulder_pan": -0.9157865303677277,
+        "wrist_flex": -0.44178646691106466,
+        "wrist_roll": -3.184544115650591
+      },
+      "timestamp_ns": 1796003313725481696
+    },
+    {
+      "xyz_m": [
+        0.21796896378422445,
+        0.10683674039474213,
+        -0.0050492359154405975
+      ],
+      "normal_into_table": [
+        -0.04168820146984587,
+        0.07586069360237022,
+        -0.9962465804329658
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 1.0507768397016641,
+        "pen_pitch": 1.363708920430335,
+        "shoulder_lift": -0.04141748127291231,
+        "shoulder_pan": -0.49394181369917645,
+        "wrist_flex": -0.8007379712763046,
+        "wrist_roll": -3.18147615407482
+      },
+      "timestamp_ns": 1796003340152310518
+    },
+    {
+      "xyz_m": [
+        0.33029089257973665,
+        0.10291393488959158,
+        -0.00942505043649823
+      ],
+      "normal_into_table": [
+        -0.05620229924865059,
+        0.07289123807222303,
+        -0.9957550747907155
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": -0.039883500485026674,
+        "pen_pitch": 1.363708920430335,
+        "shoulder_lift": 0.6473398924877406,
+        "shoulder_pan": -0.3098641191528995,
+        "wrist_flex": -0.36815538909255385,
+        "wrist_roll": -3.18147615407482
+      },
+      "timestamp_ns": 1796003347029735351
+    },
+    {
+      "xyz_m": [
+        0.34591565983053546,
+        -0.04820110988337446,
+        -0.006044436256318217
+      ],
+      "normal_into_table": [
+        0.0005334278874992108,
+        0.08946245988921218,
+        -0.995990052021234
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": -0.03834951969714103,
+        "pen_pitch": 1.3621749396424494,
+        "shoulder_lift": 0.6350680461846554,
+        "shoulder_pan": 0.1856116753341626,
+        "wrist_flex": -0.3712233506683252,
+        "wrist_roll": -3.1830101348627053
+      },
+      "timestamp_ns": 1796003353416649794
+    },
+    {
+      "xyz_m": [
+        0.22893093468670908,
+        -0.005709293836886946,
+        -0.004416159940598255
+      ],
+      "normal_into_table": [
+        -0.010290836323060696,
+        0.0905976806937073,
+        -0.9958344033727159
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 1.191903072187143,
+        "pen_pitch": 1.3606409588545638,
+        "shoulder_lift": -0.1825437137583913,
+        "shoulder_pan": 0.07976700097005335,
+        "wrist_flex": -0.7807962210337913,
+        "wrist_roll": -3.184544115650591
+      },
+      "timestamp_ns": 1796003370709614650
+    },
+    {
+      "xyz_m": [
+        0.19452725274508553,
+        -0.15247002176214344,
+        -0.000312372188080029
+      ],
+      "normal_into_table": [
+        0.07939040720461141,
+        0.04397754260820412,
+        -0.995873053651935
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 0.9909515889741242,
+        "pen_pitch": 1.3606409588545638,
+        "shoulder_lift": -0.0260776733940559,
+        "shoulder_pan": 0.8176117599430467,
+        "wrist_flex": -0.7761942786701345,
+        "wrist_roll": -3.1830101348627053
+      },
+      "timestamp_ns": 1796003380370060100
+    },
+    {
+      "xyz_m": [
+        0.15944091874007343,
+        -0.1261568187235244,
+        -0.00065920517592373
+      ],
+      "normal_into_table": [
+        0.06949274387451557,
+        0.05643430225130411,
+        -0.9959849035393051
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 1.346835131763593,
+        "pen_pitch": 1.3606409588545638,
+        "shoulder_lift": -0.3758252930319821,
+        "shoulder_pan": 0.8620972027917303,
+        "wrist_flex": -0.7623884515791637,
+        "wrist_roll": -3.184544115650591
+      },
+      "timestamp_ns": 1796003400924928376
+    },
+    {
+      "xyz_m": [
+        0.25972942901116547,
+        -0.03134240934331187,
+        -0.0026393290524208413
+      ],
+      "normal_into_table": [
+        -0.0065038948145671426,
+        0.09378807886966202,
+        -0.9955709395187162
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 0.8927768185494431,
+        "pen_pitch": 1.3621749396424494,
+        "shoulder_lift": 0.03681553890925539,
+        "shoulder_pan": 0.18407769454627693,
+        "wrist_flex": -0.6964272777000811,
+        "wrist_roll": -3.1860780964384765
+      },
+      "timestamp_ns": 1796003494159749779
+    },
+    {
+      "xyz_m": [
+        0.27809601451442206,
+        0.03610884420891343,
+        -0.008230227336111368
+      ],
+      "normal_into_table": [
+        -0.07992810862094189,
+        0.055104746884836096,
+        -0.9952763256116551
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 0.21168934872821848,
+        "pen_pitch": 0.7623884515791637,
+        "shoulder_lift": 0.28838838812250056,
+        "shoulder_pan": -0.11965050145508001,
+        "wrist_flex": 0.38349519697141027,
+        "wrist_roll": -3.1860780964384765
+      },
+      "timestamp_ns": 1796003528441836602
+    },
+    {
+      "xyz_m": [
+        0.3513440737099624,
+        0.08911634908118425,
+        -0.008359935079762473
+      ],
+      "normal_into_table": [
+        -0.06962110412012258,
+        0.05738526826072796,
+        -0.9959215997495681
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": -1.0768545130957201,
+        "pen_pitch": 0.923456434307156,
+        "shoulder_lift": 1.086058397823034,
+        "shoulder_pan": -0.25310683000113077,
+        "wrist_flex": 0.6933593161243098,
+        "wrist_roll": -3.184544115650591
+      },
+      "timestamp_ns": 1796003550726281781
+    }
+  ],
+  "fit": {
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "offset_m": 0.005543838099537364,
+    "center_m": [
+      0.2553924962250179,
+      0.03939356944708128,
+      -0.005543838099537364
+    ],
+    "rotation": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "size_xy_m": [
+      0.23190315496988897,
+      0.4237271824184494
+    ],
+    "rms_m": 0.0033806216409383288,
+    "max_error_m": 0.005231465911457335,
+    "residuals_m": [
+      -0.004758591514682535,
+      0.0004946021840967667,
+      -0.0038812123369608665,
+      -0.0005005981567808527,
+      0.0011276781589391093,
+      0.005231465911457335,
+      0.004884632923613634,
+      0.002904509047116523,
+      -0.0026863892365740034,
+      -0.002816096980225109
+    ],
+    "spread_singular_values_m": [
+      0.35639190785133973,
+      0.19323253184997344,
+      0.003385868644057618
+    ],
+    "unconstrained_normal": [
+      0.019951033302415565,
+      0.02372519422481966,
+      0.9995194202361255
+    ],
+    "unconstrained_tilt_deg": 1.7763877286218768,
+    "unconstrained_rms_m": 0.0010707056773368007
+  },
+  "fit_tolerance_m": 0.006,
+  "extent_source": "sampled patch plus 20 mm margin; table edges unmeasured",
+  "physical_tip_calibrated": false,
+  "activated": true,
+  "fit_mode": "base_parallel",
+  "scene_role": "workspace_floor",
+  "refit": {
+    "time": "2026-11-30T02:03:26.241487+00:00",
+    "method": "mean of original ten contact Z heights; normal fixed to base +Z",
+    "source": "Owner confirms robot and table are parallel; requested average horizontal table",
+    "original_profile": "calibration/table_plane.before-horizontal-20261129.json.bak",
+    "raw_samples_unchanged": true
+  },
+  "assembly_migration": {
+    "source": "2026-12-02 base/rack/camera whitelist",
+    "previous_model_signature": "1ddcfce0e122ddfb0d38d1be8140de31127b54f7ce2c09a0aa24eda637bbd49e",
+    "new_model_signature": "39c2fe8f62ed04bdab1fc887ccc03bd4930794291ce990dcfbf01f0e0dc456f7",
+    "protected_tree_sha256": "3caf85d91d22ace33222e53c861115c79e9bd35d36abb4c51a0af57a6d813deb",
+    "measurements_unchanged": true
+  }
+}

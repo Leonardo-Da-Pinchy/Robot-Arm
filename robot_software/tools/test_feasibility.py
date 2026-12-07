@@ -15,7 +15,8 @@ class FeasibilityTests(unittest.TestCase):
         for q in np.random.default_rng(121).uniform(solver.lower,solver.upper,(100,6)):
             result=wrist_reach_bound(solver,solver.evaluate(q)[0])
             self.assertFalse(result['certainly_outside_wrist_reach'])
-        self.assertAlmostEqual(result['axial_tool_offset_m'],.149,places=9)
+        # Hand V2/V4 tip (cad/2026_12_06_hand_v4/registration.json); was .149 with the pre-V2 hand.
+        self.assertAlmostEqual(result['axial_tool_offset_m'],.166548361,places=9)
         self.assertAlmostEqual(result['perpendicular_tool_offset_m'],.0188,places=9)
 
     def test_current_cylinder_far_side_exceeds_even_unrestricted_link_reach(self):

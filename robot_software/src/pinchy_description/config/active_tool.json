@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_tool": "standard_sharpie_nominal",
+  "active_tool": "standard_sharpie_hand_v4_nominal",
   "planning_frame": "base_link",
   "tcp_frame": "pointer_tip",
   "mount_frame": "tool0",
@@ -20,9 +20,9 @@
   "geometry_reference": {
     "link": "pen_tip",
     "visual": "standard_sharpie",
-    "endpoint": "supplied CAD nib origin"
+    "endpoint": "December 6 V4 hand export pen_tip (same seat height and wrist plates as the Dec 2 hand)"
   },
   "physical_tip_verified": false,
-  "decision": "Owner selected standard Sharpie and authorized the November 24 assembly update.",
-  "limitation": "Nominal uncompressed CAD endpoint; actual pen seating, 0\u20136 mm spring travel, mount geometry and contact TCP require measurement. Mini frame is analysis only."
+  "decision": "Owner asked on December 6 to update the model with the V4 hand URDF; standard Sharpie.",
+  "limitation": "Uncompressed CAD endpoint; the block rides on springs (tip moves back up to 5 mm when pressed). Installed nib seating/compression unmeasured. pen_holder_link mass is the supplier estimate (86 g with pen), not weighed. pen_tip_mini is the V4 export frame, not yet tried on the arm."
 }

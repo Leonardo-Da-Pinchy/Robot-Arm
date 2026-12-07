@@ -1,0 +1,462 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SO-101 pen arm, team B2. Written by cad/scripts/build_arm_urdf.py; read README.txt first. -->
+<!-- Arm links and joints: the official SO-101 (onshape-to-robot). Metres and radians. -->
+<robot name="so101_pen_arm">
+  <material name="3d_printed"><color rgba="1.0 0.82 0.12 1.0"/></material>
+  <material name="sts3215"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  <material name="team_print"><color rgba="0.82 0.84 0.86 1.0"/></material>
+  <material name="camera"><color rgba="0.22 0.23 0.26 1.0"/></material>
+  <material name="pen"><color rgba="0.12 0.12 0.14 1.0"/></material>
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.0137179 -5.19711e-05 0.0334843" rpy="0 0 0"/>
+      <mass value="0.147"/>
+      <inertia ixx="0.000114686" ixy="-4.59787e-07" ixz="4.97151e-06" iyy="0.000136117" iyz="9.75275e-08" izz="0.000130364"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.00636471 -9.94414e-05 -0.0024" rpy="1.5708 -1.67685e-15 1.5708"/>
+      <geometry><mesh filename="meshes/base_motor_holder_so101_v1.stl"/></geometry>
+      <material name="3d_printed"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.00636471 -9.94414e-05 -0.0024" rpy="1.5708 -1.67685e-15 1.5708"/>
+      <geometry><mesh filename="meshes/base_motor_holder_so101_v1.stl"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.0263353 -8.97657e-09 0.0437" rpy="-8.21148e-16 7.84513e-18 1.249e-15"/>
+      <geometry><mesh filename="meshes/sts3215_03a_v1.stl"/></geometry>
+      <material name="sts3215"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0263353 -8.97657e-09 0.0437" rpy="-8.21148e-16 7.84513e-18 1.249e-15"/>
+      <geometry><mesh filename="meshes/sts3215_03a_v1.stl"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.0309827 -0.000199441 0.0474" rpy="1.5708 -1.35493e-14 1.5708"/>
+      <geometry><mesh filename="meshes/waveshare_mounting_plate_so101_v2.stl"/></geometry>
+      <material name="3d_printed"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.0309827 -0.000199441 0.0474" rpy="1.5708 -1.35493e-14 1.5708"/>
+      <geometry><mesh filename="meshes/waveshare_mounting_plate_so101_v2.stl"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.00636471 -8.97657e-09 -0.0024" rpy="1.5708 -2.78073e-29 1.5708"/>
+      <geometry><mesh filename="meshes/Base_SO101_T.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="team_print"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.00636471 -8.97657e-09 -0.0024" rpy="1.5708 -2.78073e-29 1.5708"/>
+      <geometry><mesh filename="meshes/Base_SO101_T.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.00636471 -8.97657e-09 -0.0024" rpy="1.5708 0 1.5708"/>
+      <geometry><mesh filename="meshes/Pen_Rack.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="team_print"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.00636471 -8.97657e-09 -0.0024" rpy="1.5708 0 1.5708"/>
+      <geometry><mesh filename="meshes/Pen_Rack.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.00473043002 -0.1807826366 -0.0024" rpy="0 0 0.6981317008"/>
+      <geometry><mesh filename="meshes/Cam_Holder.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="team_print"/>
+    </visual>
+    <collision>
+      <origin xyz="0.00473043002 -0.1807826366 -0.0024" rpy="0 0 0.6981317008"/>
+      <geometry><mesh filename="meshes/Cam_Holder.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+  </link>
+  <link name="shoulder_link">
+    <inertial>
+      <origin xyz="-0.0307604 -1.66727e-05 -0.0252713" rpy="0 0 0"/>
+      <mass value="0.100006"/>
+      <inertia ixx="8.3759e-05" ixy="7.55525e-08" ixz="-1.16342e-06" iyy="8.10403e-05" iyz="1.54663e-07" izz="2.39783e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.0303992 0.000422241 -0.0417" rpy="1.5708 1.5708 0"/>
+      <geometry><mesh filename="meshes/sts3215_03a_v1.stl"/></geometry>
+      <material name="sts3215"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.0303992 0.000422241 -0.0417" rpy="1.5708 1.5708 0"/>
+      <geometry><mesh filename="meshes/sts3215_03a_v1.stl"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.0675992 -0.000177759 0.0158499" rpy="1.5708 -1.5708 0"/>
+      <geometry><mesh filename="meshes/motor_holder_so101_base_v1.stl"/></geometry>
+      <material name="3d_printed"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.0675992 -0.000177759 0.0158499" rpy="1.5708 -1.5708 0"/>
+      <geometry><mesh filename="meshes/motor_holder_so101_base_v1.stl"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.0122008 2.22413e-05 0.0464" rpy="-1.5708 2.35221e-33 0"/>
+      <geometry><mesh filename="meshes/rotation_pitch_so101_v1.stl"/></geometry>
+      <material name="3d_printed"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0122008 2.22413e-05 0.0464" rpy="-1.5708 2.35221e-33 0"/>
+      <geometry><mesh filename="meshes/rotation_pitch_so101_v1.stl"/></geometry>
+    </collision>
+  </link>
+  <joint name="shoulder_pan" type="revolute">
+    <origin xyz="0.0388353 -8.97657e-09 0.0624" rpy="3.1415926535897927 -6.661338147750939e-16 -3.141592653589791"/>
+    <parent link="base_link"/>
+    <child link="shoulder_link"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="10" lower="-1.9198621771937616" upper="1.9198621771937634"/>
+  </joint>
+  <link name="upper_arm_link">
+    <inertial>
+      <origin xyz="-0.0898471 -0.00838224 0.0184089" rpy="0 0 0"/>
+      <mass value="0.103"/>
+      <inertia ixx="4.08002e-05" ixy="-1.97819e-05" ixz="-4.03016e-08" iyy="0.000147318" iyz="8.97326e-09" izz="0.000142487"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.11257 -0.0155 0.0187" rpy="-3.14159 -5.27356e-16 -1.5708"/>
+      <geometry><mesh filename="meshes/sts3215_03a_v1.stl"/></geometry>
+      <material name="sts3215"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.11257 -0.0155 0.0187" rpy="-3.14159 -5.27356e-16 -1.5708"/>
+      <geometry><mesh filename="meshes/sts3215_03a_v1.stl"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.065085 0.012 0.0182" rpy="3.14159 -0 -1.30911e-30"/>
+      <geometry><mesh filename="meshes/upper_arm_so101_v1.stl"/></geometry>
+      <material name="3d_printed"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.065085 0.012 0.0182" rpy="3.14159 -0 -1.30911e-30"/>
+      <geometry><mesh filename="meshes/upper_arm_so101_v1.stl"/></geometry>
+    </collision>
+  </link>
+  <joint name="shoulder_lift" type="revolute">
+    <origin xyz="-0.0303992 -0.0182778 -0.0542" rpy="-1.5707963267948966 -1.5707963267948966 0.0"/>
+    <parent link="shoulder_link"/>
+    <child link="upper_arm_link"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="10" lower="-1.7453292519943224" upper="1.7453292519943366"/>
+  </joint>
+  <link name="forearm_link">
+    <inertial>
+      <origin xyz="-0.0980701 0.00324376 0.0182831" rpy="0 0 0"/>
+      <mass value="0.104"/>
+      <inertia ixx="2.87438e-05" ixy="7.41152e-06" ixz="1.26409e-06" iyy="0.000159844" iyz="-4.90188e-08" izz="0.00014529"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.0648499 -0.032 0.0182" rpy="3.14159 -0 6.67202e-31"/>
+      <geometry><mesh filename="meshes/under_arm_so101_v1.stl"/></geometry>
+      <material name="3d_printed"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.0648499 -0.032 0.0182" rpy="3.14159 -0 6.67202e-31"/>
+      <geometry><mesh filename="meshes/under_arm_so101_v1.stl"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.0648499 -0.032 0.018" rpy="-3.14159 -2.55351e-15 -1.83387e-30"/>
+      <geometry><mesh filename="meshes/motor_holder_so101_wrist_v1.stl"/></geometry>
+      <material name="3d_printed"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.0648499 -0.032 0.018" rpy="-3.14159 -2.55351e-15 -1.83387e-30"/>
+      <geometry><mesh filename="meshes/motor_holder_so101_wrist_v1.stl"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.1224 0.0052 0.0187" rpy="-3.14159 -7.88861e-31 -3.14159"/>
+      <geometry><mesh filename="meshes/sts3215_03a_v1.stl"/></geometry>
+      <material name="sts3215"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.1224 0.0052 0.0187" rpy="-3.14159 -7.88861e-31 -3.14159"/>
+      <geometry><mesh filename="meshes/sts3215_03a_v1.stl"/></geometry>
+    </collision>
+  </link>
+  <joint name="elbow_flex" type="revolute">
+    <origin xyz="-0.11257 -0.028 1.73763e-16" rpy="-1.1102230246251565e-16 2.220446049250313e-16 1.5707963267948966"/>
+    <parent link="upper_arm_link"/>
+    <child link="forearm_link"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="10" lower="-1.69" upper="1.69"/>
+  </joint>
+  <link name="wrist_pitch_link">
+    <inertial>
+      <origin xyz="-0.000103312 -0.0386143 0.0281156" rpy="0 0 0"/>
+      <mass value="0.079"/>
+      <inertia ixx="3.68263e-05" ixy="1.7893e-08" ixz="-5.28128e-08" iyy="2.5391e-05" iyz="3.6412e-06" izz="2.1e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="8.32667e-17 -0.0424 0.0306" rpy="1.5708 1.5708 0"/>
+      <geometry><mesh filename="meshes/sts3215_03a_no_horn_v1.stl"/></geometry>
+      <material name="sts3215"/>
+    </visual>
+    <collision>
+      <origin xyz="8.32667e-17 -0.0424 0.0306" rpy="1.5708 1.5708 0"/>
+      <geometry><mesh filename="meshes/sts3215_03a_no_horn_v1.stl"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 -0.028 0.0181" rpy="-1.5708 -1.5708 0"/>
+      <geometry><mesh filename="meshes/wrist_roll_pitch_so101_v2.stl"/></geometry>
+      <material name="3d_printed"/>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.028 0.0181" rpy="-1.5708 -1.5708 0"/>
+      <geometry><mesh filename="meshes/wrist_roll_pitch_so101_v2.stl"/></geometry>
+    </collision>
+  </link>
+  <joint name="wrist_flex" type="revolute">
+    <origin xyz="-0.1349 0.0052 3.62355e-17" rpy="2.55351295663786e-15 2.220446049250313e-16 -1.5707963267948966"/>
+    <parent link="forearm_link"/>
+    <child link="wrist_pitch_link"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="10" lower="-1.6580628494556928" upper="1.6580627293335335"/>
+  </joint>
+  <link name="wrist_roll_link">
+    <inertial>
+      <origin xyz="0.000213627 0.000245138 -0.025187" rpy="0 0 0"/>
+      <mass value="0.087"/>
+      <inertia ixx="2.75087e-05" ixy="-3.35241e-07" ixz="-5.7352e-06" iyy="4.33657e-05" iyz="-5.17847e-08" izz="3.45059e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0077 0.0001 -0.0234" rpy="-1.5708 -5.19179e-17 -1.66533e-16"/>
+      <geometry><mesh filename="meshes/sts3215_03a_v1.stl"/></geometry>
+      <material name="sts3215"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0077 0.0001 -0.0234" rpy="-1.5708 -5.19179e-17 -1.66533e-16"/>
+      <geometry><mesh filename="meshes/sts3215_03a_v1.stl"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="8.32667e-17 -0.000218214 0.000949706" rpy="-3.14159 -5.55112e-17 0"/>
+      <geometry><mesh filename="meshes/Wrist_Roll_Follower_SO101_NoClaw.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="3d_printed"/>
+    </visual>
+    <collision>
+      <origin xyz="8.32667e-17 -0.000218214 0.000949706" rpy="-3.14159 -5.55112e-17 0"/>
+      <geometry><mesh filename="meshes/Wrist_Roll_Follower_SO101_NoClaw.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+  </link>
+  <joint name="wrist_roll" type="revolute">
+    <origin xyz="5.55112e-17 -0.0611 0.0181" rpy="1.5707963267948966 0.048679514853462 3.141592653589793"/>
+    <parent link="wrist_pitch_link"/>
+    <child link="wrist_roll_link"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="10" lower="-2.7438472969992493" upper="2.841206309382605"/>
+  </joint>
+  <link name="pen_holder_link">
+    <inertial>
+      <origin xyz="0.01141298101 -0.06063492161 0.01886658722" rpy="0 0 0"/>
+      <mass value="0.0861"/>
+      <inertia ixx="8.077170992e-05" ixy="6.730126011e-06" ixz="8.356961718e-08" iyy="3.989318244e-05" iyz="-3.255191278e-07" izz="9.291247275e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Frame.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="team_print"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Frame.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Platform.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="team_print"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Platform.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Bottom.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="team_print"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Bottom.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Rods.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="team_print"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Rods.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Cam.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="team_print"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Cam.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Cartridge.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="team_print"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Cartridge.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Button.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="team_print"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Button.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Servo.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="sts3215"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Servo.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Horn.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="sts3215"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Horn.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Screw.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="sts3215"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Screw.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Sensor.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="sts3215"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Sensor.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_SensorLead.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="sts3215"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_SensorLead.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Foam.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="sts3215"/>
+    </visual>
+    <collision>
+      <origin xyz="-4.561259892e-09 -0.087 0.0188" rpy="-1.570796274 1.570796327 0"/>
+      <geometry><mesh filename="meshes/HandV4_Foam.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+  </link>
+  <joint name="pen_pitch" type="revolute">
+    <origin xyz="0.0202 0.0188 -0.0234" rpy="1.5707963267948966 -5.2428274610605285e-08 0.0"/>
+    <parent link="wrist_roll_link"/>
+    <child link="pen_holder_link"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="10" lower="-0.05236" upper="1.745329"/>
+  </joint>
+  <link name="pen_tip">
+    <visual>
+      <origin xyz="0 0 0" rpy="3.141592654 0 0"/>
+      <geometry><mesh filename="meshes/Sharpie_FinePoint.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="pen"/>
+    </visual>
+  </link>
+  <joint name="pen_tip_fixed" type="fixed">
+    <origin xyz="0 -0.166548361 0.0188" rpy="1.570796327 0 0"/>
+    <parent link="pen_holder_link"/>
+    <child link="pen_tip"/>
+  </joint>
+  <link name="pen_tip_mini"/>
+  <joint name="pen_tip_mini_fixed" type="fixed">
+    <origin xyz="0 -0.1197561618 0.0188" rpy="1.570796327 0 0"/>
+    <parent link="pen_holder_link"/>
+    <child link="pen_tip_mini"/>
+  </joint>
+  <link name="camera_link">
+    <visual>
+      <origin xyz="0.00465 -0.0475 0" rpy="1.570796327 0 1.570796327"/>
+      <geometry><mesh filename="meshes/RealSense_D455.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="camera"/>
+    </visual>
+    <collision>
+      <origin xyz="0.00465 -0.0475 0" rpy="1.570796327 0 1.570796327"/>
+      <geometry><mesh filename="meshes/RealSense_D455.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+  </link>
+  <joint name="camera_link_fixed" type="fixed">
+    <origin xyz="-0.01978853256 -0.1393496428 0.0591" rpy="0 0 0.6981317008"/>
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+  </joint>
+  <link name="camera_depth_optical_frame"/>
+  <joint name="camera_depth_optical_frame_fixed" type="fixed">
+    <origin xyz="0 0 0" rpy="-1.570796327 0 -1.570796327"/>
+    <parent link="camera_link"/>
+    <child link="camera_depth_optical_frame"/>
+  </joint>
+  <link name="camera_color_optical_frame"/>
+  <joint name="camera_color_optical_frame_fixed" type="fixed">
+    <origin xyz="0 -0.059 0" rpy="-1.570796327 0 -1.570796327"/>
+    <parent link="camera_link"/>
+    <child link="camera_color_optical_frame"/>
+  </joint>
+  <link name="pen_hole_1"/>
+  <joint name="pen_hole_1_fixed" type="fixed">
+    <origin xyz="0.0198353 0.122 0.0296" rpy="3.141592654 0 -2.987096037"/>
+    <parent link="base_link"/>
+    <child link="pen_hole_1"/>
+  </joint>
+  <link name="pen_hole_1_tip"/>
+  <joint name="pen_hole_1_tip_fixed" type="fixed">
+    <origin xyz="0.0198353 0.122 -0.0004" rpy="3.141592654 0 -2.987096037"/>
+    <parent link="base_link"/>
+    <child link="pen_hole_1_tip"/>
+  </joint>
+  <link name="pen_hole_2"/>
+  <joint name="pen_hole_2_fixed" type="fixed">
+    <origin xyz="0.0198353 0.1982 0.0296" rpy="3.141592654 0 -3.046021929"/>
+    <parent link="base_link"/>
+    <child link="pen_hole_2"/>
+  </joint>
+  <link name="pen_hole_2_tip"/>
+  <joint name="pen_hole_2_tip_fixed" type="fixed">
+    <origin xyz="0.0198353 0.1982 -0.0004" rpy="3.141592654 0 -3.046021929"/>
+    <parent link="base_link"/>
+    <child link="pen_hole_2_tip"/>
+  </joint>
+  <link name="pen_hole_3"/>
+  <joint name="pen_hole_3_fixed" type="fixed">
+    <origin xyz="0.0198353 0.2744 0.0296" rpy="3.141592654 0 1.639927967"/>
+    <parent link="base_link"/>
+    <child link="pen_hole_3"/>
+  </joint>
+  <link name="pen_hole_3_tip"/>
+  <joint name="pen_hole_3_tip_fixed" type="fixed">
+    <origin xyz="0.0198353 0.2744 0.00195" rpy="3.141592654 0 1.639927967"/>
+    <parent link="base_link"/>
+    <child link="pen_hole_3_tip"/>
+  </joint>
+</robot>

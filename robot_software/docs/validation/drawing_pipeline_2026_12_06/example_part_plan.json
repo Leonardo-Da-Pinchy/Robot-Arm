@@ -1,0 +1,64 @@
+{
+  "job_id": "dj_20261206_7f3a9c.p1of1",
+  "success": true,
+  "duration_s": 25.149134035,
+  "message": "Complete run ready: 8 steps / 8 ordered operations, estimated 25.15 seconds. Each stroke executes continuously; gripper/wait/pickup operations execute in order. No motion sent. Minimum modeled joint reserve: pen_pitch 3.00\u00b0. Physical contact remains unqualified.",
+  "steps": [
+    {
+      "step_id": "s001",
+      "name": "Stroke 1",
+      "kind": "stroke",
+      "start_s": 0.0,
+      "end_s": 6.091329031
+    },
+    {
+      "step_id": "l001",
+      "name": "Lift 10 mm after stroke 1",
+      "kind": "pen_up",
+      "start_s": 6.091329031,
+      "end_s": 8.229234589
+    },
+    {
+      "step_id": "s002",
+      "name": "Stroke 3",
+      "kind": "stroke",
+      "start_s": 8.229234589,
+      "end_s": 15.170489810000001
+    },
+    {
+      "step_id": "l002",
+      "name": "Lift 10 mm after stroke 3",
+      "kind": "pen_up",
+      "start_s": 15.170489810000001,
+      "end_s": 17.308395381
+    },
+    {
+      "step_id": "s003",
+      "name": "Stroke 2",
+      "kind": "stroke",
+      "start_s": 17.308395381,
+      "end_s": 19.84413636
+    },
+    {
+      "step_id": "l003",
+      "name": "Lift 10 mm after stroke 2",
+      "kind": "pen_up",
+      "start_s": 19.84413636,
+      "end_s": 21.982041917
+    },
+    {
+      "step_id": "s004",
+      "name": "Stroke 4",
+      "kind": "stroke",
+      "start_s": 21.982041917,
+      "end_s": 23.011228655
+    },
+    {
+      "step_id": "l004",
+      "name": "Lift 10 mm after stroke 4",
+      "kind": "pen_up",
+      "start_s": 23.011228655,
+      "end_s": 25.149134035
+    }
+  ]
+}

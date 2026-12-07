@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "message": "Complete job ready: 1 steps, 19.51 seconds. No motion sent. All steps checked; Execute uses one shared controller trajectory. Minimum modeled joint reserve: pen_pitch 0.70\u00b0; physical accuracy/contact remain unqualified.",
+  "elapsed_s": 77.13692327699391,
+  "duration_s": 19.512196913,
+  "points": 886,
+  "physical_motors_moved": false,
+  "executed": false
+}

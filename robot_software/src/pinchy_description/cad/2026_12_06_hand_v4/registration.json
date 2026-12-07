@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "source_date": "2026-12-06",
+  "selection": "V4 hand (PETG, printed 5-6 Dec)",
+  "parent_frame": "pen_holder_link",
+  "mesh_units": "mm (scale 0.001)",
+  "assembly_xyz_m": [
+    -4.561259892e-09,
+    -0.087,
+    0.0188
+  ],
+  "assembly_rpy_rad": [
+    -1.570796274,
+    1.570796327,
+    0.0
+  ],
+  "tip_xyz_m": [
+    0.0,
+    -0.166548361,
+    0.0188
+  ],
+  "tip_rpy_rad": [
+    1.570796327,
+    0.0,
+    0.0
+  ],
+  "mini_tip_xyz_m": [
+    0.0,
+    -0.1197561618,
+    0.0188
+  ],
+  "mini_tip_rpy_rad": [
+    1.570796327,
+    0.0,
+    0.0
+  ],
+  "bare_contact_xyz_m": [
+    0.0,
+    -0.087,
+    0.0188
+  ],
+  "bare_contact_normal": [
+    0.0,
+    -1.0,
+    0.0
+  ],
+  "inertial": {
+    "xyz_m": [
+      0.01141298101,
+      -0.06063492161,
+      0.01886658722
+    ],
+    "mass_kg": 0.0861,
+    "inertia": {
+      "ixx": 8.077170992e-05,
+      "ixy": 6.730126011e-06,
+      "ixz": 8.356961718e-08,
+      "iyy": 3.989318244e-05,
+      "iyz": -3.255191278e-07,
+      "izz": 9.291247275e-05
+    },
+    "note": "Supplier estimate with a pen (86 g), not weighed."
+  },
+  "key_collision": {
+    "parts": [
+      "HandV4_Cam.stl",
+      "HandV4_Horn.stl",
+      "HandV4_Screw.stl"
+    ],
+    "axis_source": "HandV4_Screw.stl bounding-box centre, along source +Z",
+    "center_assembly_mm": [
+      0.0,
+      -18.5,
+      5.399999976158142
+    ],
+    "radius_mm": 20.359895612939184,
+    "length_mm": 5.220000047683715,
+    "coverage": "Full 360 degree rotary envelope of key, horn and screw; no PWM angle inferred"
+  },
+  "mount_evidence": {
+    "same_as": "cad/2026_12_04_hand_v2/registration.json mount_evidence",
+    "max_difference_from_v2_mount": 5.279489623255529e-08,
+    "joints_and_frames_identical_to": "cad/2026_12_02/so101_pen_arm.urdf"
+  },
+  "limitations": [
+    "Nominal uncompressed CAD pose; physical nib seating/compression unmeasured (springs allow up to 5 mm).",
+    "Hand meshes are the CAD rest pose; block travel and key angle are not modelled as joints.",
+    "Mass/inertia is the supplier estimate, not weighed.",
+    "Rods pass 2.3 mm from the rack at hole 3 in the supplier check; tight.",
+    "Jetson plate is not in this model; the arm can reach it with shoulder_lift about -75 deg or further."
+  ]
+}

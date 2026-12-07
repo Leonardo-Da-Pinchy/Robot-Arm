@@ -63,15 +63,20 @@ class ModelTests(unittest.TestCase):
                     else:self.assertEqual(joint.find('limit').get(bound), source.find('limit').get(bound))
                 self.assertAlmostEqual(float(joint.find('limit').get('velocity')), math.radians(92.14), places=12)
 
-    def test_nominal_tip_and_camera_match_dated_source(self):
-        supplied = ET.parse(PACKAGE / 'cad/2026_11_24/so101_pen_arm.urdf').getroot()
+    def test_v4_tip_and_camera_rack_match_selected_sources(self):
+        supplied = ET.parse(PACKAGE / 'cad/2026_12_06_hand_v4/so101_pen_arm.urdf').getroot()
+        fixtures = ET.parse(PACKAGE / 'cad/2026_12_02/so101_pen_arm.urdf').getroot()
         for positions in ({}, {'pen_pitch': .785398}, {'pen_pitch': 1.7}):
             actual, expected = fk(self.arm, positions), fk(supplied, positions)
-            for link in ('pen_tip', 'pen_tip_mini', 'camera_link', 'camera_color_optical_frame', 'pen_hole_1_tip'):
+            for link in ('pen_tip', 'pen_tip_mini'):
                 np.testing.assert_allclose(actual[link], expected[link], atol=1e-7, rtol=0)
+            for link in ('camera_link', 'camera_color_optical_frame', 'camera_depth_optical_frame',
+                         'pen_hole_1', 'pen_hole_2', 'pen_hole_3', 'pen_hole_1_tip', 'pen_hole_2_tip', 'pen_hole_3_tip'):
+                np.testing.assert_allclose(actual[link], fk(fixtures, positions)[link], atol=1e-7, rtol=0)
             np.testing.assert_allclose(actual['pointer_tip'], actual['pen_tip'], atol=1e-13)
         local = transform(self.arm.find("joint[@name='pen_tip_fixed']/origin"))
-        np.testing.assert_allclose(local[:3,3], [0, -.151, .0188])
+        registration=json.loads((PACKAGE/'cad/2026_12_06_hand_v4/registration.json').read_text())
+        np.testing.assert_allclose(local[:3,3],registration['tip_xyz_m'],atol=1e-14)
         np.testing.assert_allclose(local[:3,2], [0, -1, 0], atol=1e-9)
         self.assertFalse(json.loads((PACKAGE/'config/active_tool.json').read_text())['physical_tip_verified'])
         self.assertIsNone(self.arm.find("link[@name='pointer_tip']/collision"))
@@ -99,7 +104,7 @@ class ModelTests(unittest.TestCase):
             self.assertTrue((PACKAGE / path).is_file(), path)
             self.assertNotIn('moving_jaw', path)
             self.assertNotIn('wrist_roll_follower_so101_v1.stl', path)
-            expected_scale = '0.001 0.001 0.001' if '/ee_v1/' in path or ('/2026_11_24/' in path and Path(path).name[0].isupper()) else '1 1 1'
+            expected_scale = '0.001 0.001 0.001' if '/2026_12_06_hand_v4/' in path or '/ee_v1/' in path or (any('/'+date+'/' in path for date in ('2026_11_24','2026_12_02')) and Path(path).name[0].isupper()) else '1 1 1'
             self.assertEqual(mesh.get('scale'), expected_scale)
 
     def test_cad_source_hashes(self):
@@ -108,7 +113,7 @@ class ModelTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((CAD / 'source' / filename).read_bytes()).hexdigest(), record['sha256'])
 
     def test_ee_inertias_and_collision_proxies_are_present(self):
-        for link, mass in [('wrist_roll_link', 0.07934), ('pen_holder_link', 0.05233)]:
+        for link, mass in [('wrist_roll_link', 0.07934), ('pen_holder_link', 0.0861)]:
             element = self.arm.find(f"link[@name='{link}']")
             self.assertAlmostEqual(float(element.find('inertial/mass').get('value')), mass)
             self.assertTrue(element.findall('visual'))

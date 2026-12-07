@@ -1,5 +1,11 @@
 # Local job executor and separate control window
 
+> December 5 implementation update: see [force monitoring and ordered complete
+> runs](force_runtime_and_ordered_jobs.md). This adds the ROS ADC monitor,
+> logging/supervision and ordered pickup/gripper operations. Earlier statements
+> below describe the prior implementation; automatic drawing-force motion and
+> physical pickup qualification remain pending.
+
 Both application windows offer explicit **Start free drive / End free drive**
 for supported-arm manual positioning and relocking at actual feedback. See the
 [free-drive workflow and limitations](free_drive.md). Open **Table plane…** only when needed; see
@@ -110,7 +116,7 @@ step timing appear in `/pinchy_motion/status` under `job` and in `JOB_EVENT` log
 
 ## Initial scope and limits
 
-The initial job limit is 16 steps, 512 input waypoints, 1 MB JSON and the existing
+The job limit is 64 steps (raised from 16 on 2026-12-06 for drawing parts), 512 input waypoints, 1 MB JSON and the existing
 3000 trajectory-sample / 120-second execution budget. Complete-job planning has
 a 900-second ceiling while each tracing stage retains its existing 45/360-second
 budget. A job that exceeds a limit is rejected whole, without hidden splitting.

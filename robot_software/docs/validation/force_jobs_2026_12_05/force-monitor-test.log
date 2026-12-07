@@ -1,0 +1,8 @@
+[INFO] [1796503752.454974367] [pinchy_force]: Force monitor mock; recording /tmp/tmp0it_my0x/20261205T154912-fd20b1ae.jsonl; no motor commands
+.[INFO] [1796503753.350417857] [pinchy_force]: Force monitor mock; recording /tmp/tmp6ezvm1gi/20261205T154913-f5ce015d.jsonl; no motor commands
+.[INFO] [1796503754.297844497] [pinchy_force]: Force monitor mock; recording /tmp/tmpynbjybb0/20261205T154914-c146de47.jsonl; no motor commands
+.
+----------------------------------------------------------------------
+Ran 3 tests in 3.915s
+
+OK

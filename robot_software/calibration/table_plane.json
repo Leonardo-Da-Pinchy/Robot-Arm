@@ -3,7 +3,7 @@
   "frame": "base_link",
   "kind": "taught_table_plane",
   "created": "2026-11-30T01:52:32.095729+00:00",
-  "model_signature": "1ddcfce0e122ddfb0d38d1be8140de31127b54f7ce2c09a0aa24eda637bbd49e",
+  "model_signature": "f7e54224ac2b80e03a1d9c952dab2149286b57bb4da447ef1e0ac99ebf8c744c",
   "contact": {
     "frame": "pen_holder_link",
     "xyz_m": [
@@ -304,5 +304,28 @@
     "source": "Owner confirms robot and table are parallel; requested average horizontal table",
     "original_profile": "calibration/table_plane.before-horizontal-20261129.json.bak",
     "raw_samples_unchanged": true
+  },
+  "assembly_migration": {
+    "source": "2026-12-02 base/rack/camera whitelist",
+    "previous_model_signature": "1ddcfce0e122ddfb0d38d1be8140de31127b54f7ce2c09a0aa24eda637bbd49e",
+    "new_model_signature": "39c2fe8f62ed04bdab1fc887ccc03bd4930794291ce990dcfbf01f0e0dc456f7",
+    "protected_tree_sha256": "3caf85d91d22ace33222e53c861115c79e9bd35d36abb4c51a0af57a6d813deb",
+    "measurements_unchanged": true
+  },
+  "hand_v2_migration": {
+    "source": "2026-12-04 V2 / Plate 38 / Key 1",
+    "previous_model_signature": "39c2fe8f62ed04bdab1fc887ccc03bd4930794291ce990dcfbf01f0e0dc456f7",
+    "new_model_signature": "f85939ab0660a2722e81dec418a53068cb7b1275f0f12d52e38c232f88fb55f5",
+    "contact_datum_unchanged": true,
+    "raw_samples_and_fit_unchanged": true,
+    "protected_tree_sha256": "28816f8c530c92c0274bfc20d081a2cae276b4c79bf883a0da0bd76588787620"
+  },
+  "hand_v4_migration": {
+    "source": "2026-12-06 V4 hand",
+    "previous_model_signature": "f85939ab0660a2722e81dec418a53068cb7b1275f0f12d52e38c232f88fb55f5",
+    "new_model_signature": "f7e54224ac2b80e03a1d9c952dab2149286b57bb4da447ef1e0ac99ebf8c744c",
+    "contact_datum_unchanged": true,
+    "raw_samples_and_fit_unchanged": true,
+    "protected_tree_sha256": "96f327d6dbf022a2f72abfac6f71e39ceaf771199a1812c6648be6b64ceb530a"
   }
 }

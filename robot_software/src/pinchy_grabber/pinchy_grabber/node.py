@@ -39,9 +39,9 @@ class GrabberNode(Node):
 
     def advance_grab(self):
         try:
-            if self.grabber.update():self.last_error='';self.publish_status()
+            if self.grabber.update(ready=self.arm_ready()):self.last_error='';self.publish_status()
         except Exception as error:
-            self.last_error='Automatic Grab PWM disable failed: '+str(error)
+            self.last_error='Grabber update: '+str(error)
             self.get_logger().error(self.last_error,throttle_duration_sec=1.)
             self.publish_status()
 
@@ -56,6 +56,7 @@ class GrabberNode(Node):
             response.success=True;self.last_error=''
             response.message=('PWM disabled explicitly.' if request.command=='disable' else
                 'Current PWM retained; no output change.' if request.command=='hold' else
+                f'Moving toward {result["target_pulse_us"]} us at {result["slew_us_per_second"]} us/s; '+('timed grip then PWM off.' if request.command=='grab' and result['grab_pending'] else 'PWM remains enabled at destination.') if result.get('moving') else
                 f'Grab started: {result["pulse_us"]} us at 50 Hz; PWM switches off after {result["grab_pwm_seconds"]:.2f} seconds without opening.' if request.command=='grab' and result['grab_pending'] else
                 f'{request.command}: {result["pulse_us"]} us at 50 Hz; PWM remains enabled until another command or explicit disable.')
         except Exception as error:

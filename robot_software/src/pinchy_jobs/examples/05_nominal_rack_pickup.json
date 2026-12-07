@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "job_id": "nominal-rack-pickup",
+  "name": "Nominal rack pickup \u2014 unqualified geometry",
+  "notes": "Preview request only. Current rack reach/empty-loaded clearance and physical stop distance are unqualified. No drawing or force control claim.",
+  "steps": [
+    {
+      "step_id": "pickup-1",
+      "name": "Pickup standard Sharpie from holder 1",
+      "kind": "pickup",
+      "pickup": {
+        "holder": "pen_hole_1",
+        "clearance_m": 0.06,
+        "insertion_m": 0.06,
+        "speed_m_s": 0.002,
+        "stop_on_contact": true,
+        "require_contact": false
+      }
+    }
+  ]
+}

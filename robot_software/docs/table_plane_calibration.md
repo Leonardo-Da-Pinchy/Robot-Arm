@@ -100,3 +100,20 @@ below this mean. Neither assumption was physical table registration. These data
 alone do not establish the complete earlier nib-height error, nor remove the
 recorded 10.252 mm encoder/model tracking discrepancy. Existing raised cylinder
 air examples are retained unchanged pending their own registration.
+
+## Owner visual acceptance — December 3
+
+The owner reports that the table calibration looks accurate and accepts the
+current setup for proceeding. This is visual acceptance; it does not replace
+independent accuracy measurements or qualify the pen tip/seating/compliance.
+The saved dataset and its recorded scatter are unchanged.
+
+## December 4 V2 hand integration — December 5
+
+The owner-authorized new hand uses a different Sharpie TCP, but its registered
+bare-face plane remains (0,−87,18.8) mm in `pen_holder_link`. The table-tool
+candidate is therefore unchanged. The active table profile's full-model
+signature was migrated only after protected-chain, saved-zero and contact-datum
+checks. Raw contacts/fit and activation are unchanged; the previous file is
+`calibration/table_plane.before-hand-v2-20261205.json.bak`. Actual changed mounting
+or seating still needs review/reteaching. [Derivation](hand_v2_integration.md).

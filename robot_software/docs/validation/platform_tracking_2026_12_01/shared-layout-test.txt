@@ -1,0 +1,6 @@
+test_rviz_keeps_the_shared_layout (__main__.GeometryTests.test_rviz_keeps_the_shared_layout) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.026s
+
+OK

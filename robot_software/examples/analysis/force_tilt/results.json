@@ -1,0 +1,56 @@
+{
+  "assumptions": "Ideal point nib; no compliance, collision, robot IK or hardware. Friction coefficient 0.3 is illustrative, not measured.",
+  "force_projection": [
+    {
+      "tilt_deg": 0,
+      "pure_normal_axial_fraction": 1.0,
+      "axial_fraction_with_assumed_friction_0_3": 1.0,
+      "normal_underestimate_fraction_if_using_cosine_only": 0.0
+    },
+    {
+      "tilt_deg": 5,
+      "pure_normal_axial_fraction": 0.9961946980917455,
+      "axial_fraction_with_assumed_friction_0_3": 0.9700479752674481,
+      "normal_underestimate_fraction_if_using_cosine_only": 0.026246599057777154
+    },
+    {
+      "tilt_deg": 10,
+      "pure_normal_axial_fraction": 0.984807753012208,
+      "axial_fraction_with_assumed_friction_0_3": 0.9327132997121289,
+      "normal_underestimate_fraction_if_using_cosine_only": 0.05289809421253955
+    },
+    {
+      "tilt_deg": 15,
+      "pure_normal_axial_fraction": 0.9659258262890683,
+      "axial_fraction_with_assumed_friction_0_3": 0.8882801127583121,
+      "normal_underestimate_fraction_if_using_cosine_only": 0.08038475772933684
+    },
+    {
+      "tilt_deg": 20,
+      "pure_normal_axial_fraction": 0.9396926207859084,
+      "axial_fraction_with_assumed_friction_0_3": 0.8370865777882078,
+      "normal_underestimate_fraction_if_using_cosine_only": 0.10919107027986064
+    },
+    {
+      "tilt_deg": 30,
+      "pure_normal_axial_fraction": 0.8660254037844387,
+      "axial_fraction_with_assumed_friction_0_3": 0.7160254037844387,
+      "normal_underestimate_fraction_if_using_cosine_only": 0.17320508075688779
+    }
+  ],
+  "flat_60mm_circle": {
+    "speed_mm_s": 18,
+    "tilt_deg": 15,
+    "heading_rate_deg_s": 34.37746770784939,
+    "tool_axis_angular_rate_deg_s": 8.897543365188321,
+    "axis_seam_error": 6.33923830286353e-17
+  },
+  "axial_compression_1mm_at_15deg": {
+    "normal_shift_mm": 0.9659258262890683,
+    "tangential_shift_mm": 0.25881904510252074
+  },
+  "latency_travel_at_18mm_s": {
+    "delay_50ms_mm": 0.9,
+    "delay_100ms_mm": 1.8
+  }
+}

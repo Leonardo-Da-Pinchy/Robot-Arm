@@ -1,0 +1,63 @@
+{
+  "source": "realsense",
+  "physical_motors_moved": false,
+  "images_saved": false,
+  "status_samples": 228,
+  "frames_observed": 112,
+  "camera_frames": 112,
+  "valid_platform_frames": 112,
+  "seen_ids": [
+    12,
+    13
+  ],
+  "last_status": {
+    "tracking_valid": true,
+    "registration_ready": false,
+    "reason": "Tracking",
+    "platform_id": "drawing_platform",
+    "frame": "camera_color_optical_frame",
+    "child_frame": "observed_platform",
+    "layout_signature": "a6f9d9daafda77e4ca4242ad721df8675430f34295072b7a253b36f0a9f04b50",
+    "layout_verified": false,
+    "camera_extrinsics_verified": false,
+    "base_transform_available": false,
+    "source": "realsense",
+    "mock_only": false,
+    "age_s": 0.08508455698029138,
+    "stamp_ns": 1796184582504655893,
+    "sequence": 112,
+    "visible_ids": [
+      12,
+      13
+    ],
+    "used_ids": [
+      12,
+      13
+    ],
+    "rejected_ids": [],
+    "reprojection_rms_px": 0.9929409445055516,
+    "maximum_corner_error_px": 1.6681910724647917,
+    "metadata": {
+      "sdk_timestamp_ms": 1796184582468.6182,
+      "sdk_timestamp_domain": "timestamp_domain.global_time",
+      "stamp_source": "host_receipt",
+      "camera_serial": "213522254976",
+      "intrinsics": {
+        "width": 640,
+        "height": 480,
+        "fx": 384.5248107910156,
+        "fy": 384.0485534667969,
+        "cx": 328.0062255859375,
+        "cy": 241.0393829345703,
+        "distortion_model": "distortion.inverse_brown_conrady",
+        "coefficients": [
+          -0.05742739886045456,
+          0.06771715730428696,
+          -0.00013375365233514458,
+          0.0008140895515680313,
+          -0.021595953032374382
+        ]
+      }
+    }
+  }
+}

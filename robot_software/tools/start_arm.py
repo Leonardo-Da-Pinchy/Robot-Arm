@@ -375,18 +375,26 @@ def ros_command(args, *command):
 def application_launch_command(args):
     """Both physical entry points share planner/grabber configuration and startup."""
     package,launch,ui=('pinchy_jobs','jobs.launch.py','job_panel') if args.jobs else ('pinchy_moveit_config','planning.launch.py','panel')
-    return ('ros2','launch',package,launch,'hardware:=true',
+    command=('ros2','launch',package,launch,'hardware:=true',
         f'rviz:={str(not args.no_gui).lower()}',f'{ui}:={str(not args.no_gui).lower()}',
         f'grabber:={str(not args.no_grabber).lower()}',
+        f'force_sensor:={str(not getattr(args,"no_force_sensor",False)).lower()}',
         f'grabber_config:={args.grabber_calibration.expanduser().resolve()}',
         'grabber_adopt_existing:=true',
         f'grabber_pinmux_confirmed:={str(not args.no_grabber).lower()}')
+    if getattr(args,'platform_tracking',False):
+        command+=('platform_tracking:=true',f'camera_view:={str(not args.no_gui).lower()}')
+        if getattr(args,'platform_layout',None):command+=(f'platform_layout:={args.platform_layout.expanduser().resolve()}',)
+        if getattr(args,'camera_serial',''):command+=(f'camera_serial:={args.camera_serial}',)
+    return command
 
 
 def check_application_requirements(args):
     if not (args.motion or args.jobs) or args.wizard_only:return
     packages=['pinchy_moveit_config']+(['pinchy_jobs'] if args.jobs else [])
+    if not getattr(args,'no_force_sensor',False):packages.append('pinchy_force')
     if not args.no_grabber:packages.append('pinchy_grabber')
+    if getattr(args,'platform_tracking',False):packages.append('pinchy_perception')
     for package in packages:
         available=subprocess.run(ros_command(args,'ros2','pkg','prefix',package),capture_output=True,text=True,timeout=10)
         if available.returncode:raise RuntimeError(f'{package} is not built; build the workspace before physical startup')
@@ -416,6 +424,10 @@ def main():
     application.add_argument('--motion', action='store_true', help='After shared startup, open Cartesian controls and the configured grabber server')
     application.add_argument('--jobs', action='store_true', help='After shared startup, open the complete job application and configured grabber server')
     parser.add_argument('--no-grabber', action='store_true', help='Explicit arm-only application startup; do not start or configure an auxiliary server')
+    parser.add_argument('--no-force-sensor',action='store_true',help='Do not start the ADC monitor; use an existing reader or arm-only diagnostics')
+    parser.add_argument('--platform-tracking',action='store_true',help='Start read-only RGB AprilTag platform tracking with the application')
+    parser.add_argument('--platform-layout',type=Path,help='Reviewed platform tag-layout YAML (optional tracking override)')
+    parser.add_argument('--camera-serial',default='',help='D455 serial for optional platform tracking')
     parser.add_argument('--grabber-calibration',type=Path,default=ROOT/'calibration/grabber.json',help='Shared saved PWM profile for motion/job applications')
     parser.add_argument('--no-gui', action='store_true', help='Start ROS after zero holds, without RViz/sliders')
     parser.add_argument('--wizard-only', action='store_true', help='Keep prompted holds without starting ROS; q releases')

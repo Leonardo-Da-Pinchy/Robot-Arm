@@ -1,5 +1,6 @@
 """Pose conventions and validation of the exact joint interpolation sent to JTC."""
 import copy
+from functools import lru_cache
 import math
 import xml.etree.ElementTree as ET
 import numpy as np
@@ -40,7 +41,10 @@ def set_seconds(point, value):
 
 def segment_coefficients(a, b):
     """Match JTC position-only interface spline interpolation (linear/cubic/quintic)."""
-    duration = seconds(b)-seconds(a)
+    # JTC timestamps are integer nanoseconds. Subtract before conversion so
+    # translating a segment in time does not change its polynomial coefficients.
+    duration = ((b.time_from_start.sec-a.time_from_start.sec)*1_000_000_000+
+                b.time_from_start.nanosec-a.time_from_start.nanosec)*1e-9
     if duration <= 0: raise ValueError('Trajectory times must increase')
     p, q = np.array(a.positions), np.array(b.positions)
     coefficients = np.zeros((6,6)); coefficients[:,0] = p
@@ -68,13 +72,23 @@ def evaluate(coefficients, times, derivative=0):
 
 
 def extrema(coefficients, duration, derivative):
+    # Repeated trajectory/step/job checks often contain byte-identical segments.
+    # Reuse only the mathematical extrema, never a collision/bounds verdict.
+    array=np.ascontiguousarray(coefficients,dtype=float)
+    return list(_extrema_cached(array.shape,array.tobytes(),duration,derivative))
+
+
+@lru_cache(maxsize=16384)
+def _extrema_cached(shape,serialized,duration,derivative):
+    coefficients=np.frombuffer(serialized,dtype=float).reshape(shape)
     result=[]
     for row in coefficients:
         function = np.polynomial.polynomial.polyder(row,m=derivative)
         roots = np.polynomial.polynomial.polyroots(np.polynomial.polynomial.polyder(function))
         times = [0.0,duration]+[float(t.real) for t in roots if abs(t.imag)<1e-8 and 0<t.real<duration]
-        result.append(np.polynomial.polynomial.polyval(times,function))
-    return result
+        values=np.polynomial.polynomial.polyval(times,function);values.setflags(write=False)
+        result.append(values)
+    return tuple(result)
 
 
 def prepare_trajectory(trajectory, limits, velocity_scaling=1.0, acceleration_scaling=1.0, rescale=True,progress=None):
@@ -145,7 +159,10 @@ def sampled_positions(trajectory, dt=0.02, joint_step=0.008):
     for a,b in zip(points,points[1:]):
         duration,coefficients=segment_coefficients(a,b)
         speed=max(max(abs(v)) for v in extrema(coefficients,duration,1))
-        divisions=max(1,math.ceil(duration/dt),math.ceil(speed*duration/joint_step))
+        # Preserve even the old floating-time boundary oversampling while using
+        # exact controller durations for the polynomial math/cache.
+        sampling_duration=max(duration,seconds(b)-seconds(a))
+        divisions=max(1,math.ceil(sampling_duration/dt),math.ceil(speed*sampling_duration/joint_step))
         count+=divisions
         if count>10000: raise ValueError('Trajectory validation sample limit exceeded')
         for row in evaluate(coefficients,np.linspace(0,duration,divisions+1)[1:]): yield row.tolist()

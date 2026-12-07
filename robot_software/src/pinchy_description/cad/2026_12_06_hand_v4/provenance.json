@@ -1,0 +1,39 @@
+{
+  "source_archive": "/home/leo/Downloads/2026-12-06 - V4 hand in the URDF, and the Jetson plate-20261206T202026Z-1-001/2026-12-06 - V4 hand in the URDF, and the Jetson plate/1 - URDF for ROS 2 (V4 hand)/so101_pen_arm_urdf.zip",
+  "archive_sha256": "be16a0a677b571ed1c1fe6b31fc42ce183e175c543c449fb652a3a44422ba0ee",
+  "source_date": "2026-12-06",
+  "received_date": "2026-12-06",
+  "integration_policy": "Owner asked to update the code with this URDF on 2026-12-06. Only pen_holder_link geometry/inertial, pen_tip and pen_tip_mini are imported. CAD 4 positioning chain, Dec 2 base/rack/camera, joint limits and the wrist_roll +/-200 deg override are kept. Arm meshes in the archive are identical to those already installed and are not copied again.",
+  "not_imported": [
+    "2026-12-06 - V4 hand in the URDF, and the Jetson plate/2 - Jetson plate/Jetson_Plate.stl",
+    "2026-12-06 - V4 hand in the URDF, and the Jetson plate/2 - Jetson plate/Jetson_Clip.stl",
+    "2026-12-06 - V4 hand in the URDF, and the Jetson plate/2 - Jetson plate/Plate 44 - Jetson plate and clip - PETG.gcode.3mf",
+    "2026-12-06 - V4 hand in the URDF, and the Jetson plate/2 - Jetson plate/Jetson plate - 6 Dec.png"
+  ],
+  "files": {
+    "cad/2026_12_06_hand_v4/README.txt": "0dbca68458f7543d209d8b76524d13940430e783a69ba4d5956fd294f0277a74",
+    "cad/2026_12_06_hand_v4/READ_ME_FIRST.txt": "ecce0c0ef137010e2f64550cde5c9ff0cc33257f540908665fb66a2da2471f98",
+    "cad/2026_12_06_hand_v4/build_arm_urdf.py": "2ba4ab093d7f1457eaeda4c16ef25b6f0f2b60862a4f91f01db6e6e0c7de7206",
+    "cad/2026_12_06_hand_v4/frames.csv": "59a7620587ad260a4073464c37b2e170810270252a2aff2af19af4a9fce4153d",
+    "cad/2026_12_06_hand_v4/so101_pen_arm.png": "077aee7fccb1160ab3215da0b73cb1922caad6bc2007592a172b3a286cdf07c9",
+    "cad/2026_12_06_hand_v4/so101_pen_arm.urdf": "6cb0807d35f50d5e3aa4ffb64094d3fc9e0020646167ff58d574f6a00fea59fc",
+    "cad/2026_12_06_hand_v4/so101_pen_arm_frames.urdf": "8ea2fe169605eae2d178bfbaee2338ffbdfa574e9a7139fd6136fdcd3aab74b6",
+    "meshes/2026_12_06_hand_v4/HandV4_Bottom.stl": "5ef3586396d808678ac65764f96bb20a3bbaf6743a9c026258a248e98cc8c841",
+    "meshes/2026_12_06_hand_v4/HandV4_Button.stl": "b479ffd145ae62e2e29bdd3b4f509ba54cff6c6b45bdc51de1477397d6571120",
+    "meshes/2026_12_06_hand_v4/HandV4_Cam.stl": "f8660c8ae94f73cd8f7cd9ba176e36c9211c5d59ee54ba44dc4fa9989365d46d",
+    "meshes/2026_12_06_hand_v4/HandV4_Cartridge.stl": "31c68b6f8c24afcbbf7aef5fb0dd958cd4efbcea085582b30ee6a741fa571069",
+    "meshes/2026_12_06_hand_v4/HandV4_Foam.stl": "0b0d1e69c4404a1ba53cc642ed265b1ea3ab87285cb4fd5740f60ce7893a37b2",
+    "meshes/2026_12_06_hand_v4/HandV4_Frame.stl": "f4450c0fe7730ce0e9c90f1f934267951165f1f8a45679681a64335e73445d8b",
+    "meshes/2026_12_06_hand_v4/HandV4_Horn.stl": "308a3d1f066ebfb3e872bd373f09085461c2f7047f1226a21baf9b89dad4c2f5",
+    "meshes/2026_12_06_hand_v4/HandV4_Platform.stl": "396f8b7325351a218c0d857793d6819b58e40845dbb3774e583faf5d13dd0b86",
+    "meshes/2026_12_06_hand_v4/HandV4_Rods.stl": "c08505a424ab35056035d9654a0eca9061cad2f193378bdd7009da14a0c2ab75",
+    "meshes/2026_12_06_hand_v4/HandV4_Screw.stl": "d790c337b21484c380b9a585c7ffc82dd9d5628b859261ee5e9ccf19e2184e66",
+    "meshes/2026_12_06_hand_v4/HandV4_Sensor.stl": "bf8ff333a02fee9534567a19cc8c68e330e416a425d13c892dd2f0ae7e5977e8",
+    "meshes/2026_12_06_hand_v4/HandV4_SensorLead.stl": "6a6b4da1f7ae4d3f6d9730930493cf421a3012fd7edb40000ee4edd696d2a94b",
+    "meshes/2026_12_06_hand_v4/HandV4_Servo.stl": "e4b8838efbc09e2957657aab014fac29779aecac2bed7229f703484e410b4dd3",
+    "meshes/2026_12_06_hand_v4/Sharpie_FinePoint.stl": "1f2ba35e26b5dae1c7b4bb896d1b0148392db163493f80b5834eb398e5458de5"
+  },
+  "generated_files": {
+    "cad/2026_12_06_hand_v4/registration.json": "89e99f90347a7df27a04438b705d307604e43a32dc5e63b637493c95b96fa741"
+  }
+}

@@ -198,10 +198,10 @@ class Pipeline:
                 if buffer.can_transform('base_link', 'pointer_tip', Time()): break
             self.assertTrue(buffer.can_transform('base_link', 'pointer_tip', Time()))
             local = buffer.lookup_transform('pen_holder_link', 'pointer_tip', Time()).transform
-            for actual, expected in zip((local.translation.x, local.translation.y, local.translation.z), (0, -0.151, 0.0188)):
-                self.assertAlmostEqual(actual, expected, places=12)
-            self.assertAlmostEqual(local.rotation.x, math.sqrt(0.5), places=12)
-            self.assertAlmostEqual(local.rotation.w, math.sqrt(0.5), places=12)
+            for actual, expected in zip((local.translation.x, local.translation.y, local.translation.z), (0, -0.166548361, 0.0188)):  # hand V2/V4 tip (cad/2026_12_06_hand_v4/registration.json); -0.151 before V2
+                self.assertAlmostEqual(actual, expected, places=9)  # the V4 export gives the tip to 1e-9
+            self.assertAlmostEqual(local.rotation.x, math.sqrt(0.5), places=9)
+            self.assertAlmostEqual(local.rotation.w, math.sqrt(0.5), places=9)
             point = buffer.lookup_transform('base_link', 'pointer_tip', Time()).transform
             nominal = buffer.lookup_transform('base_link', 'pen_tip', Time()).transform
             self.assertAlmostEqual(point.translation.x, nominal.translation.x, places=12)

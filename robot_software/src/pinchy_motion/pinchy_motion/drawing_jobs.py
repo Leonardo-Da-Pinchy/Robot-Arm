@@ -1,0 +1,161 @@
+"""Turn a validated drawing_job v1 into ordinary local job parts.
+
+No ROS, planning or execution. Each part is a normal job file
+(job_files.normalize) using the established pattern from the example jobs:
+a stroke step that plans its own pen-up approach, then a straight lift along
+the surface normal. Parts are planned, previewed and executed by the operator
+through the existing job window like any other job.
+
+Air mode (default) traces each stroke a few millimetres off the surface with
+no contact labels. Contact mode labels the trace as contact; the motion server
+rejects contact on hardware until physical contact is qualified.
+"""
+import copy
+import math
+
+import numpy as np
+
+from . import job_files
+from .drawing_surfaces import PATCHES, surface_point
+
+MAX_PART_WAYPOINTS = 512
+APPROACH_SECONDS = 2.          # pen-up approach allowance; planned approaches after a lift took 0.4-1.3 s (6 Dec mock)
+APPROACH_SPEED_M_S = .02       # conservative TCP speed assumed for the approach distance
+STEP_OVERHEAD_SECONDS = .5
+MIN_ENFORCED_LENGTH_M = .004   # shorter traces use joint timing instead of a constant TCP speed
+DOT_TRAVEL_M = .001
+
+
+def _length(points):
+    return float(sum(np.linalg.norm(np.subtract(b, a)) for a, b in zip(points, points[1:])))
+
+
+def order_strokes(strokes):
+    """Nearest-neighbour order from the first stroke. Strokes are never reversed."""
+    remaining = list(range(1, len(strokes)))
+    order = [0]
+    while remaining:
+        end = np.array(strokes[order[-1]][-1], dtype=float)
+        best = min(remaining, key=lambda i: (float(np.linalg.norm(np.array(strokes[i][0], dtype=float) - end)), i))
+        order.append(best)
+        remaining.remove(best)
+    return order
+
+
+def _point_set(name, waypoints, drawing, *, approach, speed, acceleration, enforce):
+    return dict(schema_version=1, name=name, frame='base_link', tcp_frame='pointer_tip',
+        units={'position': 'm', 'orientation': 'deg'}, orientation_mode='tool_axis',
+        style='spline' if len(waypoints) >= 3 else 'polyline', allow_contact_ramps=False,
+        plan_pen_up_approach=approach, enforce_tcp_speed=enforce,
+        joint_speed_deg_s=drawing['joint_speed_deg_s'], joint_acceleration_deg_s2=drawing['joint_acceleration_deg_s2'],
+        tcp_speed_m_s=speed, tcp_acceleration_m_s2=acceleration, tcp_min_speed_m_s=0., waypoints=waypoints)
+
+
+def _stroke_geometry(setup, patch_id, stroke):
+    """base_link trace points, pen directions (into the surface) and the last outward normal."""
+    drawing = setup['drawing']
+    contact = drawing['mode'] == 'contact'
+    if len(stroke) == 1:
+        point, normal = surface_point(setup, patch_id, *stroke[0])
+        offsets = [drawing['stand_off_m'] + DOT_TRAVEL_M, drawing['stand_off_m']]
+        points = [point + normal * offset for offset in offsets]
+        normals = [normal, normal]
+        labels = [False, contact]
+    else:
+        points, normals, labels = [], [], []
+        for index, (u, v) in enumerate(stroke):
+            point, normal = surface_point(setup, patch_id, u, v)
+            points.append(point + normal * drawing['stand_off_m'])
+            normals.append(normal)
+            labels.append(contact and index > 0)
+    waypoints = [dict(xyz=[float(c) for c in p], direction=[float(c) for c in -n], contact=c)
+                 for p, n, c in zip(points, normals, labels)]
+    return waypoints, points, normals[-1]
+
+
+def _chunks(stroke, drawing, budget_s):
+    """Split a stroke so each piece fits one part's time budget; pieces share endpoints."""
+    if len(stroke) < 3:
+        return [stroke]
+    limit = max(.005, (budget_s - 2 * (APPROACH_SECONDS + STEP_OVERHEAD_SECONDS) - 5.) * drawing['stroke_speed_m_s'])
+    pieces, current, length = [], [stroke[0]], 0.
+    for previous, point in zip(stroke, stroke[1:]):
+        step = math.dist(previous, point) / 1000.
+        if length + step > limit and len(current) >= 2:
+            pieces.append(current)
+            current, length = [previous], 0.
+        current.append(point)
+        length += step
+    pieces.append(current)
+    return pieces
+
+
+def convert(job, setup):
+    """Return {'parts': [normalized job dicts], 'summary': {...}} for a validated drawing job."""
+    target = job['target']
+    patch_id = target['patch_id']
+    if patch_id not in PATCHES or PATCHES[patch_id]['object'] != target['object'] or PATCHES[patch_id]['face'] != target['face']:
+        raise ValueError('Unknown or inconsistent target patch')
+    if patch_id not in setup['enabled_patches']:
+        raise ValueError(f'Patch {patch_id} is not enabled in the drawing setup')
+    if list(job['extent_mm']) != list(PATCHES[patch_id]['extent_mm']):
+        raise ValueError('Job extent does not match the patch')
+    drawing = setup['drawing']
+    budget = drawing['max_part_seconds']
+    max_steps = drawing['max_part_steps'] - drawing['max_part_steps'] % 2
+    order = order_strokes(job['strokes'])
+    pieces = []
+    for index in order:
+        for piece in _chunks(job['strokes'][index], drawing, budget):
+            pieces.append((index, piece))
+
+    parts, estimates, current, seconds, waypoints = [], [], [], 0., 0
+    previous_end = None
+    for number, (index, piece) in enumerate(pieces, start=1):
+        trace, points, normal = _stroke_geometry(setup, patch_id, piece)
+        lift_end = points[-1] + normal * drawing['lift_m']
+        length = _length(points)
+        enforce = length >= MIN_ENFORCED_LENGTH_M
+        approach_s = APPROACH_SECONDS + (np.linalg.norm(points[0] - previous_end) / APPROACH_SPEED_M_S if previous_end is not None else 6.)
+        stroke_s = length / drawing['stroke_speed_m_s'] + drawing['stroke_speed_m_s'] / drawing['stroke_acceleration_m_s2'] + STEP_OVERHEAD_SECONDS
+        lift_s = drawing['lift_m'] / drawing['lift_speed_m_s'] + drawing['lift_speed_m_s'] / .02 + STEP_OVERHEAD_SECONDS
+        pair_s = approach_s + stroke_s + lift_s
+        pair_points = len(trace) + 2
+        if current and (len(current) + 2 > max_steps or seconds + pair_s > budget or waypoints + pair_points > MAX_PART_WAYPOINTS):
+            parts.append(current)
+            estimates.append(seconds)
+            current, seconds, waypoints = [], 0., 0
+            approach_s = APPROACH_SECONDS + 6.
+            pair_s = approach_s + stroke_s + lift_s
+        label = f'Stroke {index + 1}' + (f' piece {number}' if sum(1 for i, _ in pieces if i == index) > 1 else '')
+        stroke_step = dict(step_id=f's{number:03d}', name=label, kind='stroke',
+            point_set=_point_set(label, trace, drawing, approach=True, speed=drawing['stroke_speed_m_s'],
+                                 acceleration=drawing['stroke_acceleration_m_s2'], enforce=enforce))
+        lift = [dict(xyz=[float(c) for c in points[-1]], direction=[float(c) for c in -normal], contact=False),
+                dict(xyz=[float(c) for c in lift_end], direction=[float(c) for c in -normal], contact=False)]
+        lift_step = dict(step_id=f'l{number:03d}', name=f'Lift {drawing["lift_m"] * 1000:g} mm after {label.lower()}', kind='pen_up',
+            point_set=_point_set(f'Lift after {label.lower()}', lift, drawing, approach=False, speed=drawing['lift_speed_m_s'],
+                                 acceleration=.02, enforce=True))
+        current += [stroke_step, lift_step]
+        seconds += pair_s
+        waypoints += pair_points
+        previous_end = lift_end
+    if current:
+        parts.append(current)
+        estimates.append(seconds)
+
+    total = len(parts)
+    placement = setup['platform']
+    notes = (f"From drawing job {job['job_id']} (sha256 {job['content_sha256'][:16]}) on {patch_id}. "
+             f"Mode: {drawing['mode']}, stand-off {drawing['stand_off_m'] * 1000:g} mm. "
+             f"Object placement {'measured' if placement['verified'] else 'NOT measured: ' + placement['source']}. "
+             'Plan, check the RViz preview, then Execute.')
+    result = []
+    for number, steps in enumerate(parts, start=1):
+        part = dict(schema_version=2, job_id=f"{job['job_id']}.p{number}of{total}", name=f"{job['title']} ({number}/{total})",
+                    settings={}, steps=steps, notes=notes)
+        result.append(job_files.normalize(copy.deepcopy(part)))
+    summary = dict(drawing_job_id=job['job_id'], patch_id=patch_id, mode=drawing['mode'], stroke_order=[i + 1 for i in order],
+                   pieces=len(pieces), parts=total, estimated_seconds=[round(s, 1) for s in estimates],
+                   placement_verified=placement['verified'])
+    return dict(parts=result, summary=summary)

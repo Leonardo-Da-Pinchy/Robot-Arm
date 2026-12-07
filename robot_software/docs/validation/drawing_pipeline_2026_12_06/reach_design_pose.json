@@ -1,0 +1,229 @@
+{
+  "physical_motors_moved": false,
+  "collision_checked": false,
+  "whole_strokes_checked": false,
+  "finite_search_failure_is_not_impossibility": true,
+  "placement": {
+    "top_center_m": [
+      0.2788353,
+      0.0,
+      0.029456
+    ],
+    "yaw_deg": 0.0,
+    "verified": false,
+    "source": "Dec 2 design placement (platform centre x 278.8 mm on the base centreline, top 35 mm above the measured table plane at z -5.544 mm); x, y and yaw not measured"
+  },
+  "stand_off_m": 0.005,
+  "minimum_reserve_deg": 3.0,
+  "results": [
+    {
+      "patch_id": "plane_45_deg.slope",
+      "solved": 25,
+      "points": 25,
+      "minimum_reserve_deg": 0.8,
+      "unsolved_uv_mm": [],
+      "points_near_a_limit_by_joint": {
+        "pen_pitch": 5
+      },
+      "low_reserve": true,
+      "candidate": true,
+      "elapsed_s": 1.9
+    },
+    {
+      "patch_id": "cube.front",
+      "solved": 0,
+      "points": 25,
+      "minimum_reserve_deg": null,
+      "unsolved_uv_mm": [
+        [
+          -25.0,
+          -25.0
+        ],
+        [
+          -12.5,
+          -25.0
+        ],
+        [
+          0.0,
+          -25.0
+        ],
+        [
+          12.5,
+          -25.0
+        ],
+        [
+          25.0,
+          -25.0
+        ],
+        [
+          25.0,
+          -12.5
+        ],
+        [
+          12.5,
+          -12.5
+        ],
+        [
+          0.0,
+          -12.5
+        ],
+        [
+          -12.5,
+          -12.5
+        ],
+        [
+          -25.0,
+          -12.5
+        ],
+        [
+          -25.0,
+          0.0
+        ],
+        [
+          -12.5,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          12.5,
+          0.0
+        ],
+        [
+          25.0,
+          0.0
+        ],
+        [
+          25.0,
+          12.5
+        ],
+        [
+          12.5,
+          12.5
+        ],
+        [
+          0.0,
+          12.5
+        ],
+        [
+          -12.5,
+          12.5
+        ],
+        [
+          -25.0,
+          12.5
+        ],
+        [
+          -25.0,
+          25.0
+        ],
+        [
+          -12.5,
+          25.0
+        ],
+        [
+          0.0,
+          25.0
+        ],
+        [
+          12.5,
+          25.0
+        ],
+        [
+          25.0,
+          25.0
+        ]
+      ],
+      "points_near_a_limit_by_joint": {},
+      "low_reserve": false,
+      "candidate": false,
+      "elapsed_s": 20.0
+    },
+    {
+      "patch_id": "cube.top",
+      "solved": 25,
+      "points": 25,
+      "minimum_reserve_deg": 5.1,
+      "unsolved_uv_mm": [],
+      "points_near_a_limit_by_joint": {},
+      "low_reserve": false,
+      "candidate": true,
+      "elapsed_s": 0.5
+    },
+    {
+      "patch_id": "cylinder.side",
+      "solved": 17,
+      "points": 25,
+      "minimum_reserve_deg": 3.0,
+      "unsolved_uv_mm": [
+        [
+          0.0,
+          -25.0
+        ],
+        [
+          0.0,
+          -12.5
+        ],
+        [
+          -12.5,
+          -12.5
+        ],
+        [
+          -25.0,
+          -12.5
+        ],
+        [
+          -25.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          12.5
+        ],
+        [
+          0.0,
+          25.0
+        ]
+      ],
+      "points_near_a_limit_by_joint": {
+        "pen_pitch": 1
+      },
+      "low_reserve": true,
+      "candidate": false,
+      "elapsed_s": 8.4
+    },
+    {
+      "patch_id": "cylinder.top",
+      "solved": 25,
+      "points": 25,
+      "minimum_reserve_deg": 0.0,
+      "unsolved_uv_mm": [],
+      "points_near_a_limit_by_joint": {
+        "pen_pitch": 10
+      },
+      "low_reserve": true,
+      "candidate": true,
+      "elapsed_s": 0.2
+    },
+    {
+      "patch_id": "quarter_pipe.curve",
+      "solved": 25,
+      "points": 25,
+      "minimum_reserve_deg": 0.0,
+      "unsolved_uv_mm": [],
+      "points_near_a_limit_by_joint": {
+        "pen_pitch": 2,
+        "wrist_flex": 2
+      },
+      "low_reserve": true,
+      "candidate": true,
+      "elapsed_s": 0.2
+    }
+  ]
+}

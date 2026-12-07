@@ -1,0 +1,11 @@
+......
+PlaneSystem artifacts: /tmp/pinchy-cartesian-tests-r4d11gig
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+.
+PlaneReloadSystem artifacts: /tmp/pinchy-cartesian-tests-nxwou795
+.
+----------------------------------------------------------------------
+Ran 8 tests in 24.281s
+
+OK

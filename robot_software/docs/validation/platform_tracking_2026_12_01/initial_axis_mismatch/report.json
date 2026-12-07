@@ -1,0 +1,60 @@
+{
+  "source": "realsense",
+  "physical_motors_moved": false,
+  "images_saved": false,
+  "status_samples": 226,
+  "frames_observed": 111,
+  "camera_frames": 111,
+  "valid_platform_frames": 0,
+  "seen_ids": [
+    12,
+    13
+  ],
+  "last_status": {
+    "tracking_valid": false,
+    "registration_ready": false,
+    "reason": "Platform pose failed reprojection/depth checks",
+    "platform_id": "drawing_platform",
+    "frame": "camera_color_optical_frame",
+    "child_frame": "observed_platform",
+    "layout_signature": "813054c838b0ed707e3209a4a72ce331f9e5eb46b808d59a76e9ac8b5b4054dd",
+    "layout_verified": false,
+    "camera_extrinsics_verified": false,
+    "base_transform_available": false,
+    "source": "realsense",
+    "mock_only": false,
+    "age_s": 0.12523871401208453,
+    "stamp_ns": 1796184258812068340,
+    "sequence": 111,
+    "visible_ids": [
+      12,
+      13
+    ],
+    "used_ids": [],
+    "rejected_ids": [],
+    "reprojection_rms_px": null,
+    "maximum_corner_error_px": null,
+    "metadata": {
+      "sdk_timestamp_ms": 1796184258764.3674,
+      "sdk_timestamp_domain": "timestamp_domain.global_time",
+      "stamp_source": "host_receipt",
+      "camera_serial": "213522254976",
+      "intrinsics": {
+        "width": 640,
+        "height": 480,
+        "fx": 384.5248107910156,
+        "fy": 384.0485534667969,
+        "cx": 328.0062255859375,
+        "cy": 241.0393829345703,
+        "distortion_model": "distortion.inverse_brown_conrady",
+        "coefficients": [
+          -0.05742739886045456,
+          0.06771715730428696,
+          -0.00013375365233514458,
+          0.0008140895515680313,
+          -0.021595953032374382
+        ]
+      }
+    }
+  }
+}
