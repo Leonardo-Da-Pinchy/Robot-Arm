@@ -20,6 +20,17 @@ from .limits import LimitError, check_submit_allowed, record_submit
 bp = Blueprint("public", __name__)
 
 
+@bp.post("/api/drawing")
+def preview_svg():
+    """Echo the studio drawing as inert text, without creating a robot job."""
+    if request.mimetype != "image/svg+xml":
+        return Response("Send SVG source.", status=415, mimetype="text/plain")
+    svg = request.get_data()
+    if not svg.strip():
+        return Response("The drawing is empty.", status=400, mimetype="text/plain")
+    return Response(svg, mimetype="text/plain")
+
+
 def _error(status, error, message, **extra):
     response = jsonify({"error": error, "message": message, **extra})
     response.status_code = status

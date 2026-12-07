@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@theme {
+  --color-primary: #214f42;
+  --color-primary-foreground: #fff;
+  --color-background: #fff;
+  --color-border: #cccfc7;
+  --color-accent: #ecefe7;
+  --color-accent-foreground: #173529;
+  --color-ring: #478472;
+}
+body { color: #23342f; background: #fff; font-family: Arial, sans-serif; }
+pre, select, button { font-family: inherit; }
+.drawing-surface { background-image: radial-gradient(#d9dfdb 0.8px, transparent 0.8px); background-size: 14px 14px; }
+#drawing-canvas { touch-action: none; cursor: crosshair; }

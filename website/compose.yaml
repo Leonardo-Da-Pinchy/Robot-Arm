@@ -1,0 +1,48 @@
+name: leonardo-da-pinchy
+services:
+  web:
+    image: leonardo-da-pinchy-web:local
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        COPY requirements.txt /tmp/
+        RUN pip install --no-cache-dir -r /tmp/requirements.txt
+    working_dir: /app
+    volumes:
+      - .:/app:ro
+      - studio-db:/data
+      - ../interfaces:/interfaces:ro
+    environment: {PYTHONDONTWRITEBYTECODE: "1", PINCHY_DB_PATH: /data/pinchy.sqlite3}
+    command: python -m flask --app app run --host=0.0.0.0 --port=8000
+    restart: unless-stopped
+    networks: [traefik]
+    labels:
+      - worktree=${COMPOSE_PROJECT_NAME}
+      - traefik.enable=true
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-web.rule=Host(`web.${COMPOSE_PROJECT_NAME}.localhost`)
+      - traefik.http.services.${COMPOSE_PROJECT_NAME}-web.loadbalancer.server.port=8000
+  frontend:
+    image: node:24-bookworm-slim
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    working_dir: /app
+    volumes: [".:/app"]
+    environment:
+      HOME: /tmp
+      NEXT_TELEMETRY_DISABLED: "1"
+    command: npm start
+    restart: unless-stopped
+    networks: [traefik]
+    labels:
+      - worktree=${COMPOSE_PROJECT_NAME}
+      - traefik.enable=true
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-frontend.rule=Host(`web.${COMPOSE_PROJECT_NAME}.localhost`) && (Path(`/studio`) || Path(`/studio/`) || Path(`/studio-drawing.js`) || PathPrefix(`/_next/`) || PathPrefix(`/models/`))
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-frontend.priority=100
+      - traefik.http.services.${COMPOSE_PROJECT_NAME}-frontend.loadbalancer.server.port=3000
+networks:
+  traefik: {external: true}
+
+volumes:
+  studio-db:
+    labels:
+      - worktree=${COMPOSE_PROJECT_NAME}
