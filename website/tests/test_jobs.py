@@ -49,9 +49,6 @@ def build(example_catalog, strokes=None, **overrides):
         patch=patch,
         catalog_version=example_catalog["catalog_version"],
         strokes=strokes or [[[-12.0, 8.0], [-12.0, 4.0]], [[0.0, 0.0]]],
-        canvas_px=[600, 600],
-        simplify_tolerance_mm=0.3,
-        min_point_spacing_mm=0.2,
     )
     arguments.update(overrides)
     return jobs.build_job(**arguments)
@@ -83,7 +80,7 @@ def _broken_jobs():
     """(name, change to the example job, words the error must contain)."""
 
     def drop_field(job):
-        del job["tool"]
+        del job["title"]
         return rehash(job)
 
     def unknown_field(job):
@@ -154,7 +151,7 @@ def _broken_jobs():
         return restat(job)
 
     return [
-        ("missing field", drop_field, "'tool' is a required property"),
+        ("missing field", drop_field, "'title' is a required property"),
         ("unknown field", unknown_field, "Additional properties are not allowed"),
         ("wrong version", wrong_version, "job.version"),
         ("robot coordinates", robot_coordinates, "job.target"),

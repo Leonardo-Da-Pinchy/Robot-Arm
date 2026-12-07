@@ -231,3 +231,13 @@ executed in the mock session, and the status page showed every state up to
 **completed** (`robot_software/tools/drawing_mock_e2e.py`). The bridge follows
 the protocol details above, including all-or-nothing event batches: on a 409 it
 resends the events before the refused `seq` and skips only that one.
+
+## Simplified, 2026-12-06 evening
+
+- **No SVG.** The robot only takes the JSON job, so the canvas page's SVG
+  preview and **Download SVG** button, and the old `POST /api/drawing` SVG
+  echo endpoint (and its three tests), are gone. Drawings still appear as
+  small inline pictures drawn from the JSON on the face and status pages.
+- **Job format.** `tool`, `frame`, `units` (each allowed one value) and
+  `processing` (written, never read) are removed from `drawing_job` v1.
+- **Strict JSON.** Request bodies with `NaN` or `Infinity` are a 400.

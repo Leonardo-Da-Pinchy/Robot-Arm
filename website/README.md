@@ -118,7 +118,6 @@ Pages: `/` (objects), `/objects/<object>` (faces), `/draw/<patch_id>`
 | `POST /api/jobs/<id>/cancel` | `{"key": ...}` (or `X-Job-Key`). 200 with the new status, 409 `not_cancellable`. |
 | `GET /api/status` | Robot online status, catalog version, queue length. |
 | `GET /healthz` | `200 {"status": "ok"}` when the database answers. |
-| `POST /api/drawing` | Old SVG echo, kept for compatibility. |
 
 Robot API, `/api/robot/v1` (PLAN.md section 3; details and resolved
 ambiguities in LOG.md): `PUT catalog`, `POST heartbeat`, `GET jobs/next`,
