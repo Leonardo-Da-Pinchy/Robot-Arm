@@ -327,7 +327,7 @@ def verify_zero_prompt(startup,ask,output=print):
         output('Use ENTER to confirm, or q to abort.')
 
 
-def walkthrough(startup, ask):
+def walkthrough(startup, ask, verify=True):
     startup.preflight()
     print('\nSupport the arm and keep motor power-cut reachable. Abort/fault/exit releases the motors you locked.\n'
           'For each ID, bring ONLY that joint close to its CAD zero, clear of contact.\n'
@@ -352,7 +352,7 @@ def walkthrough(startup, ask):
                       f'[{math.degrees(low):+.2f}, {math.degrees(high):+.2f}] degrees, then retry.', flush=True)
                 continue
             startup.lock_motor(servo_id); break
-    return verify_zero_prompt(startup,ask)
+    return verify_zero_prompt(startup,ask) if verify else True
 
 
 def stop_process(process):

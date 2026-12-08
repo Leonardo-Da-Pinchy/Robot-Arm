@@ -85,6 +85,12 @@ class TerminalSetup(unittest.TestCase):
             '--domain', '0', '--no-shell'], capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
         self.assertIn('USB discovery/access check skipped', result.stdout)
+    def test_teaching_wrapper_uses_ros_without_opening_motor_bus(self):
+        result=self.run_script('--','/bin/bash','--noprofile','--norc','-c','type -t pickup_teach; pickup_teach --help')
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr);self.assertIn('function',result.stdout);self.assertIn('Read-only ROS terminal recorder',result.stdout)
+    def test_fine_tuner_wrapper_help_never_opens_motor_bus(self):
+        result=self.run_script('--','/bin/bash','--noprofile','--norc','-c','type -t fine_tuner; fine_tuner --help')
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr);self.assertIn('function',result.stdout);self.assertIn('single-tick powered zero',result.stdout)
 
     @unittest.skipIf(os.geteuid() == 0, 'Root bypasses the permission check')
     def test_permission_fix_is_requested_only_when_needed(self):

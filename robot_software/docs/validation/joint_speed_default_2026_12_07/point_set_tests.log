@@ -1,0 +1,11 @@
+test_capture_uses_current_feedback_not_goal_fields_and_publishes_snapshot (__main__.PointSetPanelTests.test_capture_uses_current_feedback_not_goal_fields_and_publishes_snapshot) ... ok
+test_load_roundtrip_requires_new_preview_and_never_executes (__main__.PointSetPanelTests.test_load_roundtrip_requires_new_preview_and_never_executes) ... ok
+test_captured_queue_contains_the_seven_original_points (__main__.PointSetTests.test_captured_queue_contains_the_seven_original_points) ... ok
+test_invalid_file_cannot_replace_a_saved_set (__main__.PointSetTests.test_invalid_file_cannot_replace_a_saved_set) ... ok
+test_invalid_geometry_modes_units_and_settings_are_rejected (__main__.PointSetTests.test_invalid_geometry_modes_units_and_settings_are_rejected) ... ok
+test_roundtrip_preserves_geometry_and_settings_without_execution_token (__main__.PointSetTests.test_roundtrip_preserves_geometry_and_settings_without_execution_token) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.530s
+
+OK

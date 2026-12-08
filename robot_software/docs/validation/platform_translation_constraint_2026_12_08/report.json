@@ -1,0 +1,49 @@
+{
+  "owner_confirmed_grid_corner": [
+    3,
+    2
+  ],
+  "target_corner_base_xy_m": [
+    0.30463529,
+    -0.09999999999999998
+  ],
+  "reference_pair": [
+    16,
+    17
+  ],
+  "reference_frames": 18,
+  "orientation_base_yaw_deg": 90,
+  "mean_reprojection_rms_px": 0.4657121140035794,
+  "old_center_m": [
+    0.3643793644710838,
+    -0.043438275278278066,
+    0.03014273758150387
+  ],
+  "new_center_m": [
+    0.36416654,
+    -0.04046875000000002,
+    0.03014273758150387
+  ],
+  "position_adjustment_mm": [
+    -0.21282447108383895,
+    2.9695252782780472,
+    0.0
+  ],
+  "camera_rotation_unchanged": true,
+  "orientation_constrained": true,
+  "allowed_grid_yaws_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "table_and_rack_raw_measurements_preserved": true,
+  "hardware_translation_sweep_not_yet_replayed": true,
+  "running_stack_restarted": false,
+  "targeted_tests_passed": 41,
+  "packages_built": [
+    "pinchy_description",
+    "pinchy_perception"
+  ],
+  "active_and_installed_profile_match": true
+}

@@ -2,11 +2,14 @@
 
 | File | Contents and current meaning |
 | --- | --- |
+| `calibration/camera_optics.json` | Serial-bound, recorded D455 factory RGB/depth sensor extrinsics. Enabled; replaces ideal internal optical spacing/alignment in shared TF, while leaving physical mounting and empirical corrections unchanged. See [camera optics](camera_to_base_calibration.md). |
+| `calibration/camera_extrinsics.json` | Rigid RGB camera pose fitted from three noncollinear physical 100 mm grid references; three independent placement replays below 1.664 mm. Loads with the shared description at controlled startup. See [camera calibration](camera_to_base_calibration.md). |
 | `calibration/arm.json` | Six servo IDs, encoder zeros, positive directions, saved raw/angular position limits, maximum velocities, serial/drive settings, captured endpoint/configuration observations and review history. Joint 5 alone uses confirmed multi-turn tracking. The persistent `calibration_confirmed: false` requires the normal guided zero handoff; do not flip it to bypass startup. |
 | `calibration/table_plane.json` | Bare-face datum/verification, original 10 XYZ/contact-normal/joint-feedback samples, timestamps, model/zero/direction signature, selected fit mode/tolerance, fitted plane and residuals, scene role and activation. Current mean horizontal Z=−5.543838 mm; replaces the placeholder floor next launch. It does not calibrate the pen nib. |
-| `calibration/platform_tags.yaml` | Owner tag IDs/size, nominal CAD platform dimensions and tag offsets, fit-quality/freshness policy and visualization transform. `layout_verified: false`; camera-to-base calibration is still pending. |
-| `calibration/grabber.json` | FS90 50 Hz PWM; grip 1800 µs for 3 seconds then PWM off; Release 1400 µs fully open for Plate 38/Key 1; bounds 1400–1800 µs, pulse slew 300 µs/s. No position/force feedback. |
-| `src/pinchy_description/config/active_tool.json` | Active standard Sharpie, TCP attachment and December 4 V2 geometry reference (166.548 mm axial reach). `physical_tip_verified: false`: actual seating/spring displacement remains unmeasured. |
+| `calibration/platform_tags.yaml` | Square platform/IDs 16–23; same-face pairing, level orientation with continuous measured yaw and fitted-height planar translation, calibrated pair spacings and body datums for south 20/21 and east 22/23. See [platform tracking](platform_tracking.md). |
+| `src/pinchy_description/config/fixtures_2026_12_08.json` | Six supplied standalone object URDFs/meshes, including the large mug, with provenance, source bounds and unverified physical object registration. |
+| `calibration/grabber.json` | FS90 50 Hz PWM; grip 1800 µs for one second then PWM off; Release 1200 µs; bounds 1200–1800 µs, no slow ramp. No position/force feedback. |
+| `src/pinchy_description/config/active_tool.json` | Active standard Sharpie, TCP attachment and December 6 V4 geometry reference (166.548 mm axial reach). `physical_tip_verified: false`: actual seating/spring displacement remains unmeasured. |
 | `src/pinchy_description/config/joint_limit_overrides.json` | Mandatory bounded wrist-roll ±200° CAD override, applied on imports. It changes joint 5 only. |
 | `src/pinchy_description/config/startup_policy.json` | Per-joint zero settling tolerance. Startup's capture window is separately ±120°, clipped to saved/CAD bounds. |
 | `calibration/*.bak`, `calibration/backups/` | Prior configurations/captures for recovery and comparison; launchers do not use these as the active calibration. |
@@ -79,3 +82,98 @@ is retained; no measured force or automatic motor correction is implied.
 model hash and maximum insertion/speed; empty/loaded collision and contact-stop
 qualification are currently false. Downloaded jobs cannot set these gates.
 See [configuration and operation details](force_runtime_and_ordered_jobs.md).
+
+## Motor 6 encoder reference — December 7
+
+Owner-supplied zero 2311 replaces 1288, with the same +1023 translation applied
+to operating encoder endpoints: 2303–3439. Angular bounds and direction stay
+unchanged. `encoder_reference_rebases` records provenance; old measured samples
+remain historical, rather than being fabricated as new hardware captures.
+[Audit/backup](validation/pen_pitch_rebase_2026_12_07/report.json). The prior table
+profile requires review/reteaching because its signature includes the old zero.
+
+December 7 follow-up: the owner confirmed retaining the unchanged table after
+that reference correction. Its compatibility signature has now been updated
+with [a guarded, backed-up migration](validation/pen_pitch_rebase_2026_12_07/table_preservation.json).
+Raw measurements, fit and active state are unchanged; it validates and has loaded
+in the live scene. This supersedes the re-teaching requirement for this specific
+owner-confirmed reindex, without weakening checks for other calibration changes.
+
+## December 7 effective reference and bounds-only table compatibility
+
+Motor 6 now has zero 2311 and measured endpoints 2290–3432
+(−1.845703125°…+98.525390625°). The original zero observation remains a historical
+measurement; the calibration tool uses the effective reference when capturing
+limits after a rebase. A stale historical zero can no longer widen a raw endpoint.
+The accepted table still contains all ten original contacts and the same fit.
+`tools/table_limit_compatibility.py` validates the old signature, unchanged geometry,
+zeros/directions and fit before preserving it across limits-only saves; each actual
+migration backs up the profile and records both signatures. Zero/direction/model
+changes do not receive this exception.
+
+Pickup qualification in `calibration/pickup.json` also records
+`seating_probe_qualified` and `axial_support_verified`, currently false.
+Per-pickup observations are separate reports under `~/.ros/pinchy_pickup/`;
+they do not change tool length, table geometry or calibrated force thresholds.
+
+### Owner-expanded arm travel — December 7
+
+Joints 1–3 now use URDF position bounds: shoulder pan ±110°, shoulder lift ±100°,
+elbow flex ±96.829867°. This only widens prior travel. Zeros/directions/speed and
+joints 4–6 are unchanged; endpoint captures remain historical and do not qualify
+the expanded travel physically. Raw bounds: 945–3449, 766–3042, 1147–3351.
+The table compatibility signature was migrated with its original samples/fit
+unchanged. [Backup and checks](validation/joints_1_3_urdf_limits_2026_12_07/report.json).
+
+### Powered zero fine-tuning
+
+December 7 owner acceptance after fine tuning: the owner explicitly confirmed
+the existing table remains usable and deferred remeasurement. Its signature now
+matches zeros 2214/1898/2246/2186/1748/2311 and the current saved bounds. The
+original ten samples, fit, bare contact datum and active horizontal height
+−5.543838 mm are unchanged. This records accepted reuse, not a new measurement;
+future reference changes still trigger the standard signature check. See
+[backup and validation](validation/table_owner_acceptance_2026_12_07/report.json).
+
+The separate [fine tuner](fine_tuner.md) saves zero refinements in the existing
+`calibration/arm.json`, with a timestamped `.fine-tuner-<time>.bak` preserving the
+whole starting profile and regular per-save backups. It changes only selected
+references/history and their bounds as described in that guide, with no EEPROM
+writes. Developer tests did not change physical zeros. Review stale table/rack
+references after an actual zero change.
+
+### Pickup staging profile
+
+`calibration/pickup_transit.json` stores the fixed six-joint rack staging posture
+(joint 5 exactly zero) and 280 mm minimum staging height above the table. Departure
+uses a checked joint transfer, with a 60 mm up / 50 mm inward retreat if needed;
+it no longer traces a fixed-XY lift to that height. The profile also stores
+60°/s / 180°/s² transfer defaults and six approach/drop joint endpoints for the
+three holders. Cached endpoints are rechecked against the current model and
+collision scene on each preview. Numerical nominal
+TCP is (19.835,198.200,294.500) mm with horizontal pen. `physical_pose_verified`
+remains false. This is a planning candidate, not new encoder/TCP/table calibration.
+The setup window can save it; all actual staged paths remain checked per preview.
+Approach records also store full 60 mm joint corridors, which are rechecked
+against current geometry/collisions. `seating_offsets_m` gives explicit nominal
+CAD fit offsets (+1 mm for slots 1/2, zero for slot 3), not measured force zeros.
+The December 7 pen-collision correction re-signed the table only after a
+collision-shape-only comparison; `table_plane.before-pen-collision-20261207.json.bak`
+preserves the original, with contacts/fit/zeros/limits unchanged.
+
+### Attended drop-return and runtime inventory
+
+`calibration/rack_teaching.json` is created by the operator's first `pickup_teach`
+Save. It stores top/middle/bottom measured joints, modeled TCP, timestamps,
+stability/pressure observations, model/zero signature and per-holder planning
+activation. It backs up prior files, rejects stale references and never qualifies
+physical contact. Taught positions guide the straight pickup branch, while
+drop-hole TFs remain nominal. See [terminal teaching](pickup_teaching.md).
+
+`calibration/pickup_transit.json` also stores `drop_height_m: 0.03`: modeled
+marker-tip clearance above its own hole opening, not the seated-nib datum.
+The setup tool saves staging/drop settings separately from physical qualification.
+Held-marker state and the attended session cursor are runtime-only in
+`/pinchy_motion/status.pen_handling`; restarting starts Unknown. Servo command
+acknowledgment is not identity/retention/drop confirmation. External command
+counters/server restart invalidate state; the operator confirms actual inventory.

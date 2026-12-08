@@ -1,0 +1,10 @@
+
+HandlingSystem artifacts: /tmp/pinchy-cartesian-tests-ghbdivk4
+test_01_lift_from_zero_without_planning_impossible_later_insertion (test_pen_handling_system.HandlingSystem.test_01_lift_from_zero_without_planning_impossible_later_insertion) ... ok
+test_02_return_marker_three_via_hover_release_and_manual_confirmation (test_pen_handling_system.HandlingSystem.test_02_return_marker_three_via_hover_release_and_manual_confirmation) ... ok
+test_03_out_of_order_step_and_external_same_command_invalidate_old_plans (test_pen_handling_system.HandlingSystem.test_03_out_of_order_step_and_external_same_command_invalidate_old_plans) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 48.375s
+
+OK

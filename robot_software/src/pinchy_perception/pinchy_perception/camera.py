@@ -1,5 +1,6 @@
 """RealSense RGB acquisition and the existing demo's rectification function."""
-import time
+import time,json
+from pathlib import Path
 import cv2
 import numpy as np
 import pyrealsense2 as rs
@@ -76,15 +77,28 @@ class RealSenseRGB:
                     (not serial or d.get_info(rs.camera_info.serial_number)==serial)]
         if len(candidates)!=1:raise RuntimeError('Select exactly one connected D455 using camera_serial')
         serial=candidates[0].get_info(rs.camera_info.serial_number)
+        # The shared URDF uses unit-specific RGB/depth sensor calibration.
+        # Refuse to silently reuse that calibration with another camera.
+        for parent in Path(__file__).resolve().parents:
+            optics=parent/'calibration/camera_optics.json'
+            if optics.exists():
+                profile=json.loads(optics.read_text())
+                if profile.get('enabled') and profile.get('serial_number')!=serial:
+                    raise RuntimeError('Connected D455 serial differs from calibrated camera optics; review camera_optics.json')
+                break
         config=rs.config();config.enable_device(serial);config.enable_stream(rs.stream.color,width,height,rs.format.bgr8,fps)
         try:
             profile=self.pipeline.start(config);self.started=True
+            color=profile.get_device().first_color_sensor();self.frame_queue_size=None
+            if color.supports(rs.option.frames_queue_size):
+                color.set_option(rs.option.frames_queue_size,1)
+                self.frame_queue_size=int(color.get_option(rs.option.frames_queue_size))
             intr=profile.get_stream(rs.stream.color).as_video_stream_profile().get_intrinsics()
             self.matrix=np.array([[intr.fx,0.,intr.ppx],[0.,intr.fy,intr.ppy],[0.,0.,1.]])
             self.maps=None
             if intr.model!=rs.distortion.none and np.any(intr.coeffs):
                 self.maps=rectification_maps(intr,self.matrix,np.array(intr.coeffs))
-            self.serial=serial;self.intrinsics=dict(width=intr.width,height=intr.height,fx=intr.fx,fy=intr.fy,cx=intr.ppx,cy=intr.ppy,distortion_model=str(intr.model),coefficients=list(intr.coeffs))
+            self.serial=serial;self.intrinsics=dict(width=intr.width,height=intr.height,fps=profile.get_stream(rs.stream.color).fps(),fx=intr.fx,fy=intr.fy,cx=intr.ppx,cy=intr.ppy,distortion_model=str(intr.model),coefficients=list(intr.coeffs))
         except Exception:
             self.close();raise
     def read(self):
@@ -97,7 +111,7 @@ class RealSenseRGB:
         if not frame:return None
         received=time.monotonic();image=np.asanyarray(frame.get_data()).copy()
         if self.maps is not None:image=cv2.remap(image,self.maps[0],self.maps[1],cv2.INTER_LINEAR)
-        return image,received,dict(sdk_timestamp_ms=frame.get_timestamp(),sdk_timestamp_domain=str(frame.get_frame_timestamp_domain()),stamp_source='host_receipt')
+        return image,received,dict(sdk_timestamp_ms=frame.get_timestamp(),sdk_timestamp_domain=str(frame.get_frame_timestamp_domain()),stamp_source='host_receipt',frame_queue_size=self.frame_queue_size)
     def close(self):
         if self.started:
             self.started=False

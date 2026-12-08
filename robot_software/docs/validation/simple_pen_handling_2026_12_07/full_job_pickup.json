@@ -1,0 +1,24 @@
+{
+  "hardware": "mock only",
+  "physical_motion": false,
+  "insertion_m": 0.015,
+  "duration_s": 37.574934268999996,
+  "events": [
+    "pickup move clear to rack",
+    "pickup approach",
+    "pickup release",
+    "pickup straight insertion",
+    "pickup grab",
+    "pickup straight extraction",
+    "pickup joint-line return to rack staging"
+  ],
+  "final_joints": {
+    "elbow_flex": 0.2371111644776215,
+    "pen_pitch": 0.04778639933461143,
+    "shoulder_lift": -1.553870542588076,
+    "shoulder_pan": -1.6741410940765427,
+    "wrist_flex": 1.3644892985904715,
+    "wrist_roll": 0.0
+  },
+  "message": "Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified."
+}

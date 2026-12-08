@@ -357,5 +357,14 @@ class CLIIntegrationTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
 
 
+class EffectiveZeroLimitTests(unittest.TestCase):
+    def test_range_review_uses_effective_rebased_zero_not_historical_sample(self):
+        profile=new_profile(True,'/test-port');joint=profile['joints']['pen_pitch'];joint.update(zero_tick=2311,direction=1)
+        config=dict(stored_id=6,model_raw=777,offset_raw=85,phase_raw=12,resolution_raw=1,mode=0,baud_code=0,min_position_raw=0,max_position_raw=4095)
+        profile['observations']['pen_pitch']=dict(zero=dict(position=1288,samples=[1288]*5,configuration=config,captured_at='historical'),positive_direction=dict(encoder_delta=793))
+        for side,value in [('first',2290),('second',3432)]:capture_limit(profile,6,side,dict(position=value,samples=[value]*5,configuration=config,captured_at='now'))
+        self.assertEqual((joint['zero_tick'],joint['min_tick'],joint['max_tick']),(2311,2290,3432))
+        self.assertEqual(profile['observations']['pen_pitch']['zero']['position'],1288)
+
 if __name__ == '__main__':
     unittest.main()

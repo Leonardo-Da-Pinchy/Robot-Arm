@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="drawing_plane_45deg">
+  <link name="drawing_plane_45deg">
+    <inertial>
+      <origin xyz="0.008870308 0 0.02037936" rpy="0 0 0" />
+      <mass value="0.03761735" />
+      <inertia ixx="2.404593e-05" ixy="0" ixz="-4.211224e-06" iyy="1.710979e-05" iyz="0" izz="2.364044e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://pinchy_description/meshes/2026_12_08_objects/Object_45Deg_Plane.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="drawing_plane_45deg">
+        <color rgba="0.78 0.78 0.77 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://pinchy_description/meshes/2026_12_08_objects/Object_45Deg_Plane.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

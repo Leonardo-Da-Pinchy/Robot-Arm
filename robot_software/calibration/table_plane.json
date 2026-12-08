@@ -3,7 +3,7 @@
   "frame": "base_link",
   "kind": "taught_table_plane",
   "created": "2026-11-30T01:52:32.095729+00:00",
-  "model_signature": "f7e54224ac2b80e03a1d9c952dab2149286b57bb4da447ef1e0ac99ebf8c744c",
+  "model_signature": "745ed49959576935ad4a64d9ca44ec00baf8b5426dade78987a56b03a4d4ca42",
   "contact": {
     "frame": "pen_holder_link",
     "xyz_m": [
@@ -327,5 +327,84 @@
     "contact_datum_unchanged": true,
     "raw_samples_and_fit_unchanged": true,
     "protected_tree_sha256": "96f327d6dbf022a2f72abfac6f71e39ceaf771199a1812c6648be6b64ceb530a"
+  },
+  "encoder_reference_migrations": [
+    {
+      "at": "2026-12-07T06:02:53.100598+00:00",
+      "reason": "Owner confirms unchanged table and requests keeping prior plane after EE/motor-6 reference reindex",
+      "owner_confirmed_equivalent_physical_reference": true,
+      "servo_id": 6,
+      "old_zero_tick": 1288,
+      "new_zero_tick": 2311,
+      "shift_ticks": 1023,
+      "previous_model_signature": "f7e54224ac2b80e03a1d9c952dab2149286b57bb4da447ef1e0ac99ebf8c744c",
+      "new_model_signature": "3033953e498d27a8541f0cac77985e57a584d15bd436269a56ecab02e11a3dc8",
+      "contact_datum_unchanged": true,
+      "samples_and_fit_unchanged": true,
+      "physical_remeasurement_performed": false,
+      "previous_calibration": "calibration/backups/arm-before-pen-pitch-rebase-20261207T054456496945Z.json",
+      "backup": "calibration/table_plane.before-pen-pitch-reference-20261207T060253100598Z.json.bak"
+    },
+    {
+      "at": "2026-12-08T01:21:56.319819+00:00",
+      "reason": "Owner explicitly accepts the existing taught table after fine-tuner zero corrections and defers remeasurement",
+      "review_status": "owner_accepted_reuse",
+      "joint_zero_changes": {
+        "shoulder_pan": {
+          "old_zero_tick": 2197,
+          "new_zero_tick": 2214
+        },
+        "shoulder_lift": {
+          "old_zero_tick": 1904,
+          "new_zero_tick": 1898
+        },
+        "elbow_flex": {
+          "old_zero_tick": 2249,
+          "new_zero_tick": 2246
+        },
+        "wrist_flex": {
+          "old_zero_tick": 2198,
+          "new_zero_tick": 2186
+        }
+      },
+      "previous_model_signature": "ab4f6aefb02aa403a3c7fb471fac73731d798e478c5a8cd07cc1c0833ab0b86e",
+      "new_model_signature": "14529c966371c67833350120ca31724f9ee1217bdf3b9cdffcc5293cc4e706ab",
+      "samples_and_fit_unchanged": true,
+      "physical_remeasurement_performed": false,
+      "previous_calibration": "calibration/arm.json.fine-tuner-20261208T010600422889Z.bak",
+      "backup": "calibration/table_plane.json.before-owner-zero-acceptance-20261208T012156319741Z.bak"
+    }
+  ],
+  "operating_limit_migrations": [
+    {
+      "at": "2026-12-07T07:12:02.881063+00:00",
+      "reason": "Operating limits only; kinematic geometry and encoder references unchanged",
+      "previous_model_signature": "3033953e498d27a8541f0cac77985e57a584d15bd436269a56ecab02e11a3dc8",
+      "new_model_signature": "add0521ff545a8253bb9e6f5f9e47cd929c5bf109bf18094e8a0cfcec19ea0ab",
+      "samples_fit_and_contact_unchanged": true
+    },
+    {
+      "at": "2026-12-07T07:43:27.025030+00:00",
+      "reason": "Operating limits only; kinematic geometry and encoder references unchanged",
+      "previous_model_signature": "add0521ff545a8253bb9e6f5f9e47cd929c5bf109bf18094e8a0cfcec19ea0ab",
+      "new_model_signature": "c8685723ab36e4460b107b94a083741b45397dbeb21a6a76eeb4b5ade5aa1383",
+      "samples_fit_and_contact_unchanged": true
+    }
+  ],
+  "pen_collision_migration": {
+    "previous_model_signature": "c8685723ab36e4460b107b94a083741b45397dbeb21a6a76eeb4b5ade5aa1383",
+    "geometry_only": true,
+    "table_samples_fit_zeros_limits_unchanged": true
+  },
+  "payload_collision_migration": {
+    "previous_model_signature": "14529c966371c67833350120ca31724f9ee1217bdf3b9cdffcc5293cc4e706ab",
+    "shapes_relocated_only": true,
+    "measurements_unchanged": true
+  },
+  "camera_mount_migration": {
+    "previous_model_signature": "b40e600ccebd447130504da23b22f09fed477130130c0cd94e0797f6e18b511d",
+    "camera_mount_origin_only": true,
+    "rgb_optical_origin_allowed": false,
+    "measurements_unchanged": true
   }
 }

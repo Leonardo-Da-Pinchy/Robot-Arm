@@ -1,0 +1,16 @@
+{
+  "frames": 20,
+  "mean_estimation_ms": 3.8224250500206836,
+  "max_estimation_ms": 4.970082998625003,
+  "mean_rms_px": 1.2588545758562204,
+  "freshness_limit_s": 0.25,
+  "live_recent_status_count": 199,
+  "live_recent_valid_count": 199,
+  "live_max_valid_age_s": 0.18285905798256863,
+  "live_marker_updates": 139,
+  "live_marker_deletes": 0,
+  "camera_tracker_reloaded": true,
+  "hardware_stack_restarted": false,
+  "freshness_and_quality_limits_unchanged": true,
+  "orientation_constraint_preserved": true
+}

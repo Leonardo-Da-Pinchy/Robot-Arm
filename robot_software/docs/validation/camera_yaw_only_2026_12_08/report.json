@@ -1,0 +1,21 @@
+{
+  "mode": "yaw_only",
+  "yaw_correction_deg": 2.44,
+  "pivot_frame": "camera_color_optical_frame",
+  "rgb_optical_center_before_m": [
+    0.01800225119050643,
+    -0.18480737298590244,
+    0.05910859457676433
+  ],
+  "rgb_optical_center_after_m": [
+    0.018002251190506455,
+    -0.18480737298590202,
+    0.05910859457676433
+  ],
+  "independent_translation_adjustment": false,
+  "factory_internal_optics_preserved": true,
+  "table_and_rack_measurements_preserved": true,
+  "table_and_rack_validated": true,
+  "physical_alignment_validated": false,
+  "running_stack_restarted": false
+}

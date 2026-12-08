@@ -29,7 +29,7 @@ def inspect(factory=False):
     result=dict(model='RealSense D455',apriltag_image_frame='camera_color_optical_frame',stream_started=False,
         base_to_nominal_depth_optical=frames['camera_depth_optical_frame'].tolist(),
         base_to_nominal_color_optical=frames['camera_color_optical_frame'].tolist(),
-        mount_calibrated=False,source='2026-11-24 team CAD; D400 datasheet depth-origin drawing')
+        mount_calibrated=False,source='Shared robot description; nominal December 2 CAD mount; see calibration/camera_optics.json for RGB/depth sensor calibration')
     if factory:
         import pyrealsense2 as rs
         devices=[d for d in rs.context().query_devices() if 'D455' in d.get_info(rs.camera_info.name)]

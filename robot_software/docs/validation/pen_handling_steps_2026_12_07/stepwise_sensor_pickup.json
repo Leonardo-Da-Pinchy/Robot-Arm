@@ -1,0 +1,84 @@
+{
+  "physical_motion": false,
+  "mock_sensor_contact_height_m": 0.05345,
+  "insertion_m": 0.01,
+  "events": [
+    "confirm_inventory",
+    "lift",
+    "level",
+    "stage",
+    "pickup_approach",
+    "open",
+    "preinsert",
+    "baseline",
+    "touch",
+    "unload",
+    "touch",
+    "grip",
+    "post_unload",
+    "baseline",
+    "post_touch",
+    "extract",
+    "baseline",
+    "confirm_pickup",
+    "stage"
+  ],
+  "handling": {
+    "inventory": {
+      "held": 3,
+      "source": "operator_confirmation",
+      "time_unix": 1796673576.106746
+    },
+    "session": {
+      "id": "sensor-pickup",
+      "index": 19,
+      "invalid": false,
+      "contacts": [
+        {
+          "kind": "touch",
+          "xyz": [
+            0.019835299950026395,
+            0.274400001032548,
+            0.053386834476269907
+          ],
+          "voltage": 3.1
+        },
+        {
+          "kind": "touch",
+          "xyz": [
+            0.019835251046772123,
+            0.2744007109009428,
+            0.05338672048160825
+          ],
+          "voltage": 3.1
+        },
+        {
+          "kind": "post_touch",
+          "xyz": [
+            0.01983519852289902,
+            0.2744014738293542,
+            0.053396039303031745
+          ],
+          "voltage": 3.1
+        }
+      ],
+      "baselines": [
+        {
+          "median_v": 3.43,
+          "peak_to_peak_v": 0.0,
+          "samples": 10
+        },
+        {
+          "median_v": 3.43,
+          "peak_to_peak_v": 0.0,
+          "samples": 10
+        },
+        {
+          "median_v": 3.43,
+          "peak_to_peak_v": 0.0,
+          "samples": 9
+        }
+      ]
+    }
+  }
+}

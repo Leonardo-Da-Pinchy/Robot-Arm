@@ -18,6 +18,11 @@ class OrderedSystem(JobSystem):
         until=time.monotonic()+10
         while (not cls.grip or not cls.status.get('force_sensor',{}).get('valid')) and time.monotonic()<until:cls.executor.spin_once(timeout_sec=.1)
         if not cls.grip or not cls.status.get('force_sensor',{}).get('valid'):raise RuntimeError('Mock grabber/force monitor unavailable')
+        # Our own subscription can discover the newly started server before the
+        # gateway's client/subscription. Allow DDS discovery before the first job;
+        # production's fresh matching-server requirement remains unchanged.
+        discovery_until=time.monotonic()+2.
+        while time.monotonic()<discovery_until:cls.executor.spin_once(timeout_sec=.05)
     def test_05_ordered_actions_surround_one_continuous_stroke(self):
         d=self.data();d['schema_version']=2;stroke=d['steps'][0]
         d['steps']=[dict(step_id='open',kind='release'),stroke,dict(step_id='grip',kind='grab'),dict(step_id='settle',kind='wait',duration_s=.3)]

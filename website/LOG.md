@@ -250,3 +250,17 @@ resends the events before the refused `seq` and skips only that one.
   422. 185 tests pass. `draw.js` was run under `gjs` with a fake DOM: draw,
   tap, send, and a non-JSON 502 reply. The simplified site and bridge were
   run together: submit → delivered → received → converted → awaiting_operator.
+
+## Vercel hosting, 2026-12-06 night
+
+Hosting is decided and deployed: Vercel with Neon Postgres (PLAN.md M0). See
+[`deploy/VERCEL.md`](deploy/VERCEL.md).
+
+- Two versions of this work were written the same night. The one on `main`
+  (Postgres only, `DATABASE_URL` required) was deployed; a local version that
+  kept SQLite as a fallback was merged into `main` on 2026-12-08, and only the
+  pieces below were kept from it.
+- Event `seq`, `part` and `parts` are capped at 2³¹−1 (largest Postgres
+  `INTEGER`): a larger number was a 500, now a 422.
+- On Vercel (`VERCEL=1`) one proxy is trusted by default, so the per-IP limit
+  sees visitors, not Vercel's edge. A test now covers this.

@@ -2,6 +2,7 @@
 <!-- Generated: CAD 4 chain; 2026-12-02 base/rack/camera; 2026-12-06 V4 hand.
      V4 hand per owner request 2026-12-06. Source: cad/2026_12_06_hand_v4/ (registration.json).
      Standard Sharpie nominal uncompressed axial reach: 166.548 mm. Physical nib unmeasured.
+     IMPORTANT: pen collision shapes are removable pinchy_payload metadata, attached by the motion server.
      IMPORTANT: wrist_roll limits overridden to +/-200 degrees by config/joint_limit_overrides.json.
      REAPPLY THIS OVERRIDE AFTER ANY CAD/URDF REPLACEMENT. Other joint limits remain unchanged.
      Key collision covers its full rotary envelope. Hand meshes are the CAD rest pose.
@@ -466,12 +467,6 @@
         <cylinder radius="0.020359895612939185" length="0.005220000047683715" />
       </geometry>
     </collision>
-    <collision name="standard_sharpie_body">
-      <origin xyz="0 -0.096548361 0.0188" rpy="1.5707963267949 0 0" />
-      <geometry>
-        <cylinder radius=".0065" length=".136" />
-      </geometry>
-    </collision>
   </link>
   <joint name="shoulder_pan" type="revolute">
     <parent link="base_link" />
@@ -574,7 +569,7 @@
     <child link="pen_tip_mini" />
   </joint>
   <joint name="camera_link_fixed" type="fixed">
-    <origin xyz="-0.01978853256 -0.1393496428 0.0591" rpy="0 0 0.6981317008" />
+    <origin xyz="-0.0239197684309359 -0.13579090815265 0.0595050037749319" rpy="0.00684519278363616 -0.00133118840832869 0.703259886033359" />
     <parent link="base_link" />
     <child link="camera_link" />
   </joint>
@@ -584,7 +579,7 @@
     <child link="camera_depth_optical_frame" />
   </joint>
   <joint name="camera_color_optical_frame_fixed" type="fixed">
-    <origin xyz="0 -0.059 0" rpy="-1.570796327 0 -1.570796327" />
+    <origin xyz="-0.00027024583491952 -0.0591140891608807 8.59457676433079e-06" rpy="-1.56466181117609 -0.00476682985882682 -1.56980025381064" />
     <parent link="camera_link" />
     <child link="camera_color_optical_frame" />
   </joint>
@@ -640,4 +635,19 @@
     <child link="tool0" />
     <origin xyz="0 0 0" rpy="0 0 0" />
   </joint>
+  <pinchy_payload name="pinchy_carried_sharpie" parent="pen_holder_link">
+    <collision name="standard_sharpie_body">
+      <origin xyz="0 -0.166548361 0.0188" rpy="-1.5707963267949 0 0" />
+      <geometry>
+        <mesh filename="package://pinchy_description/meshes/2026_12_06_hand_v4/Sharpie_FinePoint.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pen" />
+    </collision>
+    <collision name="standard_sharpie_tail_envelope">
+      <origin xyz="0 -0.035298361 0.0188" rpy="1.5707963267949 0 0" />
+      <geometry>
+        <cylinder radius=".0065" length=".0135" />
+      </geometry>
+    </collision>
+  </pinchy_payload>
 </robot>

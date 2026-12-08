@@ -117,7 +117,8 @@ step timing appear in `/pinchy_motion/status` under `job` and in `JOB_EVENT` log
 ## Initial scope and limits
 
 The job limit is 64 steps (raised from 16 on 2026-12-06 for drawing parts), 512 input waypoints, 1 MB JSON and the existing
-3000 trajectory-sample / 120-second execution budget. Complete-job planning has
+12000 aggregate trajectory-sample / 300-second run budget (each dispatched
+motion retains its 3000-sample / 120-second cap). Complete-job planning has
 a 900-second ceiling while each tracing stage retains its existing 45/360-second
 budget. A job that exceeds a limit is rejected whole, without hidden splitting.
 These are bounded initial local jobs, not unlimited SVG programs.

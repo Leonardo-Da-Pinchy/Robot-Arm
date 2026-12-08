@@ -1,0 +1,28 @@
+{
+  "holders": {
+    "pen_hole_1": {
+      "active": true,
+      "raw_snapshots_unchanged": true,
+      "hardware_qualified": false,
+      "lateral_error_mm": 22.01296526887647,
+      "straight_insertion_result": "Teaching warnings were accepted, but these poses do not fit the straight insertion planner. Check bore/TCP alignment; no endpoint is silently projected onto a different path"
+    },
+    "pen_hole_2": {
+      "active": true,
+      "raw_snapshots_unchanged": true,
+      "hardware_qualified": false,
+      "lateral_error_mm": 14.733397536352879,
+      "straight_insertion_result": "Teaching warnings were accepted, but these poses do not fit the straight insertion planner. Check bore/TCP alignment; no endpoint is silently projected onto a different path"
+    },
+    "pen_hole_3": {
+      "active": true,
+      "raw_snapshots_unchanged": true,
+      "hardware_qualified": false,
+      "lateral_error_mm": 13.375673885960182,
+      "straight_insertion_result": "Teaching warnings were accepted, but these poses do not fit the straight insertion planner. Check bore/TCP alignment; no endpoint is silently projected onto a different path"
+    }
+  },
+  "physical_motion_sent": false,
+  "runtime_application_started": false,
+  "live_tcp_or_zeros_changed": false
+}

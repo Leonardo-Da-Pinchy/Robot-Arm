@@ -1,0 +1,80 @@
+{
+  "physical_motion": false,
+  "drop_height_m": 0.03,
+  "held_slot_used": 3,
+  "ignored_target_slot": 1,
+  "events": [
+    {
+      "index": 0,
+      "kind": "confirm_inventory",
+      "planning_s": 0.16233930100133875,
+      "motion_duration_s": 0.1,
+      "inventory": {
+        "held": 3,
+        "source": "operator_confirmation",
+        "time_unix": 1796676541.0046782
+      },
+      "message": "Completed step 1: Confirm held marker"
+    },
+    {
+      "index": 1,
+      "kind": "transfer",
+      "planning_s": 0.22579604700149503,
+      "motion_duration_s": 0.11,
+      "inventory": {
+        "held": 3,
+        "source": "operator_confirmation",
+        "time_unix": 1796676541.0046782
+      },
+      "message": "Completed step 2: Move clear and to rack"
+    },
+    {
+      "index": 2,
+      "kind": "return_hover",
+      "planning_s": 3.8747591609935625,
+      "motion_duration_s": 6.091623632,
+      "inventory": {
+        "held": 3,
+        "source": "operator_confirmation",
+        "time_unix": 1796676541.0046782
+      },
+      "message": "Completed step 3: Move to drop hover"
+    },
+    {
+      "index": 3,
+      "kind": "drop",
+      "planning_s": 0.27386388299782993,
+      "motion_duration_s": 0.5,
+      "inventory": {
+        "held": null,
+        "source": "awaiting_operator_confirmation",
+        "time_unix": 1796676553.4819484
+      },
+      "message": "Completed step 4: Release marker"
+    },
+    {
+      "index": 4,
+      "kind": "confirm_drop",
+      "planning_s": 0.1301971209977637,
+      "motion_duration_s": 0.1,
+      "inventory": {
+        "held": 0,
+        "source": "operator_confirmation",
+        "time_unix": 1796676554.0567327
+      },
+      "message": "Completed step 5: Confirm marker dropped"
+    },
+    {
+      "index": 5,
+      "kind": "stage",
+      "planning_s": 3.7432626269946923,
+      "motion_duration_s": 6.091623632,
+      "inventory": {
+        "held": 0,
+        "source": "operator_confirmation",
+        "time_unix": 1796676554.0567327
+      },
+      "message": "Completed step 6: Return to joint staging"
+    }
+  ]
+}

@@ -20,7 +20,7 @@
     ],
     "placement_in_base": {
       "center_m": [
-        0.3,
+        0.30463529,
         0.0,
         0.2
       ],
@@ -30,16 +30,28 @@
         0.0
       ]
     },
-    "meaning": "Designated 0.4 m front working cube, owner-authorized placement with 0.10 m front offset selected from modeled base extent and sampled collision checks. Guidance volume, not certified reachability or a collision obstacle.",
+    "meaning": "Designated 0.4 m working cube. Near X face is 0.127 m (5 inches) forward of the central printed base rear edge at X=-0.02236471 m; centered on base Y=0. Guidance volume, not certified reachability or a collision obstacle.",
     "minimum_m": [
-      0.1,
+      0.10463529,
       -0.2,
       0.0
     ],
     "maximum_m": [
-      0.5,
+      0.50463529,
       0.2,
       0.4
-    ]
+    ],
+    "placement_reference": {
+      "component": "central printed arm-mount base (Base_SO101_T.stl)",
+      "feature": "rear face of central base section, source mesh Z=-16 mm; camera/pen-rack wing ends and electronics plate are not the reference",
+      "source_mesh": "package://pinchy_description/meshes/2026_12_02/Base_SO101_T.stl",
+      "base_link_mesh_origin_x_m": -0.00636471,
+      "rear_edge_x_m": -0.02236471,
+      "forward_direction": "+X in base_link",
+      "offset_m": 0.127,
+      "offset_inches": 5.0,
+      "box_face": "minimum X",
+      "basis": "Nominal CAD rear plane; not an independent physical measurement"
+    }
   }
 }

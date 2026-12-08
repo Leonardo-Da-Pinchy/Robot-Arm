@@ -1,0 +1,15 @@
+test_delayed_loop_does_not_jump_or_extend_cutoff (__main__.SlewTests.test_delayed_loop_does_not_jump_or_extend_cutoff) ... ok
+test_fault_freezes_ramp_but_keeps_timed_grab_cutoff (__main__.SlewTests.test_fault_freezes_ramp_but_keeps_timed_grab_cutoff) ... ok
+test_grab_takes_two_seconds_then_keeps_original_one_second_cutoff (__main__.SlewTests.test_grab_takes_two_seconds_then_keeps_original_one_second_cutoff) ... ok
+test_invalid_or_repeated_commands_do_not_change_the_ramp (__main__.SlewTests.test_invalid_or_repeated_commands_do_not_change_the_ramp) ... ok
+test_off_cancels_immediately_and_never_resumes_ramp (__main__.SlewTests.test_off_cancels_immediately_and_never_resumes_ramp) ... ok
+test_profile_validation_and_confirmed_open_grip_endpoints (__main__.SlewTests.test_profile_validation_and_confirmed_open_grip_endpoints) ... ok
+test_release_reverses_gradually_and_holds_destination (__main__.SlewTests.test_release_reverses_gradually_and_holds_destination) ... ok
+test_restored_saved_grab_is_direct_one_second_then_off (__main__.SlewTests.test_restored_saved_grab_is_direct_one_second_then_off) ... ok
+test_slow_ramp_cannot_turn_timed_grab_into_long_powered_hold (__main__.SlewTests.test_slow_ramp_cannot_turn_timed_grab_into_long_powered_hold) ... ok
+test_unknown_first_position_is_explicit_direct_reference_not_false_feedback (__main__.SlewTests.test_unknown_first_position_is_explicit_direct_reference_not_false_feedback) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.017s
+
+OK

@@ -1,0 +1,15 @@
+{
+  "build_passed": true,
+  "focused_python_tests_passed": 90,
+  "control_law_tests_passed": 5,
+  "combined_controller_system_tests_passed": 2,
+  "hardware_driver_pty_tests_passed": 2,
+  "saved_tabletop_circle_system_tests_passed": 1,
+  "correction_corridor_states_checked": 24814,
+  "surface_speed_band_m_s": [
+    0.004,
+    0.018
+  ],
+  "physical_motor_commands_sent": false,
+  "physical_drawing_verified": false
+}

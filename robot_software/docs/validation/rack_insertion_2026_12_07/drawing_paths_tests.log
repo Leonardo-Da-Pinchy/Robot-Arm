@@ -1,0 +1,26 @@
+test_closed_oval_has_one_pair_of_endpoint_ramps_and_no_halfway_ramp (__main__.PathTests.test_closed_oval_has_one_pair_of_endpoint_ramps_and_no_halfway_ramp) ... ok
+test_complete_candidates_must_pass_timing_and_interpolation (__main__.PathTests.test_complete_candidates_must_pass_timing_and_interpolation) ... ok
+test_contact_ramps_do_not_bypass_joint_rate_limits (__main__.PathTests.test_contact_ramps_do_not_bypass_joint_rate_limits) ... ok
+test_contact_trace_has_nonzero_speed_through_interior_waypoints (__main__.PathTests.test_contact_trace_has_nonzero_speed_through_interior_waypoints) ... ok
+test_explicit_axis_spline_preserves_knots_and_smooths_direction_rate (__main__.PathTests.test_explicit_axis_spline_preserves_knots_and_smooths_direction_rate) ... ok
+test_explicit_contact_endpoint_ramps_preserve_steady_speed (__main__.PathTests.test_explicit_contact_endpoint_ramps_preserve_steady_speed) ... ok
+test_explicit_smooth_curve_preserves_waypoints_and_contact_speed (__main__.PathTests.test_explicit_smooth_curve_preserves_waypoints_and_contact_speed) ... ok
+test_free_axis_curve_does_not_lock_pen_twist (__main__.PathTests.test_free_axis_curve_does_not_lock_pen_twist) ... ok
+test_nearby_regular_grid_sample_does_not_flatten_ik_curve (__main__.PathTests.test_nearby_regular_grid_sample_does_not_flatten_ik_curve) ... ok
+test_pen_up_dry_run_can_require_cruise_speed_without_contact_tags (__main__.PathTests.test_pen_up_dry_run_can_require_cruise_speed_without_contact_tags) ... ok
+test_polyline_corners_are_explicit_and_rotation_only_trace_rejected (__main__.PathTests.test_polyline_corners_are_explicit_and_rotation_only_trace_rejected) ... ok
+test_real_model_alternative_passes_shared_timed_validation (__main__.PathTests.test_real_model_alternative_passes_shared_timed_validation) ... ok
+test_rotation_progress_ignores_sub_tolerance_fk_translation_noise (__main__.PathTests.test_rotation_progress_ignores_sub_tolerance_fk_translation_noise) ... ok
+test_sample_merging_prevents_nanosecond_duplicate_intervals (__main__.PathTests.test_sample_merging_prevents_nanosecond_duplicate_intervals) ... ok
+test_search_preserves_collision_rejection_and_exact_mode (__main__.PathTests.test_search_preserves_collision_rejection_and_exact_mode) ... ok
+test_short_contact_stroke_reports_ramp_only_profile (__main__.PathTests.test_short_contact_stroke_reports_ramp_only_profile) ... ok
+test_speed_law_constant_plateau_and_smooth_off_surface_ramps (__main__.PathTests.test_speed_law_constant_plateau_and_smooth_off_surface_ramps) ... ok
+test_start_search_stop_after_complete_candidate_never_retries (__main__.PathTests.test_start_search_stop_after_complete_candidate_never_retries) ... ok
+test_stop_during_candidate_validation_does_not_retry (__main__.PathTests.test_stop_during_candidate_validation_does_not_retry) ... ok
+test_undefined_smooth_direction_rejects (__main__.PathTests.test_undefined_smooth_direction_rejects) ... ok
+test_whole_stroke_search_turns_before_a_greedy_dead_end (__main__.PathTests.test_whole_stroke_search_turns_before_a_greedy_dead_end) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 17.265s
+
+OK

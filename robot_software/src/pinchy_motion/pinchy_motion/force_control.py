@@ -1,0 +1,208 @@
+"""Checked tabletop correction corridor and one combined-controller dispatch.
+
+The controller follows one timed stroke; it does not receive a goal per sample.
+Only bounded nib contacts with the selected calibrated table are permitted.
+"""
+import copy,json,math,threading,time,uuid
+from pathlib import Path
+import numpy as np
+from control_msgs.action import FollowJointTrajectory
+from control_msgs.msg import JointTolerance
+from pinchy_motion_interfaces.srv import ConfigureForce
+from pinchy_motion_interfaces.action import ExecutePlan
+from pinchy_bringup.control_contract import JOINTS
+from .geometry import seconds,set_seconds,segment_coefficients,evaluate,prepare_trajectory
+from .tool_payload import PAYLOAD_ID
+
+
+def fresh_sensor(server):
+    # Planning/serialization may occupy Python callbacks. Wait for a new,
+    # genuinely fresh conversion before arming; never extend its valid age.
+    deadline=time.monotonic()+2.
+    while True:
+        try:return server.force_snapshot(required=True)
+        except RuntimeError:
+            if time.monotonic()>=deadline or server.stop_requested or server.model_changed:raise
+            time.sleep(.02)
+
+
+def trajectory_sampler(trajectory):
+    points=trajectory.joint_trajectory.points;times=np.array([seconds(p) for p in points])
+    coefficients=[segment_coefficients(a,b)[1] for a,b in zip(points,points[1:])]
+    def at(t,derivative=0):
+        index=min(len(points)-2,max(0,int(np.searchsorted(times,t,side='right')-1)))
+        return evaluate(coefficients[index],float(np.clip(t-times[index],0,times[index+1]-times[index])),derivative)
+    return at
+
+
+def split_approach(trajectory,summary):
+    offset=summary['trace_start_s'];approach=copy.deepcopy(trajectory);stroke=copy.deepcopy(trajectory)
+    approach.joint_trajectory.points=[copy.deepcopy(p) for p in trajectory.joint_trajectory.points if seconds(p)<=offset+1e-8]
+    stroke.joint_trajectory.points=[copy.deepcopy(p) for p in trajectory.joint_trajectory.points if seconds(p)>=offset-1e-8]
+    if len(approach.joint_trajectory.points)<2 or len(stroke.joint_trajectory.points)<2:raise ValueError('Automatic pressure requires a separate checked pen-up approach and stroke')
+    for p in stroke.joint_trajectory.points:set_seconds(p,max(0.,seconds(p)-offset))
+    return approach,stroke
+
+
+def table_height(server):
+    from .table_plane import default_path,validate
+    path=Path(server.get_parameter('table_plane_config').value)
+    if not path.exists() and not server.hardware:path=default_path(True)
+    if not path.exists():raise ValueError('Automatic tabletop contact requires the saved table plane')
+    data=json.loads(path.read_text())
+    if server.hardware:
+        validate(data,server.model)
+        if not server.table_plane_active:raise ValueError('Activate the matching calibrated table before automatic contact')
+    normal=np.asarray(data['fit']['normal'])
+    if np.linalg.norm(normal-[0.,0.,1.])>.001:raise ValueError('Automatic pressure currently supports horizontal tabletop tests')
+    return -float(data['fit']['offset_m'])
+
+
+def check_contact(server,q,response,height):
+    if response.valid:return
+    if not response.contacts or any(not c.result for c in response.constraint_result):
+        server.check_validity_response(response)
+    tip=server.ik_solver.evaluate(q)[0][:3,3]
+    # This is a per-state contact proof, not an ACM/table/arm exemption. Every
+    # reported rigid-hand/arm/other-object collision still rejects the envelope.
+    for c in response.contacts:
+        pair={c.contact_body_1,c.contact_body_2}
+        pos=np.array([c.position.x,c.position.y,c.position.z])
+        if pair!={PAYLOAD_ID,'calibrated_table_patch'} or c.header.frame_id not in ('','base_link') or not math.isfinite(c.depth) or c.depth>.0015 or np.linalg.norm(pos-tip)>.004 or pos[2]<height-.0015:
+            server.check_validity_response(response)
+
+
+def validate_contacts(server,states,height):
+    from moveit_msgs.srv import GetStateValidity
+    server.planning_step('Checking bounded nib/table contact corridor',0,len(states),'states')
+    for start in range(0,len(states),4):
+        if server.stop_requested or server.model_changed:raise RuntimeError('Stopped during force-envelope validation')
+        futures=[]
+        for q in states[start:start+4]:
+            server.check_bounds(q);f=server.validity.call_async(GetStateValidity.Request(group_name='arm',robot_state=server.robot_state(q)))
+            event=threading.Event();f.add_done_callback(lambda _,e=event:e.set());futures.append((q,f,event))
+        for q,f,event in futures:
+            if not event.wait(8.):raise RuntimeError('Force-envelope collision service timed out')
+            check_contact(server,q,f.result(),height)
+        if start%100==0:server.planning_step('Checking bounded nib/table contact corridor',start,len(states),'states')
+    server.planning_step('Checking bounded nib/table contact corridor',len(states),len(states),'states')
+
+
+def build_envelope(server,stroke,velocity_scale=1.,acceleration_scale=1.,summary=None):
+    from pinchy_force.feedback import sensor_identity
+    sensor=fresh_sensor(server);identity=sensor_identity(sensor)
+    if sensor.get('state')=='overload':raise ValueError('Unload the pen before automatic contact preview')
+    bands=sensor.get('bands',{})
+    if not all(k in bands for k in ('target_low_v','target_high_v','contact_below_v','overload_below_v')):raise ValueError('Force monitor pressure bands unavailable')
+    height=table_height(server);at=trajectory_sampler(stroke);duration=seconds(stroke.joint_trajectory.points[-1])
+    times=np.linspace(0,duration,max(2,math.ceil(duration/.12)+1))
+    nominal=np.array([at(t) for t in times]);poses=[server.ik_solver.evaluate(q)[0] for q in nominal]
+    if np.ptp([p[2,3] for p in poses])>.0003:raise ValueError('Automatic pressure requires a horizontal tabletop stroke')
+    if any(p[2,2]>-math.cos(math.radians(16)) for p in poses):raise ValueError('Automatic tabletop pressure requires the pen within 16 degrees of vertical')
+    # At most 10 mm inward seek, 1 mm outward; nib compression allowance is
+    # limited to the first 1.5 mm and separately checked against contact geometry.
+    minimum=max(-.010,height-min(p[2,3] for p in poses)-.001)
+    if minimum>=-.0002:raise ValueError('Stroke is already below the bounded tabletop contact corridor')
+    offsets=np.unique(np.r_[np.linspace(minimum,0,math.ceil(-minimum/.001)+1),.0005,.001])
+    zero=int(np.where(offsets==0)[0][0]);grid=np.empty((len(times),len(offsets),6));states=[]
+    for i,(t,q,target) in enumerate(zip(times,nominal,poses)):
+        if server.stop_requested or server.model_changed:raise RuntimeError('Force corridor planning stopped')
+        grid[i,zero]=q
+        for indices in (range(zero-1,-1,-1),range(zero+1,len(offsets))):
+            seed=q.copy()
+            for k in indices:
+                shifted=target.copy();shifted[2,3]+=offsets[k]
+                found=server.ik_solver.search(shifted,seed,'tool_axis',valid=lambda value:np.max(abs(np.asarray(value)-seed))<.12,stop=lambda:server.stop_requested or server.model_changed,budget=.12,attempts=2,position_tolerance=1e-7,angle_tolerance=1e-6)
+                if found is None:raise ValueError(f'No continuous IK for pressure corridor at {t:.2f}s / {offsets[k]*1000:.2f}mm; no force plan retained')
+                seed=np.asarray(found);grid[i,k]=seed
+        states.extend(grid[i].tolist())
+        if i%10==0:server.planning_step('Building continuous pressure correction branch',i,len(times),'time rows')
+    server.planning_step('Building continuous pressure correction branch',len(times),len(times),'time rows')
+    # Check the actual additive reference used by the combined controller at
+    # temporal/offset midpoints too, retaining the nominal JTC polynomial path.
+    checks=[];surface_speeds=[]
+    validation_times=np.unique(np.r_[np.arange(0,duration,.02),duration])
+    server.planning_step('Checking pressure correction geometry and surface speed',0,len(validation_times),'time samples')
+    for time_index,t in enumerate(validation_times):
+        if server.stop_requested or server.model_changed:raise RuntimeError('Stopped during pressure interpolation validation')
+        i=min(len(times)-2,max(0,int(np.searchsorted(times,t,side='right')-1)))
+        fraction=float((t-times[i])/(times[i+1]-times[i]))
+        nominal_q=at(t);base=(1-fraction)*grid[i,zero]+fraction*grid[i+1,zero]
+        nominal_pose=server.ik_solver.evaluate(nominal_q)[0]
+        for offset in np.unique(np.r_[offsets,(offsets[:-1]+offsets[1:])/2]):
+            k=min(len(offsets)-2,max(0,int(np.searchsorted(offsets,offset,side='right')-1)))
+            blend=float((offset-offsets[k])/(offsets[k+1]-offsets[k]))
+            lower=(1-blend)*grid[i,k]+blend*grid[i,k+1]
+            upper=(1-blend)*grid[i+1,k]+blend*grid[i+1,k+1]
+            q=nominal_q+(1-fraction)*lower+fraction*upper-base
+            pose=server.ik_solver.evaluate(q)[0];target=nominal_pose.copy();target[2,3]+=offset
+            distance,angle=server.ik_solver.errors(q,target,'tool_axis')
+            if distance>.00015 or angle>.0015:raise ValueError('Force interpolation exceeds checked Cartesian corridor accuracy')
+            if summary and summary['cruise_start_s']-summary['trace_start_s']<=t<=summary['cruise_end_s']-summary['trace_start_s']:
+                # Differentiate the actual additive reference, including both
+                # time interpolation and either direction of normal correction.
+                delta_t=(upper-lower-grid[i+1,zero]+grid[i,zero])/(times[i+1]-times[i])
+                delta_offset=((1-fraction)*(grid[i,k+1]-grid[i,k])+fraction*(grid[i+1,k+1]-grid[i+1,k]))/(offsets[k+1]-offsets[k])
+                jacobian=server.ik_solver.evaluate(q)[1]
+                for normal_rate in (-.0002,0.,.0002):
+                    tangent_velocity=(jacobian@(at(t,1)+delta_t+delta_offset*normal_rate))[:2]
+                    surface_speeds.append(float(np.linalg.norm(tangent_velocity)))
+            checks.append(q.tolist())
+        if time_index%10==0:server.planning_step('Checking pressure correction geometry and surface speed',time_index+1,len(validation_times),'time samples')
+    server.planning_step('Checking pressure correction geometry and surface speed',len(validation_times),len(validation_times),'time samples')
+    if summary:
+        band=summary['speed_range'];maximum=summary['requested_tcp_speed_m_s']
+        low,high=(band['minimum_m_s'],band['maximum_m_s']) if band['enabled'] else (maximum*.95,maximum*1.05)
+        if not surface_speeds or min(surface_speeds)<low-1e-7 or max(surface_speeds)>high+1e-7:
+            raise ValueError('Pressure correction corridor leaves the requested surface-speed band; no force plan retained')
+    validate_contacts(server,states+checks,height)
+    if sensor_identity(fresh_sensor(server))!=identity:raise RuntimeError('Force monitor changed during corridor preview; replan')
+    r=ConfigureForce.Request(command='configure',token=uuid.uuid4().hex,nominal=copy.deepcopy(stroke.joint_trajectory),
+        times=times.tolist(),offsets=offsets.tolist(),positions=grid.ravel().tolist(),hardware=server.hardware,
+        session_id=identity['session_id'],profile_id=identity['profile_id'],calibration_id=str(identity['calibration_id'] or ''),
+        target_low_v=bands['target_low_v'],target_high_v=bands['target_high_v'],contact_below_v=bands['contact_below_v'],overload_below_v=bands['overload_below_v'],
+        seek_speed=.0005,correction_speed=.0002,correction_acceleration=.001,gain=.0004,stale_s=.15,acquire_timeout=45.,recovery_timeout=5.)
+    for field,key in [('lower','lower'),('upper','upper'),('velocity','velocity'),('acceleration','acceleration')]:setattr(r,field,[float(server.limits[n][key]) for n in JOINTS])
+    r.velocity=[v*velocity_scale for v in r.velocity];r.acceleration=[a*acceleration_scale for a in r.acceleration]
+    return dict(request=r,identity=identity,table_height_m=height,states_checked=len(states)+len(checks),
+        modeled_surface_min_m_s=min(surface_speeds) if surface_speeds else None,modeled_surface_max_m_s=max(surface_speeds) if surface_speeds else None)
+
+
+def execute_force(server,handle,record,force,stroke):
+    from .job_operations import awaited,guard
+    record=dict(record,force_reference=force['identity'])
+    fresh_sensor(server)
+    guard(server,handle,record,True)
+    if not server.force_config.service_is_ready():raise RuntimeError('Combined pressure controller unavailable; restart the normal application after rebuilding')
+    response=awaited(server,server.force_config.call_async(force['request']),handle,record,timeout=8,required_sensor=True)
+    if not response.success:raise RuntimeError(response.message)
+    # Once armed, the real-time controller checks fresh typed samples and the
+    # bound identities every update. A delayed Python JSON observer must not
+    # overrule that direct sensor watchdog with an older cached copy.
+    runtime_record=dict(record);runtime_record.pop('force_reference',None)
+    goal=FollowJointTrajectory.Goal(trajectory=copy.deepcopy(stroke.joint_trajectory));goal.trajectory.header.frame_id='force:'+force['request'].token
+    # The normal offset intentionally changes joint endpoints. The combined
+    # controller enforces its checked bounds/rates; completion also waits for
+    # automatic unload and return to the previewed nominal endpoint.
+    goal.goal_tolerance=[JointTolerance(name=n,position=-1.) for n in JOINTS]
+    server.goal_dispatched=True
+    server.controller_goal=awaited(server,server.controller.send_goal_async(goal),handle,runtime_record)
+    if not server.controller_goal.accepted:raise RuntimeError('Combined controller rejected force stroke')
+    result=server.controller_goal.get_result_async();deadline=time.monotonic()+seconds(stroke.joint_trajectory.points[-1])+120.;scene_at=time.monotonic()
+    while True:
+        guard(server,handle,runtime_record)
+        state=server.force_control_state
+        if state.get('token')==force['request'].token:
+            if time.monotonic()-server.force_control_at>.5:raise RuntimeError('Combined pressure controller status stale')
+            server.stage=state.get('phase','automatic pressure')
+            if state.get('error'):raise RuntimeError('Automatic pressure stopped: '+state['error'])
+            handle.publish_feedback(ExecutePlan.Feedback(stage=server.stage,progress=min(.99,state.get('trajectory_time',0.)/max(.01,seconds(stroke.joint_trajectory.points[-1])))))
+            if state.get('phase')=='complete' and result.done():break
+        if result.done() and (result.result().status!=4 or result.result().result.error_code!=0):raise RuntimeError('Pressure controller: '+result.result().result.error_string)
+        if time.monotonic()>deadline:raise RuntimeError('Automatic pressure stroke timed out')
+        if time.monotonic()-scene_at>.5:
+            if server.scene_digest()!=record['scene']:raise RuntimeError('Scene changed during automatic pressure')
+            scene_at=time.monotonic()
+        time.sleep(.02)
+    guard(server,handle,runtime_record)
+    return dict(phase='complete',normal_offset_m=state.get('normal_offset'),automatic_pressure=True)

@@ -1,0 +1,23 @@
+[
+  {
+    "reference": "holdout",
+    "frames": 48,
+    "position_preserved": 48,
+    "max_position_change_mm": 4.518280359883027e-13,
+    "max_reprojection_rms_px": 0.5128003286788972
+  },
+  {
+    "reference": "middle_left",
+    "frames": 57,
+    "position_preserved": 57,
+    "max_position_change_mm": 2.2377260456559047e-13,
+    "max_reprojection_rms_px": 0.3591477615074672
+  },
+  {
+    "reference": "middle_right",
+    "frames": 67,
+    "position_preserved": 67,
+    "max_position_change_mm": 1.7557595556438868e-13,
+    "max_reprojection_rms_px": 1.77450532434322
+  }
+]

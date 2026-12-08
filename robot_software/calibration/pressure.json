@@ -16,5 +16,5 @@
   "max_acceleration_m_s2": 0.001,
   "gain_m_s_v": 0.0004,
   "hardware_qualified": false,
-  "notes": "Provisional VOLTAGE bands from December 5 installed-pen response, NOT Newtons or proven safe writing loads. Positive offset is holder-to-nib tool +Z (closer); negative is retract. Physical automatic contact requires measured load/travel/latency qualification."
+  "notes": "Provisional VOLTAGE bands from December 5 installed-pen response, not measured Newton targets. Advisory positive offset is holder-to-nib tool +Z (closer). Owner-authorized automatic tabletop tests use the shared combined controller and a separately checked surface-normal corridor. Installed loads, compliance and latency remain for physical verification."
 }

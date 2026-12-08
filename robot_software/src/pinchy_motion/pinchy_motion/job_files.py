@@ -33,10 +33,14 @@ def normalize(data,bounds=None):
         result['notes']=data['notes']
     ids=set();total=0
     for row in steps:
-        if not isinstance(row,dict) or set(row)-{'step_id','name','kind','point_set','pickup','duration_s','pressure'}:raise ValueError('Job steps require inline point_set data, not paths or executable plan tokens')
+        if not isinstance(row,dict) or set(row)-{'step_id','name','kind','point_set','pickup','duration_s','pressure','handling'}:raise ValueError('Job steps require inline point_set data, not paths or executable plan tokens')
         sid=row.get('step_id')
         if not isinstance(sid,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,80}',sid) or sid in ids:raise ValueError('Each step requires a unique stable step_id')
         ids.add(sid);kind=row.get('kind','stroke')
+        if kind=='pen_handling':
+            if len(steps)!=1 or set(row)-{'step_id','name','kind','handling'}:raise ValueError('Interactive pen handling requires one standalone step')
+            from .pen_handling import normalize as normalize_handling
+            result['steps'].append(dict(step_id=sid,name=label(row.get('name'),'Pen handling'),kind=kind,handling=normalize_handling(row.get('handling'))));continue
         if kind not in ('stroke','pen_up','pickup','grab','release','wait'):raise ValueError('Unknown job operation kind')
         if kind in ('pickup','grab','release','wait'):
             allowed={'step_id','name','kind'}|({'pickup'} if kind=='pickup' else {'duration_s'} if kind=='wait' else set())
@@ -51,18 +55,19 @@ def normalize(data,bounds=None):
                 op['pickup']=normalize_pickup(row.get('pickup'))
             result['steps'].append(op);continue
         if set(row)-{'step_id','name','kind','point_set','pressure'}:raise ValueError('Unexpected motion operation fields')
-        pressure=row.get('pressure','monitor')
-        if pressure not in ('monitor','supervise'):raise ValueError('Pressure mode must be monitor or supervise; automatic drawing correction requires a qualified controller')
+        pressure=row.get('pressure',(row.get('point_set') or {}).get('pressure_mode','monitor'))
+        if pressure not in ('monitor','supervise','regulate'):raise ValueError('Pressure mode must be monitor, supervise or regulate')
         if kind!='stroke' and pressure!='monitor':raise ValueError('Pressure supervision applies to drawing strokes')
         data=copy.deepcopy(row.get('point_set'))
         if not isinstance(data,dict):raise ValueError('Each step requires a point_set object')
         data.update(settings)
-        if kind=='pen_up':data['tcp_min_speed_m_s']=0.
+        if kind=='pen_up':data['tcp_min_speed_m_s']=0.;data['pressure_mode']='monitor'
+        else:data['pressure_mode']=pressure
         data=point_sets.normalize(data,bounds)
         if data['style'] not in ('polyline','spline','spline_axis'):raise ValueError('Job steps require continuous trace point sets; visits/fixed-TCP commissioning files are not drawing strokes')
         if kind=='pen_up' and any(p['contact'] for p in data['waypoints']):raise ValueError('Pen-up steps cannot contain contact segments')
         total+=len(data['waypoints'])
-        result['steps'].append(dict(step_id=sid,name=label(row.get('name'),data['name']),kind=kind,point_set=data,**({'pressure':pressure} if 'pressure' in row else {})))
+        result['steps'].append(dict(step_id=sid,name=label(row.get('name'),data['name']),kind=kind,point_set=data,**({'pressure':pressure} if 'pressure' in row or pressure!='monitor' else {})))
     if total>512:raise ValueError('Job exceeds 512 input waypoints')
     if len(json.dumps(result,allow_nan=False).encode())>1_000_000:raise ValueError('Job exceeds 1 MB')
     return result

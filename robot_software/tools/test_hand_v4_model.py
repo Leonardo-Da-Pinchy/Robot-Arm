@@ -17,7 +17,9 @@ class HandV4Tests(unittest.TestCase):
         self.registration=json.loads((CAD/'registration.json').read_text())
 
     def test_only_hand_geometry_inertial_and_tips_change(self):
-        self.assertEqual(protected(self.before),protected(self.model))
+        from migrate_payload_references import verify
+        historical=(ROOT/'docs/validation/pickup_payload_2026_12_07/model_before.urdf').read_text();verify(historical,self.model)
+        self.assertEqual(protected(self.before),protected(historical))
         holder=self.root.find("link[@name='pen_holder_link']")
         self.assertTrue(all('/2026_12_06_hand_v4/' in m.get('filename') for m in holder.findall('.//mesh')))
         self.assertTrue(all(m.get('scale')=='0.001 0.001 0.001' for m in holder.findall('.//mesh')))
@@ -26,7 +28,7 @@ class HandV4Tests(unittest.TestCase):
         collided={Path(m.get('filename')).name for m in holder.findall('collision/geometry/mesh')}
         self.assertFalse(collided&set(self.registration['key_collision']['parts']))
         self.assertIsNotNone(holder.find("collision[@name='key_rotary_envelope']"))
-        self.assertIsNotNone(holder.find("collision[@name='standard_sharpie_body']"))
+        self.assertIsNotNone(self.root.find("pinchy_payload/collision[@name='standard_sharpie_body']"))
         self.assertEqual(float(holder.find('inertial/mass').get('value')),.0861)
         limits=self.root.find("joint[@name='wrist_roll']/limit")
         np.testing.assert_allclose([float(limits.get(k)) for k in ['lower','upper']],np.radians([-200,200]))
@@ -68,16 +70,24 @@ class HandV4Tests(unittest.TestCase):
 
     def test_table_migration_keeps_raw_fit_but_rejects_chain_zero_or_face_changes(self):
         config=json.loads((ROOT/'calibration/arm.json').read_text());data=json.loads((EVIDENCE/'table_before.json').read_text())
-        result=migrate(self.before,self.model,config,data,self.registration)
+        # The recorded November/December source predates the owner's later
+        # encoder-zero/limit edits. Test migration with a self-consistent input
+        # profile; changing a zero after signing is still rejected below.
+        from migrate_table_for_2026_12_02 import calibrated
+        from pinchy_motion.table_plane import model_signature
+        data['model_signature']=model_signature(calibrated(self.before,config))
+        historical=(ROOT/'docs/validation/pickup_payload_2026_12_07/model_before.urdf').read_text()
+        result=migrate(self.before,historical,config,data,self.registration)
         for key in data:
             if key!='model_signature':self.assertEqual(result[key],data[key])
-        self.assertEqual(json.loads((ROOT/'calibration/table_plane.json').read_text())['model_signature'],result['model_signature'])
-        root=ET.fromstring(self.model);root.find("joint[@name='shoulder_lift']/origin").set('xyz','0 0 0')
+        self.assertEqual(result['model_signature'],model_signature(calibrated(historical,config)))
+        self.assertEqual(json.loads((ROOT/'calibration/table_plane.json').read_text())['model_signature'],model_signature(calibrated(self.model,config)))
+        root=ET.fromstring(historical);root.find("joint[@name='shoulder_lift']/origin").set('xyz','0 0 0')
         with self.assertRaises(ValueError):migrate(self.before,ET.tostring(root,encoding='unicode'),config,data,self.registration)
         wrong=copy.deepcopy(config);wrong['joints']['wrist_roll']['zero_tick']+=1
-        with self.assertRaises(ValueError):migrate(self.before,self.model,wrong,data,self.registration)
+        with self.assertRaises(ValueError):migrate(self.before,historical,wrong,data,self.registration)
         wrong=copy.deepcopy(self.registration);wrong['bare_contact_xyz_m'][1]-=.001
-        with self.assertRaises(ValueError):migrate(self.before,self.model,config,data,wrong)
+        with self.assertRaises(ValueError):migrate(self.before,historical,config,data,wrong)
 
 
 if __name__=='__main__':unittest.main(verbosity=2)

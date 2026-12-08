@@ -1,0 +1,168 @@
+{
+  "intrinsics": {
+    "width": 640,
+    "height": 480,
+    "fx": 384.5248107910156,
+    "fy": 384.0485534667969,
+    "cx": 328.0062255859375,
+    "cy": 241.0393829345703,
+    "distortion_model": "distortion.inverse_brown_conrady",
+    "coefficients": [
+      -0.05742739886045456,
+      0.06771715730428696,
+      -0.00013375365233514458,
+      0.0008140895515680313,
+      -0.021595953032374382
+    ]
+  },
+  "frame": {
+    "tags": [
+      {
+        "id": 18,
+        "corners": [
+          [
+            314.84715981902,
+            322.90566515956897
+          ],
+          [
+            336.4841337373309,
+            316.5738207759898
+          ],
+          [
+            332.9366906445657,
+            287.3778129557542
+          ],
+          [
+            312.51626061187915,
+            291.942228895399
+          ]
+        ],
+        "decision_margin": 46.341758728027344,
+        "hamming": 0
+      },
+      {
+        "id": 19,
+        "corners": [
+          [
+            375.5504841768577,
+            307.76096508661647
+          ],
+          [
+            390.9515795992779,
+            306.44447170606605
+          ],
+          [
+            391.17045014340744,
+            280.697721243904
+          ],
+          [
+            375.5039536166499,
+            281.1459138896151
+          ]
+        ],
+        "decision_margin": 43.68523406982422,
+        "hamming": 0
+      }
+    ]
+  },
+  "unbounded_initial_scale": 0.8991505044705921,
+  "accepted_final_scale": 0.9093253316653068,
+  "rms_px": 1.5429858837874462,
+  "camera_rotation": [
+    [
+      -0.7441638110977076,
+      -0.6679801641948199,
+      0.004766811806332816
+    ],
+    [
+      0.0005504932089861553,
+      -0.007749219751183042,
+      -0.9999698228199062
+    ],
+    [
+      0.6679969455093056,
+      -0.7441387302348327,
+      0.006134407447200674
+    ]
+  ],
+  "noise_seed": 77,
+  "layout_data": {
+    "schema_version": 1,
+    "platform_id": "drawing_platform",
+    "family": "tag36h11",
+    "layout_verified": false,
+    "mock_only": false,
+    "origin": "top_surface_center",
+    "orientation_constraint": {
+      "enabled": true,
+      "frame": "base_link",
+      "rpy_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw_offsets_deg": [
+        0.0,
+        90.0,
+        180.0,
+        270.0
+      ]
+    },
+    "rectangular_8": {
+      "size_m": [
+        0.1190625,
+        0.1190625,
+        0.03175
+      ],
+      "bottom_standoff_m": 0.0015875,
+      "tag_size_m": 0.0238125,
+      "edge_inset_m": 0.0015875,
+      "slot_edge_insets_m": {
+        "WNW": 0.003175,
+        "WSW": 0.003175,
+        "ESE": 0.003175
+      },
+      "face_pair_spacing_m": {
+        "east": 0.08113
+      },
+      "ids": {
+        "NNE": 16,
+        "NNW": 17,
+        "ENE": 23,
+        "ESE": 22,
+        "WNW": 18,
+        "WSW": 19,
+        "SSE": 21,
+        "SSW": 20
+      }
+    },
+    "quality": {
+      "refine_pair_spacing": true,
+      "maximum_pair_spacing_change_fraction": 0.1,
+      "minimum_visible_tags": 2,
+      "minimum_decision_margin": 20.0,
+      "maximum_corner_error_px": 3.0,
+      "maximum_reprojection_rms_px": 2.0,
+      "ambiguity_error_gap_px": 0.25,
+      "maximum_age_s": 0.25
+    },
+    "visual": {
+      "mesh_resource": "package://pinchy_description/meshes/2026_12_08_objects/Platform_v3.stl",
+      "scale": [
+        0.0009921875,
+        0.0009921875,
+        0.0009071428571428571
+      ],
+      "xyz_m": [
+        0.0,
+        0.0,
+        -0.03175
+      ],
+      "rpy_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

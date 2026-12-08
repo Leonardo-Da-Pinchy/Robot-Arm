@@ -1,0 +1,25 @@
+{
+  "observation_count": 15,
+  "reported_center_m": [
+    0.4028313000700761,
+    -0.007354266888974067,
+    0.02572586768747185
+  ],
+  "inferred_target_center_m": [
+    0.39330788700384,
+    -0.007180403235948943,
+    0.02572586768747185
+  ],
+  "yaw_correction_deg": 2.44,
+  "base_translation_correction_m": [
+    -0.009471281234743001,
+    -0.016982606593216716,
+    0.0
+  ],
+  "only_camera_mount_origin_changed": true,
+  "table_and_rack_measurements_unchanged": true,
+  "table_and_rack_validated": true,
+  "robot_motion_commanded": false,
+  "running_ros_model_restarted": false,
+  "physical_alignment_validated": false
+}

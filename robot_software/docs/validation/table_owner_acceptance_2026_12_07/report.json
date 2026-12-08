@@ -1,0 +1,31 @@
+{
+  "owner_accepted_retained_plane": true,
+  "physical_remeasurement_performed": false,
+  "measurements_fit_contact_and_activation_unchanged": true,
+  "validation_against_current_calibration": "passed",
+  "table_z_m": -0.005543838099537364,
+  "original_contacts": 10,
+  "previous_model_signature": "ab4f6aefb02aa403a3c7fb471fac73731d798e478c5a8cd07cc1c0833ab0b86e",
+  "new_model_signature": "14529c966371c67833350120ca31724f9ee1217bdf3b9cdffcc5293cc4e706ab",
+  "backup": "calibration/table_plane.json.before-owner-zero-acceptance-20261208T012156319741Z.bak",
+  "joint_zero_changes": {
+    "shoulder_pan": {
+      "old_zero_tick": 2197,
+      "new_zero_tick": 2214
+    },
+    "shoulder_lift": {
+      "old_zero_tick": 1904,
+      "new_zero_tick": 1898
+    },
+    "elbow_flex": {
+      "old_zero_tick": 2249,
+      "new_zero_tick": 2246
+    },
+    "wrist_flex": {
+      "old_zero_tick": 2198,
+      "new_zero_tick": 2186
+    }
+  },
+  "runtime_application_started": false,
+  "physical_motion_sent": false
+}

@@ -45,11 +45,18 @@ def normalize(data,bounds=None,allow_empty=False):
         if not isinstance(value,bool):raise ValueError(field+' must be true or false')
         result[field]=value
     for field,default,low,high in [
-        ('joint_speed_deg_s',30.,.1,math.degrees(MAX_SPEED)),
+        ('joint_speed_deg_s',60.,.1,math.degrees(MAX_SPEED)),
         ('joint_acceleration_deg_s2',180.,.1,math.degrees(MAX_ACCELERATION)),
         ('tcp_speed_m_s',.02,.001,MAX_TCP_SPEED),('tcp_acceleration_m_s2',.05,.001,MAX_TCP_ACCELERATION)]:
         result[field]=number(data.get(field,default),field,low,high)
     result['tcp_min_speed_m_s']=number(data.get('tcp_min_speed_m_s',0.),'Minimum TCP speed',0.,MAX_TCP_SPEED)
+    from .pen_tilt import angle
+    result['drag_tilt_deg']=angle(data.get('drag_tilt_deg',0.))
+    result['pressure_mode']=data.get('pressure_mode','monitor')
+    if result['pressure_mode'] not in ('monitor','supervise','regulate'):raise ValueError('Unknown pressure mode')
+    if result['pressure_mode']=='regulate' and (mode!='tool_axis' or style not in ('polyline','spline','spline_axis') or not result['plan_pen_up_approach']):raise ValueError('Automatic pressure requires pen-direction mode, a continuous tabletop stroke and a pen-up approach')
+    if result['drag_tilt_deg'] and (mode!='tool_axis' or style not in ('polyline','spline','spline_axis') or not result['plan_pen_up_approach']):
+        raise ValueError('Drag tilt requires pen-direction mode, a continuous trace and a pen-up stroke approach')
     if result['tcp_min_speed_m_s']:
         if result['tcp_min_speed_m_s']<.001:raise ValueError('Positive minimum TCP speed must be at least 1 mm/s')
         if result['tcp_min_speed_m_s']>=result['tcp_speed_m_s']:raise ValueError('Minimum TCP speed must be below maximum')

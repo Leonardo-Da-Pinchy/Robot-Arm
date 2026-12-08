@@ -1,0 +1,65 @@
+{
+  "body_size_m": [
+    0.1190625,
+    0.1190625,
+    0.03175
+  ],
+  "bottom_velcro_m": 0.0015875,
+  "total_height_m": 0.0333375,
+  "face_order": "counterclockwise from above: north 16/17, west 18/19, south 20/21, east 22/23",
+  "tag_black_square_m": 0.0238125,
+  "large_inset_tag_ids": [
+    18,
+    19,
+    22
+  ],
+  "large_inset_m": 0.003175,
+  "other_inset_m": 0.0015875,
+  "tag_centers_m": {
+    "16": [
+      0.0460375,
+      0.05953125,
+      -0.015875
+    ],
+    "17": [
+      -0.0460375,
+      0.05953125,
+      -0.015875
+    ],
+    "23": [
+      0.05953125,
+      0.0460375,
+      -0.015875
+    ],
+    "22": [
+      0.05953125,
+      -0.04445,
+      -0.015875
+    ],
+    "18": [
+      -0.05953125,
+      0.04445,
+      -0.015875
+    ],
+    "19": [
+      -0.05953125,
+      -0.04445,
+      -0.015875
+    ],
+    "21": [
+      0.0460375,
+      -0.05953125,
+      -0.015875
+    ],
+    "20": [
+      -0.0460375,
+      -0.05953125,
+      -0.015875
+    ]
+  },
+  "tag_vertical_placement": "assumed centered on rigid body",
+  "corner_radius": "unmeasured; RViz body is a bounding box",
+  "camera_tf_changed": false,
+  "running_camera_tracker_restarted": false,
+  "template_active_installed_identical": true
+}

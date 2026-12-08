@@ -16,6 +16,16 @@ def test_config_comes_from_environment(monkeypatch, tmp_path):
     assert config["DEV_SEED_CATALOG"] is True
 
 
+def test_one_proxy_is_trusted_on_vercel(monkeypatch):
+    monkeypatch.delenv("PINCHY_TRUST_PROXY_HOPS", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
+    assert load_config()["TRUST_PROXY_HOPS"] == 0
+    monkeypatch.setenv("VERCEL", "1")
+    assert load_config()["TRUST_PROXY_HOPS"] == 1
+    monkeypatch.setenv("PINCHY_TRUST_PROXY_HOPS", "2")
+    assert load_config()["TRUST_PROXY_HOPS"] == 2
+
+
 def test_seeding_is_off_by_default(monkeypatch):
     monkeypatch.delenv("PINCHY_DEV_SEED_CATALOG", raising=False)
     assert load_config()["DEV_SEED_CATALOG"] is False

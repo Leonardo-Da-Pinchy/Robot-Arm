@@ -1,0 +1,10 @@
+
+RackInsertionSystem artifacts: /tmp/pinchy-cartesian-tests-60521t4c
+{'holder': 'pen_hole_1', 'insertion_m': 0.06, 'planning_s': 52.44619629999943, 'duration_s': 85.67965402300001, 'message': 'Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified.'}
+{'holder': 'pen_hole_2', 'insertion_m': 0.06, 'planning_s': 76.71841014500387, 'duration_s': 82.49236212000001, 'message': 'Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified.'}
+{'holder': 'pen_hole_3', 'insertion_m': 0.06, 'planning_s': 87.88562201499735, 'duration_s': 82.492362122, 'message': 'Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified.'}
+.
+----------------------------------------------------------------------
+Ran 1 test in 504.432s
+
+OK

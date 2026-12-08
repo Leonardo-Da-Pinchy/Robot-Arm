@@ -1,0 +1,35 @@
+{
+  "pen_hole_1": {
+    "geometric_continuation": true,
+    "collision_free": true,
+    "first_rejection": null,
+    "loaded_collision_rejected": true,
+    "empty_corridor_samples": 78,
+    "approach_above_saved_top_mm": 20.0,
+    "joint_transfer_collision_free": true,
+    "fixed_extraction_without_ik_search": true,
+    "new_obstacle_rejected": true
+  },
+  "pen_hole_2": {
+    "geometric_continuation": true,
+    "collision_free": true,
+    "first_rejection": null,
+    "loaded_collision_rejected": true,
+    "empty_corridor_samples": 64,
+    "approach_above_saved_top_mm": 20.0,
+    "joint_transfer_collision_free": true,
+    "fixed_extraction_without_ik_search": true,
+    "new_obstacle_rejected": true
+  },
+  "pen_hole_3": {
+    "geometric_continuation": true,
+    "collision_free": true,
+    "first_rejection": null,
+    "loaded_collision_rejected": true,
+    "empty_corridor_samples": 57,
+    "approach_above_saved_top_mm": 20.0,
+    "joint_transfer_collision_free": true,
+    "fixed_extraction_without_ik_search": true,
+    "new_obstacle_rejected": true
+  }
+}

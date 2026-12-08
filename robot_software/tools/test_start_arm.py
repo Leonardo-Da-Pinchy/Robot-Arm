@@ -484,15 +484,23 @@ class StartupIntegrationTests(unittest.TestCase):
                     'source "$1/install/setup.bash"\nexec ros2 run pinchy_motion pose status', 'motion-ready', str(ROOT)]
                 deadline = time.monotonic()+40
                 motion_ready = False
+                expected_table_block = False
                 while time.monotonic()<deadline and process.poll() is None:
                     drain()
                     status_result = subprocess.run(status_command, capture_output=True, text=True, timeout=12,
                         env=dict(os.environ, ROS_DOMAIN_ID=str(80+os.getpid()%10)))
                     if status_result.returncode == 0:
-                        motion_ready = json.loads(status_result.stdout).get('ready', False)
-                        if motion_ready: break
+                        motion_status=json.loads(status_result.stdout)
+                        motion_ready = motion_status.get('ready', False)
+                        # This PTY fixture deliberately uses 2048 for every
+                        # zero. It must not reinterpret the owner's physical
+                        # taught table under those synthetic references. Both
+                        # ready and this exact protected scene block prove the
+                        # gateway started; torque continuity is checked below.
+                        expected_table_block=(not motion_ready and motion_status.get('reason')=='Model/zero/direction changed; review and teach the table again')
+                        if motion_ready or expected_table_block: break
                     time.sleep(.1)
-                self.assertTrue(motion_ready, transcript.decode(errors='replace'))
+                self.assertTrue(motion_ready or expected_table_block, transcript.decode(errors='replace')+'\nLast motion status:\n'+status_result.stdout+'\n'+status_result.stderr)
                 adopted_at = time.time() # No torque drop even while the planner starts.
 
             os.killpg(process.pid, signal.SIGINT); process.wait(timeout=15)

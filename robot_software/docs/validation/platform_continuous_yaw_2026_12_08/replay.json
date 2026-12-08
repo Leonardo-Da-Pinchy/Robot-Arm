@@ -1,0 +1,26 @@
+[
+  {
+    "reference": "holdout",
+    "frames": 16,
+    "mean_yaw_deg": 89.81430678962691,
+    "yaw_range_deg": 0.09843410766835348,
+    "max_corner_error_mm": 1.0285332934790428,
+    "max_solver_ms": 45.41323501325678
+  },
+  {
+    "reference": "middle_left",
+    "frames": 19,
+    "mean_yaw_deg": 90.16597561207705,
+    "yaw_range_deg": 0.0631946447903573,
+    "max_corner_error_mm": 1.0033570904912128,
+    "max_solver_ms": 13.404903002083302
+  },
+  {
+    "reference": "middle_right",
+    "frames": 23,
+    "mean_yaw_deg": 88.54229178265012,
+    "yaw_range_deg": 0.08385247651939665,
+    "max_corner_error_mm": 3.072618676849054,
+    "max_solver_ms": 18.417600993416272
+  }
+]

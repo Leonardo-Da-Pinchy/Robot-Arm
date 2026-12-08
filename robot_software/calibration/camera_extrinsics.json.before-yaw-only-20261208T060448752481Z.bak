@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "frame": "base_link",
+  "composition": "base_frame_correction_times_nominal_camera_tf",
+  "enabled": false,
+  "yaw_correction_deg": 0.0,
+  "actual_center_m": null,
+  "reported_center_m": null,
+  "source": "Owner requested reset to original CAD camera TF before error measurements; all empirical yaw/translation corrections disabled"
+}

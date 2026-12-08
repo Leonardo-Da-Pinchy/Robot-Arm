@@ -41,6 +41,7 @@ def generate_launch_description():
     scene=Path(get_package_share_directory('pinchy_moveit_config'))/'config/scene.yaml'
     return LaunchDescription([
         DeclareLaunchArgument('platform_tracking',default_value='false'),
+        DeclareLaunchArgument('platform_grid_view',default_value='false'),
         DeclareLaunchArgument('platform_layout',default_value=str(default_layout())),
         DeclareLaunchArgument('camera_serial',default_value=''),
         DeclareLaunchArgument('camera_view',default_value='true'),
@@ -57,7 +58,7 @@ def generate_launch_description():
         OpaqueFunction(function=grabber_setup),
         OpaqueFunction(function=perception_setup),
         Node(package='pinchy_moveit_config',executable='planning_stack.py',
-             parameters=[{'hardware':hardware,'rviz':rviz}],output='screen'),
+             parameters=[{'hardware':hardware,'rviz':rviz,'platform_grid_view':ParameterValue(LaunchConfiguration('platform_grid_view'),value_type=bool)}],output='screen'),
         Node(package='pinchy_motion',executable='motion_server',
              parameters=[{'hardware':hardware,'scene_file':LaunchConfiguration('scene')}],output='screen'),
         Node(package='pinchy_motion',executable='pose_panel',parameters=[{'hardware':hardware}],

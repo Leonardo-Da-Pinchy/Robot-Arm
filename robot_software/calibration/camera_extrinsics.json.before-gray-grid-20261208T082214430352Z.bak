@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "frame": "base_link",
+  "enabled": true,
+  "mode": "reference_pair",
+  "yaw_correction_deg": 1.8548772012048658,
+  "actual_center_m": [
+    0.36416654,
+    -0.04046875000000002,
+    0.03014273758150387
+  ],
+  "reported_center_m": [
+    0.36867778095031495,
+    -0.04659337754386138,
+    0.03014273758150387
+  ],
+  "source": "Owner-confirmed stationary placement: bottom-right corner at grid (3,2) from blue working-region lower-left origin; fixed-grid orientation and 16/17 image pair",
+  "physical_validation_pending": true,
+  "reference_corner_local_m": [
+    -0.05953125,
+    0.05953125,
+    0.0
+  ],
+  "reference_corner_base_xy_m": [
+    0.30463529,
+    -0.09999999999999998
+  ],
+  "grid_cell_m": 0.1,
+  "grid_origin_base_xy_m": [
+    0.10463529,
+    0.2
+  ],
+  "screenshot_sha256": "c8198f1610c658d63095ff1335ddd90dc35acac6e85e47c29a63b976e73955b2",
+  "orientation_constraint": "Grid-aligned fixed rotations; translation and pair spacing fitted, no rotational fit degrees of freedom"
+}

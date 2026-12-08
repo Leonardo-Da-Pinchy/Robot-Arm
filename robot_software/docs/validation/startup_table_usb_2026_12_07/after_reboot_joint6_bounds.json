@@ -1,0 +1,138 @@
+{
+  "events": [
+    {
+      "time": "2026-12-07T01:31:03.287186",
+      "safety": "READY",
+      "last_published_motor6_deg": 0.0,
+      "last_published_motor6_encoder": 2311
+    },
+    {
+      "time": "2026-12-07T01:33:05.394534",
+      "safety": "FREE_DRIVE: torque off; support the arm; End free drive locks at measured pose",
+      "last_published_motor6_deg": -0.087890625,
+      "last_published_motor6_encoder": 2310
+    },
+    {
+      "time": "2026-12-07T01:33:06.947611",
+      "safety": "FREE_DRIVE_FAULT: Measured ticks outside calibrated bounds; support the arm; no automatic torque enable",
+      "last_published_motor6_deg": -1.142578125,
+      "last_published_motor6_encoder": 2298
+    },
+    {
+      "time": "2026-12-07T01:33:34.332166",
+      "safety": "FREE_DRIVE_FAULT: Support and hold the arm still; four healthy stationary samples are required; all six torques verified off; hold still and retry End free drive; support the arm",
+      "last_published_motor6_deg": -1.494140625,
+      "last_published_motor6_encoder": 2294
+    },
+    {
+      "time": "2026-12-07T01:33:34.347525",
+      "safety": "FREE_DRIVE_FAULT: Measured ticks outside calibrated bounds; support the arm; no automatic torque enable",
+      "last_published_motor6_deg": -1.494140625,
+      "last_published_motor6_encoder": 2294
+    },
+    {
+      "time": "2026-12-07T01:33:38.292380",
+      "safety": "FREE_DRIVE_FAULT: Support and hold the arm still; four healthy stationary samples are required; all six torques verified off; hold still and retry End free drive; support the arm",
+      "last_published_motor6_deg": 8.525390625,
+      "last_published_motor6_encoder": 2408
+    },
+    {
+      "time": "2026-12-07T01:33:40.367435",
+      "safety": "FREE_DRIVE_FAULT: Measured ticks outside calibrated bounds; support the arm; no automatic torque enable",
+      "last_published_motor6_deg": -0.52734375,
+      "last_published_motor6_encoder": 2305
+    },
+    {
+      "time": "2026-12-07T01:33:43.844668",
+      "safety": "READY",
+      "last_published_motor6_deg": 12.3046875,
+      "last_published_motor6_encoder": 2451
+    }
+  ],
+  "first_fault_snapshot": {
+    "stamp_ns": 1796625186947611510,
+    "received_monotonic": 1020.469900263,
+    "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll",
+      "pen_pitch"
+    ],
+    "commanded": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "measured": [
+      0.2868544073346149,
+      -0.010737865515199488,
+      0.007669903939428206,
+      0.007669903939428206,
+      0.0015339807878856412,
+      -0.019941750242513337
+    ],
+    "error_radians": [
+      0.2868544073346149,
+      -0.010737865515199488,
+      0.007669903939428206,
+      0.007669903939428206,
+      0.0015339807878856412,
+      -0.019941750242513337
+    ],
+    "reference_positions": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "reference_velocity": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "adapter_applied": {
+      "positions": [
+        0.2868544073346149,
+        -0.010737865515199488,
+        0.007669903939428206,
+        0.007669903939428206,
+        0.0015339807878856412,
+        -0.019941750242513337
+      ],
+      "stamp_ns": 1796625186927658021,
+      "age_s": 0.019354296999949838
+    },
+    "servo_goals": {
+      "positions": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stamp_ns": 1796625186923087657,
+      "age_s": 0.021933891000003314
+    },
+    "safety": "FREE_DRIVE_FAULT: Measured ticks outside calibrated bounds; support the arm; no automatic torque enable",
+    "scaling": 0.0
+  },
+  "zero_tick": 2311,
+  "min_tick": 2303,
+  "max_tick": 3439,
+  "measurement_allowance_ticks": 10,
+  "measurement_lowest_tick": 2293,
+  "raw_bad_tick_not_recorded": true,
+  "hardware_bounds_changed": false,
+  "motor_commands_sent": false
+}

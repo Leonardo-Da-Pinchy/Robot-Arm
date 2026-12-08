@@ -1,0 +1,30 @@
+{
+  "reference_frames": 15,
+  "observed_corner_base_xy_m": [
+    0.2023457978193366,
+    -0.10228323686552662
+  ],
+  "target_corner_base_xy_m": [
+    0.2,
+    -0.1
+  ],
+  "position_adjustment_mm": [
+    -2.3457978193365814,
+    2.2832368655266237,
+    0.0
+  ],
+  "height_and_camera_rotation_unchanged": true,
+  "table_and_rack_measurements_preserved": true,
+  "orientation_constraint_preserved": true,
+  "running_hardware_stack_restarted": false,
+  "targeted_tests_passed": 47,
+  "live_recent_status_count": 195,
+  "live_recent_valid_count": 195,
+  "live_marker_updates": 115,
+  "live_marker_deletes": 0,
+  "live_pair_18_19_only": true,
+  "solver_initial_guess_corrected": true,
+  "final_quality_and_spacing_limits_preserved": true,
+  "camera_only_reload": true,
+  "position_calibration_requires_controlled_startup": true
+}

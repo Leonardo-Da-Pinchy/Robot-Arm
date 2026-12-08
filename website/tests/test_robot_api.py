@@ -307,6 +307,15 @@ def test_events_before_ack_are_refused(client, submitted, ready):
     assert ready.event(job_id, "converted", seq=1).status_code == 409  # delivered, not acked
 
 
+def test_numbers_beyond_a_database_integer_are_refused(client, submitted, ready):
+    job_id, _ = submitted
+    take(ready, job_id)
+    for fields in ({"seq": 2**31}, {"seq": 1, "parts": 2**31}, {"seq": 1, "part": 2**63}):
+        assert ready.event(job_id, "converted", **fields).status_code == 422, fields
+    assert ready.event(job_id, "converted", seq=2**31 - 1, parts=2**31 - 1).status_code == 204
+    assert robot_events(client, job_id)[-1] == (2**31 - 1, "converted")
+
+
 def test_out_of_order_events(client, submitted, ready):
     job_id, _ = submitted
     take(ready, job_id)

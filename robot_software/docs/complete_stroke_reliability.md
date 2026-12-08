@@ -1,5 +1,12 @@
 # Reliable complete-stroke planning
 
+December 8 recheck: the retained 100 mm tabletop circle passes a full calibrated-
+mock preview at default 0° tilt, 4–18 mm/s, 26.340 s duration and 1.85° minimum
+modeled pen-pitch reserve. [Report](validation/drag_tilt_2026_12_08/tabletop_circle_preview.json).
+This supersedes the earlier circle failure at this one saved placement; broader
+coverage, physical contact and robust reserve remain open. Optional editable
+[travel-following tilt](drag_tilt.md) now exists; no nonzero angle is a default.
+
 This is the detailed work plan for **step 12** of the canonical
 [roadmap](implementation_roadmap.md), with dependencies on tool calibration
 (step 13), updated geometry (13a), and verification (23–24). It is not a second

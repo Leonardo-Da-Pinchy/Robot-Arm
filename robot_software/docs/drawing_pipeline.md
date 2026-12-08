@@ -82,7 +82,8 @@ object can be enabled, so the setup enables one object's patches at a time.
   window say so. Measure before any hardware run (PLAN.md adjustment 7).
 - **Air drawing only.** Every catalog patch has `contact_qualified: false`;
   contact-tagged paths stay mock-only in the motion server.
-- **Hosting is undecided** (PLAN.md M0/M8). The bridge works with any HTTPS URL.
+- **Hosting:** Vercel with Neon Postgres for the demo (website/README.md,
+  *Host on Vercel*); not deployed yet. The bridge works with any HTTPS URL.
 - The part time estimate is conservative and approximate; the planner's own
   3000-sample / 120 s check is the real limit, and a part over it is rejected
   whole at Plan.
@@ -133,3 +134,14 @@ on 360 random conversions and 40 randomized bridge runs against a flaky server):
   longer close the window on an inbox error.
 - `drawing_job` v1 lost `tool`, `frame`, `units` and `processing` (unused).
 - Tests: drawing pipeline 31, job window 11.
+
+Corner stops, 7 Dec:
+
+- A visitor's 28 mm scribble failed to plan: a stroke is one constant-speed
+  curve (6 mm/s), and its sharp zigzags needed more joint acceleration than
+  allowed. The converter now cuts a stroke wherever it turns more than 45°.
+  The pieces share the corner point and follow each other with no lift or
+  re-approach, so the pen stops at each corner and sets off again. Every point
+  is kept. Gentle curves stay one stroke, and a part never ends mid-corner.
+- That scribble now converts to 6 pieces, plans in 26 s (11.5 s trajectory) and
+  executes in mock. Tests: drawing pipeline 34.

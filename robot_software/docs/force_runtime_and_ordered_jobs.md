@@ -1,5 +1,16 @@
 # Pressure monitoring and ordered complete runs
 
+December 8: [tabletop testing and editable drag tilt](drag_tilt.md) adds an
+owner-selected provisional 2 kg manufacturer force estimate. The accepted
+resting reference is 3.41 V. Approximate readings are distinct from installed
+measured calibration. Automatic tabletop correction is now implemented through
+the shared combined controller; see [running a tabletop test](tabletop_force_testing.md).
+
+December 7 follow-up: [installed calibration and control](force_calibration_and_control.md)
+adds ROS known-load capture, assembly-bound axial-force reporting, optional
+force-domain overload supervision and an offline regulator experiment. Physical
+calibration remains pending; the combined backend was added December 8.
+
 Implemented December 5, 2026. One **job** is an entire run. The board lists jobs;
 selecting one exposes its ordered operations. A stroke is an operation inside a
 job, not a separate job by definition. A run can contain several strokes, lifts,
@@ -13,7 +24,7 @@ execution schedule that erases gripper operations.
 Build and source:
 
 ```bash
-colcon build --symlink-install --packages-select pinchy_force pinchy_motion pinchy_moveit_config pinchy_jobs
+colcon build --symlink-install --packages-select pinchy_motion_interfaces pinchy_force_controller pinchy_force pinchy_bringup pinchy_motion pinchy_moveit_config pinchy_jobs
 source install/setup.bash
 ```
 
@@ -73,8 +84,10 @@ observing the owner's reported ~3.42–3.45 V baseline while separately retainin
 calibrator's electrical checks or convert this discrepancy into a newton value.
 A zero/near-ground reading could be a short as well as heavy load and is invalid.
 Near the baseline, no contact and an open sensor cannot be distinguished solely
-by this circuit. Readings remain `force_n: null` until a measured calibration is
-actually integrated; a successful press test is not that calibration.
+by this circuit. The installed `calibration/force_sensor.json` now selects an
+approximate manufacturer-reference estimate for testing; clearing its file
+selection restores `force_n: null`. A measured assembly-bound curve can replace
+the reference later. A press test alone is not that measured calibration.
 
 Both windows display filtered voltage, pressure-band state and **closer / further /
 hold / stop**. Tool +Z points holder→nib: +Z is closer, −Z is further. Along a tilted
@@ -101,23 +114,18 @@ mechanical unloading. No torque-off or unvalidated automatic retreat is added.
 Ordinary commissioning/air paths monitor and record without enabling pressure
 motion or silently changing drawing speed.
 
-### What automatic drawing correction still requires
+### Automatic tabletop correction
 
-Continuous motor correction is **not enabled or claimed implemented**. The stock
-position JointTrajectoryController owns the approved timed path. Replacing it
-with short goals for every ADC sample would preempt the current action and risk
-waypoint stops, unpreviewed geometry and speed-band violations. Its documented
-[single-goal/preemption contract](https://control.ros.org/jazzy/doc/ros2_controllers/joint_trajectory_controller/doc/userdoc.html#preemption-policy)
-is why monitoring/advice is separate from a motor controller.
-
-The next layer must use one combined trajectory/force-reference controller,
-prevalidate a bounded correction corridor on the selected continuous IK branch,
-reserve joint speed/acceleration, and preserve tangential speed, collision/limit,
-Stop/free-drive and no-replay contracts. It also needs installed-load calibration,
-usable spring travel and measured latency/stability. `pressure: "regulate"` is
-explicitly rejected rather than silently pretending to regulate. See the
-[detailed force/tilt design](drawing_force_and_pen_tilt.md). `hardware_qualified`
-remains false. The ADC is not a safety-rated force limiter.
+Both windows also offer **Automatic paper contact and pressure**. It selects
+`pressure: regulate` in ordered jobs and `pressure_mode: regulate` in point sets.
+The combined controller executes one timed stroke, adjusts a checked tabletop
+normal offset from direct ADC samples, recovers lost contact, and unloads on
+completion. The separate advisory integrator above remains diagnostic.
+Preview validates the correction corridor and speed band; the controller checks
+sensor freshness, identity, combined joint rates and travel every update.
+See [workflow and bounds](tabletop_force_testing.md). Physical loads, mark quality
+and mechanical response remain to be established by IRL tests;
+`hardware_qualified` remains false.
 
 ## Ordered operation files and pickup
 
@@ -140,6 +148,7 @@ Example structure (motion point-set objects are omitted here for readability):
   "steps": [
     {"step_id": "pickup-1", "kind": "pickup", "pickup": {
       "holder": "pen_hole_1", "clearance_m": 0.06,
+      "use_staging": true, "clearance_height_m": 0.28,
       "insertion_m": 0.06, "speed_m_s": 0.002,
       "stop_on_contact": true, "require_contact": false
     }},
@@ -184,18 +193,25 @@ Physical pickup is gated by **`calibration/pickup.json`**: measured installed
 geometry/empty and loaded collision states, stopping distance, qualified voltage
 thresholds when used, matching calibrated-model hash, maximum travel and speed.
 These are unqualified defaults, not a checkbox a downloaded job can authorize.
-The gateway verifies qualification again before execution. Rack reachability can
+The gateway verifies qualification again before execution. The [pickup setup](pickup_setup.md)
+adds bounded repeated seating and optional supported post-grip checks. Unqualified
+physical pickup can be planned for display, but no executable token is retained.
+Rack reachability can
 still fail; sensor integration does not fix IK/clearance or establish coverage.
-Automatic pen return/storage and robust multi-pen inventory are still needed for
-unattended tool changes; explicit lift/transit/release operations remain available.
+[Attended hover-drop return and marker state](pickup_setup.md) now use separate
+plan/execute steps and visual confirmations. Unattended tool changes and website
+queue integration still need qualification; no gravity landing/identity proof is claimed.
 
 All nominal operations are checked before issuing a single-use execution token;
 failed later planning retains no executable prefix. Execution keeps the shared
 operation lock for the entire run, checks scene and start between operations,
 waits for the PWM server's timed-off completion, and discards the remaining run
 on Stop/error. Old previews cannot replay a grip. Recovery requires replanning.
-The existing initial limits remain: 64 steps (16 until 2026-12-06), 512 input waypoints, 3000 trajectory
-samples / 120 seconds, and the existing planning budgets.
+Complete jobs retain 64 steps and 512 input waypoints. The aggregate preview/validation
+record allows 12000 samples / 300 seconds so insertion, repeated probes and
+extraction fit together. Each dispatched motion still has its original
+3000-sample / 120-second cap; every interval remains checked. The aggregate
+record is never dispatched as one controller goal. Planning budgets remain.
 
 ## HTTPS job board contract
 

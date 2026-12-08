@@ -37,7 +37,8 @@ from moveit_msgs.srv import (GetPositionIK, GetPositionFK, GetMotionPlan,
 from control_msgs.action import FollowJointTrajectory
 from control_msgs.msg import JointTrajectoryControllerState
 from tf2_ros import Buffer, TransformListener
-from pinchy_motion_interfaces.srv import PlanPose,PlanPath,PlanJob,GrabberCommand
+from pinchy_motion_interfaces.srv import PlanPose,PlanPath,PlanJob,GrabberCommand,ConfigureForce
+from pinchy_motion_interfaces.msg import ForceControlState
 from pinchy_motion_interfaces.action import ExecutePlan
 from pinchy_bringup.control_contract import *
 from pinchy_bringup.powered_hold import PoweredHold
@@ -73,7 +74,7 @@ class MotionServer(Node):
         self.planning_progress=PlanningProgress()
         self.tcp_telemetry=TCPSpeedTelemetry()
         self.job_state=None;self.job_deadline=None;self.executing_job=False
-        self.force_data={};self.force_at=0.;self.grabber_data={};self.grabber_at=0.
+        self.pickup_calibration=None;self.pen_handling_session=None;self.pen_inventory=dict(held=None,source='startup_unknown');self.force_data={};self.force_at=0.;self.grabber_data={};self.grabber_at=0.
         self.controller_goal=None; self.goal_dispatched=False; self.stop_future=None; self.stopping=False; self.active_id=''
         self.hold=PoweredHold(self,self.hardware,self.group)
         self.free_drive=FreeDrive(self,self.hold,lambda:([self.actual[n] for n in JOINTS] if len(self.actual)==6 else [],self.actual_at),self.group)
@@ -82,7 +83,7 @@ class MotionServer(Node):
         self.create_subscription(String,'/robot_description',self.description,qos,callback_group=self.group)
         self.create_subscription(JointState,'/joint_states',self.joints,10,callback_group=self.group)
         self.create_subscription(JointTrajectoryControllerState,CONTROLLER_STATE,self.tcp_reference,10,callback_group=self.group)
-        self.create_subscription(String,'/pinchy_force/status',self.force_changed,10,callback_group=self.group)
+        self.create_subscription(String,'/pinchy_force/status',self.force_changed,1,callback_group=self.group)
         self.create_subscription(String,'/pinchy_grabber/status',self.grabber_changed,qos,callback_group=self.group)
         self.job_grabber=self.create_client(GrabberCommand,'/pinchy_grabber/command',callback_group=self.group)
         self.status=self.create_publisher(String,'/pinchy_motion/status',qos)
@@ -99,6 +100,9 @@ class MotionServer(Node):
         self.scene=self.create_client(GetPlanningScene,'/get_planning_scene',callback_group=self.group)
         self.apply=self.create_client(ApplyPlanningScene,'/apply_planning_scene',callback_group=self.group)
         self.controller=ActionClient(self,FollowJointTrajectory,TRAJECTORY_ACTION,callback_group=self.group)
+        self.force_config=self.create_client(ConfigureForce,'/arm_controller/configure_force',callback_group=self.group)
+        self.force_control_state={};self.force_control_at=0.
+        self.create_subscription(ForceControlState,'/arm_controller/force_state',self.force_control_changed,qos,callback_group=self.group)
         self.create_service(PlanPose,'/pinchy_motion/plan_pose',self.plan,callback_group=self.group)
         self.create_service(PlanPath,'/pinchy_motion/plan_path',self.plan_path,callback_group=self.group)
         self.create_service(PlanJob,'/pinchy_motion/plan_job',self.plan_job,callback_group=self.group)
@@ -137,6 +141,10 @@ class MotionServer(Node):
     def tcp_reference(self,message):
         self.tcp_telemetry.add_reference(message.joint_names,message.reference.positions,message.reference.velocities)
 
+    def force_control_changed(self,message):
+        self.force_control_state=dict(token=message.token,phase=message.phase,error=message.error,normal_offset=message.normal_offset,normal_velocity=message.normal_velocity,trajectory_time=message.trajectory_time,active=message.active)
+        self.force_control_at=time.monotonic()
+
     def force_changed(self,message):
         try:
             data=json.loads(message.data)
@@ -148,16 +156,16 @@ class MotionServer(Node):
         except (ValueError,TypeError):self.force_data={};self.force_at=0.
 
     def force_snapshot(self,required=False):
-        data=copy.deepcopy(self.force_data)
-        age=max(time.monotonic()-self.force_at,float(data.get('age_s') or 0.))
-        valid=data.get('hardware') is self.hardware and data.get('valid') is True and age<=.15
-        data.update(valid=valid,age_s=age if self.force_at else None)
-        if not valid:data.update(state='invalid',recommendation='stop')
-        if required and not valid:raise RuntimeError('Fresh valid force sensor required: '+str(data.get('error') or 'missing/stale/mode mismatch'))
+        from pinchy_force.feedback import fresh_sample
+        data=fresh_sample(self.force_data,self.force_at,self.hardware,time.monotonic())
+        if required and not data['valid']:raise RuntimeError('Fresh valid force sensor required: '+str(data.get('error') or 'missing/stale/mode mismatch'))
         return data
 
     def grabber_changed(self,message):
-        try:self.grabber_data=json.loads(message.data);self.grabber_at=time.monotonic()
+        try:
+            self.grabber_data=json.loads(message.data);self.grabber_at=time.monotonic()
+            from .pen_handling import observe_grabber
+            observe_grabber(self,self.grabber_data)
         except (ValueError,TypeError):self.grabber_data={};self.grabber_at=0.
 
     def grabber_snapshot(self,required=False):
@@ -166,7 +174,9 @@ class MotionServer(Node):
         return data
 
     def robot_state(self,positions):
-        state=RobotState(); state.joint_state=JointState(name=JOINTS,position=list(positions)); return state
+        state=RobotState(); state.joint_state=JointState(name=JOINTS,position=list(positions))
+        from .tool_payload import state as payload_state
+        return payload_state(self,state)
 
     def call(self,client,request,timeout=8):
         if not client.service_is_ready(): raise RuntimeError('MoveIt service unavailable: '+client.srv_name)
@@ -197,6 +207,11 @@ class MotionServer(Node):
             request=ApplyPlanningScene.Request(); request.scene.is_diff=True
             from .scene_geometry import scene_objects
             request.scene.world.collision_objects=scene_objects(definition)
+            from .tool_payload import payload
+            carried=payload(self.model)
+            if carried is not None:
+                request.scene.robot_state.is_diff=True
+                request.scene.robot_state.attached_collision_objects=[copy.deepcopy(carried)]
             has_table=False;table_description=''
             table_path=Path(self.get_parameter('table_plane_config').value)
             if table_path.exists():
@@ -342,6 +357,8 @@ class MotionServer(Node):
             PlanningSceneComponents.ALLOWED_COLLISION_MATRIX|PlanningSceneComponents.TRANSFORMS|
             PlanningSceneComponents.LINK_PADDING_AND_SCALING|PlanningSceneComponents.ROBOT_STATE_ATTACHED_OBJECTS)
         scene=self.call(self.scene,request).scene
+        from .tool_payload import verify_scene
+        verify_scene(self,scene)
         def strip(value):
             if isinstance(value,dict): return {k:strip(v) for k,v in value.items() if k not in ('stamp','name','is_diff')}
             if isinstance(value,list): return [strip(v) for v in value]
@@ -363,11 +380,14 @@ class MotionServer(Node):
         digest=hashlib.sha256()
         # Canonical field values avoid nondeterministic CDR padding bytes.
         message=json.dumps(message_to_ordereddict(trajectory),sort_keys=True,separators=(',',':'),allow_nan=False).encode()
-        for value in (self.model.encode(),scene.encode(),message):
+        from .tool_payload import mode as payload_mode
+        for value in (self.model.encode(),scene.encode(),payload_mode(self).encode(),message):
             digest.update(len(value).to_bytes(8,'big'));digest.update(value)
         return digest.hexdigest()
 
     def validate_execution_preview(self,record,scene):
+        from .rack_teaching import check_revision
+        check_revision(record)
         if self.stop_requested or self.model_changed:
             raise RuntimeError('Stopped before execution')
         if record.get('validation_digest')!=self.validation_digest(record['trajectory'],scene):
@@ -706,7 +726,7 @@ class MotionServer(Node):
             trajectories.append(trajectory);summaries.append(summary);q=trajectory.joint_trajectory.points[-1].positions
         return concatenate(trajectories),summaries,resolved
 
-    def trace_with_approach(self,start,targets,mode,style,contacts,speed,acceleration,velocity_scale,acceleration_scale,allow_contact_ramps,enforce_tcp_speed=False,tcp_min_speed=0.):
+    def trace_with_approach(self,start,targets,mode,style,contacts,speed,acceleration,velocity_scale,acceleration_scale,allow_contact_ramps,enforce_tcp_speed=False,tcp_min_speed=0.,drag_tilt_deg=0.):
         """Explicit pen-up route to a start selected for the entire stroke."""
         from .stroke_search import select_stroke
         if len(targets)<2 or contacts[0] or style=='visits':
@@ -714,7 +734,8 @@ class MotionServer(Node):
         transforms=[pose_matrix(p.pose) for p in targets]
         if style=='polyline' and corner_indices(transforms):
             raise ValueError('Stroke setup needs a smooth trace or collinear points; no automatic contact corner blending')
-        curve=CartesianCurve(transforms,style);deadline=time.monotonic()+360;state_checks={}
+        if drag_tilt_deg and mode!='tool_axis':raise ValueError('Drag tilt requires pen-direction mode')
+        curve=CartesianCurve(transforms,style,drag_tilt_deg);deadline=time.monotonic()+360;state_checks={}
         def stopped():
             if self.job_deadline is not None and time.monotonic()>self.job_deadline:raise RuntimeError('Complete job planning exceeded its 900-second budget; no partial plan retained')
             if time.monotonic()>deadline:raise RuntimeError('Whole-stroke setup exceeded its time budget; no partial plan retained')
@@ -781,6 +802,13 @@ class MotionServer(Node):
             # straight Cartesian drawing trace from the held posture.
             style=request.style or ('polyline' if any(contacts) else 'visits')
             if mode not in MODES or style not in ('polyline','spline','spline_axis','visits','fixed_tcp'):raise ValueError('Invalid path style/orientation mode')
+            from .pen_tilt import angle as tilt_angle
+            drag_tilt=tilt_angle(request.drag_tilt_deg)
+            pressure=request.pressure_mode or 'monitor'
+            if pressure not in ('monitor','supervise','regulate'):raise ValueError('Unknown pressure mode')
+            if pressure=='regulate' and (mode!='tool_axis' or style not in ('polyline','spline','spline_axis') or not request.plan_pen_up_approach):raise ValueError('Automatic pressure requires a continuous tabletop stroke, pen direction and a pen-up approach')
+            if pressure!='monitor':self.force_snapshot(required=True)
+            if drag_tilt and (mode!='tool_axis' or style not in ('polyline','spline','spline_axis') or not request.plan_pen_up_approach):raise ValueError('Drag tilt requires pen-direction mode, a continuous trace and a pen-up stroke approach')
             if request.enforce_tcp_speed and style in ('visits','fixed_tcp'):
                 raise ValueError('TCP cruise speed requires a continuous trace, not stopped pose visits or fixed-TCP rotation')
             if style=='fixed_tcp' and (mode!='full' or any(contacts)):
@@ -845,7 +873,7 @@ class MotionServer(Node):
                 trajectory=concatenate(legs)
             else:
                 if request.plan_pen_up_approach:
-                    trajectory,summaries,resolved=self.trace_with_approach(start,targets,mode,style,contacts,speed,tcp_acceleration,velocity,acceleration,request.allow_contact_ramps,request.enforce_tcp_speed,minimum)
+                    trajectory,summaries,resolved=self.trace_with_approach(start,targets,mode,style,contacts,speed,tcp_acceleration,velocity,acceleration,request.allow_contact_ramps,request.enforce_tcp_speed,minimum,drag_tilt)
                 else:
                     trajectory,summaries,resolved=self.trace_paths(start,targets,mode,style,contacts,speed,tcp_acceleration,velocity,acceleration,request.allow_contact_ramps,request.enforce_tcp_speed,minimum)
             trajectory=prepare_trajectory(trajectory,self.limits,velocity,acceleration,rescale=False,
@@ -867,15 +895,36 @@ class MotionServer(Node):
             native_distance,native_angle=pose_error(final.pose,verified.pose_stamped[0].pose)
             if native_distance>1e-6 or native_angle>1e-5:raise RuntimeError('Live model and MoveIt FK disagree; restart matching planning model')
             if max(abs(self.actual[n]-v) for n,v in zip(JOINTS,start))>.05:raise RuntimeError('Measured start moved during path planning')
-            distance,angle=pose_error(final.pose,targets[-1].pose)
+            expected_target=targets[-1]
+            if drag_tilt:
+                from .job_planning import stamped
+                curve=CartesianCurve([pose_matrix(p.pose) for p in targets],style,drag_tilt)
+                expected_target=stamped(curve.evaluate(curve.length,mode))
+            distance,angle=pose_error(final.pose,expected_target.pose)
             if mode=='tool_axis':
-                a=pose_matrix(final.pose)[:3,2];b=pose_matrix(targets[-1].pose)[:3,2];angle=math.acos(float(np.clip(a@b,-1,1)))
+                a=pose_matrix(final.pose)[:3,2];b=pose_matrix(expected_target.pose)[:3,2];angle=math.acos(float(np.clip(a@b,-1,1)))
             if distance>.0002 or (mode!='position' and angle>.002):raise RuntimeError('Path endpoint failed pose verification')
             resolved[-1]=final;token=uuid.uuid4().hex
+            force_plan=None
+            if pressure=='regulate':
+                from .force_control import split_approach,build_envelope
+                if len(summaries)!=1:raise ValueError('Automatic pressure needs one complete continuous stroke')
+                approach,stroke=split_approach(trajectory,summaries[0])
+                force_plan=dict(approach=approach,stroke=stroke,envelope=build_envelope(self,stroke,velocity,acceleration,summaries[0]))
+                self.check_ready()
+                if self.scene_digest()!=scene or self.target_editor.revision!=revision or self.model_changed:raise RuntimeError('Scene/model/target changed during force preview; replan')
+                commanded=self.hold.applied if self.hardware else self.hold.commanded
+                if max(abs(a-b) for a,b in zip(commanded,start))>.01 or max(abs(self.actual[n]-v) for n,v in zip(JOINTS,start))>.05:raise RuntimeError('Arm start changed during force preview; replan')
             self.plans[token]=dict(trajectory=trajectory,start=start,target=final,requested_target=targets[-1],model=self.model,scene=scene,target_revision=revision,created=time.monotonic(),orientation_mode=mode,path_mode=style,expires_after=180.,validation_digest=self.validation_digest(trajectory,scene))
+            if force_plan is not None:
+                self.plans[token]['force_plan']=force_plan
+                self.plans[token]['expires_after']=600.
+                from .job_planning import operation_digest
+                self.plans[token]['force_digest']=operation_digest([force_plan['envelope']['request']])
+            self.plans[token]['pressure_mode']=pressure
             self.active_id=token;self.stage='path planned'
             self.preview.publish(DisplayTrajectory(model_id=self.root.get('name'),trajectory_start=self.robot_state(start),trajectory=[trajectory]))
-            self.show_path_preview(trajectory,targets)
+            self.show_path_preview(trajectory,resolved if drag_tilt else targets)
             response.success=True;response.plan_id=token;response.trajectory=trajectory;response.duration=seconds(trajectory.joint_trajectory.points[-1]);response.resolved_target=final;response.resolved_waypoints=resolved
             mins=[s['modeled_contact_min_m_s'] for s in summaries if s['modeled_contact_max_m_s']>0];maxs=[s['modeled_contact_max_m_s'] for s in summaries if s['modeled_contact_max_m_s']>0]
             response.modeled_contact_min_speed=min(mins) if mins else 0.;response.modeled_contact_max_speed=max(maxs) if maxs else 0.
@@ -886,6 +935,8 @@ class MotionServer(Node):
                 response.trace_start_time=summaries[0]['trace_start_s'];response.trace_end_time=summaries[0]['trace_end_s']
                 response.cruise_start_time=summaries[0]['cruise_start_s'];response.cruise_end_time=summaries[0]['cruise_end_s']
             response.message=f'Ordered {style} path ready; {len(targets)} waypoints, no motion sent.'
+            if drag_tilt:response.message+=f' Trailing-nib drag tilt {drag_tilt:g} degrees follows the stroke tangent.'
+            if force_plan is not None:response.message+=f" Automatic tabletop contact: seek up to {-min(force_plan['envelope']['request'].offsets)*1000:.2f} mm, regulate pressure, recover lost contact and unload."
             ranges=[s['speed_range'] for s in summaries if s.get('speed_range',{}).get('enabled')]
             response.speed_range_report_json=json.dumps(ranges)
             if ranges:
@@ -921,6 +972,12 @@ class MotionServer(Node):
     def goal(self,request):
         record=self.plans.get(request.plan_id)
         if self.active or self.stopping or self.operation.locked() or record is None:return GoalResponse.REJECT
+        if record.get('pickup_qualification_pending'):return GoalResponse.REJECT
+        if record.get('pen_handling'):
+            try:
+                from .pen_handling import validate_execution_order_only
+                validate_execution_order_only(self,record['pen_handling'])
+            except (RuntimeError,KeyError,TypeError,AttributeError):return GoalResponse.REJECT
         if record['target_revision']!=self.target_editor.revision:return GoalResponse.REJECT
         if request.hardware_confirmed != self.hardware: return GoalResponse.REJECT
         return GoalResponse.ACCEPT
@@ -973,7 +1030,7 @@ class MotionServer(Node):
         return result
 
     def execute(self,handle):
-        response=ExecutePlan.Result();requested_at=time.monotonic()
+        response=ExecutePlan.Result();requested_at=time.monotonic();record=None;payload_context=None
         if not self.operation.acquire(False):
             response.message='Another operation is active'; handle.abort(); return response
         try:
@@ -982,6 +1039,10 @@ class MotionServer(Node):
             self.executing_job=record is not None and 'job' in record
             if self.executing_job and self.job_state is not None:self.job_state.update(state='executing',progress=0.)
             if record is None or time.monotonic()-record['created']>record.get('expires_after',60.): raise RuntimeError('Plan missing/expired; plan again')
+            if record.get('pen_handling'):
+                from .tool_payload import inventory_signature,begin
+                if record.get('payload_inventory_signature')!=inventory_signature(self):raise RuntimeError('Tool inventory changed since preview; reset and replan')
+                payload_context=begin(record['payload_mode'])
             if record['target_revision']!=self.target_editor.revision:raise RuntimeError('Target changed; plan again')
             if record['model']!=self.model: raise RuntimeError('Model changed; plan again')
             scene=self.scene_digest()
@@ -1005,14 +1066,30 @@ class MotionServer(Node):
                 from .job_planning import operation_digest
                 from .job_operations import run_operations
                 if operation_digest(record['operations'])!=record['operation_digest']:raise RuntimeError('Previewed operation list changed; replan')
-                if self.hardware and record.get('pickup_qualification'):
+                if record.get('pen_handling'):
+                    from .pen_handling import validate_execution
+                    validate_execution(self,record)
+                if self.hardware and any(s['kind']=='pickup' for s in record['job']['steps']):
                     from .pickup import qualified
                     current=[qualified(self.get_parameter('pickup_config').value,self.model,s['pickup'],self.force_snapshot(required=s['pickup']['stop_on_contact'])) for s in record['job']['steps'] if s['kind']=='pickup']
                     if current!=record['pickup_qualification']:raise RuntimeError('Pickup qualification changed; replan')
                 run_operations(self,handle,record)
+                if record.get('pen_handling'):
+                    from .pen_handling import commit
+                    commit(self,record)
                 response.measured_pose=self.estimated_pose()
                 response.position_error_m,response.orientation_error_rad=pose_error(response.measured_pose.pose,record['target'].pose)
-                response.success=True;response.message='Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified.'
+                response.success=True;response.message=('Completed step '+str(record['pen_handling']['index']+1)+': '+record['pen_handling']['row']['title'] if record.get('pen_handling') else 'Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified.')
+                handle.succeed();self.stage='completed';return response
+            if record.get('force_plan'):
+                from .force_control import execute_force
+                from .job_operations import run_motion
+                from .job_planning import operation_digest
+                force=record['force_plan']
+                if operation_digest([force['envelope']['request']])!=record['force_digest']:raise RuntimeError('Force preview changed; replan')
+                run_motion(self,handle,dict(record,operations=[{},{}]),dict(trajectory=force['approach'],name='Pen-up contact approach',index=0))
+                execute_force(self,handle,record,force['envelope'],force['stroke'])
+                response.success=True;response.measured_pose=self.estimated_pose();response.message='Automatic contact, pressure-controlled stroke and unload completed.'
                 handle.succeed();self.stage='completed';return response
             goal=FollowJointTrajectory.Goal(); goal.trajectory=copy.deepcopy(record['trajectory'].joint_trajectory)
             goal.trajectory.header.stamp.sec=0; goal.trajectory.header.stamp.nanosec=0
@@ -1031,6 +1108,9 @@ class MotionServer(Node):
             result=self.controller_goal.get_result_async(); self.stage='executing'
             started=time.monotonic(); duration=seconds(goal.trajectory.points[-1]); scene_check=started
             while not result.done():
+                if record.get('pressure_mode')=='supervise':
+                    sample=self.force_snapshot(required=True)
+                    if sample.get('state')=='overload':raise RuntimeError('Pressure overload')
                 if handle.is_cancel_requested or self.stop_requested:
                     self.wait_hold(use_existing=True); self.stage='stopped'; response.message='Stopped — old trajectory discarded; powered hold requested'
                     if handle.is_cancel_requested: handle.canceled()
@@ -1070,6 +1150,9 @@ class MotionServer(Node):
             handle.succeed(); self.stage='completed'
             if self.executing_job and self.job_state is not None:self.job_state.update(state='completed',progress=1.)
         except Exception as error:
+            if record is not None and record.get('pen_handling'):
+                from .pen_handling import failed
+                failed(self,record)
             response.message=str(error); self.stage='stopped'
             if handle.is_cancel_requested:
                 self.wait_hold(use_existing=True)
@@ -1082,6 +1165,13 @@ class MotionServer(Node):
                 self.wait_hold(use_existing=self.stop_requested)
             handle.abort()
         finally:
+            if record is not None and (record.get('force_plan') or any(o.get('force_envelope') for o in record.get('operations',[]))):
+                try:
+                    future=self.force_config.call_async(ConfigureForce.Request(command='clear'))
+                except Exception:pass
+            if payload_context is not None:
+                from .tool_payload import end
+                end(payload_context)
             if self.executing_job and self.job_state is not None and self.job_state.get('state')=='executing':self.job_state.update(state='failed',error=response.message)
             self.executing_job=False
             self.active=False; self.controller_goal=None; self.goal_dispatched=False; self.operation.release()
@@ -1099,6 +1189,7 @@ class MotionServer(Node):
                 pose=[value.position.x,value.position.y,value.position.z,*rpy]
         except Exception: pass
         message=dict(ready=ready,reason=reason,stage=self.stage,hardware=self.hardware,active=self.active,
+            joint_limits_available=bool(self.limits),
             tcp_frame='pointer_tip',frame='base_link',current_pose_xyz_rpy_deg=pose,plan_id=self.active_id,
             motion_mode='pose_and_ordered_paths',contact_motion_supported=False,contact_timing_planning_supported=not self.hardware,
             safety=self.hold.safety,proxy_tcp=True,
@@ -1106,10 +1197,16 @@ class MotionServer(Node):
             max_acceleration_deg_s2=math.degrees(min(v['acceleration'] for v in self.limits.values())) if self.limits else 180.,
             scene=self.scene_label+('; calibrated table active' if self.table_plane_active else ''))
         message['planning_progress']=self.planning_progress.snapshot()
+        from .tool_payload import mode as payload_mode
+        message['collision_payload']=payload_mode(self)
         message['free_drive_phase']=self.free_drive.phase
         message['job']=copy.deepcopy(self.job_state)
         message['force_sensor']=self.force_snapshot()
-        message['automatic_force_correction']=False
+        message['automatic_force_correction']=bool(self.force_control_state.get('active'))
+        message['force_control']=dict(self.force_control_state)
+        message['pickup_calibration']=copy.deepcopy(self.pickup_calibration)
+        from .pen_handling import status as handling_status
+        message['pen_handling']=handling_status(self)
         message.update(self.tcp_telemetry.snapshot(self.ik_solver if self.model and not self.model_changed else None))
         message['ik_attempts']=self.ik_attempt_count
         message['ik_report']=self.last_ik_report

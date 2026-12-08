@@ -66,10 +66,14 @@ def measurement(raw,voltage,excitation=3.3,resistor=10000.):
 
 class ForceCalibration:
     def __init__(self,data,excitation,resistor,hardware=False):
+        if not isinstance(data,dict):raise ValueError('Calibration must be an object')
+        if type(excitation) not in (int,float) or not math.isfinite(excitation) or not 0<excitation<=4.096 or type(resistor) not in (int,float) or not math.isfinite(resistor) or resistor<=0:raise ValueError('Finite positive calibration circuit required')
         if type(data.get('schema_version')) is not int or data['schema_version']!=1 or data.get('sensor_model')!='DF9-16' or data.get('topology')!='pull_up':raise ValueError('Unsupported DF9-16 calibration')
         if not isinstance(data.get('mock_only'),bool):raise ValueError('Calibration must state its mock/physical source')
         if hardware and data.get('mock_only',True):raise ValueError('Mock/unidentified calibration cannot report physical force')
         if data.get('excitation_v')!=excitation or data.get('resistor_ohm')!=resistor:raise ValueError('Divider differs from the calibration circuit')
+        self.source=data.get('calibration_source','measured')
+        if self.source not in ('measured','manufacturer_reference'):raise ValueError('Unknown force calibration source')
         points=data.get('points',[])
         if not isinstance(points,list):raise ValueError('Calibration points must be a list')
         for p in points:
@@ -80,10 +84,11 @@ class ForceCalibration:
             if b['voltage_v']<=a['voltage_v'] or b['force_n']>a['force_n']:raise ValueError('For the pull-up circuit force must not increase with voltage; use consistent loading/calibration')
 
     def force(self,voltage):
+        if type(voltage) not in (int,float) or not math.isfinite(voltage):return None,'invalid_voltage'
         if len(self.points)<2:return None,'uncalibrated'
         if not self.points[0]['voltage_v']<=voltage<=self.points[-1]['voltage_v']:return None,'outside_calibrated_range'
         i=max(1,bisect.bisect_left([p['voltage_v'] for p in self.points],voltage));a,b=self.points[i-1:i+1]
-        return a['force_n']+(b['force_n']-a['force_n'])*(voltage-a['voltage_v'])/(b['voltage_v']-a['voltage_v']),'calibrated_estimate'
+        return a['force_n']+(b['force_n']-a['force_n'])*(voltage-a['voltage_v'])/(b['voltage_v']-a['voltage_v']),('reference_estimate' if self.source=='manufacturer_reference' else 'calibrated_estimate')
 
 
 def main():
@@ -98,7 +103,7 @@ def main():
         if name=='capture':p.add_argument('--force-newtons',type=float,required=True);p.add_argument('--samples',type=int,default=32)
     args=parser.parse_args();bus=None;lock=None
     try:
-        if not math.isfinite(args.excitation) or not 0<args.excitation<=3.3:raise ValueError('Jetson reference circuit requires excitation in (0,3.3] V')
+        if not math.isfinite(args.excitation) or not 0<args.excitation<=4.096:raise ValueError('Configured excitation must be in (0,4.096] V')
         if not math.isfinite(args.resistor) or args.resistor<=0:raise ValueError('Positive measuring resistor required')
         if args.full_scale<args.excitation:raise ValueError('Selected ADC range would saturate before divider maximum')
         if not 0x48<=args.address<=0x4b:raise ValueError('ADS1115 address must be 0x48..0x4b')
@@ -113,11 +118,12 @@ def main():
             lock=os.fdopen(fd,'r+');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             bus=SMBus(number);adc=ADS1115(bus,args.address,args.channel,args.full_scale,args.rate)
         else:adc=MockADC(args.full_scale)
-        if args.command=='status':print(json.dumps(dict(adc.status(),hardware=args.hardware,sensor_model='DF9-16',force_calibrated=calibration is not None and len(calibration.points)>=2)))
+        if args.command=='status':print(json.dumps(dict(adc.status(),hardware=args.hardware,sensor_model='DF9-16',force_calibrated=calibration is not None and len(calibration.points)>=2 and calibration.source=='measured',force_source=calibration.source if calibration else None)))
         elif args.command=='capture':
             values=[adc.read()[1] for _ in range(args.samples)];voltage=statistics.mean(values)
             data=json.loads(args.calibration.read_text()) if args.calibration.exists() else dict(schema_version=1,sensor_model='DF9-16',topology='pull_up',excitation_v=args.excitation,resistor_ohm=args.resistor,mock_only=not args.hardware,points=[])
             if data.get('mock_only') is not (not args.hardware):raise ValueError('Cannot mix mock and physical calibration points')
+            if data.get('calibration_source','measured')!='measured':raise ValueError('Capture measured loads into a new file, not a manufacturer reference curve')
             data['points'].append(dict(voltage_v=voltage,force_n=args.force_newtons,standard_deviation_v=statistics.stdev(values)))
             ForceCalibration(data,args.excitation,args.resistor,args.hardware)
             temporary=args.calibration.with_name(args.calibration.name+'.tmp');temporary.write_text(json.dumps(data,indent=2,allow_nan=False)+'\n');temporary.replace(args.calibration)

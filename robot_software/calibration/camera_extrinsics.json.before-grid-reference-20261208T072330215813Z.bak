@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "frame": "base_link",
+  "enabled": true,
+  "mode": "yaw_only",
+  "pivot_frame": "camera_color_optical_frame",
+  "yaw_correction_deg": 2.44,
+  "source": "Owner requests angle-only correction for remaining clockwise yaw error; no fitted distance or workspace translation correction",
+  "physical_validation_pending": true
+}

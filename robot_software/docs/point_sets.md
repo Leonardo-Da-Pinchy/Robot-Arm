@@ -26,8 +26,9 @@ RViz preview, then explicitly Execute when the operator intends to move.
 Load/save does not expand limits, clamp points, change the active TCP or import
 old timed motor commands. Wrong frames/units, invalid numbers/settings, more than
 80 points and unsupported modes are rejected. The panel uses base_link, metres,
-RPY degrees and pointer_tip. File loading on hardware rejects contact tags;
-physical contact remains disabled pending qualification.
+RPY degrees and pointer_tip. Legacy contact tags remain rejected on hardware.
+The explicit automatic tabletop pressure mode has its own checked contact
+corridor and controller; see [tabletop tests](tabletop_force_testing.md).
 
 ## Included examples
 
@@ -157,6 +158,9 @@ round-trip through save/load, panel requests and CLI. See [usage and bounds](bou
 ## Horizontal paper examples
 
 Example **09** is the retained 100 mm tabletop circle, with the 4–18 mm/s band.
+It now selects automatic paper contact and pressure; Drag tilt defaults to 0°.
+After preview and Execute, the controller seeks paper, adjusts pressure through
+the circle and unloads. [Run instructions](tabletop_force_testing.md).
 Its center is 204.335 mm along +X from `base_link`, or 139.7 mm beyond the front
 feet. The square/lift point sets and square job were removed from selectable
 examples at the owner's request. See [placement and status](tabletop_paper_examples.md).

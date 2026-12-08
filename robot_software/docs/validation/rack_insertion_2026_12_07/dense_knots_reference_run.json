@@ -1,0 +1,26 @@
+{
+  "physical_motion": false,
+  "runs": [
+    {
+      "holder": "pen_hole_1",
+      "insertion_m": 0.06,
+      "planning_s": 166.56866674799676,
+      "duration_s": 85.67965402300001,
+      "message": "Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified."
+    },
+    {
+      "holder": "pen_hole_2",
+      "insertion_m": 0.06,
+      "planning_s": 165.20533648700075,
+      "duration_s": 82.49236212000001,
+      "message": "Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified."
+    },
+    {
+      "holder": "pen_hole_3",
+      "insertion_m": 0.06,
+      "planning_s": 230.65672703500604,
+      "duration_s": 82.492362122,
+      "message": "Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified."
+    }
+  ]
+}

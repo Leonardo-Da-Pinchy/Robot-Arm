@@ -1,0 +1,10 @@
+{
+  "accepted": 67,
+  "rejected": {},
+  "mean_error_mm": [
+    -1.503762643844126,
+    -0.47266152812857937
+  ],
+  "max_error_mm": 1.6632697206653027,
+  "held_out_from_fit": true
+}

@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "phases": [
+    "acquiring_contact",
+    "armed",
+    "complete",
+    "idle",
+    "regulating",
+    "unloading"
+  ],
+  "minimum_normal_offset_m": -0.00843892746311441,
+  "message": "Automatic contact, pressure-controlled stroke and unload completed.",
+  "physical_motors_moved": false
+}

@@ -1,5 +1,5 @@
 """Managed ADC owner; I2C/disk work runs outside ROS/controller callbacks."""
-import fcntl,json,os,queue,threading,time,uuid,signal
+import fcntl,hashlib,json,os,queue,threading,time,uuid,signal
 from pathlib import Path
 import rclpy
 from rclpy.node import Node
@@ -9,17 +9,24 @@ from std_msgs.msg import String,Float64
 from ament_index_python.packages import get_package_share_directory
 from .adc import ADS1115,discover_bus
 from .policy import PressureSignal,AxialRecommendation,profile
+from .calibration import ForceMeasurement
+from pinchy_motion_interfaces.msg import ForceSample
 
 
 class ForceNode(Node):
     def __init__(self,**kwargs):
         super().__init__('pinchy_force',**kwargs)
-        share=Path(get_package_share_directory('pinchy_force'));default=share/'config/pressure.json'
+        share=Path(get_package_share_directory('pinchy_force'));default=share/'config/pressure.json';measurement_config=share/'config/force_sensor.json'
         for parent in share.resolve().parents:
-            if (parent/'src/pinchy_force/package.xml').is_file() and (parent/'calibration/pressure.json').is_file():default=parent/'calibration/pressure.json';break
-        for k,v in [('hardware',False),('profile',str(default)),('bus',-1),('address',72),('channel',0),('sample_hz',50.),('log_directory',str(Path.home()/'.ros/pinchy_force'))]:self.declare_parameter(k,v)
+            if (parent/'src/pinchy_force/package.xml').is_file() and (parent/'calibration/pressure.json').is_file():
+                default=parent/'calibration/pressure.json'
+                if (parent/'calibration/force_sensor.json').is_file():measurement_config=parent/'calibration/force_sensor.json'
+                break
+        for k,v in [('hardware',False),('profile',str(default)),('calibration_config',str(measurement_config)),('bus',-1),('address',72),('channel',0),('sample_hz',50.),('log_directory',str(Path.home()/'.ros/pinchy_force'))]:self.declare_parameter(k,v)
         get=lambda k:self.get_parameter(k).value
         self.hardware=get('hardware');self.config=profile(get('profile'));self.signal=PressureSignal(self.config);self.advisory=AxialRecommendation(self.config);self.advisory_at=time.monotonic();self.record_error=''
+        self.measurement=ForceMeasurement(get('calibration_config'),self.hardware)
+        self.profile_id=hashlib.sha256(json.dumps(dict(pressure=self.config,measurement=self.measurement.config),sort_keys=True).encode()).hexdigest()
         self.sample_hz=get('sample_hz')
         if not 1<=self.sample_hz<=100:raise ValueError('sample_hz must be in [1,100]')
         self.latest=None;self.io_error='Waiting for acquisition';self.sequence=0;self.last_seen=-1;self.motion_context={};self.mock_voltage=3.43;self.log_drops=0
@@ -27,6 +34,7 @@ class ForceNode(Node):
         folder=Path(get('log_directory')).expanduser();folder.mkdir(parents=True,exist_ok=True)
         self.log_path=folder/(time.strftime('%Y%m%dT%H%M%S')+'-'+self.session[:8]+'.jsonl')
         self.publisher=self.create_publisher(String,'/pinchy_force/status',QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.control_samples=self.create_publisher(ForceSample,'/pinchy_force/sample',1)
         self.create_subscription(String,'/pinchy_motion/status',self.motion,10)
         if not self.hardware:self.create_subscription(Float64,'/pinchy_force/mock_voltage',lambda m:setattr(self,'mock_voltage',m.data),10)
         self.writer=threading.Thread(target=self.write_records,daemon=True);self.writer.start()
@@ -35,7 +43,7 @@ class ForceNode(Node):
         self.get_logger().info('Force monitor '+('hardware' if self.hardware else 'mock')+'; recording '+str(self.log_path)+'; no motor commands')
     def motion(self,message):
         try:
-            d=json.loads(message.data);self.motion_context={k:d.get(k) for k in ['job','stage','active','plan_id','current_pose_xyz_rpy_deg','current_tcp_speed_m_s','commanded_tcp_speed_m_s','joint_limits_deg']};self.motion_context['received_monotonic']=time.monotonic()
+            d=json.loads(message.data);self.motion_context={k:d.get(k) for k in ['job','stage','active','plan_id','current_pose_xyz_rpy_deg','current_tcp_speed_m_s','commanded_tcp_speed_m_s','joint_limits_deg','automatic_force_correction','force_control']};self.motion_context['received_monotonic']=time.monotonic()
         except (ValueError,TypeError):pass
     def acquire(self,bus_number,address,channel):
         bus=None;lock=None
@@ -65,7 +73,9 @@ class ForceNode(Node):
             self.signal.last_at=at
         row=self.signal.snapshot()
         if self.io_error:row.update(valid=False,contact=False,state='invalid',recommendation='stop',error=self.io_error)
-        row.update(session_id=self.session,hardware=self.hardware,time_unix=time.time(),sample_monotonic=latest[3] if latest else None,raw=latest[1] if latest else None,log_file=str(self.log_path),log_drops=self.log_drops,nominal_excitation_v=3.3,above_nominal_excitation=bool(latest and latest[2]>3.301),voltage_band_provisional=True)
+        row.update(session_id=self.session,profile_id=self.profile_id,hardware=self.hardware,time_unix=time.time(),sample_monotonic=latest[3] if latest else None,raw=latest[1] if latest else None,log_file=str(self.log_path),log_drops=self.log_drops,nominal_excitation_v=self.measurement.config['excitation_v'],above_nominal_excitation=bool(latest and latest[2]>self.measurement.config['excitation_v']+.001),voltage_band_provisional=True,motion_active=self.motion_context.get('active',False))
+        self.measurement.enrich(row)
+        self.control_samples.publish(ForceSample(sequence=max(0,row['sequence']),acquired_monotonic=float(row['sample_monotonic'] or 0.),valid=row['valid'],contact=row['contact'],overload=row['state']=='overload',hardware=self.hardware,voltage=float(row['filtered_voltage_v'] or 0.),raw_voltage=float(row['voltage_v'] or 0.),session_id=self.session,profile_id=self.profile_id,calibration_id=str(row.get('calibration_id') or '')))
         if self.record_error:row.update(recording_error=self.record_error)
         now=time.monotonic();dt=now-self.advisory_at;self.advisory_at=now
         if self.motion_context.get('active') and now-self.motion_context.get('received_monotonic',0.)<1.:

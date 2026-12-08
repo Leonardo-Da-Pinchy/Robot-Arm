@@ -1,0 +1,43 @@
+{
+  "same_marker": 1,
+  "synthetic_contact_only": true,
+  "concurrent_machine_load_not_controlled": true,
+  "steps": {
+    "confirm_inventory": {
+      "before_s": 0.7190041579888202,
+      "after_s": 1.0495915399951627
+    },
+    "transfer": {
+      "before_s": 4.209844893004629,
+      "after_s": 3.1446149819967104
+    },
+    "pickup_approach": {
+      "before_s": 31.538352137999027,
+      "after_s": 31.11614486000326
+    },
+    "open": {
+      "before_s": 1.283131397998659,
+      "after_s": 0.8880836629978148
+    },
+    "touch": {
+      "before_s": 31.00535535099334,
+      "after_s": 29.25571958400542
+    },
+    "grip": {
+      "before_s": 47.10252711000794,
+      "after_s": 3.7913180600007763
+    },
+    "extract": {
+      "before_s": 19.453729567001574,
+      "after_s": 2.827158286003396
+    },
+    "confirm_pickup": {
+      "before_s": 1.608036567005911,
+      "after_s": 0.6811906640068628
+    },
+    "stage": {
+      "before_s": 105.15439759400033,
+      "after_s": 8.54144195599656
+    }
+  }
+}

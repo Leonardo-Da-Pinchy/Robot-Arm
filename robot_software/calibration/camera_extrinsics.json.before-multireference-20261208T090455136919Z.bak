@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "frame": "base_link",
+  "enabled": true,
+  "mode": "reference_pair",
+  "yaw_correction_deg": 1.8548772012048658,
+  "actual_center_m": [
+    0.25953125,
+    -0.040468750000000046,
+    0.03012945288996636
+  ],
+  "reported_center_m": [
+    0.26636798276968815,
+    -0.045564505636620484,
+    0.03012945288996636
+  ],
+  "source": "Owner-confirmed image 2/3 placement: align bottom and right platform edges to actual gray RViz grid lines, not offsets from blue cube corner",
+  "physical_validation_pending": true,
+  "reference_corner_local_m": [
+    -0.05953125,
+    0.05953125,
+    0.0
+  ],
+  "reference_corner_base_xy_m": [
+    0.2,
+    -0.1
+  ],
+  "grid_cell_m": 0.1,
+  "grid_origin_base_xy_m": [
+    0.0,
+    0.0
+  ],
+  "screenshot_sha256": "5b629e8dfcb14ee266d828fbd0387e531107001f4d3b8882305b490477e464c4",
+  "orientation_constraint": "Grid-aligned fixed rotations; translation and pair spacing fitted, no rotational fit degrees of freedom",
+  "reference_gray_grid_lines": {
+    "base_x_m": 0.2,
+    "base_y_m": -0.1
+  }
+}

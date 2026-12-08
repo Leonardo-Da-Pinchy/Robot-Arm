@@ -1,0 +1,98 @@
+{
+  "physical_motion": false,
+  "drop_height_m": 0.03,
+  "held_slot_used": 3,
+  "ignored_target_slot": 1,
+  "events": [
+    {
+      "index": 0,
+      "kind": "confirm_inventory",
+      "inventory": {
+        "held": 3,
+        "source": "operator_confirmation",
+        "time_unix": 1796672673.8948827
+      },
+      "message": "Completed step 1: Confirm held marker"
+    },
+    {
+      "index": 1,
+      "kind": "lift",
+      "inventory": {
+        "held": 3,
+        "source": "operator_confirmation",
+        "time_unix": 1796672673.8948827
+      },
+      "message": "Completed step 2: Lift straight up"
+    },
+    {
+      "index": 2,
+      "kind": "level",
+      "inventory": {
+        "held": 3,
+        "source": "operator_confirmation",
+        "time_unix": 1796672673.8948827
+      },
+      "message": "Completed step 3: Level pen at clearance"
+    },
+    {
+      "index": 3,
+      "kind": "stage",
+      "inventory": {
+        "held": 3,
+        "source": "operator_confirmation",
+        "time_unix": 1796672673.8948827
+      },
+      "message": "Completed step 4: Move to joint staging"
+    },
+    {
+      "index": 4,
+      "kind": "return_hover",
+      "inventory": {
+        "held": 3,
+        "source": "operator_confirmation",
+        "time_unix": 1796672673.8948827
+      },
+      "message": "Completed step 5: Move to drop hover"
+    },
+    {
+      "index": 5,
+      "kind": "drop",
+      "inventory": {
+        "held": null,
+        "source": "awaiting_operator_confirmation",
+        "time_unix": 1796672753.977087
+      },
+      "message": "Completed step 6: Release marker"
+    },
+    {
+      "index": 6,
+      "kind": "drop_wait",
+      "inventory": {
+        "held": null,
+        "source": "awaiting_operator_confirmation",
+        "time_unix": 1796672753.977087
+      },
+      "message": "Completed step 7: Wait for marker to fall"
+    },
+    {
+      "index": 7,
+      "kind": "confirm_drop",
+      "inventory": {
+        "held": 0,
+        "source": "operator_confirmation",
+        "time_unix": 1796672755.8134859
+      },
+      "message": "Completed step 8: Confirm marker dropped"
+    },
+    {
+      "index": 8,
+      "kind": "stage",
+      "inventory": {
+        "held": 0,
+        "source": "operator_confirmation",
+        "time_unix": 1796672755.8134859
+      },
+      "message": "Completed step 9: Return to joint staging"
+    }
+  ]
+}

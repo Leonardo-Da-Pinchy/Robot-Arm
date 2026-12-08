@@ -26,6 +26,7 @@ bp = Blueprint("robot_api", __name__, url_prefix="/api/robot/v1")
 RFC3339 = r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})$"
 MAX_EVENTS_PER_BATCH = 200
 MAX_DETAIL_CHARS = 300
+MAX_INT = 2**31 - 1  # largest Postgres INTEGER
 
 # Bodies. Unknown keys are ignored so the bridge can add fields without
 # breaking older servers; the fields below are checked strictly.
@@ -74,12 +75,12 @@ EVENTS_SCHEMA = {
                 "type": "object",
                 "required": ["seq", "at", "state"],
                 "properties": {
-                    "seq": {"type": "integer", "minimum": 1},
+                    "seq": {"type": "integer", "minimum": 1, "maximum": MAX_INT},
                     "at": {"type": "string", "pattern": RFC3339},
                     "state": {"enum": list(jobs.ROBOT_EVENT_STATES)},
                     "detail": {"type": ["string", "null"], "maxLength": MAX_DETAIL_CHARS},
-                    "part": {"type": ["integer", "null"], "minimum": 1},
-                    "parts": {"type": ["integer", "null"], "minimum": 1},
+                    "part": {"type": ["integer", "null"], "minimum": 1, "maximum": MAX_INT},
+                    "parts": {"type": ["integer", "null"], "minimum": 1, "maximum": MAX_INT},
                     "progress": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
                 },
             },

@@ -169,6 +169,11 @@ or testing small powered movements.
 
 ## Flags
 
+For powered single-key adjustments after the usual physical startup, use the
+separate [fine tuner](fine_tuner.md): `fine_tuner` after connect.sh, or
+`calibrate --step adjust-zero` without an ID. The original `--id N` adjustment
+remains a read-only torque-off capture.
+
 | Flag | Meaning |
 | --- | --- |
 | `--id N` / `--ids N ...` | One motor or selected motors in order |

@@ -1,0 +1,8 @@
+
+FullDepth artifacts: /tmp/pinchy-cartesian-tests-xwzpl4n0
+FULL_DEPTH_RESULT False No complete stroke and pen-up approach passed bounded configuration/timing/collision search. No partial plan retained; this is not proof of impossibility. Last rejection: Cartesian trace incomplete at 62.6%: no continuous collision-free IK step found within saved limits. A different twist/approach configuration may be needed; Visit poses permits pen-up repositioning, not contact tracing. No partial plan retained
+.
+----------------------------------------------------------------------
+Ran 1 test in 48.705s
+
+OK

@@ -1,5 +1,14 @@
 # Standalone ADS1115 + DF9-16 force-sensor tool
 
+December 8 owner clarification: the approximately **3.41 V resting signal is
+accepted** for the Jetson pin used. Historical supply-discrepancy notes below
+are superseded; this is not a blocker for sensor testing. The installed working
+reference in `calibration/force_sensor.json` is 3.41 V. The owner believes the
+sensor is the **2 kg variant**, pending purchase confirmation. Reference curves
+exist in the manufacturer's DF9-16 REV2.1 datasheet (pages 2–3); earlier wording
+about no usable curve refers to installed calibration, not absence of reference
+curves. See [current calibration workflow](force_calibration_and_control.md).
+
 > December 5 implementation update: see [force monitoring and ordered complete
 > runs](force_runtime_and_ordered_jobs.md). This adds the ROS ADC monitor,
 > logging/supervision and ordered pickup/gripper operations. Earlier statements

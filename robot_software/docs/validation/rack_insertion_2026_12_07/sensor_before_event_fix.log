@@ -1,0 +1,16 @@
+
+HandlingSystem artifacts: /tmp/pinchy-cartesian-tests-ljkcgbha
+...F
+======================================================================
+FAIL: test_04_pickup_sensor_steps_and_manual_retention_confirmation (test_pen_handling_system.HandlingSystem.test_04_pickup_sensor_steps_and_manual_retention_confirmation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/leo/Robot-Arm/robot_software/tools/test_pen_handling_system.py", line 68, in test_04_pickup_sensor_steps_and_manual_retention_confirmation
+    result=self.execute(plan);self.assertTrue(result.result.success,f"{row['kind']}: {result.result.message}");self.pump(.35)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : touch: Fresh valid force sensor required: missing/stale/mode mismatch
+
+----------------------------------------------------------------------
+Ran 4 tests in 163.083s
+
+FAILED (failures=1)

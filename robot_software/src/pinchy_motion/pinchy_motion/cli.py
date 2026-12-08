@@ -97,7 +97,10 @@ def main():
                     if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or not 0<value<=maximum:
                         raise ValueError(key+' exceeds the current session caps or is invalid')
                     data[scale]=value/maximum
+            from .pen_tilt import angle as tilt_angle
             request=PlanPath.Request(orientation_mode=mode,style=data.get('style',''),
+                drag_tilt_deg=tilt_angle(data.get('drag_tilt_deg',0.)),
+                pressure_mode=data.get('pressure_mode','monitor'),
                 tcp_min_speed=float(data.get('tcp_min_speed_m_s',0.)),tcp_speed=float(data.get('tcp_speed_m_s',.02)),tcp_acceleration=float(data.get('tcp_acceleration_m_s2',.05)),
                 velocity_scaling=float(data.get('velocity_scaling',min(1.,30./current.get('max_speed_deg_s',30.)))),acceleration_scaling=float(data.get('acceleration_scaling',min(1.,180./current.get('max_acceleration_deg_s2',180.)))))
             for name in ('allow_contact_ramps','plan_pen_up_approach','enforce_tcp_speed'):

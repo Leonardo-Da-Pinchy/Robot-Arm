@@ -1,0 +1,52 @@
+{
+  "physical_motion": false,
+  "mock_sensor_contact_height_m": 0.05345,
+  "insertion_m": 0.01,
+  "events": [
+    "confirm_inventory",
+    "transfer",
+    "pickup_approach",
+    "open",
+    "preinsert",
+    "touch",
+    "grip",
+    "extract",
+    "confirm_pickup",
+    "stage"
+  ],
+  "handling": {
+    "inventory": {
+      "held": 3,
+      "source": "operator_confirmation",
+      "time_unix": 1796676351.539285
+    },
+    "session": {
+      "id": "sensor-pickup",
+      "index": 10,
+      "invalid": false,
+      "contacts": [
+        {
+          "kind": "touch",
+          "xyz": [
+            0.019835299966168677,
+            0.27440000079857174,
+            0.05337709451170336
+          ],
+          "voltage": 3.1
+        }
+      ],
+      "baselines": [
+        {
+          "median_v": 3.43,
+          "peak_to_peak_v": 0.0,
+          "samples": 9
+        },
+        {
+          "median_v": 3.43,
+          "peak_to_peak_v": 0.0,
+          "samples": 9
+        }
+      ]
+    }
+  }
+}

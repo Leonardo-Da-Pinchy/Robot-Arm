@@ -28,7 +28,9 @@ def pose_matrix(pose):
 
 
 class CartesianCurve:
-    def __init__(self,transforms,style='polyline'):
+    def __init__(self,transforms,style='polyline',drag_tilt_deg=0.):
+        from .pen_tilt import angle
+        self.drag_tilt_deg=angle(drag_tilt_deg)
         self.transforms=transforms;self.style=style
         positions=np.array([t[:3,3] for t in transforms]);lengths=np.linalg.norm(np.diff(positions,axis=0),axis=1)
         if np.any(lengths<1e-5):raise ValueError('Ordered traces need distinct XYZ points; use pose transit for rotation-only moves')
@@ -42,6 +44,24 @@ class CartesianCurve:
         p=self.spline(dense) if self.spline is not None else np.column_stack([np.interp(dense,self.knots,positions[:,i]) for i in range(3)])
         self.arc_parameters=dense;self.arc_distances=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
         self.length=float(self.arc_distances[-1]);self.waypoint_distances=np.interp(self.knots,dense,self.arc_distances)
+        self.closed=len(transforms)>3 and np.linalg.norm(positions[-1]-positions[0])<1e-6
+        if self.drag_tilt_deg:
+            if style not in ('polyline','spline','spline_axis'):raise ValueError('Drag tilt requires a continuous trace')
+            if style=='polyline' and corner_indices(transforms):raise ValueError('Drag tilt requires a smooth stroke; split/lift at sharp corners')
+            if self.closed and np.linalg.norm(transforms[-1][:3,2]-transforms[0][:3,2])>1e-5:raise ValueError('Closed drag-tilt stroke normals must agree at the seam')
+            if self.spline is not None:
+                derivative=self.spline.derivative()
+                for roots in derivative.roots(extrapolate=False):
+                    for root in roots:
+                        if np.isfinite(root) and 0<root<self.knots[-1] and np.linalg.norm(derivative(root))<1e-7:
+                            raise ValueError('Drag tilt tangent reverses at a cusp; split/lift before reversing')
+            # Reject reversals/cusps before any IK or executable prefix exists.
+            for s in np.unique(np.r_[self.waypoint_distances,np.linspace(0,self.length,max(3,int(self.length/.001)+1))]):
+                self.evaluate(float(s),'tool_axis')
+
+    def position_at(self,distance):
+        parameter=float(np.interp(distance,self.arc_distances,self.arc_parameters))
+        return self.spline(parameter) if self.spline is not None else np.array([np.interp(parameter,self.knots,self.positions[:,i]) for i in range(3)])
 
     def evaluate(self,distance,mode):
         parameter=float(np.interp(distance,self.arc_distances,self.arc_parameters));result=np.eye(4)
@@ -63,6 +83,18 @@ class CartesianCurve:
                 axis=self.transforms[index][:3,0] if angle>1. else np.array([1.,0.,0.])
             else:axis=cross/norm
             result[:3,:3]=Rotation.from_rotvec(axis*angle*fraction).as_matrix()@self.transforms[index][:3,:3]
+        if self.drag_tilt_deg:
+            if mode!='tool_axis':raise ValueError('Drag tilt requires pen-direction mode with free axial twist')
+            from .pen_tilt import direction
+            # A fixed arc-length window avoids dependence on waypoint density.
+            # Wrap a closed stroke so its first/last headings match exactly.
+            h=min(.001,self.length/8)
+            lo,hi=(distance-h)%self.length,(distance+h)%self.length
+            if not self.closed:lo,hi=max(0.,distance-h),min(self.length,distance+h)
+            tangent=self.position_at(hi)-self.position_at(lo)
+            axis=direction(-result[:3,2],tangent,self.drag_tilt_deg)
+            x=tangent-axis*(axis@tangent);x/=np.linalg.norm(x)
+            result[:3,:3]=np.column_stack((x,np.cross(axis,x),axis))
         return result
 
 
@@ -258,7 +290,11 @@ def timed_kinematics(trajectory,solver,ranged,stop=None,batch_size=256):
                 yield index,absolute,actual,jp,qdot,qddot,jd
 
 
-def timed_trace(curve,distances,positions,solver,limits,mode,speed,acceleration,contacts,velocity_scale=1.,acceleration_scale=1.,allow_contact_ramps=False,enforce_tcp_speed=False,progress=None,tcp_min_speed=0.,stop=None):
+def timed_trace(curve,distances,positions,solver,limits,mode,speed,acceleration,contacts,velocity_scale=1.,acceleration_scale=1.,allow_contact_ramps=False,enforce_tcp_speed=False,progress=None,tcp_min_speed=0.,stop=None,time_step=.02):
+    # Drawing keeps the established 20 ms knots. The fixed rack corridor may
+    # use fewer controller knots, with its actual interpolation still checked
+    # at 20 ms by rack_insertion (including speed, normal and collisions).
+    if not math.isfinite(time_step) or not 0<time_step<=.25:raise ValueError('Invalid controller knot period')
     if not math.isfinite(tcp_min_speed) or tcp_min_speed<0:raise ValueError('Minimum TCP speed must be finite and nonnegative')
     spline=CubicSpline(distances,positions,axis=0)
     ranged=tcp_min_speed>0
@@ -280,7 +316,7 @@ def timed_trace(curve,distances,positions,solver,limits,mode,speed,acceleration,
     # Zero joint curvature at a Cartesian endpoint is generally inconsistent
     # with the requested surface curve. Not-a-knot preserves the fitted local
     # curvature instead of biasing endpoint TCP speed during contact ramps.
-    times=separated(np.r_[np.arange(0,law.duration,.02),[law.duration,law.ramp_time,law.ramp_time+law.plateau_time],
+    times=separated(np.r_[np.arange(0,law.duration,time_step),[law.duration,law.ramp_time,law.ramp_time+law.plateau_time],
                             [law.time_at(s) for s in curve.waypoint_distances]],.001)
     times[-1]=law.duration
     if len(times)>2900:raise ValueError('Trace has too many timed samples; split the path')
@@ -347,7 +383,7 @@ def timed_trace(curve,distances,positions,solver,limits,mode,speed,acceleration,
         modeled_cruise_max_m_s=max(cruise_speeds) if cruise_speeds else 0.,
         trace_start_s=0.,trace_end_s=law.duration*factor,cruise_start_s=law.ramp_time*factor,
         cruise_end_s=(law.ramp_time+law.plateau_time)*factor,
-        transit_time_scale=factor,physical_speed_qualified=False)
+        transit_time_scale=factor,physical_speed_qualified=False,drag_tilt_deg=getattr(curve,'drag_tilt_deg',0.))
 
 
 def corner_indices(transforms):

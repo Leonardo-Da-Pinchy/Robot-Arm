@@ -1,0 +1,21 @@
+{
+  "active_startup_pid": 487252,
+  "controller_pid": 487449,
+  "duplicate_controller_found": false,
+  "website_bridge_running": false,
+  "old_controller_fd": "/dev/ttyACM0 (deleted)",
+  "current_serial_device": "/dev/ttyACM1",
+  "kernel_usb_disconnect_local": "2026-12-07 00:55:28",
+  "kernel_usb_reconnect_local": "2026-12-07 00:55:30",
+  "live_motor6_zero_tick": 2311,
+  "live_motor6_limits": [
+    2303,
+    3439
+  ],
+  "table_preserved_and_loaded": true,
+  "table_z_m": -0.005543838099537364,
+  "remaining_fault": "FREE_DRIVE_FAULT: Serial input flush failed",
+  "early_relock_failures": "four healthy stationary samples required (before USB disconnect); individual counter/joint cause not logged",
+  "motor_commands_sent": false,
+  "hardware_stack_stopped_or_restarted": false
+}

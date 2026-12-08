@@ -85,8 +85,10 @@ class GeometryTests(unittest.TestCase):
         marker=working_region_marker(settings).markers[0]
         self.assertEqual(marker.header.frame_id,'base_link');self.assertEqual(len(marker.points),24)
         coordinates=np.array([[p.x,p.y,p.z] for p in marker.points])
-        np.testing.assert_allclose(coordinates.min(axis=0),[.1,-.2,0.])
-        np.testing.assert_allclose(coordinates.max(axis=0),[.5,.2,.4])
+        np.testing.assert_allclose(coordinates.min(axis=0),[.10463529,-.2,0.])
+        np.testing.assert_allclose(coordinates.max(axis=0),[.50463529,.2,.4])
+        self.assertAlmostEqual(region['minimum_m'][0]-region['placement_reference']['rear_edge_x_m'],5*.0254)
+        np.testing.assert_allclose((coordinates.min(axis=0)+coordinates.max(axis=0))/2,region['placement_in_base']['center_m'])
 
     def test_default_collision_exclusions_only_adjacent_and_live_tool(self):
         root=ET.parse(ROOT/'src/pinchy_moveit_config/config/arm.srdf').getroot()

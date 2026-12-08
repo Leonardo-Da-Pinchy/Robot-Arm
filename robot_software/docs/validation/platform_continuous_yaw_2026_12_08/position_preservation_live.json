@@ -1,0 +1,67 @@
+{
+  "messages": 90,
+  "valid": 88,
+  "preserved": 90,
+  "last_status": {
+    "tracking_valid": true,
+    "registration_ready": false,
+    "reason": "Tracking",
+    "platform_id": "drawing_platform",
+    "frame": "camera_color_optical_frame",
+    "child_frame": "observed_platform",
+    "layout_signature": "10cf314b41ca559f17d133bd91cfcd713138b35814e3ad3cf978af7688c3fcba",
+    "layout_verified": false,
+    "camera_extrinsics_verified": false,
+    "base_transform_available": true,
+    "source": "realsense",
+    "mock_only": false,
+    "age_s": 0.18508680400555022,
+    "stamp_ns": 1796723055482269440,
+    "sequence": 265,
+    "processing_s": 0.10439642600249499,
+    "visible_ids": [
+      16,
+      17
+    ],
+    "used_ids": [
+      16,
+      17
+    ],
+    "rejected_ids": [],
+    "unused_ids": [],
+    "selected_face": "north",
+    "orientation_constrained": true,
+    "yaw_measured": true,
+    "orientation_frame": "base_link",
+    "position_preserved": true,
+    "position_constrained": true,
+    "tracking_plane_z_m": 0.030695230318482383,
+    "pair_spacing_refined": true,
+    "nominal_pair_spacing_m": 0.08270923705014187,
+    "fitted_pair_spacing_m": 0.08328073047081581,
+    "reprojection_rms_px": 1.4998256600671893,
+    "maximum_corner_error_px": 1.952932598988825,
+    "metadata": {
+      "sdk_timestamp_ms": 1796723055482.2695,
+      "sdk_timestamp_domain": "timestamp_domain.global_time",
+      "stamp_source": "sdk_global_time",
+      "camera_serial": "213522254976",
+      "intrinsics": {
+        "width": 640,
+        "height": 480,
+        "fx": 384.5248107910156,
+        "fy": 384.0485534667969,
+        "cx": 328.0062255859375,
+        "cy": 241.0393829345703,
+        "distortion_model": "distortion.inverse_brown_conrady",
+        "coefficients": [
+          -0.05742739886045456,
+          0.06771715730428696,
+          -0.00013375365233514458,
+          0.0008140895515680313,
+          -0.021595953032374382
+        ]
+      }
+    }
+  }
+}

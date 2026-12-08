@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "frame": "base_link",
+  "enabled": true,
+  "composition": "base_frame_correction_times_nominal_camera_tf",
+  "yaw_correction_deg": 2.44,
+  "actual_center_m": [
+    0.3866796937151715,
+    -0.004636748635172707,
+    0.02572586768747185
+  ],
+  "reported_center_m": [
+    0.4028313000700761,
+    -0.007354266888974067,
+    0.02572586768747185
+  ],
+  "inward_correction_mm": 9.525,
+  "source": "Fresh nominal TF2 observation plus owner estimated yaw/radial bias",
+  "physical_validation_pending": true,
+  "captured_at": "2026-12-08T05:04:24.631228+00:00",
+  "observation_count": 15,
+  "capture_note": "Mean from successful initial read-only capture; second capture had no visible tags. Original snapshot used, not stale TF from second attempt.",
+  "translation_refinements": [
+    {
+      "frame": "camera_color_optical_frame",
+      "optical_offset_m": [
+        -0.00635,
+        0.0,
+        -0.003175
+      ],
+      "current_camera_body_yaw_rad": 0.740717734548662,
+      "base_offset_m": [
+        -0.006628193288668481,
+        0.002543654600776236,
+        -0.0
+      ],
+      "recorded_at": "2026-12-08T05:15:30.107468+00:00",
+      "source": "Owner reports remaining 1/4 inch camera-right and 1/8 inch away-from-camera position error"
+    }
+  ]
+}

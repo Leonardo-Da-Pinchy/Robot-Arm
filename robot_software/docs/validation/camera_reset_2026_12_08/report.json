@@ -1,0 +1,8 @@
+{
+  "original_camera_frames_restored_exactly": true,
+  "all_empirical_corrections_disabled": true,
+  "only_camera_mount_origin_changed": true,
+  "table_and_rack_raw_measurements_preserved": true,
+  "table_and_rack_validated": true,
+  "running_stack_restarted": false
+}

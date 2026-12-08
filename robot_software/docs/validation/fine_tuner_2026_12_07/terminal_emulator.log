@@ -1,0 +1,6 @@
+PTY emulator: both zero saves passed, other holds remained enabled, no EEPROM writes, release only on finish.
+.
+----------------------------------------------------------------------
+Ran 1 test in 7.804s
+
+OK

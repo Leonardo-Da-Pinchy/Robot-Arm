@@ -28,13 +28,14 @@ def main():
             deadline = time.monotonic()+1
             while time.monotonic() < deadline:
                 rclpy.spin_once(node, timeout_sec=0.1)
-                topics = {name for name, _ in node.get_topic_names_and_types()}
                 nodes = {name for name, _ in node.get_node_names_and_namespaces()}
                 services={name for name,_ in node.get_service_names_and_types()}
                 if args.assert_grabber_idle and ('pinchy_grabber' in nodes or '/pinchy_grabber/command' in services):
                     print('ROS domain already has a grabber server. Stop that standalone server, or use --no-grabber to reuse it; no motors enabled.',flush=True)
                     return 1
-                if 'controller_manager' in nodes or topics.intersection({'/robot_description', '/joint_states'}):
+                # Topic names also exist for subscribers alone (e.g. a waiting
+                # pickup window). Only actual robot publishers indicate a stack.
+                if 'controller_manager' in nodes or any(node.count_publishers(topic)>0 for topic in ('/robot_description','/joint_states')):
                     print('ROS domain already has robot control/model publishers. Stop that launch or select another --domain.', flush=True)
                     return 1
             return 0

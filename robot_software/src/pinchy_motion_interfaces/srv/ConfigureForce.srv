@@ -1,0 +1,30 @@
+# configure installs one checked single-use envelope; clear follows a powered hold.
+string command
+string token
+trajectory_msgs/JointTrajectory nominal
+float64[] times
+float64[] offsets
+# Flattened [time][offset][6] joint positions on one checked IK branch.
+float64[] positions
+float64[6] lower
+float64[6] upper
+float64[6] velocity
+float64[6] acceleration
+bool hardware
+string session_id
+string profile_id
+string calibration_id
+float64 target_low_v
+float64 target_high_v
+float64 contact_below_v
+float64 overload_below_v
+float64 seek_speed
+float64 correction_speed
+float64 correction_acceleration
+float64 gain
+float64 stale_s
+float64 acquire_timeout
+float64 recovery_timeout
+---
+bool success
+string message

@@ -21,6 +21,7 @@ class ProgressTests(unittest.TestCase):
     def test_partial_collision_batch_counts_all_samples_with_active_tracker(self):
         from test_trajectory_validation import ValidationTests
         server,seen,_=ValidationTests().server();server.planning_progress=PlanningProgress()
+        server.model='<robot name="progress_test"/>'
         server.planning_progress.begin('case','path');server.planning_progress.update('Collision check')
         server.validate_states(([i/100.]*6 for i in range(79)))
         state=server.planning_progress.snapshot()

@@ -1,0 +1,18 @@
+[INFO] [1796622859.456397920] [pinchy_motion]: FREE_DRIVE_PHASE start: pause
+[INFO] [1796622859.605380698] [pinchy_motion]: FREE_DRIVE_PHASE verify torque release
+[INFO] [1796622859.662768843] [pinchy_motion]: FREE_DRIVE_RESULT {'success': True, 'phase': 'driver', 'message': 'Free drive started; six torques verified off. Support the arm.'}
+[INFO] [1796622872.821409081] [pinchy_motion]: FREE_DRIVE_PHASE end: pause and capture measured pose
+[INFO] [1796622872.841746130] [pinchy_motion]: FREE_DRIVE_PHASE end: replacement accepted; let controller adopt it with hardware still torque-off
+[INFO] [1796622872.844361291] [pinchy_motion]: FREE_DRIVE_PHASE end: hold reference adopted; pause again before enabling torque
+[INFO] [1796622872.881597896] [pinchy_motion]: FREE_DRIVE_PHASE verify current-pose preload and relock
+[INFO] [1796622872.898364102] [pinchy_motion]: FREE_DRIVE_RESULT {'success': False, 'phase': 'driver', 'message': 'Support and hold the arm still; four healthy stationary samples are required; all six torques verified off; hold still and retry End free drive'}
+[INFO] [1796622878.596134045] [pinchy_motion]: FREE_DRIVE_PHASE end: pause and capture measured pose
+[INFO] [1796622878.606215094] [pinchy_motion]: FREE_DRIVE_PHASE end: replacement accepted; let controller adopt it with hardware still torque-off
+[INFO] [1796622878.621939665] [pinchy_motion]: FREE_DRIVE_PHASE end: hold reference adopted; pause again before enabling torque
+[INFO] [1796622878.641777368] [pinchy_motion]: FREE_DRIVE_PHASE verify current-pose preload and relock
+[INFO] [1796622878.663078545] [pinchy_motion]: FREE_DRIVE_RESULT {'success': False, 'phase': 'driver', 'message': 'Support and hold the arm still; four healthy stationary samples are required; all six torques verified off; hold still and retry End free drive'}
+[INFO] [1796622885.444005076] [pinchy_motion]: FREE_DRIVE_PHASE end: pause and capture measured pose
+[INFO] [1796622885.487451811] [pinchy_motion]: FREE_DRIVE_PHASE end: replacement accepted; let controller adopt it with hardware still torque-off
+[INFO] [1796622885.496839524] [pinchy_motion]: FREE_DRIVE_PHASE end: hold reference adopted; pause again before enabling torque
+[INFO] [1796622885.522992547] [pinchy_motion]: FREE_DRIVE_PHASE verify current-pose preload and relock
+[INFO] [1796622885.542173491] [pinchy_motion]: FREE_DRIVE_RESULT {'success': False, 'phase': 'driver', 'message': 'Support and hold the arm still; four healthy stationary samples are required; all six torques verified off; hold still and retry End free drive'}

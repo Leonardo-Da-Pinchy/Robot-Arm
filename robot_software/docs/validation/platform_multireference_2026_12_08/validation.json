@@ -1,0 +1,18 @@
+{
+  "frames": 48,
+  "rejected": {
+    "Need 2 reliable configured tags; found 1": 23
+  },
+  "mean_corner_m": [
+    0.39935517822483907,
+    0.09980784220021689,
+    0.030695230318482408
+  ],
+  "mean_error_mm": [
+    -0.6448217751609531,
+    -0.1921577997831131
+  ],
+  "max_error_mm": 0.8531523817028895,
+  "max_rms_px": 0.4995050279370184,
+  "held_out_from_fit": true
+}

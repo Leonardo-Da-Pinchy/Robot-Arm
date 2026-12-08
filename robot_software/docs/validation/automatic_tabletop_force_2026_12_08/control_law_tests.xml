@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="5" failures="0" disabled="0" errors="0" time="0." timestamp="2026-12-08T12:20:29.339" name="AllTests">
+  <testsuite name="ForceLaw" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-12-08T12:20:29.339">
+    <testcase name="AcquiresContactAndRegulatesBothDirections" file="/home/leo/Robot-Arm/robot_software/src/pinchy_force_controller/test/test_law.cpp" line="4" status="run" result="completed" time="0." timestamp="2026-12-08T12:20:29.339" classname="pinchy_force_controller.ForceLaw" />
+    <testcase name="LossPausesAndRecoversWithoutResettingTravel" file="/home/leo/Robot-Arm/robot_software/src/pinchy_force_controller/test/test_law.cpp" line="16" status="run" result="completed" time="0." timestamp="2026-12-08T12:20:29.339" classname="pinchy_force_controller.ForceLaw" />
+    <testcase name="StaleOverloadAndTravelFailClosed" file="/home/leo/Robot-Arm/robot_software/src/pinchy_force_controller/test/test_law.cpp" line="26" status="run" result="completed" time="0." timestamp="2026-12-08T12:20:29.339" classname="pinchy_force_controller.ForceLaw" />
+    <testcase name="CompletesByReturningNormalOffsetToZero" file="/home/leo/Robot-Arm/robot_software/src/pinchy_force_controller/test/test_law.cpp" line="34" status="run" result="completed" time="0." timestamp="2026-12-08T12:20:29.339" classname="pinchy_force_controller.ForceLaw" />
+    <testcase name="MissingPaperAndControlDeadlineLatchUntilNewStart" file="/home/leo/Robot-Arm/robot_software/src/pinchy_force_controller/test/test_law.cpp" line="39" status="run" result="completed" time="0." timestamp="2026-12-08T12:20:29.339" classname="pinchy_force_controller.ForceLaw" />
+  </testsuite>
+</testsuites>

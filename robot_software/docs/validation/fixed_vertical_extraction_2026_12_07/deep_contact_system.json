@@ -1,0 +1,51 @@
+{
+  "physical_motion": false,
+  "sensor": "synthetic deep contact 2 mm above maximum insertion",
+  "events": [
+    {
+      "kind": "confirm_inventory",
+      "planning_s": 0.8267106879939092,
+      "result": "Completed step 1: Confirm held marker"
+    },
+    {
+      "kind": "transfer",
+      "planning_s": 2.9121525999944424,
+      "result": "Completed step 2: Move clear and to rack"
+    },
+    {
+      "kind": "pickup_approach",
+      "planning_s": 21.86004668599344,
+      "result": "Completed step 3: Move above selected marker"
+    },
+    {
+      "kind": "open",
+      "planning_s": 0.5898176399932709,
+      "result": "Completed step 4: Open gripper"
+    },
+    {
+      "kind": "touch",
+      "planning_s": 12.21899006300373,
+      "result": "Completed step 5: Insert until sensor contact"
+    },
+    {
+      "kind": "grip",
+      "planning_s": 1.0515736759989522,
+      "result": "Completed step 6: Grip marker"
+    },
+    {
+      "kind": "extract",
+      "planning_s": 13.891744420005125,
+      "result": "Completed step 7: Extract marker straight up"
+    },
+    {
+      "kind": "confirm_pickup",
+      "planning_s": 0.5168100320006488,
+      "result": "Completed step 8: Confirm marker retained"
+    },
+    {
+      "kind": "stage",
+      "planning_s": 4.167064359004144,
+      "result": "Completed step 9: Return to joint staging"
+    }
+  ]
+}

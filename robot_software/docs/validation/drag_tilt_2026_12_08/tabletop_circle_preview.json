@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "message": "Ordered spline_axis path ready; 65 waypoints, no motion sent. TCP range 4.00\u201318.00 mm/s; modeled interior 4.079\u201317.920 mm/s. Smooth endpoint ramps are outside the interior band; no interior stops. Timing means 17.39 mm/s. Slower sections: 0\u20132%, 98\u2013100%. Includes an explicitly requested pen-up route to a whole-stroke-selected starting configuration. Low joint travel reserve: pen_pitch 1.85 deg along this plan; validate the next segment too.",
+  "drag_tilt_deg": 0.0,
+  "duration_s": 26.339874505,
+  "planning_seconds": 70.34448569100641,
+  "physical_motors_moved": false,
+  "executed": false,
+  "source": "09_tabletop_circle_100mm.json",
+  "mock_calibration": "calibration/arm.json",
+  "artifacts": "/tmp/pinchy-cartesian-tests-yvrww1oq"
+}

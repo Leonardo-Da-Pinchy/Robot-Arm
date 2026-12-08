@@ -56,7 +56,7 @@ def markers(matrix,stamp,frame,layout,qualified):
         if 'visual' in layout.data:
             visual=layout.data['visual'];local=np.eye(4);local[:3,:3]=Rotation.from_euler('xyz',visual['rpy_deg'],degrees=True).as_matrix();local[:3,3]=visual['xyz_m']
             cube.type=Marker.MESH_RESOURCE;cube.mesh_resource=visual['mesh_resource'];cube.mesh_use_embedded_materials=False;cube.pose=pose_message(matrix@local,stamp,frame).pose
-            cube.scale.x=cube.scale.y=cube.scale.z=visual['scale']
+            scale=visual['scale'];cube.scale.x,cube.scale.y,cube.scale.z=map(float,[scale]*3 if type(scale) in (int,float) else scale)
         cube.color.r=0.1 if qualified else 1.;cube.color.g=.7;cube.color.b=.3 if qualified else .1;cube.color.a=.4;cube.lifetime=items[0].lifetime;items.append(cube)
     return MarkerArray(markers=items)
 
@@ -64,17 +64,34 @@ def markers(matrix,stamp,frame,layout,qualified):
 class PlatformTracker(Node):
     def __init__(self):
         super().__init__('pinchy_platform_tracker')
+        # Keep image remap/color conversion from competing with the detector
+        # and the shared controller/visualization processes on every CPU.
+        cv2.setNumThreads(1)
         default=str(default_layout())
-        for name,value in [('layout',default),('source','realsense'),('camera_serial',''),('camera_frame','camera_color_optical_frame'),('base_frame','base_link'),('platform_frame','observed_platform'),('process_hz',10.),('detector_threads',2),('publish_debug_image',False),('camera_extrinsics_verified',False),('synthetic_visible',True)]:self.declare_parameter(name,value)
+        for name,value in [('layout',default),('source','realsense'),('camera_serial',''),('camera_width',640),('camera_height',480),('camera_fps',30),('camera_frame','camera_color_optical_frame'),('base_frame','base_link'),('platform_frame','observed_platform'),('process_hz',10.),('detector_threads',2),('publish_debug_image',False),('camera_extrinsics_verified',False),('synthetic_visible',True)]:self.declare_parameter(name,value)
         self.layout=Layout.load(self.get_parameter('layout').value);self.source=self.get_parameter('source').value
         if self.source not in ('realsense','synthetic'):raise ValueError('source must be realsense or synthetic')
         if self.source=='realsense' and self.layout.mock_only:raise ValueError('Real camera cannot use a mock-only layout')
+        self.expected_camera_pose=None
+        if self.source=='realsense' and self.layout.fixed_height_m is not None:
+            for parent in Path(__file__).resolve().parents:
+                calibration=parent/'calibration/camera_extrinsics.json'
+                if calibration.exists():
+                    profile=json.loads(calibration.read_text())
+                    if profile.get('enabled') and profile.get('mode')=='rigid_camera_pose':
+                        self.expected_camera_pose=np.array(profile['base_from_color_optical'],float)
+                    break
+        width=self.get_parameter('camera_width').value;height=self.get_parameter('camera_height').value
+        if type(width)!=int or type(height)!=int or not 320<=width<=3840 or not 240<=height<=2160:raise ValueError('Invalid RGB stream dimensions')
+        fps=self.get_parameter('camera_fps').value
+        if type(fps)!=int or not 5<=fps<=60:raise ValueError('Invalid RGB stream frame rate')
         self.add_on_set_parameters_callback(self.validate_updates)
         self.rate=float(self.get_parameter('process_hz').value)
         if not math.isfinite(self.rate) or not 1<=self.rate<=30:raise ValueError('process_hz must be 1..30')
         threads=self.get_parameter('detector_threads').value
         if type(threads)!=int or not 1<=threads<=4:raise ValueError('detector_threads must be 1..4')
         self.frame=self.get_parameter('camera_frame').value;self.base=self.get_parameter('base_frame').value;self.child=self.get_parameter('platform_frame').value
+        if self.layout.fixed_base_rotation is not None and self.base!='base_link':raise ValueError('Fixed platform orientation requires base_link')
         if self.frame!= 'camera_color_optical_frame' or not self.child or self.child in (self.frame,self.base):raise ValueError('Use RGB optical frame and a distinct observed platform child')
         qos=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.status_pub=self.create_publisher(String,'/pinchy_perception/status',qos)
@@ -102,7 +119,10 @@ class PlatformTracker(Node):
 
     def synthetic(self):
         matrix=np.array([[600.,0.,320.],[0.,600.,240.],[0.,0.,1.]])
-        camera=np.eye(4);first=next(iter(self.layout.tags.values()));camera[:3,:3]=Rotation.from_euler('y',12.,degrees=True).as_matrix()@first['transform'][:3,:3].T;camera[:3,3]=[.005*math.sin(time.monotonic()),0.,.45]
+        camera=np.eye(4);first=next(iter(self.layout.tags.values()));constrained=self.constraint_rotation(Time())
+        camera[:3,:3]=constrained[0] if constrained is not None else Rotation.from_euler('y',12.,degrees=True).as_matrix()@first['transform'][:3,:3].T;camera[:3,3]=[.005*math.sin(time.monotonic()),0.,.45]
+        plane=self.constraint_plane(Time())
+        if plane is not None:camera[:3,3]=plane['origin']+plane['basis']@np.array([.35+.005*math.sin(time.monotonic()),-.04])
         observations=[]
         if self.get_parameter('synthetic_visible').value:
             for tag_id in list(self.layout.tags)[:2]:
@@ -110,15 +130,36 @@ class PlatformTracker(Node):
                 observations.append(dict(id=tag_id,corners=pixels.tolist(),decision_margin=100.,hamming=0))
         return matrix,observations
 
+    def constraint_rotation(self,stamp):
+        if self.layout.fixed_base_rotation is None:return None
+        base_from_camera=self.calibrated_camera_transform(stamp)[:3,:3]
+        return np.array([base_from_camera.T@r for r in self.layout.fixed_base_rotations])
+
+    def calibrated_camera_transform(self,stamp):
+        try:
+            relation=self.tf.lookup_transform(self.base,self.frame,stamp).transform;q=relation.rotation;p=relation.translation
+            matrix=np.eye(4);matrix[:3,:3]=Rotation.from_quat([q.x,q.y,q.z,q.w]).as_matrix();matrix[:3,3]=[p.x,p.y,p.z]
+        except Exception as error:raise ValueError('Platform constraints require available camera/base TF') from error
+        if self.expected_camera_pose is not None and not np.allclose(matrix,self.expected_camera_pose,atol=1e-7,rtol=0):
+            raise ValueError('Live camera TF differs from saved workspace calibration; use controlled startup to load the shared model')
+        return matrix
+
+    def constraint_plane(self,stamp):
+        if self.layout.fixed_height_m is None:return None
+        matrix=self.calibrated_camera_transform(stamp);rotation=matrix[:3,:3];position=matrix[:3,3]
+        return dict(origin=rotation.T@(np.array([0.,0.,self.layout.fixed_height_m])-position),basis=rotation.T[:,:2])
+
     def worker(self):
+        preferred_ids=None
         while not self.closed.is_set():
             camera=None
             try:
                 if self.source=='realsense':
                     from .camera import RealSenseRGB
                     from pyapriltags import Detector
-                    camera=RealSenseRGB(self.get_parameter('camera_serial').value)
-                    detector=Detector(families='tag36h11',nthreads=self.get_parameter('detector_threads').value,quad_decimate=1.,refine_edges=1)
+                    camera=RealSenseRGB(self.get_parameter('camera_serial').value,width=self.get_parameter('camera_width').value,height=self.get_parameter('camera_height').value,fps=self.get_parameter('camera_fps').value)
+                    decimate=2. if camera.intrinsics['width']>=1280 else 1.
+                    detector=Detector(families='tag36h11',nthreads=self.get_parameter('detector_threads').value,quad_decimate=decimate,refine_edges=1)
                 while not self.closed.is_set():
                     began=time.monotonic();image=None;metadata={}
                     if camera is None:
@@ -133,16 +174,22 @@ class PlatformTracker(Node):
                             corners=np.asarray(tag.corners);margin=float(tag.decision_margin)
                             if corners.shape==(4,2) and np.isfinite(corners).all() and math.isfinite(margin):
                                 observations.append(dict(id=int(tag.tag_id),corners=corners.tolist(),decision_margin=margin,hamming=int(tag.hamming)))
-                        metadata.update(camera_serial=camera.serial,intrinsics=camera.intrinsics)
+                        metadata.update(camera_serial=camera.serial,intrinsics=camera.intrinsics,detector_quad_decimate=decimate,detector_refine_edges=decimate>1.)
                     now_ns=self.get_clock().now().nanoseconds
                     stamp_ns,received=frame_timing(now_ns,time.monotonic(),received,metadata)
                     if camera is None:metadata['stamp_source']='synthetic'
                     packet=dict(received=received,stamp_ns=stamp_ns,observations=observations,matrix=matrix,metadata=metadata)
-                    try:packet['estimate']=estimate(self.layout,observations,matrix)
+                    try:
+                        constrained=self.constraint_rotation(Time(nanoseconds=stamp_ns))
+                        plane=self.constraint_plane(Time(nanoseconds=stamp_ns))
+                        packet['estimate']=estimate(self.layout,observations,matrix,preferred_ids=preferred_ids,fixed_rotation=constrained,translation_plane=plane)
+                        preferred_ids=packet['estimate']['ids']
                     except (ValueError,cv2.error) as error:packet['error']=str(error)
                     if image is not None and self.get_parameter('publish_debug_image').value:
-                        for obs in observations:cv2.polylines(image,[np.array(obs['corners'],dtype=np.int32)],True,(0,255,0),1)
+                        used=packet.get('estimate',{}).get('ids',[])
+                        for obs in observations:cv2.polylines(image,[np.array(obs['corners'],dtype=np.int32)],True,(0,255,0) if obs['id'] in used else (0,180,255),1)
                         packet['image']=image
+                    packet['processing_s']=time.monotonic()-received
                     self.put(packet);self.closed.wait(max(0.,1/self.rate-(time.monotonic()-began)))
             except Exception as error:
                 self.put(dict(received=time.monotonic(),stamp_ns=self.get_clock().now().nanoseconds,error='Camera/detector error: '+str(error),observations=[],metadata={}))
@@ -178,13 +225,18 @@ class PlatformTracker(Node):
             platform_id=self.layout.platform_id,frame=self.frame,child_frame=self.child,layout_signature=self.layout.signature,layout_verified=self.layout.verified,
             camera_extrinsics_verified=self.get_parameter('camera_extrinsics_verified').value,base_transform_available=base_available,source=self.source,mock_only=self.source=='synthetic',
             age_s=age,stamp_ns=packet['stamp_ns'] if packet else None,sequence=packet['sequence'] if packet else None,
+            processing_s=packet.get('processing_s') if packet else None,
             visible_ids=[o['id'] for o in packet.get('observations',[])] if packet else [],used_ids=result.get('ids',[]),rejected_ids=result.get('rejected_ids',[]),
+            unused_ids=result.get('unused_ids',[]),selected_face=result.get('face'),
+            orientation_constrained=self.layout.fixed_base_rotation is not None,yaw_measured=self.layout.free_yaw,orientation_frame='base_link' if self.layout.fixed_base_rotation is not None else self.frame,
+            position_preserved=result.get('position_preserved',False),position_constrained=self.layout.fixed_height_m is not None,tracking_plane_z_m=self.layout.fixed_height_m,
+            pair_spacing_refined=result.get('pair_spacing_refined',False),nominal_pair_spacing_m=result.get('nominal_pair_spacing_m'),fitted_pair_spacing_m=result.get('fitted_pair_spacing_m'),
             reprojection_rms_px=result.get('rms_px'),maximum_corner_error_px=result.get('max_error_px'),metadata=packet.get('metadata',{}) if packet else {})
         self.status_pub.publish(String(data=json.dumps(status,allow_nan=False)));self.last_status=status
         if new:
             self.detections_pub.publish(String(data=json.dumps(dict(stamp_ns=packet['stamp_ns'],frame=self.frame,tags=packet.get('observations',[])),allow_nan=False)))
             if 'matrix' in packet:
-                k=packet['matrix'];info=CameraInfo();info.header.stamp=Time(nanoseconds=packet['stamp_ns']).to_msg();info.header.frame_id=self.frame;info.width=640;info.height=480;info.distortion_model='plumb_bob';info.d=[0.]*5;info.k=k.ravel().tolist();info.r=np.eye(3).ravel().tolist();info.p=np.column_stack([k,np.zeros(3)]).ravel().tolist();self.info_pub.publish(info)
+                k=packet['matrix'];info=CameraInfo();info.header.stamp=Time(nanoseconds=packet['stamp_ns']).to_msg();info.header.frame_id=self.frame;intr=packet.get('metadata',{}).get('intrinsics',{});info.width=int(intr.get('width',640));info.height=int(intr.get('height',480));info.distortion_model='plumb_bob';info.d=[0.]*5;info.k=k.ravel().tolist();info.r=np.eye(3).ravel().tolist();info.p=np.column_stack([k,np.zeros(3)]).ravel().tolist();self.info_pub.publish(info)
             if 'image' in packet:
                 image=packet['image'];msg=Image();msg.header=info.header;msg.height,msg.width=image.shape[:2];msg.encoding='bgr8';msg.step=msg.width*3;msg.data=image.tobytes();self.image_pub.publish(msg)
 

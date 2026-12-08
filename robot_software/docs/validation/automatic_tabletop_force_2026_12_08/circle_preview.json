@@ -1,0 +1,4 @@
+{
+  "success": true,
+  "message": "Ordered spline_axis path ready; 65 waypoints, no motion sent. Automatic tabletop contact: seek up to 9.14 mm, regulate pressure, recover lost contact and unload. TCP range 4.00\u201318.00 mm/s; modeled interior 4.079\u201317.920 mm/s. Smooth endpoint ramps are outside the interior band; no interior stops. Timing means 17.39 mm/s. Slower sections: 0\u20132%, 98\u2013100%. Includes an explicitly requested pen-up route to a whole-stroke-selected starting configuration. Low joint travel reserve: pen_pitch 1.85 deg along this plan; validate the next segment too."
+}

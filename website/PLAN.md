@@ -28,7 +28,7 @@ robot, and is not a login for people.
 | Adjustment 4: real geometry | ✅ New mapper, checked against every object mesh | same |
 | Adjustment 5: reach per patch | ✅ Slope, cube top, cylinder top, quarter pipe reachable at the design pose; cylinder side partly; cube front not | same |
 | Adjustment 6: canvas | ✅ Patch-shaped, posts JSON (SVG preview and download removed on 6 Dec: not needed) | [`LOG.md`](LOG.md) |
-| Adjustment 1: hosting (M0, M8) | ⏳ Decision needed | — |
+| Adjustment 1: hosting (M0, M8) | ✅ Vercel + Neon Postgres for the demo week; deployed | [`deploy/VERCEL.md`](deploy/VERCEL.md), [`LOG.md`](LOG.md) |
 | Adjustment 7: measure the placement | ⏳ Physical work; the design pose is flagged unverified everywhere | — |
 | Physical work below | ⏳ Not started | — |
 
@@ -44,7 +44,7 @@ robot, and is not a login for people.
 
 | # | What | Why | Fix | Blocks |
 | --- | --- | --- | --- | --- |
-| 1 | **Hosting** | Vercel's serverless Python can't keep a SQLite file. | Choose a small VM (recommended), or Vercel with a hosted Postgres. | M8, public site only |
+| 1 | **Hosting** | Vercel's serverless Python can't keep a SQLite file. | ✅ Decided: Vercel with Neon Postgres (`DATABASE_URL`). Local runs and tests also use Postgres. | M8, public site only |
 | 2 | **Job step cap: 16** (`job_files.py`) | Every stroke needs a pen-up move after it, so 16 steps is only about 8 strokes per part. | Raise to about 64. It's only a format check; add tests. | Fewer parts per drawing; not a blocker |
 | 3 | **120 s / 3,000 samples per job** | It's what planning and execution are tested at. | Keep it. The converter splits drawings into parts. Raise it only after benchmarking. | Nothing; parts handle it |
 | 4 | **Existing surface helpers use made-up shapes** (`nominal_paths.py`: 40 mm cylinder, R100 pipe) | The real objects are a 35 mm cylinder and an R60 pipe. | The new mapper uses the real geometry from the spec. Don't reuse `surface_pose`. | J2, J6 |
@@ -384,13 +384,13 @@ Each milestone ends with tests passing and a short demo.
 | **J5** | ✅ Mock | Platform and object in the planning scene | Collision checks include the mounted object at its resolved pose. |
 | **J6** | ⚠️ Flat cube faces yes; curved patches need reach checks | The other patches (cube, cylinder, quarter pipe) | Each one maps and plans in the mock session. |
 
-### Decision still needed (M0)
+### Hosting (M0): decided 6 Dec
 
-**Hosting.** The team site is on Vercel. Vercel runs Python as serverless
-functions: the filesystem doesn't persist, so SQLite won't work, and requests
-have time limits. The protocol already uses short polling, so the only change
-would be a hosted Postgres. A small VM with gunicorn, Caddy (automatic HTTPS)
-and SQLite is simpler to run and debug. **Recommendation: a small VM.**
+**Vercel, for the demo week.** The team site is on Vercel, and the site is
+needed for about a week. Vercel's functions keep no files, so the job store
+uses Postgres (Neon, free plan) via `DATABASE_URL`. The protocol already uses
+short polling, so nothing else changes. Steps are in
+[deploy/VERCEL.md](deploy/VERCEL.md).
 
 ### Blockers outside the web server
 

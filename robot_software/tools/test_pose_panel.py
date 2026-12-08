@@ -16,6 +16,34 @@ CURRENT=[.4745,-.0017,.2554,-95.21,32.38,-92.76]
 GOAL=[.471461,-.003679,.239280,-130.083,-86.586,4.025]
 
 class GoalDirectionTests(unittest.TestCase):
+    def test_drag_tilt_box_roundtrips_circle_and_invalidates_preview(self):
+        from pinchy_motion.nominal_paths import paper_plane_loop
+        from pinchy_motion import point_sets
+        app=QApplication.instance() or QApplication([]);context=Context();rclpy.init(context=context,domain_id=220)
+        node=rclpy.create_node('tilt_panel_test',context=context);window=PosePanel(node)
+        try:
+            window.timer.stop();self.assertEqual(window.drag_tilt.value(),0.)
+            window.apply_point_set(point_sets.normalize(paper_plane_loop()))
+            window.plan_id='old';window.drag_tilt.setValue(5.)
+            self.assertFalse(window.plan_id);self.assertEqual(window.queue_document()['drag_tilt_deg'],5.)
+            window.apply_point_set(point_sets.normalize(paper_plane_loop()))
+            self.assertEqual(window.drag_tilt.value(),0.)
+        finally:
+            window.target_timer.stop();window.queue_timer.stop();window.executor.shutdown();window.close();app.processEvents();node.destroy_node();context.shutdown()
+
+    def test_startup_placeholder_cap_does_not_clamp_sixty_default(self):
+        import json
+        from std_msgs.msg import String
+        app=QApplication.instance() or QApplication([]);context=Context();rclpy.init(context=context,domain_id=221);node=rclpy.create_node('speed_default_startup_test',context=context);window=PosePanel(node)
+        try:
+            window.timer.stop()
+            def status(cap,available,pose=None):window.on_status(String(data=json.dumps(dict(hardware=False,ready=False,max_speed_deg_s=cap,max_acceleration_deg_s2=180,joint_limits_available=available,current_pose_xyz_rpy_deg=pose))))
+            status(30,False);self.assertEqual(window.speed.value(),60.)
+            status(92.14,True,CURRENT);self.assertEqual(window.speed.value(),60.)
+            window.speed.setValue(45.);status(92.14,True,CURRENT);self.assertEqual(window.speed.value(),45.)
+            status(30,True,CURRENT);self.assertEqual(window.speed.value(),30.)
+        finally:
+            window.target_timer.stop();window.queue_timer.stop();window.executor.shutdown();window.close();app.processEvents();node.destroy_node();context.shutdown()
     def test_current_tcp_speed_labels_distinguish_feedback_reference_and_unknown(self):
         app=QApplication.instance() or QApplication([])
         context=Context();rclpy.init(context=context,domain_id=221)
@@ -36,7 +64,7 @@ class GoalDirectionTests(unittest.TestCase):
         context=Context();rclpy.init(context=context,domain_id=221)
         node=rclpy.create_node('pose_queue_default_test',context=context);window=PosePanel(node)
         try:
-            window.timer.stop();self.assertEqual(window.path_style.currentData(),'visits')
+            window.timer.stop();self.assertEqual(window.path_style.currentData(),'visits');self.assertEqual(window.speed.value(),60.)
             window.planned(SimpleNamespace(result=lambda:SimpleNamespace(success=False,plan_id='',message='old trace failure')))
             self.assertIn('old trace failure',window.notice.text())
             window.inputs[0].setValue(.35)
@@ -110,7 +138,7 @@ class GoalDirectionTests(unittest.TestCase):
         node=rclpy.create_node('pose_direction_ui_test',context=context)
         window=PosePanel(node)
         try:
-            self.assertEqual([window.speed.value(),window.acceleration.value(),window.tcp_speed.value(),window.tcp_acceleration.value()],[30.,180.,20.,50.])
+            self.assertEqual([window.speed.value(),window.acceleration.value(),window.tcp_speed.value(),window.tcp_acceleration.value()],[60.,180.,20.,50.])
             self.assertEqual([window.speed.maximum(),window.acceleration.maximum(),window.tcp_speed.maximum(),window.tcp_acceleration.maximum()],[92.14,398.5,400.,2000.])
             window.timer.stop();window.status_data={'current_pose_xyz_rpy_deg':CURRENT}
             for box,value in zip(window.inputs,GOAL):box.setValue(value)

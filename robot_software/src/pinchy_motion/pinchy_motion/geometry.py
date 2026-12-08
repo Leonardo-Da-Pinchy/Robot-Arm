@@ -91,12 +91,14 @@ def _extrema_cached(shape,serialized,duration,derivative):
     return tuple(result)
 
 
-def prepare_trajectory(trajectory, limits, velocity_scaling=1.0, acceleration_scaling=1.0, rescale=True,progress=None):
+def prepare_trajectory(trajectory, limits, velocity_scaling=1.0, acceleration_scaling=1.0, rescale=True,progress=None,max_points=3000,max_duration=120.):
     """Reorder, validate spline extrema, and uniformly slow without changing geometry."""
     result = copy.deepcopy(trajectory); joint = result.joint_trajectory
     if len(joint.joint_names)!=6 or set(joint.joint_names)!=set(JOINTS): raise ValueError('Plan must contain exactly the six arm joints')
     indices = [joint.joint_names.index(name) for name in JOINTS]; joint.joint_names = JOINTS
-    if not 2 <= len(joint.points) <= 3000: raise ValueError('Plan requires 2..3000 timed points')
+    if type(max_points) is not int or not 3000<=max_points<=12000:raise ValueError('Invalid trajectory validation point budget')
+    if not math.isfinite(max_duration) or not 120<=max_duration<=300:raise ValueError('Invalid trajectory validation time budget')
+    if not 2 <= len(joint.points) <= max_points: raise ValueError(f'Plan requires 2..{max_points} timed points')
     for point in joint.points:
         for field in ('positions','velocities','accelerations'):
             values = list(getattr(point,field))
@@ -109,7 +111,7 @@ def prepare_trajectory(trajectory, limits, velocity_scaling=1.0, acceleration_sc
             raise ValueError('Derivative fields must be consistent across the trajectory')
     if joint.points[0].accelerations and not joint.points[0].velocities:
         raise ValueError('Acceleration fields require velocity fields')
-    if seconds(joint.points[0]) < 0 or seconds(joint.points[-1]) > 120:
+    if seconds(joint.points[0]) < 0 or seconds(joint.points[-1]) > max_duration:
         raise ValueError('Invalid or excessive trajectory duration')
     factor = 1.05 if rescale else 1.0
     limiter='none'
@@ -135,7 +137,7 @@ def prepare_trajectory(trajectory, limits, velocity_scaling=1.0, acceleration_sc
         set_seconds(point, seconds(point)*factor)
         if point.velocities: point.velocities=[v/factor for v in point.velocities]
         if point.accelerations: point.accelerations=[a/factor**2 for a in point.accelerations]
-    if seconds(joint.points[-1])>120: raise ValueError('Timed trajectory exceeds 120 seconds')
+    if seconds(joint.points[-1])>max_duration: raise ValueError(f'Timed trajectory exceeds {max_duration:g} seconds')
     return result
 
 

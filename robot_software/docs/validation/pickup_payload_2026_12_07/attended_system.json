@@ -1,0 +1,75 @@
+{
+  "physical_motion": false,
+  "sensor": "synthetic deep contact 2 mm above maximum insertion",
+  "events": [
+    {
+      "kind": "confirm_inventory",
+      "planning_s": 1.1408325119991787,
+      "result": "Completed step 1: Confirm held marker"
+    },
+    {
+      "kind": "transfer",
+      "planning_s": 3.3433796929894015,
+      "result": "Completed step 2: Move clear and to rack"
+    },
+    {
+      "kind": "pickup_approach",
+      "planning_s": 26.077229746006196,
+      "result": "Completed step 3: Move above selected marker"
+    },
+    {
+      "kind": "open",
+      "planning_s": 0.5482180929975584,
+      "result": "Completed step 4: Open gripper"
+    },
+    {
+      "kind": "touch",
+      "planning_s": 13.396270006996929,
+      "result": "Completed step 5: Insert until sensor contact"
+    },
+    {
+      "kind": "grip",
+      "planning_s": 1.0518644069961738,
+      "result": "Completed step 6: Grip marker"
+    },
+    {
+      "kind": "extract",
+      "planning_s": 14.809304641006747,
+      "result": "Completed step 7: Extract marker straight up"
+    },
+    {
+      "kind": "confirm_pickup",
+      "planning_s": 0.5694509129971266,
+      "result": "Completed step 8: Confirm marker retained"
+    },
+    {
+      "kind": "stage",
+      "planning_s": 4.470931000993005,
+      "result": "Completed step 9: Return to joint staging"
+    },
+    {
+      "kind": "return_confirm_inventory",
+      "result": "Completed step 1: Confirm held marker"
+    },
+    {
+      "kind": "return_transfer",
+      "result": "Completed step 2: Move clear and to rack"
+    },
+    {
+      "kind": "return_return_hover",
+      "result": "Completed step 3: Move to drop hover"
+    },
+    {
+      "kind": "return_drop",
+      "result": "Completed step 4: Release marker and pause"
+    },
+    {
+      "kind": "return_confirm_drop",
+      "result": "Completed step 5: Confirm marker dropped"
+    },
+    {
+      "kind": "return_stage",
+      "result": "Completed step 6: Return to joint staging"
+    }
+  ]
+}
