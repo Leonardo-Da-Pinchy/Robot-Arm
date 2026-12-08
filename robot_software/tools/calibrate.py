@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Guide per-joint CAD-zero and direction capture. Reads only; never moves servos.
+"""Guide per-joint CAD-zero and direction capture; original capture reads only.
+
+adjust-zero WITHOUT --id opens the powered fine tuner (physical startup/hold
+then one-tick key nudges). WITH --id retains the original read-only workflow.
 
 Default: visit uncaptured zeros in ID order. --id selects one joint; --redo
 revisits completed entries. Progress is saved after each capture. JSON output
@@ -74,6 +77,7 @@ def load_profile(path, hardware, port, status_only=False):
 
 def save_profile(path, profile):
     path.parent.mkdir(parents=True, exist_ok=True)
+    prior=json.loads(path.read_text()) if path.exists() else None
     temporary = None
     try:
         with tempfile.NamedTemporaryFile('w', dir=path.parent, prefix='.'+path.name,
@@ -84,6 +88,12 @@ def save_profile(path, profile):
         if path.exists():
             shutil.copyfile(path, path.with_name(path.name+'.bak'))
         os.replace(temporary, path)
+        if prior is not None and Path(path).resolve()==ROOT/'calibration/arm.json':
+            try:
+                from table_limit_compatibility import retain_after_save
+                retain_after_save(path,prior,profile)
+            except (ValueError,KeyError,TypeError,ImportError) as error:
+                print('Table compatibility was not changed: '+str(error))
     finally:
         if temporary is not None and temporary.exists(): temporary.unlink()
 
@@ -144,6 +154,13 @@ def capture(profile, servo_id, step, sample):
     profile['updated_at'] = now()
 
 
+def effective_zero(joint,observed):
+    """Historical hardware readings stay intact after an owner reference rebase."""
+    original=observed['zero']
+    if original['position']==joint['zero_tick']:return copy.deepcopy(original)
+    return dict(position=joint['zero_tick'],samples=[],configuration=copy.deepcopy(original['configuration']),captured_at=now(),pose='Effective calibrated software zero; historical measured capture retained separately',source='derived_effective_zero_reference',measured=False,historical_measured_zero_tick=original['position'])
+
+
 def capture_limit(profile, servo_id, side, sample):
     name = JOINTS[servo_id]; joint = profile['joints'][name]
     observed = profile['observations'].get(name, {})
@@ -176,7 +193,7 @@ def capture_limit(profile, servo_id, side, sample):
         if abs(angle-first['angle_radians']) + 1e-12 < 8*TICK:
             raise ValueError('Choose a different safe position, at least 8 ticks (about 0.7 degrees) from position 1')
         second = dict(sample, angle_radians=angle)
-        zero = dict(observed['zero'], angle_radians=0.0)
+        zero = dict(effective_zero(joint,observed), angle_radians=0.0)
         points = [zero, first, second]
         lower = min(points, key=lambda point: point['angle_radians'])
         upper = max(points, key=lambda point: point['angle_radians'])
@@ -327,7 +344,7 @@ def run_limit_review(bus, profile, ids, hardware, save, allow_one_sided=False,
                 if answer and not (answer=='z' and allow_one_sided):
                     output('Use Enter, p, s or q. Zero-as-boundary needs --allow-one-sided.');continue
                 try:
-                    sample=(copy.deepcopy(observed['zero']) if answer=='z' else stable_sample(bus,servo_id,hardware,sleep))
+                    sample=(effective_zero(joint,observed) if answer=='z' else stable_sample(bus,servo_id,hardware,sleep))
                     angle=joint['direction']*(sample['position']-joint['zero_tick'])*TICK
                     if answer!='z' and sign*angle<8*TICK-1e-12:
                         raise ValueError(f'Expected a {label} angle at least about 0.7 deg from zero. Two positive samples would forbid negative travel. Use p to check; do not force the joint.')
@@ -407,7 +424,7 @@ def run_session(bus, profile, ids, step, hardware, save, redo=False, single=Fals
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--hardware', action='store_true', help='Use real servo reads; default mock')
+    parser.add_argument('--hardware', action='store_true', help='Use real hardware; guided adjust-zero also enables prompted startup/nudges; default mock')
     parser.add_argument('--port', default=PORT)
     selection=parser.add_mutually_exclusive_group()
     selection.add_argument('--id', type=int, choices=JOINTS, help='Visit only this motor, including an existing capture')
@@ -419,8 +436,14 @@ def main():
     parser.add_argument('--output', type=Path, default=ROOT/'calibration/arm.json')
     args = parser.parse_args()
     if args.allow_one_sided and args.step!='review-limits':parser.error('--allow-one-sided is only for --step review-limits')
-    if args.step == 'adjust-zero' and args.id is None:
-        parser.error('--step adjust-zero requires --id to select one calibrated joint')
+    if args.step == 'adjust-zero' and args.id is None and not args.status:
+        if args.ids or args.redo:parser.error('Guided fine tuner selects motors interactively; omit --ids/--redo, or use --id for the original read-only workflow')
+        import sys
+        command=[sys.executable,str(ROOT/'tools/fine_tuner.py'),'--calibration',str(args.output),'--port',args.port]
+        if args.hardware:command.append('--hardware')
+        # Replace this process: an interrupt must reach the fine tuner's hold
+        # cleanup directly, rather than a parent killing it during wait().
+        return os.execv(sys.executable,command)
     profile = load_profile(args.output, args.hardware, args.port, args.status)
     print(f'Calibration file: {args.output}')
     if args.status:
@@ -458,6 +481,6 @@ def main():
 
 if __name__ == '__main__':
     try:
-        main()
+        raise SystemExit(main())
     except Exception as exc:
         raise SystemExit(error_text(exc))

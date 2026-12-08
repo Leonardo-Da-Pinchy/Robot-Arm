@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "clearance_height_m": 0.28,
+  "drop_height_m": 0.03,
+  "joint_speed_deg_s": 60.0,
+  "joint_acceleration_deg_s2": 180.0,
+  "retreat_up_m": 0.06,
+  "retreat_in_m": 0.05,
+  "staging_joint_deg": [-95.921219, -89.030224, 13.585469, 78.179478, 0.0, 2.737959],
+  "physical_pose_verified": false,
+  "notes": "Nominal V4 staging configuration above the middle rack holder: TCP base XYZ approximately (0.0198353,0.1982,0.2945) m, horizontal pen, wrist_roll exactly zero. A numerical candidate, not a certificate for paths from arbitrary starts. Every incoming/outgoing joint line and all interpolated states require shared collision/limit validation. Clearance is 280 mm above the calibrated horizontal table; never lower an already higher starting tip."
+}

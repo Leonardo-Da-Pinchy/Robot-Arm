@@ -57,8 +57,11 @@ V4 uses the same wrist plates and seat height.
   They are visual only. Their collision is `key_rotary_envelope`, a 360° cylinder
   about the horn screw's axis (radius 20.36 mm), so an unknown key angle cannot
   make the envelope smaller. This is the same policy as V2.
-- `standard_sharpie_body` is the same 6.5 mm × 136 mm cylinder as before, sitting
-  2 mm behind the nib.
+- December 7 correction: `standard_sharpie_body` uses the supplied tapered
+  `Sharpie_FinePoint.stl`, with its visual-to-holder transform composed exactly.
+  The former full-width nose cylinder falsely hit the rack. A separate
+  6.5 mm-radius tail envelope retains the former rear extent (124.5–138 mm
+  behind the nib). No pen/hand/base collision pair is disabled.
 - Meshes are the CAD rest pose. The block's spring travel (the tip moves back by
   up to 5 mm when pressed) is not modelled.
 
@@ -71,6 +74,9 @@ the same saved zeros and directions. It then re-signs the profile. The raw
 samples, fit and table Z (−5.543838 mm) are unchanged. Backup:
 `calibration/table_plane.before-hand-v4-20261206.json.bak`. Before/after
 evidence is in `docs/validation/hand_v4_2026_12_06/`.
+The December 7 collision-only correction has a separate guarded migration,
+`tools/migrate_table_for_pen_collision.py`. It rejects any other model or zero
+change and preserves all table measurements; no re-teaching was performed.
 
 ## Not in the model / still to verify on the arm
 

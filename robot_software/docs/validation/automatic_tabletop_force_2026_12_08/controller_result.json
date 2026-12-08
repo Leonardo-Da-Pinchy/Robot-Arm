@@ -1,0 +1,11 @@
+{
+  "phases": [
+    "acquiring_contact",
+    "complete",
+    "regulating",
+    "unloading"
+  ],
+  "minimum_normal_offset_m": -0.0004392444637162781,
+  "physical_motors_moved": false,
+  "actual_joint_commands_changed": true
+}

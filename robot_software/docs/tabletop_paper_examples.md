@@ -1,10 +1,20 @@
 # Horizontal paper: retained 100 mm circle
 
-November 24, 2026. Owner-selected placement and speed band. These files preserve
-the exact requested geometry; **current saved wrist limits have not produced
-passing tabletop trajectories**. The owner chose to retain this placement and
-review wrist travel later, rather than move the paper or raise the robot.
-Loading files never moves the arm. No limits were widened or physical motors moved.
+December 8 test controls: **Drag tilt** is now editable in degrees and defaults
+to **0°**, with approximate 2 kg reference force readout available for the first
+physical test. [Tilt workflow](drag_tilt.md). The saved circle now selects
+automatic pressure: after preview and Execute it seeks from its retained air
+height to paper, regulates through the circle, and unloads. See
+[automatic test instructions](tabletop_force_testing.md). Earlier air-only
+instructions below are historical; loading the file alone never moves the arm.
+
+December 8 recheck: the unchanged circle file now passes a complete calibrated-
+mock preview at **0° tilt**, including approach, collisions and 4–18 mm/s timing.
+Duration is 26.340 s; minimum modeled pen-pitch reserve is 1.85°. It was not
+executed physically. See [preview report](validation/drag_tilt_2026_12_08/tabletop_circle_preview.json).
+The November 24 failures below describe the earlier model/limits and are retained
+as history. Loading files never moves the arm; this recheck changed no limits,
+paper placement or physical calibration.
 
 ## Placement
 

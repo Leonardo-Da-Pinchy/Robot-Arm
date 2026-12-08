@@ -1,5 +1,22 @@
 # Pen pickup sequence and calibration plan
 
+> December 7 simplification: normal rack transfers use saved joint poses at
+> 60°/s / 180°/s². One move-clear step replaces the separate lift/level steps;
+> basic pickup uses one touch, with repeated calibration optional. The highlighted
+> next-step workflow remains. See [current workflow](pickup_setup.md) and
+> [validation](validation/simple_pen_handling_2026_12_07/validation.md).
+
+> December 7 owner revision: Return releases with the marker tip nominally 30 mm
+> above its assigned hole, without seating it. The setup tool now plans/executes
+> only the highlighted next step and tracks operator-confirmed held-marker state.
+> [Current operator workflow](pickup_setup.md). Earlier full-routine/deferred
+> return descriptions below are historical; unattended website integration remains.
+
+> December 7: the owner authorized the setup tool. [Pickup setup](pickup_setup.md)
+> now implements bounded repeated seating checks and an optional supported
+> post-grip check through the shared gateway. Physical qualification remains
+> pending. Earlier deferred/proposed statements below are historical.
+
 > December 5 implementation update: see [force monitoring and ordered complete
 > runs](force_runtime_and_ordered_jobs.md). This adds the ROS ADC monitor,
 > logging/supervision and ordered pickup/gripper operations. Earlier statements
@@ -65,3 +82,31 @@ feedback or reaching the insertion limit without contact must stop/hold and repo
 failure when force-stop mode is enabled; never silently continue as if seated.
 This is pickup seating detection, separate from continuous drawing-force control.
 See [the deferred ADS1115 integration](force_sensor_ads1115.md#optional-future-pen-seating-stop).
+
+## Deferred: per-pickup seating and sensor checks — December 7
+
+Owner asked to save this proposal and return later. **Analysis only; no new
+sequence is implemented or physically authorized.** Existing basic pickup remains
+approach/open/straight insertion/contact-or-depth stop/grip/straight extraction.
+
+Proposed refinement:
+
+1. Record stationary unloaded signal above the holder.
+2. Approach slowly to repeatable light contact; record position and voltage.
+3. Retract until contact clears; repeat one or two times to compare contact
+   height and loading/unloading hysteresis. Always finish from the same direction.
+4. Grip at a repeatable minimally loaded seating datum, avoiding an uncertain
+   gap behind the pen. Keep the existing 1800 µs/one-second/off grip profile.
+5. With verified axial support, do one small post-grip loading/unloading check
+   to detect seating shift, binding, load bypass and changed sensor response.
+6. Lift clear; record the unloaded gripped baseline and verify consistency.
+
+Use bounded travel, speed, signal and retry count. Two probing cycles and one
+post-grip check are the initial proposed scope, not tuned physical parameters.
+Moving a freely held pen through air does not supply a known compression load.
+The rack/reference must provide a verified reaction path during the loading check.
+These checks establish seating, preload and repeatability; Newton calibration
+requires known loads. Any effective TCP seating correction must invalidate/replan
+the remaining drawing, rather than silently reusing a preview for a different
+tool length. Per-pen pickup results should be session data with provenance, not
+unreviewed edits to source URDF. Physical pickup remains unqualified.

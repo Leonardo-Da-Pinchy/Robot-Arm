@@ -175,7 +175,7 @@ def paper_plane_loop(foot_front=.06463529232458132,table_z=-.0024):
     points=[dict(xyz=[center[0]+.05*math.cos(a),.05*math.sin(a),table_z+.005],direction=[0.,0.,-1.],contact=False)
             for a in np.linspace(0,2*math.pi,65)]
     return dict(schema_version=1,name='Tabletop: 100 mm circle, TCP range 4–18 mm/s',frame='base_link',tcp_frame='pointer_tip',
-        orientation_mode='tool_axis',style='spline_axis',waypoints=points,joint_speed_deg_s=30.,joint_acceleration_deg_s2=180.,
+        orientation_mode='tool_axis',style='spline_axis',pressure_mode='regulate',waypoints=points,joint_speed_deg_s=30.,joint_acceleration_deg_s2=180.,
         tcp_min_speed_m_s=.004,tcp_speed_m_s=.018,tcp_acceleration_m_s2=.08,plan_pen_up_approach=True,
         allow_contact_ramps=False,enforce_tcp_speed=True,
         notes='Requested horizontal paper placement, not a passing saved-limit trajectory or contact qualification. '
@@ -207,7 +207,7 @@ def paper_square_strokes(foot_front=.06463529232458132,table_z=-.0024):
         side['source'].update(generator='nominal_paths.paper_square_strokes',shape='square',side_index=i,operation='side')
         side['notes']+=' Exact square: execute this straight side, then its matching lift, before loading the next side. No corner blending.'
         lift=copy.deepcopy(side);end=copy.deepcopy(side['waypoints'][-1]);above=copy.deepcopy(end);above['xyz'][2]+=.010
-        lift.update(name=f'Tabletop square {i}/4: 10 mm pen-up lift',waypoints=[end,above],tcp_min_speed_m_s=0.,plan_pen_up_approach=False)
+        lift.update(name=f'Tabletop square {i}/4: 10 mm pen-up lift',waypoints=[end,above],tcp_min_speed_m_s=0.,plan_pen_up_approach=False,pressure_mode='monitor')
         lift['source'].update(operation='lift',lift_m=.010)
         lift['notes']='Separate pen-up retract from the preceding side endpoint, with the pen axis down. Current saved-limit tabletop placement is unqualified. Plan and execute only after the matching side; then load the next side with its checked approach. Lift ramps start/end at rest; the 4–18 mm/s band applies to the drawing sides.'
         output.extend([side,lift])

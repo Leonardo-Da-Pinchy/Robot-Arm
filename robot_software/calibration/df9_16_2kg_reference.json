@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "sensor_model": "DF9-16",
+  "topology": "pull_up",
+  "excitation_v": 3.41,
+  "resistor_ohm": 10000.0,
+  "mock_only": false,
+  "assembly_id": "df9-16-2kg-provisional",
+  "calibration_source": "manufacturer_reference",
+  "rest_tolerance_v": 0.05,
+  "variant": "DF9-16@2kg (owner provisional)",
+  "source_url": "https://atta.szlcsc.com/upload/public/pdf/source/20200331/C507286_C9533724BFEF4366BC883E883F93F809.pdf",
+  "source_page": 3,
+  "source_revision": "REV2.1 Jan-19",
+  "method": "Approximate visual samples of the 2kg resistance curve; 3.41 V resting zero anchor. Linear interpolation in voltage; the region below 60g is estimated between zero and the first plotted sample. Reference-only resting tolerance 50 mV. Not installed calibration.",
+  "source_points": [
+    {
+      "load_g": 60,
+      "resistance_ohm": 21500
+    },
+    {
+      "load_g": 100,
+      "resistance_ohm": 13000
+    },
+    {
+      "load_g": 200,
+      "resistance_ohm": 9800
+    },
+    {
+      "load_g": 400,
+      "resistance_ohm": 7600
+    },
+    {
+      "load_g": 600,
+      "resistance_ohm": 6500
+    },
+    {
+      "load_g": 800,
+      "resistance_ohm": 5900
+    },
+    {
+      "load_g": 1000,
+      "resistance_ohm": 5500
+    },
+    {
+      "load_g": 1200,
+      "resistance_ohm": 5000
+    },
+    {
+      "load_g": 1400,
+      "resistance_ohm": 4750
+    },
+    {
+      "load_g": 1600,
+      "resistance_ohm": 4400
+    },
+    {
+      "load_g": 1800,
+      "resistance_ohm": 4100
+    },
+    {
+      "load_g": 2000,
+      "resistance_ohm": 3800
+    }
+  ],
+  "points": [
+    {
+      "voltage_v": 3.41,
+      "force_n": 0.0
+    },
+    {
+      "voltage_v": 2.3274603174603175,
+      "force_n": 0.588399
+    },
+    {
+      "voltage_v": 1.9273913043478261,
+      "force_n": 0.980665
+    },
+    {
+      "voltage_v": 1.6877777777777778,
+      "force_n": 1.96133
+    },
+    {
+      "voltage_v": 1.4725,
+      "force_n": 3.92266
+    },
+    {
+      "voltage_v": 1.3433333333333333,
+      "force_n": 5.88399
+    },
+    {
+      "voltage_v": 1.2653459119496855,
+      "force_n": 7.84532
+    },
+    {
+      "voltage_v": 1.21,
+      "force_n": 9.80665
+    },
+    {
+      "voltage_v": 1.1366666666666667,
+      "force_n": 11.76798
+    },
+    {
+      "voltage_v": 1.098135593220339,
+      "force_n": 13.72931
+    },
+    {
+      "voltage_v": 1.0419444444444443,
+      "force_n": 15.69064
+    },
+    {
+      "voltage_v": 0.9915602836879432,
+      "force_n": 17.65197
+    },
+    {
+      "voltage_v": 0.9389855072463769,
+      "force_n": 19.6133
+    }
+  ]
+}

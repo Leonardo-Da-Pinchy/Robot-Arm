@@ -1,0 +1,451 @@
+{
+  "physical_capture": "stationary only; actual translation sweep not observed",
+  "replayed_frames": 36,
+  "pair": [
+    11,
+    10
+  ],
+  "nominal_pair_spacing_m": 0.14768749999999997,
+  "median_fitted_pair_spacing_m": 0.14337567662674583,
+  "mean_nominal_rms_px": 0.29765896748355614,
+  "mean_refined_rms_px": 0.07507033859234938,
+  "max_processing_ms": 49.680494994390756,
+  "orientation_frozen": false,
+  "static_camera_transform_changed": false,
+  "physical_translation_drift_fixed_confirmed": false,
+  "synthetic_translation_sweeps": "all 3 configured face pairs; 0.30/0.40/0.55/0.70 m; 2.9% spacing error; recovered ground-truth orientation and position",
+  "samples": [
+    {
+      "stamp_ns": 1796710437561873920,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.29041744634012856,
+      "refined_rms_px": 0.07439707689900348,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14348408925844713,
+      "processing_ms": 49.680494994390756
+    },
+    {
+      "stamp_ns": 1796710438462253568,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.29712885722588084,
+      "refined_rms_px": 0.07622024986360865,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14339170626293637,
+      "processing_ms": 25.26824499364011
+    },
+    {
+      "stamp_ns": 1796710439360293632,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.3034085615394907,
+      "refined_rms_px": 0.06911402060475033,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.1432728692957956,
+      "processing_ms": 23.298231011722237
+    },
+    {
+      "stamp_ns": 1796710440160458240,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.3022810240074421,
+      "refined_rms_px": 0.0643694901898394,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14327505222206785,
+      "processing_ms": 22.488957998575643
+    },
+    {
+      "stamp_ns": 1796710440961572864,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.30451148737773304,
+      "refined_rms_px": 0.08602480184611451,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14331771842837795,
+      "processing_ms": 22.067921003326774
+    },
+    {
+      "stamp_ns": 1796710441762703616,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.30071457556883663,
+      "refined_rms_px": 0.08206038545183436,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14336129235028133,
+      "processing_ms": 21.587905008345842
+    },
+    {
+      "stamp_ns": 1796710442562248448,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.3016798487158781,
+      "refined_rms_px": 0.07365528265536422,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.1433152549049461,
+      "processing_ms": 21.994062000885606
+    },
+    {
+      "stamp_ns": 1796710443362975232,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.29225737955372794,
+      "refined_rms_px": 0.08981912589495888,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.1435231924631656,
+      "processing_ms": 20.16027699573897
+    },
+    {
+      "stamp_ns": 1796710444297639424,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.2976454395918562,
+      "refined_rms_px": 0.06184308354100929,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14333248292269613,
+      "processing_ms": 21.548289005295373
+    },
+    {
+      "stamp_ns": 1796710445098313472,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.2899727498721221,
+      "refined_rms_px": 0.07309581017421037,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14348553709863698,
+      "processing_ms": 21.373979005147703
+    },
+    {
+      "stamp_ns": 1796710445898481152,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.2961481969940742,
+      "refined_rms_px": 0.06717698580605917,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14336978811721374,
+      "processing_ms": 21.245238996925764
+    },
+    {
+      "stamp_ns": 1796710446698704384,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.29531462153333843,
+      "refined_rms_px": 0.08230883108381049,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14344094677283756,
+      "processing_ms": 21.098033990710974
+    },
+    {
+      "stamp_ns": 1796710447499545856,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.3028841989195385,
+      "refined_rms_px": 0.07542437995975426,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14330356796377924,
+      "processing_ms": 21.250038989819586
+    },
+    {
+      "stamp_ns": 1796710448399307008,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.28818186264215634,
+      "refined_rms_px": 0.07729694081681393,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14352748111859753,
+      "processing_ms": 21.341754007153213
+    },
+    {
+      "stamp_ns": 1796710449299253760,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.29592341360318325,
+      "refined_rms_px": 0.0714041547481692,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14338944862469838,
+      "processing_ms": 21.388924011262134
+    },
+    {
+      "stamp_ns": 1796710450099246336,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.3003597899621065,
+      "refined_rms_px": 0.09612560558776187,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14343059400172697,
+      "processing_ms": 20.449982010177337
+    },
+    {
+      "stamp_ns": 1796710450898318080,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.2981690999407131,
+      "refined_rms_px": 0.06167244177961692,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14332520759118134,
+      "processing_ms": 21.365498992963694
+    },
+    {
+      "stamp_ns": 1796710451799319296,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.2895870644002543,
+      "refined_rms_px": 0.059091216345524444,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14344241802148944,
+      "processing_ms": 21.55084900732618
+    },
+    {
+      "stamp_ns": 1796710452599205888,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.29303124209802117,
+      "refined_rms_px": 0.08560658535061094,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14349308388215817,
+      "processing_ms": 21.17121999617666
+    },
+    {
+      "stamp_ns": 1796710453399795968,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.3061965823211069,
+      "refined_rms_px": 0.07586471212255533,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.1432541648507892,
+      "processing_ms": 22.02068699989468
+    },
+    {
+      "stamp_ns": 1796710454200854528,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.3023739280783434,
+      "refined_rms_px": 0.08441500108305323,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14334126724602392,
+      "processing_ms": 21.551359997829422
+    },
+    {
+      "stamp_ns": 1796710455001528576,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.2977722782027042,
+      "refined_rms_px": 0.0695942327411757,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.1433567214107044,
+      "processing_ms": 21.146611994481646
+    },
+    {
+      "stamp_ns": 1796710455802169088,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.2976450092636077,
+      "refined_rms_px": 0.07892813098298689,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14339379406840325,
+      "processing_ms": 21.552224992774427
+    },
+    {
+      "stamp_ns": 1796710456703822336,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.29650226103068944,
+      "refined_rms_px": 0.08084854588047612,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.1434204598829088,
+      "processing_ms": 20.379804002004676
+    },
+    {
+      "stamp_ns": 1796710457836689920,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.3040384496961643,
+      "refined_rms_px": 0.06966257411623372,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.143263306175009,
+      "processing_ms": 21.229078993201256
+    },
+    {
+      "stamp_ns": 1796710458636083968,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.29802902572828105,
+      "refined_rms_px": 0.07021128109917196,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14335408884874173,
+      "processing_ms": 20.815530006075278
+    },
+    {
+      "stamp_ns": 1796710459437088000,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.2991201580118535,
+      "refined_rms_px": 0.0777151466996753,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14336749370094995,
+      "processing_ms": 21.11739499378018
+    },
+    {
+      "stamp_ns": 1796710460239949824,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.29820522362311064,
+      "refined_rms_px": 0.08001405937573886,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.1433881286651643,
+      "processing_ms": 21.31746499799192
+    },
+    {
+      "stamp_ns": 1796710461040986880,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.2990320573200797,
+      "refined_rms_px": 0.06547286886040785,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14332216891384633,
+      "processing_ms": 20.96964599331841
+    },
+    {
+      "stamp_ns": 1796710461841696768,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.29494939467814524,
+      "refined_rms_px": 0.07434476266779162,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14341397055458832,
+      "processing_ms": 21.69533299456816
+    },
+    {
+      "stamp_ns": 1796710462675972352,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.30364532277544043,
+      "refined_rms_px": 0.09641211624626732,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14338156513627795,
+      "processing_ms": 21.012527999118902
+    },
+    {
+      "stamp_ns": 1796710463576915712,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.2852634288277121,
+      "refined_rms_px": 0.06868593743833512,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.1435377751583262,
+      "processing_ms": 20.64973200322129
+    },
+    {
+      "stamp_ns": 1796710464476414976,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.29729873151889635,
+      "refined_rms_px": 0.06208902991994349,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14333891478410743,
+      "processing_ms": 21.178453011089005
+    },
+    {
+      "stamp_ns": 1796710465476257536,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.30543541347063596,
+      "refined_rms_px": 0.07601866595741216,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14326567188183562,
+      "processing_ms": 20.89025199529715
+    },
+    {
+      "stamp_ns": 1796710466274309632,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.2961527131100479,
+      "refined_rms_px": 0.07640218522337153,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14340656412769276,
+      "processing_ms": 21.273272010148503
+    },
+    {
+      "stamp_ns": 1796710467173716736,
+      "ids": [
+        11,
+        10
+      ],
+      "nominal_rms_px": 0.29444599186471937,
+      "refined_rms_px": 0.06914647031116652,
+      "nominal_spacing_m": 0.14768749999999997,
+      "fitted_spacing_m": 0.14340582921491288,
+      "processing_ms": 20.631939987652004
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+schema_version: 1
+platform_id: drawing_platform
+family: tag36h11
+layout_verified: false
+mock_only: false
+origin: top_surface_center
+# +X east, +Y north/front, +Z up, as viewed from above.
+# IDs/black-square size owner-confirmed. CAD dimensions/insets remain nominal.
+rectangular_8:
+  size_m: [0.150, 0.1775, 0.035]
+  tag_size_m: 0.0238125
+  edge_inset_m: 0.003
+  ids:
+    NNE: 12
+    NNW: 13
+    ENE: 11
+    ESE: 10
+    WNW: 14
+    WSW: 15
+    SSE: null
+    SSW: null
+quality:
+  # Preserve known tag-square size; fit uncertain installed spacing within a face.
+  refine_pair_spacing: true
+  maximum_pair_spacing_change_fraction: 0.10
+  minimum_visible_tags: 2
+  minimum_decision_margin: 20.0
+  maximum_corner_error_px: 3.0
+  maximum_reprojection_rms_px: 2.0
+  ambiguity_error_gap_px: 0.25
+  maximum_age_s: 0.25
+
+# Installed STL: front face X_CAD=75 mm is 150 mm wide, side depth 177.5 mm.
+# This fixed transform maps STL millimetres into the platform top-center frame.
+visual:
+  mesh_resource: package://pinchy_description/meshes/2026_11_24/Drawing_Platform.stl
+  scale: 0.001
+  xyz_m: [0.0, 0.01375, -0.035]
+  rpy_deg: [0.0, 0.0, 90.0]

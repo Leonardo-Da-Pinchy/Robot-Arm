@@ -1,0 +1,9 @@
+{
+  "drag_tilt_deg": 3.0,
+  "preview_success": true,
+  "execution_success": true,
+  "physical_motors_moved": false,
+  "duration_s": 6.648622889,
+  "modeled_cruise_min_m_s": 0.0029998083462990455,
+  "modeled_cruise_max_m_s": 0.0030002283784786705
+}

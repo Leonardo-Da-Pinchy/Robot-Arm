@@ -151,7 +151,7 @@ class Dashboard:
             if not self.zero_entered:self.startup.sleep(.05)
         self.startup.verify_zero();self.confirming_zero=False
 
-    def run(self):
+    def run(self,verify=True):
         startup = self.startup
         startup.preflight()
         gate = CaptureWindow()
@@ -187,17 +187,17 @@ class Dashboard:
             self.locking = False
             self.draw(force=True)
         startup.monitor()
-        self.verify_zero()
-        self.message = 'All six joints locked. Starting ROS, RViz and sliders with holds maintained.'
+        if verify:self.verify_zero()
+        self.message = 'All six joints locked. '+('Starting ROS, RViz and sliders with holds maintained.' if verify else 'Continuing to fine tuner with holds maintained.')
         self.draw(force=True)
 
 
-def run_dashboard(startup):
+def run_dashboard(startup,verify=True):
     def run(screen):
         ui = Dashboard(screen, startup)
         startup.observer = ui.observe
         try:
-            with redirect_stdout(ui): ui.run()
+            with redirect_stdout(ui): ui.run(verify=verify)
         finally:
             startup.observer = lambda servo_id, state: None
     curses.wrapper(run)

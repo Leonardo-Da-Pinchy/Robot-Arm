@@ -1,0 +1,17 @@
+{
+  "samples": 401,
+  "valid": 401,
+  "hardware": true,
+  "motor_commands_sent": false,
+  "latest": {
+    "valid": true,
+    "error": "",
+    "voltage_v": 3.418375,
+    "force_n": 0.0,
+    "force_calibrated": false,
+    "force_estimated": true,
+    "force_source": "manufacturer_reference",
+    "force_status": "reference_estimate",
+    "state": "no_contact"
+  }
+}

@@ -38,7 +38,7 @@ class JobPanel(QWidget):
         self.banner=QLabel('Waiting for shared robot/planner/controller');layout.addWidget(self.banner)
         self.current=QLabel('Current pose and TCP speed: waiting');self.current.setWordWrap(True);layout.addWidget(self.current)
         self.physical=QCheckBox('Confirm physical execution and grabber commands');self.physical.setVisible(self.hardware);layout.addWidget(self.physical)
-        settings=QHBoxLayout();self.speed=self.spin(30,.1,math.degrees(MAX_SPEED),' °/s joint max');self.acceleration=self.spin(180,.1,math.degrees(MAX_ACCELERATION),' °/s² joint max')
+        settings=QHBoxLayout();self.speed=self.spin(60,.1,math.degrees(MAX_SPEED),' °/s joint max');self.acceleration=self.spin(180,.1,math.degrees(MAX_ACCELERATION),' °/s² joint max')
         self.range=QCheckBox('TCP speed range');self.range.setChecked(True);self.minimum=self.spin(4,1,MAX_TCP_SPEED*1000,' mm/s min');self.maximum=self.spin(18,1,MAX_TCP_SPEED*1000,' mm/s max');self.tcp_acceleration=self.spin(80,1,MAX_TCP_ACCELERATION*1000,' mm/s² TCP')
         for w in (self.speed,self.acceleration,self.range,self.minimum,self.maximum,self.tcp_acceleration):settings.addWidget(w)
         layout.addLayout(settings)
@@ -57,7 +57,11 @@ class JobPanel(QWidget):
         for text,fn in [('Append current pose',self.append_current),('Remove selected point',self.remove_point)]:
             b=QPushButton(text);b.clicked.connect(fn);points.addWidget(b);self.edit_buttons.append(b)
         self.kind=QComboBox();self.kind.addItem('Drawing stroke','stroke');self.kind.addItem('Pen-up move / lift','pen_up');self.kind.currentIndexChanged.connect(self.kind_changed);points.addWidget(self.kind)
-        self.pressure_mode=QComboBox();self.pressure_mode.addItem('Pressure: monitor only','monitor');self.pressure_mode.addItem('Pressure: stop on stale/high signal','supervise');self.pressure_mode.currentIndexChanged.connect(self.pressure_changed);points.addWidget(self.pressure_mode);layout.addLayout(points)
+        self.pressure_mode=QComboBox();self.pressure_mode.addItem('Pressure: monitor only','monitor');self.pressure_mode.addItem('Pressure: stop on stale/high signal','supervise');self.pressure_mode.addItem('Automatic paper contact and pressure','regulate');self.pressure_mode.currentIndexChanged.connect(self.pressure_changed);points.addWidget(self.pressure_mode);layout.addLayout(points)
+        tilt_row=QHBoxLayout();tilt_row.addWidget(QLabel('Drag tilt'))
+        self.drag_tilt=self.spin(0.,0.,15.,' °');self.drag_tilt.setDecimals(1)
+        self.drag_tilt.setToolTip('Selected stroke only: barrel leads, nib trails along travel. 0° keeps the supplied normals. Requires pen-direction mode and a pen-up stroke approach.')
+        self.drag_tilt.valueChanged.connect(self.tilt_changed);tilt_row.addWidget(self.drag_tilt);layout.addLayout(tilt_row)
         operations=QHBoxLayout();self.holder=QComboBox()
         for i in (1,2,3):self.holder.addItem('Holder '+str(i),'pen_hole_'+str(i))
         operations.addWidget(self.holder)
@@ -110,7 +114,9 @@ class JobPanel(QWidget):
         if self.busy:return
         try:
             self.sync_poses();step=dict(step_id=uuid.uuid4().hex[:12],name=kind.title(),kind=kind)
-            if kind=='pickup':step['pickup']=dict(holder=self.holder.currentData());step['name']='Pickup '+self.holder.currentText()
+            if kind=='pickup':
+                from pinchy_motion.pickup_transit import defaults
+                transit=defaults();step['pickup']=dict(holder=self.holder.currentData(),use_staging=True,clearance_height_m=transit['clearance_height_m'],staging_joint_deg=transit['staging_joint_deg']);step['name']='Pickup '+self.holder.currentText()
             if kind=='wait':step['duration_s']=1.
             self.job['schema_version']=2;self.job['steps'].append(step);self.refresh_steps();self.steps.setCurrentRow(len(self.job['steps'])-1);self.invalidate()
         except Exception as e:self.notice.setText(str(e))
@@ -183,11 +189,13 @@ class JobPanel(QWidget):
         except Exception as error:
             self.notice.setText(str(error));self.steps.blockSignals(True);self.steps.setCurrentRow(self.selected);self.steps.blockSignals(False);return
         self.selected=row;self.rendering=True;self.poses.setRowCount(0)
+        self.drag_tilt.setValue(0.);self.drag_tilt.setEnabled(False)
         if row>=0:
             step=self.job['steps'][row];self.kind.setCurrentIndex(self.kind.findData(step['kind']))
             self.pressure_mode.setCurrentIndex(self.pressure_mode.findData(step.get('pressure','monitor')));self.pressure_mode.setEnabled(step['kind']=='stroke')
             if 'point_set' not in step:
                 self.notes.setText(json.dumps(step,indent=2));self.rendering=False;return
+            self.drag_tilt.setValue(step['point_set'].get('drag_tilt_deg',0.));self.drag_tilt.setEnabled(step['kind']=='stroke')
             self.poses.setRowCount(len(step['point_set']['waypoints']))
             for r,p in enumerate(step['point_set']['waypoints']):
                 for c,v in enumerate([*p['xyz'],*p['rpy_deg']]):self.poses.setItem(r,c,QTableWidgetItem(f'{v:.9g}'))
@@ -198,6 +206,10 @@ class JobPanel(QWidget):
     def pressure_changed(self,*args):
         if not self.rendering and self.selected>=0 and self.job['steps'][self.selected]['kind']=='stroke':
             self.job['steps'][self.selected]['pressure']=self.pressure_mode.currentData();self.invalidate()
+
+    def tilt_changed(self,*args):
+        if not self.rendering and self.selected>=0 and self.job['steps'][self.selected]['kind']=='stroke':
+            self.job['steps'][self.selected]['point_set']['drag_tilt_deg']=self.drag_tilt.value();self.invalidate()
 
     def apply_job_settings(self):
         first=next((s['point_set'] for s in self.job['steps'] if 'point_set' in s),{})
@@ -212,6 +224,7 @@ class JobPanel(QWidget):
         if not self.rendering and self.selected>=0 and 'point_set' in self.job['steps'][self.selected]:
             step=self.job['steps'][self.selected];step['kind']=self.kind.currentData()
             if step['kind']!='stroke':
+                step['point_set']['drag_tilt_deg']=0.;self.drag_tilt.setValue(0.)
                 step.pop('pressure',None);self.pressure_mode.blockSignals(True);self.pressure_mode.setCurrentIndex(0);self.pressure_mode.blockSignals(False)
             self.invalidate()
 
@@ -221,7 +234,7 @@ class JobPanel(QWidget):
             data=job_files.read(path)
             if self.job['steps']:self.library.put(self.document())
             self.job=data;self.selected=-1;self.rendering=True
-            first=next((s['point_set'] for s in data['steps'] if 'point_set' in s),dict(joint_speed_deg_s=30,joint_acceleration_deg_s2=180,tcp_speed_m_s=.018,tcp_acceleration_m_s2=.08,tcp_min_speed_m_s=.004))
+            first=next((s['point_set'] for s in data['steps'] if 'point_set' in s),dict(joint_speed_deg_s=60,joint_acceleration_deg_s2=180,tcp_speed_m_s=.018,tcp_acceleration_m_s2=.08,tcp_min_speed_m_s=.004))
             for box,key,factor in [(self.speed,'joint_speed_deg_s',1),(self.acceleration,'joint_acceleration_deg_s2',1),(self.maximum,'tcp_speed_m_s',1000),(self.tcp_acceleration,'tcp_acceleration_m_s2',1000)]:box.setValue(first[key]*factor)
             self.range.setChecked(first['tcp_min_speed_m_s']>0)
             if first['tcp_min_speed_m_s']>0:self.minimum.setValue(first['tcp_min_speed_m_s']*1000)
@@ -288,7 +301,7 @@ class JobPanel(QWidget):
         if generation!=self.generation:return
         self.busy=False;self.progress.setRange(0,100)
         try:
-            result=future.result();self.plan_id=result.plan_id if result.success else '';self.notice.setText(result.message)
+            result=future.result();self.plan_id=result.plan_id if result.success and all(r.get('execution_qualified',True) for r in json.loads(getattr(result,'steps_report_json','[]') or '[]')) else '';self.notice.setText(result.message)
             if self.library_active:self.library.state(self.library_active,'preview' if result.success else 'rejected');self.refresh_library()
             self.inbox_controls.on_planned(result.success,result.message)
         except Exception as error:self.notice.setText(str(error));self.inbox_controls.on_planned(False,str(error))
@@ -377,10 +390,15 @@ class JobPanel(QWidget):
         self.minimum.setEnabled(not self.busy and self.range.isChecked())
         self.kind.setEnabled(not self.busy and self.selected>=0 and 'point_set' in self.job['steps'][self.selected])
         self.pressure_mode.setEnabled(not self.busy and self.selected>=0 and self.job['steps'][self.selected]['kind']=='stroke')
+        self.drag_tilt.setEnabled(not self.busy and self.selected>=0 and self.job['steps'][self.selected]['kind']=='stroke')
         if not self.busy:
-            self.speed.setMaximum(self.status.get('max_speed_deg_s',math.degrees(MAX_SPEED)));self.acceleration.setMaximum(self.status.get('max_acceleration_deg_s2',math.degrees(MAX_ACCELERATION)))
-        force=self.status.get('force_sensor',{});v=force.get('filtered_voltage_v')
-        self.force_info.setText('Pressure: '+(f'{v:.3f} V | ' if isinstance(v,(int,float)) else '')+str(force.get('state','unavailable'))+' | '+str(force.get('recommendation','stop'))+' along pen Z; automatic correction is not active')
+            if self.status.get('joint_limits_available',self.status.get('current_pose_xyz_rpy_deg') is not None):
+                self.speed.setMaximum(self.status.get('max_speed_deg_s',math.degrees(MAX_SPEED)));self.acceleration.setMaximum(self.status.get('max_acceleration_deg_s2',math.degrees(MAX_ACCELERATION)))
+        force=self.status.get('force_sensor',{})
+        from pinchy_force.feedback import status_text
+        self.force_info.setText(status_text(force))
+        control=self.status.get('force_control',{})
+        if control.get('active') or control.get('error'):self.force_info.setText(self.force_info.text().replace('automatic correction inactive','automatic: '+str(control.get('phase'))+' | '+str(control.get('error') or '')))
         grip=self.grabber_status
         text=('Grabber unavailable' if not self.grabber.service_is_ready() else
             'Grabber: closing; PWM will turn off automatically' if grip.get('grab_pending') else

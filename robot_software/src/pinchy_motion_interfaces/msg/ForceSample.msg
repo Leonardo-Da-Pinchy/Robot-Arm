@@ -1,0 +1,11 @@
+uint64 sequence
+float64 acquired_monotonic
+bool valid
+bool contact
+bool overload
+bool hardware
+float64 voltage
+float64 raw_voltage
+string session_id
+string profile_id
+string calibration_id

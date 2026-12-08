@@ -1,19 +1,30 @@
 """M1: app factory, config and database."""
 
-import sqlite3
-
 from app import create_app
 from app.config import load_config
+from app.db import get_db
 
 
 def test_config_comes_from_environment(monkeypatch, tmp_path):
     monkeypatch.setenv("PINCHY_DB_PATH", str(tmp_path / "env.sqlite3"))
+    monkeypatch.setenv("DATABASE_URL", "postgresql://db.example/pinchy")
     monkeypatch.setenv("PINCHY_QUEUE_CAP", "7")
     monkeypatch.setenv("PINCHY_DEV_SEED_CATALOG", "yes")
     config = load_config()
     assert config["DB_PATH"] == str(tmp_path / "env.sqlite3")
+    assert config["DATABASE_URL"] == "postgresql://db.example/pinchy"
     assert config["QUEUE_CAP"] == 7
     assert config["DEV_SEED_CATALOG"] is True
+
+
+def test_one_proxy_is_trusted_on_vercel(monkeypatch):
+    monkeypatch.delenv("PINCHY_TRUST_PROXY_HOPS", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
+    assert load_config()["TRUST_PROXY_HOPS"] == 0
+    monkeypatch.setenv("VERCEL", "1")
+    assert load_config()["TRUST_PROXY_HOPS"] == 1
+    monkeypatch.setenv("PINCHY_TRUST_PROXY_HOPS", "2")
+    assert load_config()["TRUST_PROXY_HOPS"] == 2
 
 
 def test_seeding_is_off_by_default(monkeypatch):
@@ -22,8 +33,10 @@ def test_seeding_is_off_by_default(monkeypatch):
 
 
 def test_database_tables_are_created(app):
-    conn = sqlite3.connect(app.config["DB_PATH"])
-    tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    sql = ("SELECT table_name AS name FROM information_schema.tables WHERE table_schema = 'public'"
+           if app.config["DATABASE_URL"] else "SELECT name FROM sqlite_master WHERE type = 'table'")
+    with app.app_context():
+        tables = {row["name"] for row in get_db().execute(sql)}
     assert {"jobs", "job_events", "robot", "leases", "submit_log"} <= tables
     # No table about people.
     assert not any("user" in name for name in tables)
@@ -60,7 +73,7 @@ def test_pages_have_no_inline_scripts_or_styles(client, robot, example_catalog):
             assert 'src="' in chunk.split(">")[0] or 'type="application/json"' in chunk.split(">")[0]
 
 
-def test_create_app_twice_on_same_database(tmp_path):
-    config = {"DB_PATH": str(tmp_path / "twice.sqlite3"), "DEV_SEED_CATALOG": False}
+def test_create_app_twice_on_same_database(database):
+    config = {**database, "DEV_SEED_CATALOG": False}
     create_app(config)
     create_app(config)

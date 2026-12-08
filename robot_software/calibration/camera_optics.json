@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "serial_number": "213522254976",
+  "source": "docs/validation/assembly_2026_11_24/d455-factory-extrinsics.json",
+  "source_note": "Factory sensor calibration recorded for this robot D455; current connected serial checked 2026-12-08. Internal optics only, not physical camera-to-base mount calibration.",
+  "depth_to_color_rotation_column_major": [
+    0.9999881386756897,
+    0.0047606173902750015,
+    -0.0010253002401441336,
+    -0.004766819998621941,
+    0.9999698400497437,
+    -0.006134382914751768,
+    0.00099606579169631,
+    0.006139197386801243,
+    0.9999806880950928
+  ],
+  "depth_to_color_translation_m": [
+    -0.05911315977573395,
+    -0.00027116615092381835,
+    0.00033079757122322917
+  ]
+}

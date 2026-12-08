@@ -189,6 +189,14 @@ covered). Release is saved at 1400 µs, with the operating envelope narrowed to
 
 ## Step 13c: Force-sensor ADC and drawing pressure
 
+December 7 follow-up: [calibration and control](force_calibration_and_control.md)
+implements capture through the shared ROS ADC owner, assembly/circuit-bound
+axial estimates, optional measured-force supervision and an offline normal-force
+reference experiment. Sensor-age/debounce fixes and preview identity binding
+retain fail-closed supervision. Installed known loads and the real-time combined
+trajectory/force backend plus correction-corridor validation remain unfinished;
+no physical calibration or contact permission is inferred from software tests.
+
 ADS1115 plus DF9-16 is implemented as a standalone reader/calibration script,
 not a control dependency. Pins 3/5 use I2C-7, ADDR grounded selects 0x48; power
 and pull-ups are 3.3 V. The connected ADC now acknowledges address 0x48 and completes conversions.
@@ -420,3 +428,54 @@ inventory remain a follow-up under 13b/16 before unattended pen changes. The HTT
 import adapter is provisional and read-only until the team supplies the endpoint
 contract; no claim/status integration is claimed. No roadmap reliability/physical
 acceptance statuses were closed by software sensor or operation tests.
+
+## December 6: website pipeline and V4 roadmap reconciliation
+
+Reviewed source, commits, working tree and recorded mock evidence. The website
+now has a Next.js/WebGL drawing studio plus the Flask drawing-job queue/API.
+`interfaces/drawing_job/` defines versioned 2D millimetre strokes and the surface
+catalog. `pinchy_web_bridge` uploads the local catalog, heartbeats, polls and
+validates deliveries, acknowledges them, converts to local job parts, persists
+an inbox and returns lifecycle events with retry/deduplication. Its local mock
+end-to-end run records website completion. These are implemented software, not
+proof of physical drawing or a deployed public HTTPS service.
+
+The job window's **Website drawings** selector loads the next part. Each part
+still requires Plan → RViz review → Execute. One drawing is the parent job; parts
+are bounded local execution units; stroke and lift are operations inside a part.
+The converter may reorder separate strokes by nearest-neighbour travel, without
+reversing points within each stroke. It currently adds no automatic pickup,
+return/storage or multi-pen switching. Local pickup/grab/release/wait support
+remains, gated by installed physical qualification. Website cancellation is not
+a remote emergency Stop; started drawings remain under the local operator.
+
+Current setup is `plane_45_deg.slope` only, 5 mm air stand-off, 10 mm lifts,
+nominal 6 mm/s strokes. Placement comes from `calibration/drawing_setup.json`
+and is unmeasured; the live AprilTag tracker is not feeding this drawing setup.
+The V4 hand is the active model; all six positioning joints/limits, base/rack/
+camera and table fit are preserved. Jetson plate collision geometry is missing,
+and supplier rack clearance at hole 3 is only 2.3 mm. Those remain 13a/19/23 work.
+
+**Contract gaps to resolve:** the website can split source gestures beyond its
+80-point stroke cap, and the Jetson converter `_chunks` can split long strokes
+for time budgets. It inserts a lift after each resulting piece; shared endpoints
+do not preserve uninterrupted marking. Traces shorter than 4 mm use
+`enforce_tcp_speed:false`, and generated jobs currently use a fixed speed, not an
+explicit min/max range. Before contact qualification, preserve source-stroke
+identity, distinguish splitting *between* strokes from splitting *inside* a stroke,
+and either solve a complete stroke or reject/report an explicit required split.
+Do not infer an owner-approved continuity/speed exception from the existing code.
+No motion/planner policy was changed during this documentation reconciliation.
+
+The Vercel/Neon changes remain uncommitted on branch `vercel-postgres`; deployment
+is documented as not yet performed. Prior endpoint-contract/website-prototype-only
+notes are historical for the local implementation. SVG import remains an open
+separate path; using canvas JSON is not implementation of SVG parsing.
+
+## December 7: deferred pickup seating/calibration proposal
+
+Owner asked to save the touch/release/re-touch, grip and small post-grip support
+check for later. The [saved sequence](pen_pickup_plan.md#deferred-per-pickup-seating-and-sensor-checks--december-7)
+belongs to 13b/13c/13. It is analysis, not implemented automatic probing or an
+authorization to move motors. The current priority is diagnosing startup/free-drive
+and table teaching after the motor 6 encoder rebase.

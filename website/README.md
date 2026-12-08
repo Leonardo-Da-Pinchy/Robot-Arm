@@ -13,20 +13,22 @@ is in [LOG.md](LOG.md).
 ```text
 app/__init__.py      create_app(config): config, database, blueprints, error pages, security headers
 app/config.py        settings from PINCHY_* environment variables
-app/db.py            SQLite schema, per-request connection, write transactions, `flask init-db`
+app/db.py            schema, per-request connection, write transactions, `flask init-db`;
+                     SQLite, or Postgres when DATABASE_URL is set
 app/jobs.py          drawing_job v1 builder and validator, content hash, stats, state machine
 app/schemas/         copies of interfaces/drawing_job/*.schema.json (a test checks they match)
 app/drawing.py       canvas pixels -> mm strokes (pure functions)
 app/catalog.py       catalog storage, robot online status, selection screen
 app/public.py        canvas page, submit, status page, cancel link, /healthz
-app/job_store.py     queue in SQLite: leases, acks, robot events, cancel relay
+app/job_store.py     job queue: leases, acks, robot events, cancel relay
 app/limits.py        per-IP submit limit and queue cap
 app/robot_api.py     /api/robot/v1 and `flask robot create-token`
 app/previews.py      SVG pictures for the pages
 app/tools/robot_token.py   `python -m app.tools.robot_token`
 templates/, static/  pages; static/draw.js is the canvas, static/job.js the status page
 tools/fake_robot.py  stands in for the Jetson bridge (standard library only)
-deploy/              example VM files (gunicorn, systemd, Caddy); not deployed
+deploy/              example VM files (gunicorn, systemd, Caddy); not used
+vercel.json          Vercel: the Next.js studio and the Flask site as one project
 tests/               unit, API and end-to-end tests
 ```
 
@@ -60,8 +62,8 @@ python -m app.tools.robot_token             # the same, without the flask comman
 export PINCHY_ROBOT_TOKEN_SHA256=$(printf %s "$TOKEN" | sha256sum | cut -d' ' -f1)   # takes precedence
 ```
 
-Run the first two from `website/` with the same `PINCHY_DB_PATH` as the
-server. On the Jetson the token lives in `~/.config/pinchy/web_bridge.token`
+Run the first two from `website/` with the same `PINCHY_DB_PATH` (or
+`DATABASE_URL`) as the server. On the Jetson the token lives in `~/.config/pinchy/web_bridge.token`
 (`chmod 600`).
 
 ## Fake robot
@@ -87,12 +89,15 @@ catalog in `interfaces/`). Watch the job's status page while it runs.
 ```sh
 cd website
 python -m pytest -q
+# The same tests on Postgres. The database is EMPTIED before every test.
+PINCHY_TEST_DATABASE_URL=postgresql://localhost/pinchy_test python -m pytest -q
 ```
 
 ## Settings
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
+| `DATABASE_URL` | unset | Postgres URL; when set, used instead of the SQLite file |
 | `PINCHY_DB_PATH` | `website/instance/pinchy.sqlite3` | SQLite file |
 | `PINCHY_DEV_SEED_CATALOG` | off | Load the example catalog if the database has none. Development only. |
 | `PINCHY_DEV_SEED_CATALOG_PATH` | `interfaces/drawing_job/examples/surface_catalog.example.json` | Catalog to seed |
@@ -103,7 +108,7 @@ python -m pytest -q
 | `PINCHY_LEASE_SECONDS` | 60 | Delivery lease |
 | `PINCHY_ROBOT_OFFLINE_AFTER_S` | 30 | Robot shown offline after this long without a heartbeat |
 | `PINCHY_CANCEL_RELAY_HOURS` | 24 | Longest a cancel is listed in heartbeat replies |
-| `PINCHY_TRUST_PROXY_HOPS` | 0 | Proxies in front (1 behind Caddy), for the client IP |
+| `PINCHY_TRUST_PROXY_HOPS` | 0 (1 on Vercel) | Proxies in front (1 behind Caddy), for the client IP |
 | `PINCHY_LOG_LEVEL` | INFO | Log level |
 
 ## Routes
@@ -128,6 +133,33 @@ ambiguities in LOG.md): `PUT catalog`, `POST heartbeat`, `GET jobs/next`,
 Nothing about who drew a job is stored: no names, no accounts. IP addresses
 are kept only in `submit_log` for the rate limit and deleted after an hour.
 Keep web server access logs off in deployment (see `deploy/README.md`).
+
+## Host on Vercel
+
+`vercel.json` makes this folder one Vercel project with two services, split
+like traefik does in `compose.yaml`: the Next.js studio gets `/studio`,
+`/studio-drawing.js`, `/_next/`, `/models/` and `/icons/`; the Flask site gets
+everything else. Vercel keeps no files, so the site uses Postgres there.
+
+1. In Vercel, **Add New → Project**, import this repository and set the root
+   directory to `website`.
+2. **Storage → Neon** (Marketplace, free plan) and connect it to the project.
+   It sets `DATABASE_URL`; the tables are created on the first request.
+3. Environment variables:
+   - `PINCHY_ROBOT_TOKEN_SHA256`: on the Jetson,
+     `tr -d '[:space:]' < ~/.config/pinchy/web_bridge.token | sha256sum | cut -d' ' -f1`
+   - `PINCHY_SUBMIT_LIMIT_PER_HOUR`, for example `60` at a demo: visitors on
+     the same Wi-Fi share one address, so the default 10 per hour is for the
+     whole room. The queue cap (20 waiting) still applies.
+4. Deploy to **production** and give the bridge that URL:
+   `ros2 run pinchy_web_bridge web_bridge --server https://<project>.vercel.app`.
+   Preview deployments sit behind Vercel's login, which the bridge can't pass.
+
+Free-plan budget: the bridge makes about 26,000 requests a day (heartbeat every
+10 s, poll every 5 s), about 180,000 a week against Vercel Hobby's 1 million a
+month. While it runs, the Neon database never sleeps: about 42 of its 100
+compute-hours a week. For more than about two weeks, stop the bridge when
+nobody is at the robot. Hobby is for non-commercial use.
 
 ## Local WebGL drawing studio
 

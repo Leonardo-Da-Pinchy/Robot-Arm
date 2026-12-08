@@ -33,6 +33,30 @@ Only wrist roll is expanded; pen pitch and all other joints retain their limits.
 Runtime requires confirmed zero anchoring and native multi-turn absolute servo
 configuration. See `docs/wrist_roll_400_degrees.md`.
 
+**PEN/RACK COLLISION CORRECTION (December 7):** Preserve the supplied tapered
+Sharpie mesh collision plus the separate conservative rear-tail envelope in
+`tools/build_arm_model.py`. The former full-width nose cylinder falsely blocked
+rack insertion. No pen/hand/base collision exemption was added. Nominal holder
+1/2 seating offsets (+1 mm) are in `calibration/pickup_transit.json`, are not
+physical contact calibration, and must not be confused with changed rack TFs.
+See `docs/validation/rack_insertion_2026_12_07/validation.md`.
+
+**REMOVABLE PEN PAYLOAD (December 7):** The tapered Sharpie and rear-tail
+collision shapes are preserved under the shared URDF's `pinchy_payload` metadata,
+rather than welded into `pen_holder_link`. `tool_payload.py` attaches them for
+loaded/unknown and general motion; only explicitly confirmed-empty attended
+steps omit the payload in their own MoveIt requests. Keep every rigid hand
+collision. The two touch links reproduce the former same-link/SRDF-adjacent
+permissions; no blanket rack/table exemption. Per explicit owner request,
+`ignore_pen_during_vertical_extraction` permits omitting only the carried pen
+during the fixed reverse insertion branch. Keep all rigid arm/hand collisions,
+line/limit/speed checks and force/Stop guards. A distinct `vertical_extract`
+preview proof binds this scope; following joint/staging moves restore the pen.
+Grip is a stationary servo command in the pre-grip empty-tool state.
+Do not remove the shapes permanently or reuse an empty preview as loaded.
+`tools/build_arm_model.py` reapplies this representation after CAD imports.
+See `docs/pickup_payload.md`. Contact qualification remains independent.
+
 **CURRENT EE SOURCE:** On December 6 the owner asked to update the model with
 the **December 6 V4 hand** URDF. Use `cad/2026_12_06_hand_v4/registration.json`
 and `tools/build_hand_v4_assets.py`; the V2 (Plate 38 / Key 1) overlay is kept

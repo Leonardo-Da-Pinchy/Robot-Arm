@@ -1,0 +1,15 @@
+test_copy_direction_preserves_xyz_updates_marker_input_and_never_plans (__main__.GoalDirectionTests.test_copy_direction_preserves_xyz_updates_marker_input_and_never_plans) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_current_tcp_speed_labels_distinguish_feedback_reference_and_unknown (__main__.GoalDirectionTests.test_current_tcp_speed_labels_distinguish_feedback_reference_and_unknown) ... ok
+test_cylinder_file_retains_required_speed_and_visits_clear_it (__main__.GoalDirectionTests.test_cylinder_file_retains_required_speed_and_visits_clear_it) ... ok
+test_difference_ignores_rotation_about_pen_axis (__main__.GoalDirectionTests.test_difference_ignores_rotation_about_pen_axis) ... ok
+test_pen_up_queue_default_and_stale_failure_invalidation (__main__.GoalDirectionTests.test_pen_up_queue_default_and_stale_failure_invalidation) ... ok
+test_range_load_roundtrip_request_and_visits_reset (__main__.GoalDirectionTests.test_range_load_roundtrip_request_and_visits_reset) ... ok
+test_screenshot_is_nearby_in_xyz_but_large_direction_change (__main__.GoalDirectionTests.test_screenshot_is_nearby_in_xyz_but_large_direction_change) ... ok
+test_startup_placeholder_cap_does_not_clamp_sixty_default (__main__.GoalDirectionTests.test_startup_placeholder_cap_does_not_clamp_sixty_default) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.239s
+
+OK

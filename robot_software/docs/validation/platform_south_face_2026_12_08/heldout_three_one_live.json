@@ -1,0 +1,89 @@
+{
+  "target_corner_base_xy_m": [
+    0.2,
+    -0.1
+  ],
+  "statuses": 91,
+  "valid": 91,
+  "poses": 47,
+  "mesh_messages": 46,
+  "deletes": 0,
+  "mean_corner_error_mm": [
+    1.372222881166918,
+    -1.7059103822863677
+  ],
+  "max_corner_error_mm": 2.600501708633782,
+  "mean_rendered_edge_error_mm": [
+    -0.3593116457848378,
+    -1.5992310560951692
+  ],
+  "max_rendered_edge_error_mm": 2.350548487893227,
+  "mean_yaw_deg": -89.11098172707737,
+  "last_status": {
+    "tracking_valid": true,
+    "registration_ready": false,
+    "reason": "Tracking",
+    "platform_id": "drawing_platform",
+    "frame": "camera_color_optical_frame",
+    "child_frame": "observed_platform",
+    "layout_signature": "735b7d8653033e5211593b0eb07173c4a5ddcd4a2739400b66483a303b731eb6",
+    "layout_verified": false,
+    "camera_extrinsics_verified": false,
+    "base_transform_available": true,
+    "source": "realsense",
+    "mock_only": false,
+    "age_s": 0.1486508359957952,
+    "stamp_ns": 1796726214693969408,
+    "sequence": 2227,
+    "processing_s": 0.08515815199643839,
+    "visible_ids": [
+      20,
+      21,
+      22
+    ],
+    "used_ids": [
+      21,
+      20
+    ],
+    "rejected_ids": [],
+    "unused_ids": [
+      22
+    ],
+    "selected_face": "south",
+    "orientation_constrained": true,
+    "yaw_measured": true,
+    "orientation_frame": "base_link",
+    "position_preserved": true,
+    "position_constrained": true,
+    "tracking_plane_z_m": 0.030695230318482383,
+    "pair_spacing_refined": false,
+    "nominal_pair_spacing_m": 0.08321209074924361,
+    "fitted_pair_spacing_m": 0.08321209074924361,
+    "reprojection_rms_px": 1.6473979633851685,
+    "maximum_corner_error_px": 2.8050091527844487,
+    "metadata": {
+      "sdk_timestamp_ms": 1796726214693.9695,
+      "sdk_timestamp_domain": "timestamp_domain.global_time",
+      "stamp_source": "sdk_global_time",
+      "camera_serial": "213522254976",
+      "intrinsics": {
+        "width": 640,
+        "height": 480,
+        "fx": 384.5248107910156,
+        "fy": 384.0485534667969,
+        "cx": 328.0062255859375,
+        "cy": 241.0393829345703,
+        "distortion_model": "distortion.inverse_brown_conrady",
+        "coefficients": [
+          -0.05742739886045456,
+          0.06771715730428696,
+          -0.00013375365233514458,
+          0.0008140895515680313,
+          -0.021595953032374382
+        ]
+      }
+    }
+  },
+  "used_for_fit": false,
+  "grid_reference": "Owner confirmed (3,1), same face20/21, edges parallel"
+}

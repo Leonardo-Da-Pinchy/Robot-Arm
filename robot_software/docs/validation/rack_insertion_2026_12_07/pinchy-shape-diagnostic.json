@@ -1,0 +1,50 @@
+{
+  "without_pen_diagnostic_only": {
+    "pen_hole_1": {
+      "valid": true,
+      "contacts": []
+    },
+    "pen_hole_2": {
+      "valid": true,
+      "contacts": []
+    },
+    "pen_hole_3": {
+      "valid": true,
+      "contacts": []
+    }
+  },
+  "source_pen_mesh": {
+    "pen_hole_1": {
+      "valid": false,
+      "contacts": [
+        {
+          "a": "pen_holder_link",
+          "b": "base_link",
+          "p": [
+            0.019834906361669746,
+            0.11850008726079397,
+            0.01144990318972546
+          ]
+        }
+      ]
+    },
+    "pen_hole_2": {
+      "valid": false,
+      "contacts": [
+        {
+          "a": "base_link",
+          "b": "pen_holder_link",
+          "p": [
+            0.0232814383095279,
+            0.19880786969654515,
+            0.011449890528823172
+          ]
+        }
+      ]
+    },
+    "pen_hole_3": {
+      "valid": true,
+      "contacts": []
+    }
+  }
+}

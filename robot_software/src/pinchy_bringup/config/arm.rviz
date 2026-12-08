@@ -112,7 +112,15 @@ Visualization Manager:
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz_default_plugins)
       Yaw: 1.1153980493545532
-    Saved: null
+    Saved:
+    - Class: rviz_default_plugins/TopDownOrtho
+      Name: Platform grid (orthographic)
+      Target Frame: <Fixed Frame>
+      Near Clip Distance: 0.01
+      Angle: -1.5707963267948966
+      Scale: 1400
+      X: 0.30463529
+      Y: 0.0
 Window Geometry:
   Displays:
     collapsed: false

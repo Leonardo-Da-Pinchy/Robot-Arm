@@ -1,0 +1,84 @@
+{
+  "target_corner_base_xy_m": [
+    0.4,
+    -0.1
+  ],
+  "statuses": 96,
+  "valid": 19,
+  "poses": 17,
+  "mesh_messages": 17,
+  "deletes": 52,
+  "mean_corner_error_mm": [
+    -1.268054477533838,
+    1.9519084661200272
+  ],
+  "max_corner_error_mm": 3.0175133893231445,
+  "mean_rendered_edge_error_mm": [
+    -1.133466255013822,
+    0.067673350835907
+  ],
+  "max_rendered_edge_error_mm": 1.6294537422833253,
+  "mean_yaw_deg": -90.97155362076528,
+  "last_status": {
+    "tracking_valid": false,
+    "registration_ready": false,
+    "reason": "Need 2 reliable configured tags; found 1",
+    "platform_id": "drawing_platform",
+    "frame": "camera_color_optical_frame",
+    "child_frame": "observed_platform",
+    "layout_signature": "735b7d8653033e5211593b0eb07173c4a5ddcd4a2739400b66483a303b731eb6",
+    "layout_verified": false,
+    "camera_extrinsics_verified": false,
+    "base_transform_available": false,
+    "source": "realsense",
+    "mock_only": false,
+    "age_s": 0.15248268499271944,
+    "stamp_ns": 1796731931957273344,
+    "sequence": 331,
+    "processing_s": 0.11824949299625587,
+    "visible_ids": [
+      20
+    ],
+    "used_ids": [],
+    "rejected_ids": [],
+    "unused_ids": [],
+    "selected_face": null,
+    "orientation_constrained": true,
+    "yaw_measured": true,
+    "orientation_frame": "base_link",
+    "position_preserved": false,
+    "position_constrained": true,
+    "tracking_plane_z_m": 0.030695230318482383,
+    "pair_spacing_refined": false,
+    "nominal_pair_spacing_m": null,
+    "fitted_pair_spacing_m": null,
+    "reprojection_rms_px": null,
+    "maximum_corner_error_px": null,
+    "metadata": {
+      "sdk_timestamp_ms": 1796731931957.2734,
+      "sdk_timestamp_domain": "timestamp_domain.global_time",
+      "stamp_source": "sdk_global_time",
+      "frame_queue_size": 1,
+      "camera_serial": "213522254976",
+      "intrinsics": {
+        "width": 1280,
+        "height": 720,
+        "fps": 15,
+        "fx": 640.8746337890625,
+        "fy": 640.0809326171875,
+        "cx": 653.3436279296875,
+        "cy": 361.7323303222656,
+        "distortion_model": "distortion.inverse_brown_conrady",
+        "coefficients": [
+          -0.05742739886045456,
+          0.06771715730428696,
+          -0.00013375365233514458,
+          0.0008140895515680313,
+          -0.021595953032374382
+        ]
+      },
+      "detector_quad_decimate": 2.0,
+      "detector_refine_edges": true
+    }
+  }
+}

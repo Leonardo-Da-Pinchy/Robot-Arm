@@ -1,0 +1,66 @@
+{
+  "backup": "calibration/backups/arm-before-joints-1-3-urdf-limits-20261207T074326978455Z.json",
+  "changes": {
+    "shoulder_pan": {
+      "previous": {
+        "min_tick": 1097,
+        "max_tick": 3436,
+        "min_radians": -1.6873788666742053,
+        "max_radians": 1.9006021961903095
+      },
+      "current": {
+        "min_tick": 945,
+        "max_tick": 3449,
+        "min_radians": -1.91986217719376,
+        "max_radians": 1.91986217719376
+      },
+      "degrees": [
+        -109.99999999999986,
+        109.99999999999986
+      ]
+    },
+    "shoulder_lift": {
+      "previous": {
+        "min_tick": 867,
+        "max_tick": 2901,
+        "min_radians": -1.59073807703741,
+        "max_radians": 1.5293788455219843
+      },
+      "current": {
+        "min_tick": 766,
+        "max_tick": 3042,
+        "min_radians": -1.74532925199432,
+        "max_radians": 1.74532925199434
+      },
+      "degrees": [
+        -99.99999999999946,
+        100.0000000000006
+      ]
+    },
+    "elbow_flex": {
+      "previous": {
+        "min_tick": 1281,
+        "max_tick": 3255,
+        "min_radians": -1.4848934026733007,
+        "max_radians": 1.543184672612955
+      },
+      "current": {
+        "min_tick": 1147,
+        "max_tick": 3351,
+        "min_radians": -1.69,
+        "max_radians": 1.69
+      },
+      "degrees": [
+        -96.82986737710912,
+        96.82986737710912
+      ]
+    }
+  },
+  "profile_validation_passed": true,
+  "only_joint_1_3_bounds_changed": true,
+  "table_samples_and_fit_preserved": true,
+  "table_model_signature": "c8685723ab36e4460b107b94a083741b45397dbeb21a6a76eeb4b5ade5aa1383",
+  "physical_motors_moved": false,
+  "physical_range_qualified": false,
+  "running_processes_restarted": false
+}

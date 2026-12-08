@@ -1,2 +1,4 @@
 Flask>=3.1,<4.0
 jsonschema>=4.10,<5
+# Postgres, used only when DATABASE_URL is set (the Vercel deployment)
+psycopg[binary]>=3.2,<4

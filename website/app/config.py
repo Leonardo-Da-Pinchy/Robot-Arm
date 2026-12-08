@@ -28,6 +28,9 @@ def _env_number(name, default):
 def load_config():
     """Return the app settings from ``PINCHY_*`` environment variables."""
     return {
+        # Postgres URL; when set it is used instead of the SQLite file. Vercel's
+        # Neon integration sets it.
+        "DATABASE_URL": os.environ.get("DATABASE_URL", ""),
         # SQLite file. The folder is created if it doesn't exist.
         "DB_PATH": os.environ.get("PINCHY_DB_PATH", str(WEBSITE_DIR / "instance" / "pinchy.sqlite3")),
         # Load the example surface catalog when the database has none. Development only.
@@ -46,7 +49,8 @@ def load_config():
         # token stored by `flask robot create-token`. Handy for local tests.
         "ROBOT_TOKEN_SHA256": os.environ.get("PINCHY_ROBOT_TOKEN_SHA256", ""),
         # Number of reverse proxies in front of the app (e.g. 1 behind Caddy), so
-        # the per-IP limit sees the visitor's address and not the proxy's.
-        "TRUST_PROXY_HOPS": _env_number("PINCHY_TRUST_PROXY_HOPS", 0),
+        # the per-IP limit sees the visitor's address and not the proxy's. On
+        # Vercel (which sets VERCEL=1) its edge is that one proxy.
+        "TRUST_PROXY_HOPS": _env_number("PINCHY_TRUST_PROXY_HOPS", 1 if os.environ.get("VERCEL") else 0),
         "LOG_LEVEL": os.environ.get("PINCHY_LOG_LEVEL", "INFO"),
     }

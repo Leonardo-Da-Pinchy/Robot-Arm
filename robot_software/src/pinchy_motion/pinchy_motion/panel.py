@@ -55,7 +55,7 @@ class PosePanel(QWidget):
             box.valueChanged.connect(self.target_edited)
             self.inputs.append(box);grid.addWidget(QLabel(name),row,0);grid.addWidget(box,row,1)
         for i,box in enumerate(self.inputs[:3]):box.setRange(self.workspace['minimum_m'][i],self.workspace['maximum_m'][i])
-        self.speed=QDoubleSpinBox();self.speed.setRange(.1,math.degrees(MAX_SPEED));self.speed.setValue(30.);self.speed.setSuffix(' deg/s')
+        self.speed=QDoubleSpinBox();self.speed.setRange(.1,math.degrees(MAX_SPEED));self.speed.setValue(60.);self.speed.setSuffix(' deg/s')
         self.acceleration=QDoubleSpinBox();self.acceleration.setRange(.1,math.degrees(MAX_ACCELERATION));self.acceleration.setValue(180.);self.acceleration.setSuffix(' deg/s²')
         self.speed.valueChanged.connect(self.invalidate);self.acceleration.valueChanged.connect(self.invalidate)
         grid.addWidget(QLabel('Max joint speed'),1,2);grid.addWidget(self.speed,1,3)
@@ -142,6 +142,12 @@ class PosePanel(QWidget):
         grid.addWidget(files,18,0,1,4)
         self.point_set_label=QLabel('Unsaved point set — Plan queued path, inspect preview, then Execute previewed plan.');self.point_set_label.setWordWrap(True)
         grid.addWidget(self.point_set_label,19,0,1,4)
+        self.drag_tilt=QDoubleSpinBox();self.drag_tilt.setRange(0.,15.);self.drag_tilt.setDecimals(1);self.drag_tilt.setValue(0.);self.drag_tilt.setSuffix(' °')
+        self.drag_tilt.setToolTip('Trailing-nib lean follows travel around the stroke. 0° keeps the supplied normals. Requires Pen direction and a pen-up stroke approach; changing this requires a new preview.')
+        self.drag_tilt.valueChanged.connect(self.invalidate)
+        grid.addWidget(QLabel('Drag tilt'),23,0,1,2);grid.addWidget(self.drag_tilt,23,2,1,2)
+        self.pressure_mode=QComboBox();self.pressure_mode.addItem('Pressure: monitor only','monitor');self.pressure_mode.addItem('Pressure: stop on stale/high signal','supervise');self.pressure_mode.addItem('Automatic paper contact and pressure','regulate');self.pressure_mode.currentIndexChanged.connect(self.invalidate)
+        grid.addWidget(self.pressure_mode,25,0,1,4)
         self.force_info=QLabel('Pressure: waiting for ADC');self.force_info.setWordWrap(True);grid.addWidget(self.force_info,24,0,1,4)
         self.grabber_controls=GrabberControls(node,self.hardware,blocked=lambda:self.busy or self.status_data.get('active',False) or self.status_data.get('safety','').startswith('HOLD:'),parent=self)
         grid.addWidget(self.grabber_controls,20,0,1,4)
@@ -223,7 +229,7 @@ class PosePanel(QWidget):
             orientation_mode=self.orientation_mode.currentData(),style=self.path_style.currentData(),
             joint_speed_deg_s=self.speed.value(),joint_acceleration_deg_s2=self.acceleration.value(),
             tcp_min_speed_m_s=self.tcp_min_speed.value()/1000. if self.speed_range.isChecked() else 0.,tcp_speed_m_s=self.tcp_speed.value()/1000.,tcp_acceleration_m_s2=self.tcp_acceleration.value()/1000.,
-            allow_contact_ramps=self.contact_ramps.isChecked(),plan_pen_up_approach=self.stroke_approach.isChecked(),enforce_tcp_speed=self.require_speed.isChecked(),waypoints=[])
+            allow_contact_ramps=self.contact_ramps.isChecked(),plan_pen_up_approach=self.stroke_approach.isChecked(),enforce_tcp_speed=self.require_speed.isChecked(),drag_tilt_deg=self.drag_tilt.value(),pressure_mode=self.pressure_mode.currentData(),waypoints=[])
         for row in range(self.queue.rowCount()):
             values=[float(self.queue.item(row,column).text()) for column in range(6)]
             data['waypoints'].append(dict(xyz=values[:3],rpy_deg=values[3:],contact=self.queue.item(row,6).checkState()==Qt.Checked))
@@ -250,6 +256,8 @@ class PosePanel(QWidget):
         self.tcp_speed.setValue(data['tcp_speed_m_s']*1000);self.tcp_acceleration.setValue(data['tcp_acceleration_m_s2']*1000)
         self.contact_ramps.setChecked(data['allow_contact_ramps']);self.stroke_approach.setChecked(data['plan_pen_up_approach'])
         self.require_speed.setChecked(data['enforce_tcp_speed'])
+        self.drag_tilt.setValue(data.get('drag_tilt_deg',0.))
+        self.pressure_mode.setCurrentIndex(self.pressure_mode.findData(data.get('pressure_mode','monitor')))
         self.speed_range.setChecked(data['tcp_min_speed_m_s']>0)
         if data['tcp_min_speed_m_s']>0:self.tcp_min_speed.setValue(data['tcp_min_speed_m_s']*1000)
         for point in data['waypoints']:self.append_waypoint([*point['xyz'],*point['rpy_deg']],point['contact'])
@@ -306,6 +314,8 @@ class PosePanel(QWidget):
         if self.busy or not self.status_data.get('ready'):return
         try:
             request=PlanPath.Request(orientation_mode=self.orientation_mode.currentData(),style=self.path_style.currentData(),
+                drag_tilt_deg=self.drag_tilt.value(),
+                pressure_mode=self.pressure_mode.currentData(),
                 plan_pen_up_approach=self.stroke_approach.isChecked(),allow_contact_ramps=self.contact_ramps.isChecked(),
                 enforce_tcp_speed=self.require_speed.isChecked(),
                 tcp_min_speed=self.tcp_min_speed.value()/1000. if self.speed_range.isChecked() else 0.,tcp_speed=self.tcp_speed.value()/1000.,tcp_acceleration=self.tcp_acceleration.value()/1000.,
@@ -387,8 +397,11 @@ class PosePanel(QWidget):
         self.update_current_display()
         if pose:
             if not self.initialized:self.copy_current();self.initialized=True
-        self.speed.setMaximum(self.status_data.get('max_speed_deg_s',30.))
-        self.acceleration.setMaximum(self.status_data.get('max_acceleration_deg_s2',180.))
+        # Initial server status has placeholder caps before the model arrives.
+        # Applying those caps would permanently clamp the intended 60 default.
+        if self.status_data.get('joint_limits_available',pose is not None):
+            self.speed.setMaximum(self.status_data.get('max_speed_deg_s',30.))
+            self.acceleration.setMaximum(self.status_data.get('max_acceleration_deg_s2',180.))
         if self.status_data.get('safety','').startswith('HOLD:'):
             self.invalidate();self.notice.setText(self.status_data['safety']+'; correct cause, then Recover / hold')
         elif not self.status_data.get('ready') and not self.busy:
@@ -464,13 +477,16 @@ class PosePanel(QWidget):
         self.executor.spin_once(timeout_sec=0)
         self.update_planning_display()
         self.grabber_controls.refresh()
-        force=self.status_data.get('force_sensor',{});v=force.get('filtered_voltage_v')
-        self.force_info.setText('Pressure: '+(f'{v:.3f} V | ' if isinstance(v,(int,float)) else '')+str(force.get('state','unavailable'))+' | '+str(force.get('recommendation','stop'))+' along pen Z; automatic correction inactive')
+        force=self.status_data.get('force_sensor',{})
+        from pinchy_force.feedback import status_text
+        self.force_info.setText(status_text(force))
+        control=self.status_data.get('force_control',{})
+        if control.get('active') or control.get('error'):self.force_info.setText(self.force_info.text().replace('automatic correction inactive','automatic: '+str(control.get('phase'))+' | '+str(control.get('error') or '')))
         self.free_drive_controls.refresh()
         ready=self.status_data.get('ready',False) and time.monotonic()-self.last_status<1.5 and self.free_drive_controls.pending is None
         self.plan_button.setEnabled(ready and not self.busy)
         self.path_button.setEnabled(ready and not self.busy and self.queue.rowCount()>0)
-        for control in [self.queue,self.path_style,self.tcp_speed,self.tcp_acceleration,self.stroke_approach,self.contact_ramps]:control.setEnabled(not self.busy)
+        for control in [self.queue,self.path_style,self.tcp_speed,self.tcp_acceleration,self.stroke_approach,self.contact_ramps,self.drag_tilt,self.pressure_mode]:control.setEnabled(not self.busy)
         for button in self.queue_edit_buttons:button.setEnabled(not self.busy)
         for button in self.file_buttons:button.setEnabled(not self.busy)
         self.example_sets.setEnabled(not self.busy)

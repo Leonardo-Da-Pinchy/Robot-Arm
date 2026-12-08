@@ -12,7 +12,7 @@ from conftest import submit
 
 def job_state(client, job_id):
     with client.application.app_context():
-        return get_db().execute("SELECT state FROM jobs WHERE job_id = ?", (job_id,)).fetchone()[0]
+        return get_db().execute("SELECT state FROM jobs WHERE job_id = ?", (job_id,)).fetchone()["state"]
 
 
 def robot_events(client, job_id):
@@ -87,20 +87,20 @@ def test_create_token_cli_rotates(app):
     assert client.get("/api/robot/v1/jobs/next", headers={"Authorization": f"Bearer {token2}"}).status_code == 204
     assert client.get("/api/robot/v1/jobs/next", headers={"Authorization": f"Bearer {token1}"}).status_code == 401
     with app.app_context():
-        stored = get_db().execute("SELECT token_sha256 FROM robot").fetchone()[0]
+        stored = get_db().execute("SELECT token_sha256 FROM robot").fetchone()["token_sha256"]
     assert stored == hashlib.sha256(token2.encode()).hexdigest()
 
 
-def test_robot_token_module(make_app, tmp_path, monkeypatch, capsys):
+def test_robot_token_module(make_app, database, monkeypatch, capsys):
     from app.tools import robot_token
 
-    db_path = tmp_path / "module.sqlite3"
-    monkeypatch.setenv("PINCHY_DB_PATH", str(db_path))
+    monkeypatch.setenv("PINCHY_DB_PATH", database["DB_PATH"])
+    monkeypatch.setenv("DATABASE_URL", database["DATABASE_URL"])
     monkeypatch.delenv("PINCHY_ROBOT_TOKEN_SHA256", raising=False)
     monkeypatch.delenv("PINCHY_DEV_SEED_CATALOG", raising=False)
     robot_token.main()
     token = capsys.readouterr().out.strip()
-    app = make_app(DB_PATH=str(db_path))
+    app = make_app()
     response = app.test_client().get("/api/robot/v1/jobs/next", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 204
 
@@ -161,7 +161,7 @@ def test_lease_and_job(client, submitted, ready, example_catalog, clock):
     assert lease["lease_expires_at"] == "2026-12-06T21:01:00.000Z"
     assert jobs.validate_job(lease["job"], example_catalog) == []
     with client.application.app_context():
-        stored = get_db().execute("SELECT job_json FROM jobs WHERE job_id = ?", (job_id,)).fetchone()[0]
+        stored = get_db().execute("SELECT job_json FROM jobs WHERE job_id = ?", (job_id,)).fetchone()["job_json"]
     assert jobs.canonical_json(lease["job"]) == stored
     assert job_state(client, job_id) == "delivered"
     assert ready.next().status_code == 204  # nothing else queued
@@ -307,6 +307,15 @@ def test_events_before_ack_are_refused(client, submitted, ready):
     assert ready.event(job_id, "converted").status_code == 409  # still queued
     ready.next()
     assert ready.event(job_id, "converted", seq=1).status_code == 409  # delivered, not acked
+
+
+def test_numbers_beyond_a_database_integer_are_refused(client, submitted, ready):
+    job_id, _ = submitted
+    take(ready, job_id)
+    for fields in ({"seq": 2**31}, {"seq": 1, "parts": 2**31}, {"seq": 1, "part": 2**63}):
+        assert ready.event(job_id, "converted", **fields).status_code == 422, fields
+    assert ready.event(job_id, "converted", seq=2**31 - 1, parts=2**31 - 1).status_code == 204
+    assert robot_events(client, job_id)[-1] == (2**31 - 1, "converted")
 
 
 def test_out_of_order_events(client, submitted, ready):

@@ -1,0 +1,18 @@
+{
+  "factory_source": "docs/validation/assembly_2026_11_24/d455-factory-extrinsics.json",
+  "connected_serial_checked": "213522254976",
+  "fresh_factory_query": false,
+  "fresh_query_note": "SDK sensor profile query blocked by active camera owner; existing recorded factory calibration used. No camera stream restarted.",
+  "mount_unchanged": true,
+  "empirical_offsets_disabled": true,
+  "rgb_rotation_difference_deg": 0.4488719880001209,
+  "rgb_position_difference_mm": [
+    -0.13368522110190212,
+    -0.26110804196874393,
+    0.008594576764331396
+  ],
+  "table_and_rack_measurements_unchanged": true,
+  "table_and_rack_validated": true,
+  "physical_alignment_validated": false,
+  "running_stack_restarted": false
+}

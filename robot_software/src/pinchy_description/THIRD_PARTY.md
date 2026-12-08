@@ -67,3 +67,13 @@ owner-supplied FS90/Sharpie/mechanism geometry; upstream SO-101 attribution for
 the unchanged arm remains above. This import grants no new license. Printed
 parts are STL-only in this archive; sliced files remain in the Downloads ZIP.
 The verified derivation is `tools/build_hand_v2_assets.py`.
+
+## December 8 owner-supplied drawing objects and mug
+
+The supplied Team B2 December 6 export, received in the owner's December 8
+Downloads folder, is preserved under `cad/2026_12_08_objects` with original
+README, ZIP, standalone URDFs and SHA-256 provenance. Runtime meshes and
+package-resource URDFs are in `meshes/2026_12_08_objects` and
+`urdf/objects_2026_12_08`. Importing these owner-supplied files grants no new
+license. `tools/import_drawing_objects.py` reproduces the resource conversion;
+it does not alter the six-axis robot model or qualify the fixture masses.

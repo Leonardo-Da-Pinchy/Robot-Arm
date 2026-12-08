@@ -1,0 +1,17 @@
+{
+  "samples": 401,
+  "valid": 401,
+  "hardware": true,
+  "motor_commands_sent": false,
+  "typed_force_sample_received": true,
+  "maximum_acquisition_age_s": 0.025673584998003207,
+  "latest": {
+    "valid": true,
+    "hardware": true,
+    "age_s": 0.009635552996769547,
+    "voltage": 3.4148680480169595,
+    "sequence": 397,
+    "session_id": "a0db10d08d8e441f9baabae0fbcf958c"
+  },
+  "unique_logged_conversions": 386
+}

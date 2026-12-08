@@ -36,6 +36,8 @@ class PressureSignal:
         if not valid or type(sequence) is not int or sequence<=self.seq or type(voltage) not in (int,float) or not math.isfinite(voltage) or not d['valid_min_v']<=voltage<=d['valid_max_v']:
             self.error='Invalid, repeated, saturated or out-of-envelope ADC sample';self.contact=False;self.candidate_at=None;return
         dt=0 if self.last_at is None else now-self.last_at
+        if dt<0 or dt>d['stale_s']:
+            self.contact=False;self.candidate_at=None
         # Never interpolate across an outage as if fresh sensor history existed.
         self.filtered=voltage if self.filtered is None or dt>d['stale_s'] else self.filtered+(1-math.exp(-dt/d['filter_tau_s']))*(voltage-self.filtered)
         self.raw=float(voltage);self.last_at=now;self.seq=sequence;self.error=''
@@ -47,7 +49,7 @@ class PressureSignal:
         else:self.candidate_at=None
     def snapshot(self):
         now=self.clock();d=self.config;age=None if self.last_at is None else now-self.last_at
-        valid=not self.error and age is not None and age<=d['stale_s']
+        valid=not self.error and age is not None and 0<=age<=d['stale_s']
         drop=None if self.filtered is None else d['baseline_v']-self.filtered
         # Raw overload bypasses filtering/debounce; no force claim is attached.
         overload=valid and d['baseline_v']-min(self.raw,self.filtered)>=d['overload_drop_v']

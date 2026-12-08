@@ -10,6 +10,8 @@ import json
 import math
 from pathlib import Path
 import xml.etree.ElementTree as ET
+from camera_extrinsics import apply as apply_camera_extrinsics
+from camera_optics import apply as apply_camera_optics
 
 PACKAGE = Path(__file__).resolve().parents[1] / 'src/pinchy_description'
 BODY_LINKS = dict(base='base_link', shoulder='shoulder_link', upper_arm='upper_arm_link',
@@ -233,8 +235,17 @@ def apply_hand_v4(root):
     add_shape(holder, 'collision', 'key_rotary_envelope', center, [math.pi/2, 0, 0],
               'cylinder', radius=envelope['radius_mm']/1000, length=envelope['length_mm']/1000)
     tip = registration['tip_xyz_m']
-    add_shape(holder, 'collision', 'standard_sharpie_body', [tip[0], tip[1]+.070, tip[2]],
-              [math.pi/2, 0, 0], 'cylinder', radius='.0065', length='.136')
+    # The old full-width cylinder falsely hit the rack around the tapered nose.
+    # Use the supplier's actual pen surface, including its nib; keep the old
+    # conservative rear extent as a separate tail envelope below.
+    pen_collision = deepcopy(supplied.find("link[@name='pen_tip']/visual"))
+    pen_collision.tag = 'collision'; pen_collision.set('name', 'standard_sharpie_body')
+    pen_collision.find('origin').set('xyz', numbers(tip))
+    pen_collision.find('origin').set('rpy', numbers([-math.pi/2, 0, 0]))
+    pen_collision.find('geometry/mesh').set('filename', prefix + 'Sharpie_FinePoint.stl')
+    holder.append(pen_collision)
+    add_shape(holder, 'collision', 'standard_sharpie_tail_envelope', [tip[0], tip[1]+.13125, tip[2]],
+              [math.pi/2, 0, 0], 'cylinder', radius='.0065', length='.0135')
     for joint, xyz, frame_rpy in (('pen_tip_fixed', tip, registration['tip_rpy_rad']),
                                   ('pen_tip_mini_fixed', registration['mini_tip_xyz_m'], registration['mini_tip_rpy_rad'])):
         root.find(f"joint[@name='{joint}']/origin").set('xyz', numbers(xyz))
@@ -280,6 +291,8 @@ def build():
                 add_geometry(link, collision, index, materials, assets)
     apply_current_assembly(root)
     apply_base_rack_camera(root)
+    apply_camera_optics(root, json.loads((PACKAGE.parents[1] / 'calibration/camera_optics.json').read_text()))
+    apply_camera_extrinsics(root, json.loads((PACKAGE.parents[1] / 'calibration/camera_extrinsics.json').read_text()))
     apply_hand_v4(root)
     # Explicit active TCP, separate from the CAD pen reference and motor origin.
     profile = json.loads((PACKAGE / 'config/active_tool.json').read_text())
@@ -302,6 +315,14 @@ def build():
     ET.SubElement(tool, 'parent', link='pen_holder_link')
     ET.SubElement(tool, 'child', link='tool0')
     ET.SubElement(tool, 'origin', xyz='0 0 0', rpy='0 0 0')
+    # Payload shapes remain authoritative in the shared description, but are
+    # attached by the motion server rather than permanently welded to the hand.
+    payload=ET.SubElement(root,'pinchy_payload',name='pinchy_carried_sharpie',parent='pen_holder_link')
+    holder=root.find("link[@name='pen_holder_link']")
+    for shape_name in ('standard_sharpie_body','standard_sharpie_tail_envelope'):
+        shape=holder.find(f"collision[@name='{shape_name}']")
+        if shape is None:raise ValueError('Missing Sharpie payload shape: '+shape_name)
+        holder.remove(shape);payload.append(shape)
     overrides=json.loads((PACKAGE/'config/joint_limit_overrides.json').read_text())
     for name,override in overrides.items():
         if name=='schema_version':continue
@@ -315,6 +336,7 @@ def build():
         '<!-- Generated: CAD 4 chain; 2026-12-02 base/rack/camera; 2026-12-06 V4 hand.\n'
         '     V4 hand per owner request 2026-12-06. Source: cad/2026_12_06_hand_v4/ (registration.json).\n'
         '     Standard Sharpie nominal uncompressed axial reach: 166.548 mm. Physical nib unmeasured.\n'
+        '     IMPORTANT: pen collision shapes are removable pinchy_payload metadata, attached by the motion server.\n'
         '     IMPORTANT: wrist_roll limits overridden to +/-200 degrees by config/joint_limit_overrides.json.\n'
         '     REAPPLY THIS OVERRIDE AFTER ANY CAD/URDF REPLACEMENT. Other joint limits remain unchanged.\n'
         '     Key collision covers its full rotary envelope. Hand meshes are the CAD rest pose.\n'

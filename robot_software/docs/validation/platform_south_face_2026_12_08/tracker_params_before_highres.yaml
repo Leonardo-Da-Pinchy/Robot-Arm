@@ -1,0 +1,7 @@
+/**:
+  ros__parameters:
+    camera_serial: ''
+    layout: /home/leo/Robot-Arm/robot_software/calibration/platform_tags.yaml
+    process_hz: 10.0
+    publish_debug_image: true
+    source: realsense

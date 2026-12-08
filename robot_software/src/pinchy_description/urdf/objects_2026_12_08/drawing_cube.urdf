@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="drawing_cube">
+  <link name="drawing_cube">
+    <inertial>
+      <origin xyz="0 0 0.02942819" rpy="0 0 0" />
+      <mass value="0.04692857" />
+      <inertia ixx="2.892584e-05" ixy="0" ixz="0" iyy="2.892584e-05" iyz="0" izz="2.820037e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://pinchy_description/meshes/2026_12_08_objects/Object_Cube.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="drawing_cube">
+        <color rgba="0.78 0.78 0.77 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://pinchy_description/meshes/2026_12_08_objects/Object_Cube.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

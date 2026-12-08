@@ -1,6 +1,6 @@
 # Final-product roadmap
 
-Updated November 24, 2026. This is the current ordered plan through the finished
+Updated December 7, 2026. This is the current ordered plan through the finished
 product, superseding the older checkpoint-only task list. The owner reports
 that the assembled arm, startup, ROS control and sliders worked well for the
 demos. This confirms demonstrated operation; it does not establish measured
@@ -25,10 +25,13 @@ not require a gratuitous file edit.
 
 ## Product and ownership
 
-The product accepts SVG artwork through the team's website, with drawing scale
-and placement settings. The Jetson retrieves approved jobs over **HTTPS**, gets
-a validated object/platform pose from the teammate's AprilTag subsystem, checks
-the complete motion, and draws the artwork on a known stationary surface. The owner-selected
+The current website accepts canvas drawings as 2D millimetre strokes in a
+versioned JSON drawing job; SVG import remains a separate pending task (15).
+The product retains drawing scale and placement requirements. The intended
+finished workflow retrieves approved jobs over **HTTPS**, uses a validated
+object/platform pose from AprilTags, checks the complete motion, and draws on
+a known stationary surface. Currently, placement is a static unverified setup
+and execution has been demonstrated in mock air drawing. The owner-selected
 nominal geometries are a flat panel, cylinder/cylindrical mug and concave quarter
 pipe; dimensions and scope decisions are in [nominal geometries](nominal_geometries.md). It reports preview, progress, completion and clear failures;
 software Stop holds the arm. Start with one color and a manually loaded pen.
@@ -36,11 +39,13 @@ Preserve separate strokes and keep the pen approximately normal to the surface.
 
 The arm has **six positioning motors**. The owner is also developing a grabber
 using a small blue **Fitec FS90 PWM servo**; Jetson GPIO/PWM configuration and
-grabber programming are planned under step 13. The owner now explicitly requests
+grabber programming are implemented under step 13b; physical pickup qualification remains. The owner now explicitly requests
 automatic pen pickup under 13b, using holder TFs and a straight vertical insertion
 and extraction sequence. Multi-color tool changes remain outside the initial scope. An optional I2C ADC
 for a purchased force-sensor setup follows pen calibration and servo programming;
-the ADS1115/DF9-16 standalone reader is implemented, with physical wiring and calibration still pending. Arbitrary surface
+the ADS1115/DF9-16 is connected, with ROS monitoring/logging and automatic
+tabletop correction implemented. Installed-load calibration and physical
+drawing verification remain pending. Arbitrary surface
 reconstruction remains an extension.
 The design report initially specified a cylinder/cylindrical mug; the owner
 has now added the flat panel and concave quarter pipe as nominal geometries.
@@ -49,7 +54,7 @@ must be checked against the actual assembled arm's reachable poses.
 
 | Owner | Deliverable and boundary |
 | --- | --- |
-| Web/server teammate | Hosted HTTPS service, job storage/endpoints and browser workflow. Existing `website/` is a canvas/SVG payload prototype, not proof of an implemented robot job queue. |
+| Web/server teammate | Hosted HTTPS service, job storage/endpoints and browser workflow. `website/` now implements the drawing studio, job queue and robot API; hosting/deployment and physical acceptance remain pending. |
 | AprilTag teammate | Camera/detector code supplied; coordinate installed tag layout, camera calibration and physical validation with the ROS platform wrapper. |
 | Robot software | HTTPS client on Jetson; validation and job lifecycle; ROS adapter for tag output and frame calibration; drawing geometry, planning, execution, progress and Stop/recovery integration. |
 | Shared hardware/integration | Fixture geometry/seating, camera-to-base registration, final pen calibration, operating limits and measured product acceptance. |
@@ -63,7 +68,9 @@ startup’s verified 100% RAM torque allowance is not proof of adequate torque.
 
 ## Bringup complete; planning/pose layer added
 
-**Steps 1–4 are complete for moving on to MoveIt: working and demo-tested.**
+**Steps 1–3 are complete; step 4 has an open feedback investigation.**
+Bringup was working and demo-tested for moving on to MoveIt; the December 7
+free-drive teaching observation requires feedback diagnosis before new teaching.
 This closes the bringup foundation, not the full product or measured hardware
 qualification. Accuracy, loaded duty and broader fault testing remain in steps
 8 and 23. The pending base/camera geometry can require integration changes,
@@ -71,15 +78,15 @@ without reopening the completed motor bench work.
 
 The current sliders are a joint commissioning tool. The Cartesian application now has a separate entry point, `ros2 run
 pinchy_motion start_motion`, using the same startup and hardware stack without
-automatically opening joint sliders. A separate local job window now plans and executes complete point-set jobs; HTTPS, SVG and registered-surface integration remain future work. Do not create a second servo-control path.
+automatically opening joint sliders. A separate job window plans and executes ordered runs; the website bridge, CAD surface mapping and local mock end-to-end workflow are implemented. Public HTTPS deployment, measured registration and SVG import remain pending. Do not create a second servo-control path.
 
 | Layer | Responsibility / code boundary |
 | --- | --- |
 | Bringup | Guided startup/zeroing, driver/controllers, measured joint states and transforms. `pinchy_bringup` assembles launches; the driver remains in `pinchy_hardware`. |
 | MoveIt configuration | `pinchy_moveit_config`: live-model planning group, full-pose IK, limits, collision setup and execution-controller mapping. |
 | Motion application | `pinchy_motion` plus typed interfaces: XYZ/RPY pose plan/preview/execute, progress/results and powered Stop/recovery. Ordered path requests are implemented in step 11. |
-| Drawing/job application | `pinchy_jobs` provides local job files/window through the shared gateway; HTTPS, AprilTag registration and artwork mapping remain pending. |
-| Product launch | `mock_motion.launch.py` starts the mock pose workflow; `start_motion` enters the existing physical startup then opens planning. `start_jobs` now uses the same guided startup and planner/grabber composition; SVG/HTTPS/registration integration remains separate. |
+| Drawing/job application | `pinchy_jobs` runs ordered local jobs and website parts through the shared gateway; `pinchy_web_bridge` owns networking/inbox/status and CAD mapping. AprilTag-to-drawing registration remains pending. |
+| Product launch | `mock_motion.launch.py` starts the mock pose workflow; `start_motion` enters the existing physical startup then opens planning. `start_jobs` now uses the same guided startup and planner/grabber composition; website jobs attach through the bridge/inbox; public HTTPS deployment and measured registration remain pending. |
 
 Execution remains: **pose/path → MoveIt planning and IK → timed joint trajectory
 → existing ROS trajectory controller → existing motor driver**. Collision
@@ -119,7 +126,7 @@ establish measured drawing behavior. See [ordered paths](cartesian_paths.md).
 ✅ **Complete** · 🟨 **Partial** · ⬜ **Remaining** · 🔜 **Next**
 
 Complete means demonstrated or implemented at the stated level. Step 7 is
-software-complete using the authorized proxy, with physical agreement still
+software-complete using the nominal standard Sharpie TCP, with physical agreement still
 unmeasured. External integration identifies a teammate dependency, not a claim
 about their implementation progress. Expanded caveats and pending inputs are
 retained in [implementation notes](roadmap_task_notes.md) and the linked guides.
@@ -131,33 +138,70 @@ measurements have already passed.
 | # | Status | Task |
 | --- | --- | --- |
 | 1 | ✅ **Complete** | **Motor setup** — Inventory, IDs, bench tests and power-cycle checks. |
-| 2 | ✅ **Complete** | **Assembly and calibration** — Model, zeros, directions and bounds recorded; physical accuracy still needs measurement. |
+| 2 | ✅ **Complete** | **Assembly and calibration** — Joints 1–4 fine-tuned; motor 6 zero 2311 retained. Existing table accepted for these references; accuracy verification later. |
 | 3 | ✅ **Complete** | **ROS control** — Real/mock control, feedback, RViz and sliders demonstrated. |
-| 4 | ✅ **Complete** | **Startup and safety** — Guided zero/hold, Stop/recovery and explicit free drive/relock implemented; physical qualification remains. [Guide](free_drive.md). |
+| 4 | 🟨 **Partial — feedback investigation open** | **Startup and safety** — Zero/hold, fine tuner and Stop/relock implemented; investigate apparently frozen joint feedback during free-drive teaching. [Resume point](pen_teaching_resume.md). |
 | 5 | 🟨 **Partial — nominal geometries selected** | **Scope and objects** — New CAD fixtures: cube, Ø70 × 80 mm cylinder, 45° plane and R60 quarter pipe; placement/coverage pending. [Assets](assembly_2026_12_02.md). |
-| 6 | ⬜ **Remaining — coordinate now** | **Team interfaces** — Agree HTTPS and AprilTag contracts; obtain sample payloads and recordings. |
-| 7 | ✅ **Software complete — nominal Sharpie TCP** | **TCP definition** — December 4 V2 Sharpie CAD tip active as `pointer_tip` (166.548 mm axial); physical seating/compression unmeasured. [Frames](tool_frames.md). |
+| 6 | 🟨 **Partial — web contract implemented** | **Team interfaces** — Drawing-job/catalog schemas and robot API implemented locally; deployed-service and measured AprilTag contracts remain. [Pipeline](drawing_pipeline.md). |
+| 7 | ✅ **Software complete — nominal Sharpie TCP** | **TCP definition** — December 6 V4 Sharpie active as `pointer_tip` (166.548 mm axial); physical seating/compression and Mini remain unmeasured. [Model](hand_v4_integration.md). |
 | 8 | ✅ **Complete — owner accepted** | **Hardware qualification** — Accepted for moving forward; remaining measurements carried into verification steps 23–24. |
 | 9 | ✅ **Software complete — current model** | **MoveIt setup** — IK, collision planning and controller integration implemented; final scene geometry pending. |
 | 10 | ✅ **Complete — owner accepted** | **Poses and saved points** — Functional workflow accepted for moving forward; refinements and physical measurements continue through steps 23–24. [Usage](point_sets.md). |
 | 11 | ✅ **Software complete — dry-run tested** | **Continuous strokes** — Fixed-speed/range timing and execution pass mock/PTY tests; broader reliability remains in step 12. [Timing](bounded_speed_proposal.md). |
-| 12 | 🟨 **Partial — reliability/coverage work remaining** | **Drawing feasibility and reliability** — Improve complete-stroke configuration selection, joint reserve and qualified drawing regions. [Work plan](complete_stroke_reliability.md). |
-| 13 | 🟨 **Partial — table accepted visually** | **Pen and table calibration** — Table looks accurate per owner; pen tip/seating/compliance and measured accuracy remain. [Guide](table_plane_calibration.md). |
-| 13a | ✅ **Complete — model integration** | **Base and end-effector updates** — December 4 V2/Plate 38/Key 1 integrated; base/rack/camera and ±200° override retained. [Current model](hand_v2_integration.md). |
-| 13b | 🟨 **Partial — pickup software added** | **Grabber and pen pickup** — Ordered approach/insertion/grip/extraction and sensor stop implemented; installed rack reach/clearance and physical qualification pending. [Workflow](force_runtime_and_ordered_jobs.md). |
-| 13c | 🟨 **Partial — monitoring/supervision implemented** | **Force-sensor ADC** — Live/logged pressure bands, axial advice and optional stop added; measured force calibration and automatic drawing correction remain. [Workflow](force_runtime_and_ordered_jobs.md). |
-| 14 | ⬜ **Remaining** | **Surface mapping** — Map curves onto the plane/cylinder/quarter pipe; normals, transitions and proposed optional travel-following pen tilt. [Design](drawing_force_and_pen_tilt.md). |
-| 15 | ⬜ **Remaining** | **SVG import** — Handle units, transforms and curves; preserve strokes and reject unsupported input. |
-| 16 | 🟨 **Partial — local jobs tested** | **Job executor** — Select complete runs with ordered strokes/pickups/grip/waits; preview/execute/Stop tested. SVG, remote lifecycle and registration pending. [Guide](force_runtime_and_ordered_jobs.md). |
+| 12 | 🟨 **Partial — reliability/coverage work remaining** | **Drawing feasibility and reliability** — Improve whole-stroke configuration/reserve and coverage; review website stroke splitting and short-stroke timing against the stroke contract. [Work plan](complete_stroke_reliability.md). |
+| 13 | 🟨 **Partial — table accepted visually** | **Pen and table calibration** — Accepted table preserved after motor 6 rebase; pen tip/seating/compliance and measured accuracy remain. [Guide](table_plane_calibration.md). |
+| 13a | 🟨 **Partial — V4 model integrated** | **Base and end-effector updates** — V4 hand/base/rack/camera and ±200° override retained; Jetson plate collision and installed clearances remain. [Model](hand_v4_integration.md). |
+| 13b | 🟨 **Partial — teaching paused** | **Grabber and pen pickup** — Cached hover/up-down, shared pickup/drop poses and five-point teacher added; pen 1 captures repeated one pose, so new teaching is unsaved. [Resume point](pen_teaching_resume.md). |
+| 13c | 🟨 **Software ready — IRL tests pending** | **Force-sensor ADC** — 3.41 V/2 kg estimate and automatic tabletop contact, pressure correction, recovery/unload implemented; installed loads and physical drawing remain. [Run tests](tabletop_force_testing.md). |
+| 14 | 🟨 **Partial — surface mapping and drag tilt implemented** | **Surface mapping** — CAD points/normals and editable travel-following tilt (default 0°) implemented; measured placement, coverage and contact tests remain. [Tilt](drag_tilt.md). |
+| 15 | ⬜ **Remaining — separate import path** | **SVG import** — Current website uses canvas/JSON strokes; SVG units, transforms, curves and source-stroke preservation remain unimplemented. |
+| 16 | 🟨 **Partial — website jobs integrated in mock** | **Job executor** — Complete drawings become ordered stroke/lift parts in the job window; pickup support is local, not auto-generated by the website. [Pipeline](drawing_pipeline.md). |
 | 17 | ⬜ **Remaining** | **Physical drawing** — Local-file dry runs, then lines, curves and separate strokes; measure the marks. |
-| 18 | 🟨 **Partial — platform tracker implemented** | **AprilTag integration** — Live platform tracking/view tested; measure suspected camera angle/pose offset and verify tag placement/calibration. [Guide](platform_tracking.md). |
-| 18a | ⬜ **Remaining** | **Attached object loading** — New platform/four-object CAD catalog stored; runtime selection, new tag placement, transforms and seating checks pending. |
+| 18 | 🟨 **Partial — camera fit and live tracking tested** | **AprilTag integration** — Multi-reference camera calibration, held-out grid checks and continuous yaw tested; registration for motion/contact remains. [Calibration](camera_to_base_calibration.md). |
+| 18a | 🟨 **Partial — manual object setup** | **Attached object loading** — Mounted-object configuration, CAD patches and scene implemented; tag-based identification/placement and seating checks pending. [Setup](drawing_pipeline.md). |
 | 19 | ⬜ **Remaining — shared validation** | **Registration testing** — Measure placement/reseating error; invalidate plans when the object moves. |
-| 20 | 🟨 **Partial — read-only import adapter** | **HTTPS client** — Bounded HTTPS job import added; real endpoint/auth contract, claim/status and reconnect lifecycle pending. |
-| 21 | 🟨 **Partial — external integration** | **Browser workflow** — Connect upload, placement, preview, Start, Stop and progress; prototype exists. |
-| 22 | ⬜ **Remaining** | **End-to-end integration** — Browser → HTTPS → registration → checked trajectory → drawing, without per-stroke terminal commands. |
+| 20 | 🟨 **Partial — robot bridge implemented** | **HTTPS client** — Catalog, heartbeat, delivery/ack, status and retry lifecycle tested locally; public HTTPS deployment/network validation pending. [Pipeline](drawing_pipeline.md). |
+| 21 | 🟨 **Partial — website implemented locally** | **Browser workflow** — Drawing studio, WebGL selection, queue/status and submit implemented; Vercel/Neon deployment and device validation pending. [Web log](../../website/LOG.md). |
+| 22 | 🟨 **Started — more connecting needed** | **End-to-end integration** — Website-to-robot flow demonstrated locally in mock; connect hosted service, measured object placement and qualified physical drawing. [Details](drawing_pipeline.md). |
 | 23 | ⬜ **Remaining** | **Verification** — Check accuracy/repeatability, loads, speeds, temperatures, faults and recovery; prevent unintended replay. |
 | 24 | ⬜ **Remaining** | **Final acceptance** — Measure quality, speed, accuracy and duty; deliver the reproducible operator workflow. |
+
+December 8 circle/pressure follow-up: the unchanged tabletop circle passes a
+complete calibrated-mock preview at default 0° tilt (26.340 s, 4–18 mm/s,
+1.85° minimum modeled pen-pitch reserve). A separate 3° tilted air stroke plans
+and executes in mock. The physical ADC check produced 401/401 valid readings
+with the owner-authorized provisional 2 kg reference at 3.41 V. No physical
+circle/contact drawing was executed. The shared combined controller separately
+completed the saved circle against a mock compliant tabletop, including contact
+seek, pressure correction and unload. [Automatic tabletop tests](tabletop_force_testing.md).
+
+December 7 repository review: step 12 also needs review of the converter's
+automatic stops at turns over 45°, alongside source-stroke splitting/lifts and
+short-trace speed exceptions. These are implemented behaviors, not evidence of
+an approved contact-policy exception. Before web-originated hardware jobs,
+wire and test the physical e-stop documented as unfinished in `website/PLAN.md`
+(steps 4/23). Restore the regression baseline: the focused pickup-teaching,
+drawing-pipeline and motion-feedback run passed 45 tests and failed the three
+known feedback fixtures missing `check_bounds`; the website suite could not
+collect because Flask is absent from the available Python environments. The
+calculations suite passed 10 tests, skipped one and failed two because `ik_geo`
+is absent; restore its documented dependencies before evaluating solver failures.
+These checks do not establish physical feedback correctness or contact readiness.
+
+December 6 reconciliation: the active EE is the V4 hand, with unchanged arm
+joints/limits and preserved table fit. The website queue/API, surface mapper,
+robot bridge/inbox and operator-controlled mock run now exist; steps 6, 14,
+16, 18a, 20–22 reflect that software progress. Public deployment, measured
+placement/contact, physical pickup and continuous force correction are not closed.
+Step 13a is partial because the supplied Jetson plate remains absent from collision
+geometry. Recorded V4 regression timeouts/older failing tests remain in the
+[model report](hand_v4_integration.md); model-specific checks pass.
+
+The new converter can split long strokes for software budgets, and traces under
+4 mm currently disable TCP-speed enforcement. Those are current implementation
+behaviors, **not acceptance of a relaxed whole-stroke/speed contract**. Review
+source-stroke continuity and timing under 12/15/16 before physical drawing. See
+[implementation notes](roadmap_task_notes.md#december-6-website-pipeline-and-v4-roadmap-reconciliation).
 
 November 24 step-12 follow-up: the requested horizontal 100 mm circle and exact
 four-stroke square at the paper center are saved with 4–18 mm/s drawing timing.
@@ -252,9 +296,12 @@ job/status exchanges. Use a known fixed object frame to develop mapping/contact
 before their live components are available.
 
 The report’s 0.4 m cube is the designated front working region, separate from
-broad pose-input bounds. The owner-authorized blue box spans X [0.10, 0.50],
-Y [-0.20, 0.20], Z [0.00, 0.40] m in base_link; its 0.10 m front offset is
-provisional and not a certified collision-free reach envelope. Drawing IK must preserve the pen normal while
+broad pose-input bounds. On December 7 the owner placed its near face 5 inches
+(+127 mm along base +X) from the rear edge of the central printed arm-mount base,
+excluding the camera/pen-rack wing ends. That CAD edge is X=−22.36471 mm, so the
+blue box spans X [0.10463529, 0.50463529], Y [−0.20, 0.20], Z [0.00, 0.40] m
+in base_link. Size remains 0.4 m; this is guidance, not a certified collision-free
+reach envelope. Drawing IK must preserve the pen normal while
 allowing axial pen rotation as described in report sections IV.B and VI.F.
 
 Current directed point-to-point operation defaults to pen direction with free twist.

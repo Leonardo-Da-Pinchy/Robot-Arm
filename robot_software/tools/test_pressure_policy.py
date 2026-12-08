@@ -46,4 +46,11 @@ class PressureTests(unittest.TestCase):
         self.assertEqual(a.offset,0.)
     def test_profile_is_explicitly_unqualified(self):self.assertFalse(self.p['hardware_qualified'])
 
+    def test_contact_debounce_restarts_after_acquisition_outage(self):
+        self.settle(2.8);self.assertTrue(self.s.snapshot()['contact'])
+        self.sample(2.8,seconds=.2)
+        self.assertFalse(self.s.snapshot()['contact'])
+        for _ in range(5):self.sample(2.8)
+        self.assertTrue(self.s.snapshot()['contact'])
+
 if __name__=='__main__':unittest.main()

@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -14,6 +15,8 @@ INTERFACE_DIR = WEBSITE_DIR.parent / "interfaces" / "drawing_job"
 EXAMPLES_DIR = INTERFACE_DIR / "examples"
 
 START = datetime(2026, 12, 6, 21, 0, 0, tzinfo=timezone.utc).timestamp()
+# Run the tests on Postgres instead of SQLite. The database is EMPTIED before every test.
+TEST_DATABASE_URL = os.environ.get("PINCHY_TEST_DATABASE_URL", "")
 
 
 class FakeClock:
@@ -49,11 +52,22 @@ def clock():
 
 
 @pytest.fixture
-def make_app(tmp_path, clock):
+def database(tmp_path):
+    """Where the test's app keeps its data: a new SQLite file, or an emptied Postgres database."""
+    if TEST_DATABASE_URL:
+        import psycopg
+
+        with psycopg.connect(TEST_DATABASE_URL, autocommit=True) as conn:
+            conn.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public")
+    return {"DATABASE_URL": TEST_DATABASE_URL, "DB_PATH": str(tmp_path / "test.sqlite3")}
+
+
+@pytest.fixture
+def make_app(database, clock):
     def factory(**overrides):
         config = {
             "TESTING": True,
-            "DB_PATH": str(tmp_path / "test.sqlite3"),
+            **database,
             "CLOCK": clock,
             "DEV_SEED_CATALOG": False,
             "ROBOT_TOKEN_SHA256": "",

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Team B2 drawing scene: drawing_mug. Written by cad/drawing_platform/objects_urdf.py; read README.txt. -->
+<robot name="drawing_mug">
+  <link name="drawing_mug">
+    <inertial>
+      <origin xyz="0.002255213 4.640946e-12 0.03149627" rpy="0 0 0"/>
+      <mass value="0.1267"/>
+      <inertia ixx="0.0002526239" ixy="0" ixz="-1.243056e-05" iyy="0.0002749894" iyz="0" izz="0.0002956433"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="meshes/Object_Mug.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="drawing_mug"><color rgba="0.78 0.78 0.77 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="meshes/Object_Mug.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+  </link>
+</robot>

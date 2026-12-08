@@ -1,0 +1,10 @@
+
+TaughtRackSystem artifacts: /tmp/pinchy-cartesian-tests-bc39uy8y
+pen_hole_1 full taught corridor passed native FCL
+pen_hole_2 full taught corridor passed native FCL
+pen_hole_3 full taught corridor passed native FCL
+.
+----------------------------------------------------------------------
+Ran 1 test in 28.873s
+
+OK

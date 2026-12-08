@@ -9,4 +9,4 @@ def default_layout():
     for parent in Path(__file__).resolve().parents:
         candidate=parent/'calibration/platform_tags.yaml'
         if (parent/'calibration/arm.json').exists() and candidate.exists():return candidate
-    return Path(get_package_share_directory('pinchy_perception'))/'config/platform_nominal.yaml'
+    return Path(get_package_share_directory('pinchy_perception'))/'config/platform_square_16_23.yaml'

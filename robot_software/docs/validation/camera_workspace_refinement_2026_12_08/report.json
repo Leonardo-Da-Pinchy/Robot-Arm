@@ -1,0 +1,14 @@
+{
+  "base_correction_m": [
+    0.003175,
+    0.003175,
+    0.0
+  ],
+  "yaw_and_height_unchanged": true,
+  "previous_correction_confirmed_loaded": true,
+  "only_camera_mount_origin_changed": true,
+  "table_and_rack_measurements_unchanged": true,
+  "table_and_rack_validated": true,
+  "running_stack_restarted": false,
+  "physical_validation_pending": true
+}

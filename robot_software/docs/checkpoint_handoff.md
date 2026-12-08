@@ -11,6 +11,581 @@ repository. This file records technical decisions; the final-product roadmap
 is the authority for current statuses and ordering. It is a starting map,
 not a substitute for checking the implementation and working-tree changes.
 
+## December 7: owner pauses pen teaching; feedback must be checked first
+
+**Resume at [pen_teaching_resume.md](pen_teaching_resume.md).** Pen 1's five
+captures appeared nearly identical despite owner-confirmed hand-guided movement;
+fit had negligible span and was not saved/activated. Pens 2/3 were not newly
+captured. Existing calibration, holder-1 −0.5 mm adjustment, TOP+20 mm shared
+hover/drop and caches remain. Recorder is no longer running after interruption;
+start fresh only after confirming joint feedback follows physical movement.
+Exact source of the repeated feedback remains unresolved. Roadmap 4 and 13b
+record the investigation/pause; no physical motor/torque/relock command was sent.
+
+## December 7: five-point pen-top teaching and live guided session
+
+Owner requests all three pen tops plus multiple samples farther down each pen.
+pickup_teach --pen-tops captures five stationary measured joint/pressure samples,
+fits modeled bare-bore positions and reports straightness, modeled lean/direction
+change and worst point; any point can be recaptured before Save. Save retains
+all five plus compatible top/middle/bottom fields, enables top_vertical with
+TOP+20 mm hover/drop, resets old XY tweaks and uses the last capture as the
+bounded insertion end. Existing records remain until explicit Save, with backups.
+No arm/PWM writers are added; physical accuracy is not inferred from FK fitting.
+Unit/outlier and synthetic ROS capture/recapture/activation tests passed.
+
+Historical session start: a read-only recorder was started on domain 42. It
+later captured an unusable repeated-pose set for pen 1 and was stopped without
+saving. See the newer pause/resume note above; do not try to reuse that PTY.
+
+## December 7: cache taught hover and vertical branch across previews/restarts
+
+Owner asks to reuse stable J5=0 staging↔hover joints and up/down path with live
+force stops. rack_path now checks valid model/teaching-stamped memory/disk caches
+before attempting taught IK (it previously overwrote the cache candidate every
+time). After checking first plan, save hover plus insertion branch to existing
+pickup_transit.rack_joint_poses in physical mode. Drop reuses the same approach
+cache. Cached branches use fixed joint interpolation/retiming without new IK for
+attended descent/extraction; every new plan still checks current FK, bounds and
+collision scene. Live contact/overload stops and actual stopped extraction start
+remain; model/tool/zeros/limits/teaching changes invalidate cache stamps. No
+unqualified physical approval is fabricated. UI reports cached joint reuse.
+
+## December 7: −0.5 mm holder 1 adjustment; drop equals pickup approach
+
+Owner sets holder 1 world_xy_offset_m=[−0.0005,0], backed up, preserving all
+captures/other holders. All attended return/drop targets now use the shared
+pickup.drop_pose helper: exactly the corresponding holder's canonical pickup
+approach, including tuning, height and orientation. Drop uses held-marker slot,
+not next pickup target. Rack transfer seeds drop from the same taught joints;
+loaded collision checks remain. RViz uses the same helper and the old independent
+drop-height control is removed; legacy serialized height retained for compatibility
+but ignored by attended return. Restart motion/reopen setup for backend change.
+
+## December 7: holder 1 world-X offset reset to zero
+
+Owner reset holder 1 to world_xy_offset_m=[0,0], replacing +1 mm. Prior
+value backed up. Approach +20 mm, raw captures and other holders unchanged.
+Reset/replan in pickup_setup; no motion-server restart required.
+
+## December 7: holder 1 fine adjustment +1 mm world X
+
+Owner reduced +1.5 mm to +1 mm: world_xy_offset_m=[0.001,0]. Prior value
+backed up. Approach +20 mm, raw captures and other holders unchanged.
+Reset/replan in pickup_setup; no motion-server restart required.
+
+## December 7: holder 1 final fine adjustment +1.5 mm world X
+
+Owner reduced +3 mm to +1.5 mm: world_xy_offset_m=[0.0015,0]. This replaces
+the prior offset. Approach +20 mm, saved captures and other holders unchanged;
+backup retained. Reset/replan in pickup_setup; no motion-server restart needed.
+
+## December 7: holder 1 offset magnitude corrected to +3 mm
+
+Owner corrected +30 mm to +3 mm world/base_link X. Holder 1 now stores
+world_xy_offset_m=[0.003,0], replacing the previous offset. Top +20 mm,
+orientation, 4 mm/s movement and fixed withdrawal remain unchanged. Other
+holders/raw captures unchanged; previous data backed up. Reset/replan in
+pickup_setup; the already updated motion server does not need a restart.
+
+## December 7: holder 1 offset corrected to +30 mm world X
+
+Owner corrected the previous negative direction: holder 1 now uses
+world_xy_offset_m=[+0.030,0]. It replaces −30 mm, not an additional relative
+30 mm increment. Top +20 mm, orientation and vertical descent/withdrawal remain;
+other holders/raw captures unchanged and prior data backed up. The already
+updated running server reads the file per preview, so only reopen pickup_setup
+and reset/replan; old teaching revisions invalidate previews. No physical move.
+
+## December 7: owner-authorized fixed vertical withdrawal ignores pen only
+
+Owner explicitly asks for straight-up fixed extraction ignoring pen collisions.
+New ignore_pen_during_vertical_extraction=true in pickup_transit.json selects
+vertical_extract context only for attended Extract. It omits only the carried
+pen in request-local collision state; rigid arm/hand/table/fixture checks stay.
+Following joint/staging moves restore the pen. Exact preview proof binds the
+separate mode; execution rechecks policy and retains sensor/overload/Stop.
+
+Extraction uses cached insertion joints in reverse from actual held contact to
+exact raised approach joints, without a new IK branch search. Geometry, bounds,
+actual retimed samples/speed remain checked. No automatic post-lift no-contact
+baseline veto is imposed on this simple step. The owner estimate 2 5/8 inches
+(66.675 mm protruding beyond bare face) is recorded as an observation, not a
+verified/global TCP update. Config is backed up. No physical moves were sent.
+
+## December 7: holder 1 shifted −30 mm world X; extraction diagnosis
+
+Latest run confirms release and timed Grip both accepted (1200 / 1800 µs),
+Grip completed, then step 7 Extract rejected nominal carried-pen collisions with
+base_link and calibrated_table_patch. No extraction goal was dispatched.
+A held-nib length measurement was requested to investigate the nominal 79.55 mm
+protrusion beyond the bare face; no guessed TCP edit or collision waiver.
+
+Owner separately requested holder 1 approach −30 mm world/base_link X.
+world_xy_offset_m=[−0.030,0] now shifts the entire top-vertical insertion/return
+line, retaining 20 mm above saved TOP and orientation. Other holders unchanged;
+raw captures preserved/backed up. Nearby endpoint search permits up to 0.5 rad
+from the saved seed for nonzero XY adjustment, with normal bounds/collision
+checks throughout the joint transfer and insertion. No physical movement sent.
+
+## December 7: grip is a servo step; normal insertion speed 4 mm/s
+
+Latest physical run's Open executed successfully at the service/driver level.
+Grip never dispatched: loaded nominal pen collision with base/table rejected
+its preview first. Owner requested working servo actions and twice the descent
+speed. Grip now remains a stationary, sensor-guarded servo-only step, with no
+extraction preflight; the Extract row restores loaded collision checking. Open
+remains the existing 1200 µs release. Grab remains 1800 µs for 1 s then off.
+No endpoints/timed hold were changed. New GRABBER_COMMAND/GRABBER_OPERATION
+logs record accepted/rejected commands and electrical PWM readback, without
+claiming physical position feedback. Read-only live status saw two commands,
+last Grab, 1800 µs / PWM off / no error; its source cannot be inferred from
+old logs. No physical commands were issued during development.
+
+Normal pickup insertion/extraction default and maximum are now 4 mm/s (was
+2 mm/s default, 3 mm/s max); explicit slower values remain. Advanced slow
+probe remains 0.5 mm/s. All live sensor/overload, collision/limits and Stop/hold
+checks remain. Restart motion and reopen pickup setup to load these changes.
+
+## December 7: owner authorizes attended pickup without qualification gate
+
+Owner explicitly requests step 5 runnable and chooses attended physical testing.
+pen_handling now treats missing physical qualification as an informational note,
+not a preview-only/execution veto. No calibration flags were fabricated. Fresh
+valid force feedback and overload rejection remain hard at preview/execution;
+contact stop, bounded travel/speed, collisions, limits, inventory/order/proof,
+physical-confirmation checkbox and Stop/hold remain. Autonomous whole-job pickup
+policy is unchanged. Restart the motion application to load the policy change.
+
+## December 7: approach clearance increased to 20 mm for every holder
+
+Owner requested 2 cm above the saved TOP, not the saved top height itself.
+All three active top_vertical records now specify approach_above_m=0.020;
+raw captures, bottom stopping bound, XY and pen direction are unchanged.
+Defaults load the longer total span and extraction returns to that raised
+approach. The shared geometry rejects stale lower-clearance settings instead
+of silently approaching only 5 mm above TOP. Reopen/restart to load updated
+code and window defaults. Physical step 5 is still gated by the existing
+unqualified pickup/pressure profiles; this height change does not qualify it.
+
+## December 7: removable payload fixes phantom-pen insertion rejection
+
+The two Sharpie collision shapes now live under shared URDF pinchy_payload
+metadata and are installed/checked as a MoveIt attachment. Confirmed-empty
+attended steps use request-local removal only; rigid hand/fixtures remain.
+Grip/extraction restore loaded geometry. Unknown/general/noninteractive jobs
+remain conservatively loaded. No new rack/table permission or extra writer.
+Preview proof binds payload mode and inventory; execution rejects changed
+inventory and restores the scoped mode. Mode contexts cannot leak between
+workers or survive errors. Build/import reapplies payload + ±200° overrides.
+
+Native FCL clears all three full empty vertical paths and full/partial reverse
+paths; loaded contact states still reject. Table/rack references were re-signed
+only after exact shape-relocation comparison, with backups and unchanged raw
+samples/zeros/TCP/bounds. Installed pressure-stop qualification remains false,
+and nominal loaded clearance (especially holder 3) is still a separate blocker.
+Do not call this full physical pickup qualification. See
+[payload workflow](pickup_payload.md) and its validation report.
+
+## December 7: owner chooses saved-top/world-Z pickup
+
+The owner explicitly replaces the three-point fitted line with top_vertical
+mode: original top joints define XY/direction, approach is 5 mm higher, the
+normal 60 degrees/s / 180 degrees/s² joint transfer reaches it, and insertion /
+extraction translate in world Z at fixed pen direction. World-Z span from the
+old captures bounds the descent; middle/bottom joints are diagnostic only.
+All three real records are active in this mode, with unchanged raw snapshots.
+Shared contact/probe/extraction/job/preview code distinguishes the travel axis
+from pen direction. No TCP/zero/limit or physical qualification change.
+
+Geometric IK/retiming and full/partial extraction pass all three, but native
+MoveIt still rejects modeled pen/rack contacts. Private shape isolation confirms
+the first collisions are hypothetical Sharpie shapes, not rigid hand shapes.
+No production collision shape or permission was removed. Empty/loaded tool
+representation, installed TCP seating and physical pressure-stop qualification
+remain blockers, so do not claim physical pickup readiness. See
+[results](validation/vertical_pickup_2026_12_07/validation.md).
+
+## December 7: owner-requested saved rack activation and alignment analysis
+
+All three saved top/middle/bottom records are activated with explicit owner
+acknowledgement of teacher warnings; raw captures and model signature remain.
+The teacher supports --review-existing. Finite/bounds/signature and distinct
+sample checks remain hard; straight insertion still rejects >2 mm off-axis
+or >about 2 degrees direction change instead of projecting a very different
+endpoint. Thus these active records are not yet executable pickup calibration.
+Actual modeled lateral errors are 22.01/14.73/13.38 mm. Pressure/pickup hardware
+qualification remains false. Offline tool/zero fitting is not identifiable;
+no live TCP or zero corrections were applied. See
+[analysis](validation/rack_alignment_2026_12_07/analysis.md).
+
+## December 7: joint-speed startup default correction
+
+Motion/jobs widgets were constructed at 60°/s, but early server status advertised
+a temporary 30°/s cap before model limits loaded. Applying that cap clamped the
+field permanently to 30 even after the real ceiling arrived. Status now declares
+joint_limits_available, and both windows defer applying caps until limits exist
+(older servers fall back to pose availability). Real lower caps still clamp,
+and explicitly chosen/loaded speeds are preserved. Point-set missing-speed and
+jobs no-stroke defaults are also 60°/s. No actual joint ceiling was increased.
+UI/status-sequence, point-set and jobs tests/build are recorded under
+`docs/validation/joint_speed_default_2026_12_07/`. No physical launch or motor
+command was issued; reopen the window/application to load the corrected code.
+
+## December 7: owner retains table after fine tuning
+
+The owner explicitly approved retaining the old table plane after actual saved
+zero refinements on joints 1–4 (now 2214/1898/2246/2186; 5/6 remain 1748/2311).
+The old signature was validated against the original-session fine-tuner backup,
+then the table profile was re-signed for current zeros/bounds. Ten contacts,
+horizontal Z −5.543838 mm, fit, contact datum and activation remain unchanged.
+The profile records owner-accepted reuse with no physical remeasurement; the
+old table is backed up. Normal runtime validation remains strict for future
+changes. Physical pickup/pressure qualification is unaffected. No motor command
+or real application launch was issued. [Validation](validation/table_owner_acceptance_2026_12_07/report.json).
+
+## December 7: powered fine tuner
+
+Owner selected powered keys rather than hand-unlocking joints. New
+`tools/fine_tuner.py` / connect.sh `fine_tuner` reuses GuidedStartup, its bus
+ownership, capture/ramp and monitoring. After all six saved-zero holds, select
+ID 1–6; arrows/a/d/+/- nudge one native encoder tick, g accepts an offset, Enter
+captures stable actual feedback and saves the refined zero. Blank at selection
+verifies zeros/untwisted wrist and finishes with release. No ROS handoff is made.
+The normal startup verification remains unchanged; only this editor defers it
+until tuning is complete. No physical motor operation was performed in development.
+
+`calibrate --step adjust-zero` without --id forwards to this powered flow;
+the existing --id torque-off/read-only command remains. Original session profile
+gets a timestamped backup on first save, per-save backups/history remain, and
+external calibration edits reject rather than being overwritten. Ordinary
+physical endpoints/signs are retained within CAD limits. Native wrist zero is
+refined against its original startup anchor, retaining ±200° unwrapped travel.
+All nudges are bounded to saved limits and ±10°, with single-tick commands and
+health faults distinct from rejected input. No EEPROM changes. New zeros require
+normal startup/reference review before drawings and stale rack/table teaching.
+See [controls](fine_tuner.md) and [tests](validation/fine_tuner_2026_12_07/validation.md).
+
+## December 7: terminal rack teaching and zero-reference review
+
+`ros2 run pinchy_motion pickup_teach` (or `pickup_teach` after connect.sh) now
+guides measured top/middle/bottom captures for holders 1–3 through the existing
+ROS joint/model/pressure topics. It never drives or unlocks motors. It saves
+`calibration/rack_teaching.json` only on operator Save, with backups and a live
+model/zero/limit signature. No actual rack dataset was created by development.
+An explicit activation uses a consistent fitted pickup line and all three joint
+guides through the shared planner, with full collision/geometry checks. The
+setup window loads the taught depth. It does not recalibrate drop-hole TFs.
+
+Teaching changes invalidate pending pickup previews/sessions, and future
+physical qualification must bind that teaching revision. Hardware qualification
+stays false: snapshots do not establish pressure-stop distance, safe loading or
+retention. Three FK-derived positions also cannot identify an unknown joint
+zero; use independent physical alignment first. The existing limited read-only
+adjust-zero helper is documented; native ±200° wrist roll remains excluded.
+See [workflow and zero guidance](pickup_teaching.md) and
+[tests](validation/pickup_teaching_2026_12_07/validation.md).
+
+## December 7 follow-up: rack insertion failure and full-corridor checks
+
+The owner's real run completed staging, rack approach and Open, then rejected
+the 60 mm descent at 61.7% (35.26 mm). The link-only error initially looked like
+hand/base contact, but isolated native MoveIt shape tests identified the
+**simplified full-width Sharpie cylinder against the rack**. Removing that pen
+shape only in a private diagnostic cleared all three endpoints. The supplied
+tapered pen mesh clears slot 3; slots 1/2 also need an explicit nominal +1 mm
+seating offset to avoid penetrating their CAD support. These are model-fit
+candidates, not physical contact calibration. The actual rack TFs are unchanged.
+
+`build_arm_model.py` now preserves the supplied tapered pen mesh plus the old
+conservative rear extent as a separate tail envelope. All other geometry,
+joint transforms, encoder calibration and bounded ±200° wrist-roll override
+remain. The guarded collision-only table migration kept every taught contact
+and fit. No real motion/PWM command or application restart was issued.
+
+`rack_insertion.py` checks/caches the full insertion joint branch before the
+approach is accepted, rechecks geometry/collisions on reuse, and uses the same
+branch for descent and fixed-end extraction. Basic pickup is nine steps with
+one pressure-stopped insertion, so contact can stop it anywhere along its
+bounded descent. Extra repeated seating/probe checks remain optional. Fast
+joint transfers remain 60°/s / 180°/s². Rack controller knots are less dense,
+but actual JTC interpolation, axial alignment, speed and collision checks keep
+the 20 ms cadence; drawing defaults remain unchanged.
+
+An integration test also found a post-stop bookkeeping failure: contact history
+reread the sensor after the motion completed and could reject an aged snapshot.
+It now records the fresh sensor sample and acknowledged held joints that
+actually caused the stop. Live movement freshness/overload checks remain.
+See [investigation and tests](validation/rack_insertion_2026_12_07/validation.md).
+Physical pickup/pressure qualification flags remain pending.
+
+## December 7: simplified fast joint handling
+
+Owner explicitly replaced the elaborate fixed-XY lift/level/search sequence with
+simple fast joint transfers. `rack_transfer.py` uses saved joint endpoints for all
+three holders' approach/drop poses; all six were numerically generated once and
+read-only collision-checked in both directions to staging. `pickup_transit.json`
+stores them with **60°/s / 180°/s²** caps and optional 60 mm up / 50 mm inward
+retreat. No physical motion/PWM command was issued. Pose-cache records are not
+collision or physical qualification certificates; every runtime transfer checks
+current FK, bounds and scene. A missing/changed pose has only a short bounded
+endpoint search, no OMPL/whole-stroke retry tree.
+
+Departure is one **Move clear and to rack** step: a suitable up/inward joint
+transfer directly to staging, or one nearby retreat endpoint before the fixed
+staging joints. No fixed-XY lift or separate level-in-place solve. Return is six
+rows, with its brief fall wait combined into Release. Pickup defaults to one
+seating touch, extra post-grip calibration off, and baseline reads combined with
+Touch/Extract (ten rows). Advanced repeat/calibration options remain. Change does
+not repeat staging after returning the old marker. Staged pickups in complete
+jobs use the same fast transfer helpers; drawing whole-stroke logic is unchanged.
+
+Joint helpers previously used 10–20% scaling; they now enforce the requested
+absolute transfer caps, clipped to model limits. Joint-line interpolation and all
+collision samples remain. A previously completed check of the exact same joint
+message can be reused **within the current preview request only** (same request,
+model, scene and exact trajectory); final model/scene/start checks remain. No
+collision verdict is persisted/shared across plans.
+
+Calibrated mock return planning measured ~3.9 s for the checked hover transfer,
+6.1 s actual motion, ~0.27 s for Release planning. Detailed collision meshes
+still consume time; do not claim zero compute or instant cold planning. Short
+contact moves retain their slow qualified speed. Physical force qualification,
+full 60 mm insertion and broad drawing coverage remain open.
+[Guide](pickup_setup.md), [results](validation/simple_pen_handling_2026_12_07/validation.md).
+
+## December 7: attended next-step handling and air-drop return
+
+Owner replaced the setup tool's whole-routine planning with **Plan next step**
+and **Execute highlighted step**. It has Pickup, Return and Change modes; explicit
+inventory confirmation; yellow-next/green-done/red-failed rows; separate motion,
+servo, sensor-baseline, sensor-stop, wait and observation steps. Preview never
+advances the cursor. The server validates session/order/model and consumes one
+plan token per execution, so clicking later rows cannot skip phases. Drawing
+stroke/complete-job planning remains unchanged. See [operator guide](pickup_setup.md).
+
+Return now uses the held marker's own slot and releases with the modeled tip
+**30 mm above the hole opening**, adjustable 10–50 mm. No seating, contact or
+vertical insertion is imposed for dropping. After lift/level/J5-zero staging,
+it selects a checked hover configuration with a joint-line escape back to staging,
+releases, waits, and requires visual Empty confirmation before returning to stage.
+Holding marker N and requesting N needs no tool change; Empty skips Return.
+Inventory is Unknown at startup and after unconfirmed grip/release. Gripper
+status now includes server UUID and accepted-command counter; external commands
+or restart invalidate inventory/session, while automatic timed PWM-off does not.
+The existing 1800 µs / one-second / off and 1200 µs release policies are unchanged.
+
+The initial zero-joint lift is now planned independently of later rack/insertion
+failures. A simulated force run also exposed the older pose-only extraction
+resolving to different wrist joints. The attended extraction fixes BOTH actual
+start and original approach joint endpoint, projects continuous interior IK,
+and checks retimed axial corridor, normal, limits/rates and collisions before
+Grip and again for extraction. It does not loosen the endpoint tolerance.
+
+Verified on isolated calibrated mock ROS/MoveIt/controller/ADC/PWM stacks:
+zero-joint lift, complete nine-step hover-drop return, out-of-order/stale token
+rejection, external repeated release invalidation, and a nineteen-step 10 mm
+sensor pickup (two contacts/unload, timed grip/off, post-grip check, exact approach
+extraction, visual retention confirmation and J5-zero staging). These are mock
+software tests, not actual marker acquisition/drop or full 60 mm rack coverage.
+Physical force-sensitive steps retain existing pickup/pressure qualification;
+free-space test steps are no longer blocked by an unrelated future probe.
+No physical motor, torque, PWM command or real-stack/window launch was issued.
+[Evidence](validation/pen_handling_steps_2026_12_07/validation.md).
+
+The interactive request is a standalone schema-2 `pen_handling` operation through
+existing PlanJob/ExecutePlan, not a new writer or an unattended website tool change.
+Restart normally and reopen pickup_setup to load both backend/UI. Owner requests
+commands only; do not open the physical application for them.
+
+## December 7: pickup clearance/staging and endpoint stop correction
+
+Owner approved: lift vertically at fixed XY/current orientation to at least
+280 mm above the calibrated horizontal table; level the pen only after clearing;
+then take a collision-checked **straight joint line** to a fixed rack staging
+posture, joint 5 exactly zero. After the pickup/extraction take a checked joint
+line back to the same posture. `calibration/pickup_transit.json` stores the
+nominal candidate: degrees [-95.921219,-89.030224,13.585469,78.179478,0,2.737959],
+TCP approximately (19.835,198.200,294.500) mm above the middle rack holder.
+Live read-only MoveIt validity accepted this endpoint; installed clearance is not
+qualified. No physical move, PWM command or actual-stack restart was performed.
+
+The pickup setup window exposes height and staging joints/save, joint 5 locked
+zero; newly added job-board pickups include staging. Legacy files without
+`use_staging` retain the older basic approach. Complete insertion configuration
+selection now precedes approach commitment. The screenshot's stopped-endpoint
+failure came from nonzero MoveIt endpoint acceleration; pickup-only pen-up
+retiming enforces zero endpoint derivatives, followed by polynomial/collision
+validation. Drawing stroke timing is unchanged.
+
+A full calibrated mock run passed lift/staging/approach/release/15 mm air
+insertion/grip/extraction/return, ending with joint 5 zero. This is not physical
+seating qualification. A subsequent full 60 mm, two-touch/post-grip geometry
+study still rejected the descent after bounded alternate-configuration search.
+No executable prefix was retained; full rack depth/empty-loaded collision
+model/installed alignment remain open under 13b. Physical pickup and pressure
+profiles remain unqualified, so the physical confirmation checkbox alone cannot
+enable Execute. See [guide](pickup_setup.md) and
+[results](validation/pickup_staging_2026_12_07/validation.md).
+
+Only the motion/jobs UI **default joint-speed field** changed 30→60°/s, per owner
+clarification. Absolute caps, startup behavior and saved file speeds unchanged.
+Whole-job aggregate display/validation allows 12000 points / 300 s so repeated
+probes and extraction fit; each dispatched motion retains 3000 points / 120 s.
+No sampling/geometry/drawing-speed or state-validation check is skipped.
+
+## December 7: subscriber-only startup false conflict fixed
+
+The pickup setup window subscribes to `/robot_description`. The guided-startup
+idle guard treated the existence of that topic (including subscribers alone) as
+an active robot publisher and refused before enabling motors. It now checks
+actual publisher counts for `/robot_description` and `/joint_states`, retaining
+the controller-manager and grabber-server guards. Four isolated ROS graph tests
+cover subscriber-only allowance, real publisher rejection, controller-manager
+rejection and duplicate-grabber rejection. No physical startup completed or
+motors were enabled by the failed attempt. Owner now requests commands only;
+assistant-opened helper/mock windows are closed. Start the normal physical motion
+launcher first, complete guided zeroing, then attach pickup_setup on domain 42.
+
+## December 7: owner-expanded joints 1–3 to URDF bounds
+
+Owner explicitly requested increasing, never narrowing, software position travel
+for servo IDs 1–3. `calibration/arm.json` now uses the unchanged URDF bounds:
+shoulder pan ±110°, shoulder lift ±100°, elbow flex ±96.829867°. Raw bounds were
+updated consistently (945–3449, 766–3042, 1147–3351). Zeros, directions, speed
+ceilings, all other joints and URDF are unchanged. These are owner-authorized
+software ranges, not newly measured physical endpoints. Original captured
+observations remain intact. The accepted table contacts/fit were preserved by
+the guarded limits-only migration. Backup and offline validation are recorded
+in [the audit](validation/joints_1_3_urdf_limits_2026_12_07/report.json).
+Normal startup loads the new profile; no physical motors were commanded.
+
+## December 7: pickup setup window and retained table after range review
+
+`ros2 run pinchy_motion pickup_setup` attaches to the existing motion stack/RViz.
+Opening it only shows the selected holder's axial approach/probe/depth markers.
+It plans one ordered pickup operation, with optional repeated seating touches,
+unload checks and a supported post-grip check. Conditional branches stay inside
+the previewed corridor, use the existing controller/hold, and are collision-checked
+before dispatch. Grip remains 1800 µs / one second / PWM off; Release 1200 µs.
+No physical pickup was executed. Physical model/contact/probe qualification is
+still false. Unqualified physical planning may preview but retains **no executable
+token**. See [operator guide](pickup_setup.md) and its validation record.
+
+The owner's new motor-6 range capture was 2290–3432 at unchanged zero 2311
+(−1.845703125°…+98.525390625°). The review tool incorrectly counted the historical
+pre-rebase zero observation 1288 as a current endpoint. It now derives the
+current effective zero without rewriting historical observations; saved raw
+minimum corrected to 2290, measured angular bounds unchanged. The accepted ten
+contacts and horizontal table Z=−5.543838 mm were preserved by a guarded
+limits-only signature migration. Current signature is
+`add0521ff545a8253bb9e6f5f9e47cd929c5bf109bf18094e8a0cfcec19ea0ab`.
+Future joint-limit tool saves preserve a compatible table only when geometry,
+zeros and directions are unchanged. Reference/geometry changes remain protected.
+The live scene reloaded the accepted table; no controller restart/motor command.
+
+## December 7: workspace-box rear-base datum
+
+Owner placed the existing 400 mm cube's **near X face** 5 inches (127 mm)
+forward of the central printed arm-mount base's rear face. Source Base_SO101_T
+rear face is source Z=−16 mm; its registered base X origin is −6.36471 mm, giving
+rear X=−22.36471 mm. Camera/rack wing endpoints and the rear electronics plate
+are not this reference. `config/workspace.json` now spans X=104.63529–504.63529
+mm, centered X=304.63529 mm, with Y=±200 mm and Z=0–400 mm unchanged.
+CAD reference metadata is saved with the config; mesh/rounded-RPY residual is
+under 0.001 mm. Numerical input bounds, object placement, collision geometry,
+URDF and all joint calibration remain unchanged. This box is guidance only.
+The current motion server caches workspace at startup; next normal startup
+loads the new visual position. No hardware restart/motor command was issued.
+
+## December 7 after reboot: motor 6 downward motion hits saved bounds
+
+The new session's serial device is connected at ttyACM0, with no kernel USB
+disconnect after its 01:27 startup. Read-only motion-monitor history records
+`FREE_DRIVE_FAULT: Measured ticks outside calibrated bounds` at **01:33:06.947**.
+Motor 6 was the only joint near/below a saved boundary; its last published angle
+was −1.1426° (encoder 2298), later reaching the measurement allowance boundary
+−1.582° (2293). The failing raw sample itself is not published.
+
+The owner-requested +1023 encoder translation preserved the old operating range
+−0.703125°…+99.140625°. Thus only eight ticks below the new zero 2311 are valid
+commands; feedback has ten additional ticks of tolerance, not extra command
+travel. Lower motion can make sample() throw before copying a full valid sweep,
+so broadcaster output appears frozen while USB remains connected. The nominal
+URDF range is about −3°…+100°, independent of the tighter saved range.
+
+Two End-free-drive attempts refused unstable/unhealthy samples; at **01:33:43.844**
+End succeeded and the live session later reported READY near +12° on motor 6.
+The recorded failure is a bounds fault, distinct from the previous USB disconnect.
+Do not widen saved/CAD limits automatically. Next is read-only physical range
+review for motor 6 with its new zero retained; if genuinely needed travel exceeds
+the source CAD limits, review the mechanism/model separately.
+[Evidence](validation/startup_table_usb_2026_12_07/after_reboot_joint6_bounds.json).
+No physical command, calibration edit, hardware rebuild or restart was performed
+in this diagnosis. Preserve the accepted table fit through a guarded bounds-only
+compatibility update after any owner-measured range change.
+
+## December 7: table retained; active failure is disconnected USB
+
+Owner explicitly asked to keep the unchanged table after the EE/motor-6 reference
+rebase. Guarded migration preserved all ten contacts, fit, datum and activation,
+updating only compatibility signature/audit metadata after checking the exact
++1023 tick translation and unchanged other calibration/model fields. Backup and
+negative validation checks are in [the audit](validation/pen_pitch_rebase_2026_12_07/table_preservation.json).
+The old note below requiring table review is superseded by this owner-confirmed
+review. Live server loaded the measured table again at Z=−5.544 mm.
+
+The remaining runtime fault is USB/serial: kernel disconnected the arm adapter
+at 00:55:28 and reconnected it as ttyACM1 at 00:55:30, while controller 487449
+kept fd 27 to `/dev/ttyACM0 (deleted)`. Exactly one hardware control stack was
+found, no website bridge/competing writer. Driver/free-drive sources have not
+changed since November 29. Earlier stationary-sample relock refusals predate
+the disconnect; their per-joint cause is not in the logs. No motor/PWM action
+or hardware-stack shutdown/restart was performed. [Diagnosis](validation/startup_table_usb_2026_12_07/validation.md).
+
+Pickup touch/release/re-touch and post-grip calibration proposal is saved for
+later in [the pickup plan](pen_pickup_plan.md#deferred-per-pickup-seating-and-sensor-checks--december-7);
+that historical deferral is superseded by the setup tool above.
+
+## December 7: motor 6 owner-specified encoder rebase
+
+Owner explicitly set `pen_pitch` (motor 6) CAD zero to encoder **2311** and
+requested translating both raw operating endpoints by the same amount. Saved
+`calibration/arm.json`: zero **1288 → 2311**, min **1280 → 2303**, max
+**2416 → 3439** (**+1023 ticks**). Direction +1, angular range
+−0.703125°…+99.140625°, velocity and all other joints/URDF remain unchanged.
+This is an owner-supplied reference rebase, not a new hardware capture or measured
+physical endpoint qualification. Original measured observations remain intact;
+audit entries identify the active effective reference and backup path. Profile
+confirmation remains false; the normal guided zero confirmation still applies.
+[Validation and backup record](validation/pen_pitch_rebase_2026_12_07/report.json).
+
+Offline startup validation passes, and every old in-range raw tick maps to the
+same joint angle after translation. No serial/PWM/motor command or running-stack
+restart was performed. Restart normally to load the new calibration.
+The saved table data/fit were **not** changed or silently re-signed: the changed
+zero invalidates its model signature. Review/reteach the table with this effective
+reference before planning; no automatic compatibility migration was authorized
+by the encoder/limit edit. Existing table-signature protection is retained.
+
+## December 6: roadmap reconciled to V4 and website pipeline
+
+Current EE is the [V4 model](hand_v4_integration.md); the older V2 checkpoint
+below is historical. Its five model-specific tests and check_urdf pass; joint
+chain/limits, base/rack/camera and table fit are preserved. Jetson plate collision,
+tight installed clearances and physical TCP still need qualification.
+
+The website queue/API, JSON drawing contract, CAD surface mapper and
+`pinchy_web_bridge` inbox/lifecycle now have a local mock end-to-end completion
+record. [Pipeline](drawing_pipeline.md). Public Vercel/Neon hosting is not deployed;
+its latest changes are uncommitted. Drawing placement is a static unverified
+setup, not live AprilTag registration. Every part requires local Plan/preview/
+Execute. No automatic website pickup or continuous force correction is added.
+
+Roadmap 6/14/16/18a/20–22 now reflect implemented software, while 12/15/16 retain
+source-stroke splitting and short-stroke speed-policy gaps for review. See
+[reconciliation notes](roadmap_task_notes.md#december-6-website-pipeline-and-v4-roadmap-reconciliation).
+
 ## December 5: force monitor and ordered complete-run jobs
 
 Read [runtime design, configuration and limits](force_runtime_and_ordered_jobs.md).

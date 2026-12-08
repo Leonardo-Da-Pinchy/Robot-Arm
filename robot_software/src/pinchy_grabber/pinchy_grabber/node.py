@@ -1,5 +1,5 @@
 """Persistent PWM owner with typed commands and read-only ROS status."""
-import json
+import json,uuid
 from pathlib import Path
 import time
 import rclpy
@@ -23,6 +23,7 @@ class GrabberNode(Node):
             self.declare_parameter(name,value)
         get=lambda n:self.get_parameter(n).value
         self.hardware=get('hardware');self.require_arm_ready=get('require_arm_ready');self.safety='UNKNOWN';self.controller_at=0.;self.last_error=''
+        self.session_id=uuid.uuid4().hex;self.command_sequence=0
         config=Configuration.load(get('config_file'))
         if self.hardware and config.mock_only:raise ValueError('Mock-only calibration cannot run hardware')
         backend=HardwarePWM(get('board_pin'),config.minimum,config.maximum,get('pinmux_confirmed'),get('adopt_existing')) if self.hardware else MockPWM()
@@ -53,6 +54,7 @@ class GrabberNode(Node):
     def command(self,request,response):
         try:
             result=self.grabber.command(request.command,request.pulse_us,request.hardware_confirmed,self.arm_ready())
+            self.command_sequence+=1
             response.success=True;self.last_error=''
             response.message=('PWM disabled explicitly.' if request.command=='disable' else
                 'Current PWM retained; no output change.' if request.command=='hold' else
@@ -65,12 +67,14 @@ class GrabberNode(Node):
             state=self.grabber.status();response.state=state['state'];response.pulse_us=state['pulse_us'];response.pwm_enabled=state['pwm_enabled']
         except Exception as error:
             response.state='unknown';response.message+=' Output readback unavailable: '+str(error)
+        event=dict(command=request.command,success=response.success,message=response.message,command_sequence=self.command_sequence,pwm_enabled=response.pwm_enabled,pulse_us=response.pulse_us,position_feedback_available=False)
+        self.get_logger().info('GRABBER_COMMAND '+json.dumps(event))
         self.publish_status();return response
 
     def publish_status(self):
         try:status=self.grabber.status()
         except Exception as error:status=dict(hardware=self.hardware,state='unknown',pwm_enabled=None,pulse_us=None,error=str(error))
-        status.update(board_pin=self.get_parameter('board_pin').value,require_arm_ready=self.require_arm_ready,
+        status.update(server_session_id=self.session_id,command_sequence=self.command_sequence,board_pin=self.get_parameter('board_pin').value,require_arm_ready=self.require_arm_ready,
                       arm_ready=self.arm_ready(),arm_safety=self.safety,last_error=self.last_error,shutdown_policy='disable_pending_timed_grab; retain_other_pwm')
         self.publisher.publish(String(data=json.dumps(status,allow_nan=False)))
 

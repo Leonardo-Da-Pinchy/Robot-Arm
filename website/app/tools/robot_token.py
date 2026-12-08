@@ -1,8 +1,8 @@
 """Create or replace the robot token: ``python -m app.tools.robot_token``.
 
-Same as ``flask --app app robot create-token``. Uses ``PINCHY_DB_PATH`` like
-the server. Prints the new token once on stdout; the database keeps only its
-SHA-256. Run it from the ``website/`` folder.
+Same as ``flask --app app robot create-token``. Uses ``DATABASE_URL`` or
+``PINCHY_DB_PATH`` like the server. Prints the new token once on stdout; the
+database keeps only its SHA-256. Run it from the ``website/`` folder.
 """
 
 import sys
@@ -20,7 +20,7 @@ def main():
         if app.config.get("ROBOT_TOKEN_SHA256"):
             print("Warning: PINCHY_ROBOT_TOKEN_SHA256 is set and takes precedence over this token.",
                   file=sys.stderr)
-        print(f"Robot token saved (SHA-256 only) in {app.config['DB_PATH']}", file=sys.stderr)
+        print("Robot token saved (SHA-256 only) in " + ("the Postgres database" if app.config["DATABASE_URL"] else app.config["DB_PATH"]), file=sys.stderr)
     print(token)
 
 

@@ -1,0 +1,70 @@
+{
+  "face": "south",
+  "ids": [
+    21,
+    20
+  ],
+  "registration": {
+    "xyz_m": [
+      -0.008726631077642015,
+      0.011090286807786605,
+      -0.0014163842175201038
+    ],
+    "rpy_deg": [
+      -0.9186743303603014,
+      -0.4754537136750096,
+      3.1928046474900094
+    ]
+  },
+  "pair_spacing_m": 0.08373329256185916,
+  "references": [
+    {
+      "target_corner_base_xy_m": [
+        0.2,
+        -0.1
+      ],
+      "frames": 20,
+      "max_rms_px": 1.984195083060002,
+      "max_corner_error_px": 4.067629421801581
+    },
+    {
+      "target_corner_base_xy_m": [
+        0.4,
+        -0.1
+      ],
+      "frames": 20,
+      "max_rms_px": 1.8583638503043325,
+      "max_corner_error_px": 2.498742315604686
+    }
+  ],
+  "base_from_color_optical": [
+    [
+      0.647467684212402,
+      0.004349920739191186,
+      0.7620804918708991,
+      0.01410317775003089
+    ],
+    [
+      -0.7620900759398364,
+      0.006421026908930659,
+      0.6474391759597569,
+      -0.1810528907369949
+    ],
+    [
+      -0.0020770302462019418,
+      -0.9999699238492111,
+      0.0074724388494533,
+      0.05910859457676433
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "camera_transform_unchanged": true,
+  "qualification": "Multiple body references fitted; independent held-out placement still required",
+  "applied": false,
+  "rejection_reason": "Native corner residual 4.0676 px exceeds the unchanged 3 px limit; candidate obtained for diagnostics only with relaxed inspection thresholds, never loaded."
+}

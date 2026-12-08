@@ -1,0 +1,10 @@
+test_frames_match_v4_export_and_previous_chain_at_107_poses (__main__.HandV4Tests.test_frames_match_v4_export_and_previous_chain_at_107_poses) ... ok
+test_key_envelope_contains_rotating_parts_at_any_angle (__main__.HandV4Tests.test_key_envelope_contains_rotating_parts_at_any_angle) ... ok
+test_only_hand_geometry_inertial_and_tips_change (__main__.HandV4Tests.test_only_hand_geometry_inertial_and_tips_change) ... ok
+test_source_provenance_and_deterministic_rebuild (__main__.HandV4Tests.test_source_provenance_and_deterministic_rebuild) ... ok
+test_table_migration_keeps_raw_fit_but_rejects_chain_zero_or_face_changes (__main__.HandV4Tests.test_table_migration_keeps_raw_fit_but_rejects_chain_zero_or_face_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.831s
+
+OK

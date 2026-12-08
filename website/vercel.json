@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "studio": { "root": "./", "framework": "nextjs" },
+    "site": { "root": "./", "framework": "flask", "entrypoint": "wsgi:app" }
+  },
+  "rewrites": [
+    { "source": "/studio", "destination": { "service": "studio" } },
+    { "source": "/studio-drawing.js", "destination": { "service": "studio" } },
+    { "source": "/_next/(.*)", "destination": { "service": "studio" } },
+    { "source": "/models/(.*)", "destination": { "service": "studio" } },
+    { "source": "/icons/(.*)", "destination": { "service": "studio" } },
+    { "source": "/(.*)", "destination": { "service": "site" } }
+  ]
+}

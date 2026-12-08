@@ -48,9 +48,15 @@ def parameters(model):
     return result
 
 
-def visualization_config():
+def visualization_config(grid_view=False):
     bringup = Path(get_package_share_directory('pinchy_bringup'))
     view = yaml.safe_load((bringup/'config/arm.rviz').read_text())
+    if grid_view:
+        import copy
+        views=view['Visualization Manager']['Views']
+        inspection=copy.deepcopy(views['Current']);inspection['Name']='3D robot inspection'
+        views['Saved'].append(inspection)
+        views['Current']=copy.deepcopy(next(v for v in views['Saved'] if v['Name']=='Platform grid (orthographic)'))
     view['Visualization Manager']['Tools'].insert(0,{'Class':'rviz_default_plugins/Interact'})
     view['Visualization Manager']['Displays'].extend([
         {'Class':'rviz_default_plugins/MarkerArray','Name':'Taught table plane preview','Enabled':True,
@@ -139,6 +145,7 @@ def main():
     rclpy.init(); node = rclpy.create_node('pinchy_planning_stack')
     node.declare_parameter('hardware', False)
     node.declare_parameter('rviz', True)
+    node.declare_parameter('platform_grid_view', False)
     model = []
     node.create_subscription(String, '/robot_description', lambda msg: model.append(msg.data) if not model else None,
         QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
@@ -158,7 +165,7 @@ def main():
             config.write_text(yaml.safe_dump({'/**': {'ros__parameters': values}}))
             process = subprocess.Popen(['ros2','run','moveit_ros_move_group','move_group','--ros-args','--params-file',str(config)])
             if node.get_parameter('rviz').value:
-                view = visualization_config()
+                view = visualization_config(node.get_parameter('platform_grid_view').value)
                 rviz_config = Path(folder)/'planning.rviz'; rviz_config.write_text(yaml.safe_dump(view, sort_keys=False))
                 # RViz consumes geometry; it must not inherit move_group's
                 # scene-publisher/controller settings and create a second world source.

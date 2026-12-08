@@ -1,0 +1,5 @@
+<library path="pinchy_force_controller">
+ <class name="pinchy_force_controller/ForceTrajectoryController" type="pinchy_force_controller::ForceTrajectoryController" base_class_type="controller_interface::ControllerInterface">
+  <description>Existing JTC plus one prevalidated bounded normal-pressure reference.</description>
+ </class>
+</library>

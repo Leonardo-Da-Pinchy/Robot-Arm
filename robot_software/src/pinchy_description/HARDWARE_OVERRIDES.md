@@ -46,3 +46,14 @@ estimate (86 g) and the `pen_tip`/`pen_tip_mini` origins, then reapplies the
 ±200° wrist-roll override. Sharpie TCP: `(0, -166.548361, 18.8)` mm in
 `pen_holder_link`. The Jetson plate is not modelled. See
 `robot_software/docs/hand_v4_integration.md`.
+
+## IMPORTANT — removable Sharpie collision payload
+
+The generated shared URDF preserves the supplied Sharpie mesh and rear-tail
+collision under root `pinchy_payload` metadata. They are no longer permanently
+part of the rigid hand. The motion server installs/checks them as an attached
+object for loaded/unknown and general motion. Confirmed-empty attended pickup
+uses a request-local removal; all rigid hand and environment collisions remain.
+Reapply with tools/build_arm_model.py after imports; do not discard the payload
+metadata or weld a second pen shape into the hand. See docs/pickup_payload.md.
+This changes collision representation only, not TCP, zero, bounds or qualification.

@@ -1,0 +1,47 @@
+[
+  {
+    "title": "Confirm held marker",
+    "planning_s": 0.3040733337402344,
+    "duration_s": 0.1
+  },
+  {
+    "title": "Move clear and to rack",
+    "planning_s": 6.368634223937988,
+    "duration_s": 3.297291903
+  },
+  {
+    "title": "Move above selected marker",
+    "planning_s": 25.33337950706482,
+    "duration_s": 6.091623632
+  },
+  {
+    "title": "Open gripper",
+    "planning_s": 0.24422740936279297,
+    "duration_s": 0.5
+  },
+  {
+    "title": "Insert until sensor contact",
+    "planning_s": 17.493858098983765,
+    "duration_s": 32.599557429
+  },
+  {
+    "title": "Grip marker",
+    "planning_s": 7.303825855255127,
+    "duration_s": 2.0
+  },
+  {
+    "title": "Extract marker straight up",
+    "planning_s": 5.958746910095215,
+    "duration_s": 11.729413426
+  },
+  {
+    "title": "Confirm marker retained",
+    "planning_s": 0.135512113571167,
+    "duration_s": 0.1
+  },
+  {
+    "title": "Return to joint staging",
+    "planning_s": 5.279935836791992,
+    "duration_s": 6.091623632
+  }
+]

@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "clearance_height_m": 0.28,
+  "drop_height_m": 0.03,
+  "joint_speed_deg_s": 60.0,
+  "joint_acceleration_deg_s2": 180.0,
+  "retreat_up_m": 0.06,
+  "retreat_in_m": 0.05,
+  "staging_joint_deg": [
+    -95.921219,
+    -89.030224,
+    13.585469,
+    78.179478,
+    0.0,
+    2.737959
+  ],
+  "physical_pose_verified": false,
+  "notes": "Nominal V4 fixed rack joints; staging TCP approximately (19.8353,198.2,294.5) mm, pen horizontal and joint 5 zero. Handling transfers use 60 deg/s and 180 deg/s^2 caps, clipped to model limits. Departure uses an up/inward joint path or a nearby 60 mm up / 50 mm inward retreat before staging; no fixed-XY lift or separate leveling. Saved rack endpoints and every actual transfer are checked against current FK, bounds and collision scene. This is not physical pose/contact qualification.",
+  "rack_joint_poses": {
+    "pen_hole_1/approach": {
+      "joint_deg": [
+        -98.9345104386483,
+        -37.169783171716276,
+        1.1998969391169938,
+        90.45285017834738,
+        -177.21086927044507,
+        35.51703307383595
+      ],
+      "target_xyz_m": [
+        0.019835299996212575,
+        0.12200000002431925,
+        0.0596
+      ],
+      "target_axis": [
+        6.312375149178325e-11,
+        -4.053209315500223e-10,
+        -1.0
+      ],
+      "physical_pose_verified": false
+    },
+    "pen_hole_1/drop": {
+      "joint_deg": [
+        -98.93451043865655,
+        -37.16978317766274,
+        1.1998969429157884,
+        90.45285017915224,
+        -177.21086927044507,
+        35.51703307517872
+      ],
+      "target_xyz_m": [
+        0.01983529999810629,
+        0.12200000001215963,
+        0.0596
+      ],
+      "target_axis": [
+        6.312375149178325e-11,
+        -4.053209315500223e-10,
+        -1.0
+      ],
+      "physical_pose_verified": false
+    },
+    "pen_hole_2/approach": {
+      "joint_deg": [
+        -95.52696288233415,
+        -11.708849096015642,
+        -15.749486680099919,
+        71.39621346623913,
+        -177.2108692665008,
+        46.06211932946127
+      ],
+      "target_xyz_m": [
+        0.019835299997651355,
+        0.19820000002450008,
+        0.0596
+      ],
+      "target_axis": [
+        3.914411415250852e-11,
+        -4.083349163152591e-10,
+        -1.0
+      ],
+      "physical_pose_verified": false
+    },
+    "pen_hole_2/drop": {
+      "joint_deg": [
+        -95.52696288233732,
+        -11.708849099757293,
+        -15.749486677336472,
+        71.3962134700329,
+        -177.2108692665008,
+        46.06211932664571
+      ],
+      "target_xyz_m": [
+        0.019835299998825676,
+        0.19820000001225002,
+        0.0596
+      ],
+      "target_axis": [
+        3.914411415250852e-11,
+        -4.083349163152591e-10,
+        -1.0
+      ],
+      "physical_pose_verified": false
+    },
+    "pen_hole_3/approach": {
+      "joint_deg": [
+        -93.997987729264,
+        7.892223051762522,
+        -26.402485152276835,
+        35.125667935957054,
+        -177.21086928694302,
+        73.38459116062224
+      ],
+      "target_xyz_m": [
+        0.01983530002455362,
+        0.2744000000017001,
+        0.06195
+      ],
+      "target_axis": [
+        -4.0922702040111663e-10,
+        -2.8335690014507283e-11,
+        -1.0
+      ],
+      "physical_pose_verified": false
+    },
+    "pen_hole_3/drop": {
+      "joint_deg": [
+        -93.99798773181219,
+        8.166917767783431,
+        -26.325156021126617,
+        35.819286096825635,
+        -177.21086928715067,
+        72.33894915258307
+      ],
+      "target_xyz_m": [
+        0.01983530001227681,
+        0.2744000000008501,
+        0.0596
+      ],
+      "target_axis": [
+        -4.0922702040111663e-10,
+        -2.8335690014507283e-11,
+        -1.0
+      ],
+      "physical_pose_verified": false
+    }
+  }
+}

@@ -1,0 +1,364 @@
+F
+======================================================================
+FAIL: test_cartesian_entry_preserves_guided_holds_through_moveit_start (test_start_arm.StartupIntegrationTests.test_cartesian_entry_preserves_guided_holds_through_moveit_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/leo/Robot-Arm/robot_software/tools/test_start_arm.py", line 409, in test_cartesian_entry_preserves_guided_holds_through_moveit_start
+    self.live_dashboard(True, motion=True)
+  File "/home/leo/Robot-Arm/robot_software/tools/test_start_arm.py", line 495, in live_dashboard
+    self.assertTrue(motion_ready, transcript.decode(errors='replace')+'\nLast motion status:\n'+status_result.stdout+'\n'+status_result.stderr)
+AssertionError: False is not true : PHYSICAL ARM STARTUP — using saved zeros, signs and bounds. No recalibration or EEPROM writes.
+[?1049h[22;0;0t[1;24r(B[m[4l[?7h[?1h=[39;49m[?25l[39;49m[37m[40m[H[2J(B[0;1m[39;49m[37m[40mPHYSICAL ARM STARTUP | sequential zero + hold[2d(B[m[39;49m[37m[40mTorque limit: 100% | Capture window: +/-120 deg, inside saved/CAD limits[3dZeroing ramp: up to 12.9 deg/s, capped by each joint’s configured speed[4d ID  Joint[4;25HCurrent    Target    To move    Temp   Torque  State[5d(B[0;1m[36m[40m  1  shoulder_pan          +0.88      0.00      -0.88    33C   OFF   POSITION / PAUSED[6;3H(B[m[39;49m[37m[40m2  shoulder_lift[25GReading feedback...[7;3H3  elbow_flex[7;25HReading feedback...[8;3H4  wrist_flex[8;25HReading feedback...[9;3H5  wrist_roll[9;25HReading feedback...[10;3H6  pen_pitch[10;25HReading feedback...[12ds = start/resume | p = pause | l = capture selected joint now (within window) | q = release/abort[13dHold the highlighted joint still for 1 second inside its saved/CAD limits.[14dIt commands calibrated zero with bounded feedback settling. Earlier joints remain powered and held.[15dDuring LOCKING: q aborts; pause applies while positioning, before movement.[17dSupport the arm, clear joint travel, and keep the power disconnect reachable.[6;25H   +0.88      0.00      -0.88    33C   OFF   WAITING[7;25H   +0.88      0.00      -0.88    33C   OFF   WAITING[8;25H   +0.88      0.00      -0.88    33C   OFF   WAITING[9;25H   +0.88      0.00      -0.88    33C   OFF   WAITING[10;25H   +0.88      0.00      -0.88    33C   OFF   WAITING[16dID 1 capture interval [-90.00, +90.00] deg; press s to arm[17dPosition ID 1 (shoulder_pan). Press s once when ready for automatic locking.[K[5;70H(B[0;1m[36m[40mCAPTURE   0%(B[m[39;49m[37m[40m[K[17;77H[16;45HWaiting for stable samples[17;77H[5;79H(B[0;1m[36m[40m11[17;77H(B[m[39;49m[37m[40m[5;79H(B[0;1m[36m[40m22[17;77H(B[m[39;49m[37m[40m[5;79H(B[0;1m[36m[40m34[17;77H(B[m[39;49m[37m[40m[5;79H(B[0;1m[36m[40m45[17;77H(B[m[39;49m[37m[40m[5;79H(B[0;1m[36m[40m56[17;77H(B[m[39;49m[37m[40m[5;79H(B[0;1m[36m[40m67[17;77H(B[m[39;49m[37m[40m[5;79H(B[0;1m[36m[40m78[17;77H(B[m[39;49m[37m[40m[5;79H(B[0;1m[36m[40m8[17;77H(B[m[39;49m[37m[40m[5;79H(B[0;1m[36m[40m99[17;77H(B[m[39;49m[37m[40m[5;78H(B[0;1m[36m[40m100[16;45H(B[m[39;49m[37m[40mStable samples; no wiggle required[17d[5d(B[0;1m[33m[40m  1  shoulder_pan          +0.88      0.00      -0.88    33C   OFF   LOCKING(B[m[39;49m[37m[40m[K[17dID 1: moving to calibrated zero and holding.[K[5;31H(B[0;1m[33m[40m62[5;52H62[5;65HN [17;45H(B[m[39;49m[37m[40m[5;31H(B[0;1m[33m[40m35[5;52H35[17;45H(B[m[39;49m[37m[40m[5;31H(B[0;1m[33m[40m09[5;52H09[17;45H(B[m[39;49m[37m[40m[5d(B[0;1m[32m[40m  1  shoulder_pan          +0.00      0.00      -0.00    33C   ON    LOCKED(B[m[39;49m[37m[40m[K[17;5H locked at calibrated zero (feedback within 10 ticks). Holding IDs: [1][6d(B[0;1m[36m[40m  2  shoulder_lift         +0.88      0.00      -0.88    33C   OFF   CAPTURE   0%[16;4H(B[m[39;49m[37m[40m2[16;45HWaiting for stable samples[K[17dPosition ID 2 (shoulder_lift); capture is active.[K[6;79H(B[0;1m[36m[40m11[17;50H(B[m[39;49m[37m[40m[6;79H(B[0;1m[36m[40m22[17;50H(B[m[39;49m[37m[40m[6;79H(B[0;1m[36m[40m3[17;50H(B[m[39;49m[37m[40m[6;79H(B[0;1m[36m[40m43[17;50H(B[m[39;49m[37m[40m[6;79H(B[0;1m[36m[40m54[17;50H(B[m[39;49m[37m[40m[6;79H(B[0;1m[36m[40m66[17;50H(B[m[39;49m[37m[40m[6;79H(B[0;1m[36m[40m77[17;50H(B[m[39;49m[37m[40m[6;79H(B[0;1m[36m[40m88[17;50H(B[m[39;49m[37m[40m[6;79H(B[0;1m[36m[40m99[17;50H(B[m[39;49m[37m[40m[6;78H(B[0;1m[36m[40m100[16;45H(B[m[39;49m[37m[40mStable samples; no wiggle required[17;50H[6d(B[0;1m[33m[40m  2  shoulder_lift         +0.88      0.00      -0.88    33C   OFF   LOCKING(B[m[39;49m[37m[40m[K[17dID 2: moving to calibrated zero and holding.[K[6;31H(B[0;1m[33m[40m79[6;52H79[6;65HN [17;45H(B[m[39;49m[37m[40m[6;31H(B[0;1m[33m[40m44[6;52H44[17;45H(B[m[39;49m[37m[40m[6;31H(B[0;1m[33m[40m18[6;52H18[17;45H(B[m[39;49m[37m[40m[6d(B[0;1m[32m[40m  2  shoulder_lift         +0.00      0.00      -0.00    33C   ON    LOCKED(B[m[39;49m[37m[40m[K[17;5H locked at calibrated zero (feedback within 19 ticks). Holding IDs: [1, 2][7d(B[0;1m[36m[40m  3  elbow_flex            +0.88      0.00      -0.88    33C   OFF   CAPTURE   0%[16;4H(B[m[39;49m[37m[40m3[16;45HWaiting for stable samples[K[17dPosition ID 3 (elbow_flex); capture is active.[K[7;79H(B[0;1m[36m[40m11[17;47H(B[m[39;49m[37m[40m[7;79H(B[0;1m[36m[40m22[17;47H(B[m[39;49m[37m[40m[7;79H(B[0;1m[36m[40m33[17;47H(B[m[39;49m[37m[40m[7;79H(B[0;1m[36m[40m44[17;47H(B[m[39;49m[37m[40m[7;79H(B[0;1m[36m[40m5[17;47H(B[m[39;49m[37m[40m[7;79H(B[0;1m[36m[40m65[17;47H(B[m[39;49m[37m[40m[7;79H(B[0;1m[36m[40m76[17;47H(B[m[39;49m[37m[40m[7;79H(B[0;1m[36m[40m87[17;47H(B[m[39;49m[37m[40m[7;79H(B[0;1m[36m[40m98[17;47H(B[m[39;49m[37m[40m[7;78H(B[0;1m[36m[40m100[16;45H(B[m[39;49m[37m[40mStable samples; no wiggle required[17;47H[7d(B[0;1m[33m[40m  3  elbow_flex            +0.88      0.00      -0.88    33C   OFF   LOCKING(B[m[39;49m[37m[40m[K[17dID 3: moving to calibrated zero and holding.[K[7;31H(B[0;1m[33m[40m70[7;52H70[7;65HN [17;45H(B[m[39;49m[37m[40m[7;31H(B[0;1m[33m[40m44[7;52H44[17;45H(B[m[39;49m[37m[40m[7;31H(B[0;1m[33m[40m18[7;52H18[17;45H(B[m[39;49m[37m[40m[7d(B[0;1m[32m[40m  3  elbow_flex            +0.00      0.00      -0.00    33C   ON    LOCKED(B[m[39;49m[37m[40m[K[17;5H locked at calibrated zero (feedback within 19 ticks). Holding IDs: [1, 2, 3][8d(B[0;1m[36m[40m  4  wrist_flex            +0.88      0.00      -0.88    33C   OFF   CAPTURE   0%[16;4H(B[m[39;49m[37m[40m4[16;45HWaiting for stable samples[K[17dPosition ID 4 (wrist_flex); capture is active.[K[8;79H(B[0;1m[36m[40m11[17;47H(B[m[39;49m[37m[40m[8;79H(B[0;1m[36m[40m22[17;47H(B[m[39;49m[37m[40m[8;79H(B[0;1m[36m[40m33[17;47H(B[m[39;49m[37m[40m[8;79H(B[0;1m[36m[40m44[17;47H(B[m[39;49m[37m[40m[8;79H(B[0;1m[36m[40m56[17;47H(B[m[39;49m[37m[40m[8;79H(B[0;1m[36m[40m6[17;47H(B[m[39;49m[37m[40m[8;79H(B[0;1m[36m[40m77[17;47H(B[m[39;49m[37m[40m[8;79H(B[0;1m[36m[40m89[17;47H(B[m[39;49m[37m[40m[8;78H(B[0;1m[36m[40m100[17;47H(B[m[39;49m[37m[40m[AStable samples; no wiggle required[17;47H[8d(B[0;1m[33m[40m  4  wrist_flex            +0.88      0.00      -0.88    33C   OFF   LOCKING(B[m[39;49m[37m[40m[K[17dID 4: moving to calibrated zero and holding.[K[8;31H(B[0;1m[33m[40m70[8;52H70[8;65HN [17;45H(B[m[39;49m[37m[40m[8;31H(B[0;1m[33m[40m44[8;52H44[17;45H(B[m[39;49m[37m[40m[8;31H(B[0;1m[33m[40m18[8;52H18[17;45H(B[m[39;49m[37m[40m[8d(B[0;1m[32m[40m  4  wrist_flex            +0.00      0.00      -0.00    33C   ON    LOCKED(B[m[39;49m[37m[40m[K[17;5H locked at calibrated zero (feedback within 10 ticks). Holding IDs: [1, 2, 3, 4][9d(B[0;1m[36m[40m  5  wrist_roll            +0.88      0.00      -0.88    33C   OFF   CAPTURE   0%[16;4H(B[m[39;49m[37m[40m5[16;45HWaiting for stable samples[K[17dPosition ID 5 (wrist_roll); capture is active.[K[9;79H(B[0;1m[36m[40m11[17;47H(B[m[39;49m[37m[40m[9;79H(B[0;1m[36m[40m22[17;47H(B[m[39;49m[37m[40m[9;79H(B[0;1m[36m[40m33[17;47H(B[m[39;49m[37m[40m[9;79H(B[0;1m[36m[40m44[17;47H(B[m[39;49m[37m[40m[9;79H(B[0;1m[36m[40m56[17;47H(B[m[39;49m[37m[40m[9;79H(B[0;1m[36m[40m67[17;47H(B[m[39;49m[37m[40m[9;79H(B[0;1m[36m[40m79[17;47H(B[m[39;49m[37m[40m[9;79H(B[0;1m[36m[40m90[17;47H(B[m[39;49m[37m[40m[9;78H(B[0;1m[36m[40m10[16;45H(B[m[39;49m[37m[40mStable samples; no wiggle required[17;47H[9d(B[0;1m[33m[40m  5  wrist_roll            +0.88      0.00      -0.88    33C   OFF   LOCKING(B[m[39;49m[37m[40m[K[17dID 5: moving to calibrated zero and holding.[K[9;31H(B[0;1m[33m[40m70[9;52H70[9;65HN [17;45H(B[m[39;49m[37m[40m[9;31H(B[0;1m[33m[40m44[9;52H44[17;45H(B[m[39;49m[37m[40m[9;31H(B[0;1m[33m[40m18[9;52H18[17;45H(B[m[39;49m[37m[40m[9d(B[0;1m[32m[40m  5  wrist_roll            +0.00      0.00      -0.00    33C   ON    LOCKED(B[m[39;49m[37m[40m[K[17;5H locked at calibrated zero (feedback within 10 ticks). Holding IDs: [1, 2, 3, 4, 5][10d(B[0;1m[36m[40m  6  pen_pitch             +0.88      0.00      -0.88    33C   OFF   CAPTURE   0%[16;4H(B[m[39;49m[37m[40m6[16;25H1.41, +90.00] deg; Waiting for stable samples[K[17dPosition ID 6 (pen_pitch); capture is active.[K[10;79H(B[0;1m[36m[40m11[17;46H(B[m[39;49m[37m[40m[10;79H(B[0;1m[36m[40m24[17;46H(B[m[39;49m[37m[40m[10;79H(B[0;1m[36m[40m35[17;46H(B[m[39;49m[37m[40m[10;79H(B[0;1m[36m[40m46[17;46H(B[m[39;49m[37m[40m[10;79H(B[0;1m[36m[40m58[17;46H(B[m[39;49m[37m[40m[10;79H(B[0;1m[36m[40m69[17;46H(B[m[39;49m[37m[40m[10;79H(B[0;1m[36m[40m81[17;46H(B[m[39;49m[37m[40m[10;79H(B[0;1m[36m[40m92[17;46H(B[m[39;49m[37m[40m[10;78H(B[0;1m[36m[40m100[16;44H(B[m[39;49m[37m[40mStable samples; no wiggle required[17;46H[10d(B[0;1m[33m[40m  6  pen_pitch             +0.88      0.00      -0.88    33C   OFF   LOCKING(B[m[39;49m[37m[40m[K[17dID 6: moving to calibrated zero and holding.[K[10;31H(B[0;1m[33m[40m70[10;52H70[10;65HN [17;45H(B[m[39;49m[37m[40m[10;31H(B[0;1m[33m[40m44[10;52H44[17;45H(B[m[39;49m[37m[40m[10;31H(B[0;1m[33m[40m18[10;52H18[17;45H(B[m[39;49m[37m[40m[10d(B[0;1m[32m[40m  6  pen_pitch             +0.00      0.00      -0.00    33C   ON    LOCKED(B[m[39;49m[37m[40m[K[17;5H locked at calibrated zero (feedback within 10 ticks). Holding IDs: [1, 2, 3, 4, 5, 6]All six joints locked. Starting ROS, RViz and sliders with holds maintained.[K[?1l>[39;49m[24d[K[24;1H[?12l[?25h[?1049l[23;0;0t[?1l>
+All six motors are at zero and holding.
+Starting ROS while keeping all six zero holds powered...
+[INFO] [launch]: All log files can be found below /home/leo/.ros/log/2026-12-07-19-32-51-546639-leo-196321
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [196364]
+[INFO] [ros2_control_node-2]: process started with pid [196365]
+[INFO] [spawner-3]: process started with pid [196366]
+[INFO] [motion_monitor.py-4]: process started with pid [196367]
+[robot_state_publisher-1] [WARN] [1796689971.899482871] [kdl_parser]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.
+[robot_state_publisher-1] [INFO] [1796689971.900587877] [robot_state_publisher]: Robot initialized
+[ros2_control_node-2] [INFO] [1796689971.935716579] [controller_manager]: Using Steady (Monotonic) clock for triggering controller manager cycles.
+[ros2_control_node-2] [INFO] [1796689971.954523218] [controller_manager]: Subscribing to '/robot_description' topic for robot description.
+[ros2_control_node-2] [INFO] [1796689971.954760949] [controller_manager]: update rate is 50 Hz
+[ros2_control_node-2] [INFO] [1796689971.954791318] [controller_manager]: Overruns handling is : enabled
+[ros2_control_node-2] [INFO] [1796689971.954806838] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50
+[ros2_control_node-2] [WARN] [1796689971.955014681] [controller_manager]: Could not enable FIFO RT scheduling policy: with error number <1>(Operation not permitted). See [https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html] for details on how to enable realtime scheduling.
+[ros2_control_node-2] [INFO] [1796689972.089850475] [controller_manager]: Received robot description from topic.
+[ros2_control_node-2] [INFO] [1796689972.090036654] [controller_manager]: Enforcing command limits is disabled. Command limits from URDF will be ignored.
+[ros2_control_node-2] [INFO] [1796689972.097112264] [controller_manager]: Loading hardware 'FeetechArm' 
+[ros2_control_node-2] [INFO] [1796689972.106788035] [controller_manager]: Loaded hardware 'FeetechArm' from plugin 'pinchy_hardware/FeetechSystem'
+[ros2_control_node-2] [INFO] [1796689972.107058662] [controller_manager]: Initialize hardware 'FeetechArm' 
+[ros2_control_node-2] [INFO] [1796689972.165261515] [controller_manager]: Successful initialization of hardware 'FeetechArm'
+[ros2_control_node-2] [INFO] [1796689972.166285528] [controller_manager]: Activating component 'FeetechArm'.
+[ros2_control_node-2] [INFO] [1796689972.166345817] [resource_manager]: 'configure' hardware 'FeetechArm' 
+[ros2_control_node-2] [INFO] [1796689972.172642441] [resource_manager]: Successful 'configure' of hardware 'FeetechArm'
+[ros2_control_node-2] [INFO] [1796689972.172719978] [resource_manager]: 'activate' hardware 'FeetechArm' 
+[ros2_control_node-2] [INFO] [1796689972.174757156] [pinchy_hardware]: Adopted six calibrated zero holds without disabling torque
+[ros2_control_node-2] [INFO] [1796689972.174818981] [resource_manager]: Successful 'activate' of hardware 'FeetechArm'
+[ros2_control_node-2] [INFO] [1796689972.174999527] [controller_manager]: Registering statistics for : FeetechArm
+[ros2_control_node-2] [INFO] [1796689972.175220522] [controller_manager]: Resource Manager has been successfully initialized. Starting Controller Manager services...
+[ros2_control_node-2] [INFO] [1796689972.671502356] [controller_manager]: Loading controller : 'joint_state_broadcaster' of type 'joint_state_broadcaster/JointStateBroadcaster'
+[ros2_control_node-2] [INFO] [1796689972.671593237] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[ros2_control_node-2] [INFO] [1796689972.674143190] [controller_manager]: Controller 'joint_state_broadcaster' node arguments: --ros-args --params-file /home/leo/Robot-Arm/robot_software/install/pinchy_bringup/share/pinchy_bringup/config/arm_controllers.yaml --params-file /tmp/launch_params_d06n6ngn 
+[spawner-3] [INFO] [1796689972.725940233] [spawner_joint_state_broadcaster]: Loaded joint_state_broadcaster
+[ros2_control_node-2] [INFO] [1796689972.810759488] [controller_manager]: Configuring controller: 'joint_state_broadcaster'
+[ros2_control_node-2] [INFO] [1796689972.811129669] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[ros2_control_node-2] [INFO] [1796689972.840516827] [controller_manager]: Activating controllers: [ joint_state_broadcaster ]
+[ros2_control_node-2] [INFO] [1796689972.856481222] [controller_manager]: Successfully switched controllers!
+[spawner-3] [INFO] [1796689972.879287240] [spawner_joint_state_broadcaster]: Configured and activated joint_state_broadcaster
+[ros2_control_node-2] [INFO] [1796689972.882257326] [controller_manager]: Loading controller : 'arm_controller' of type 'joint_trajectory_controller/JointTrajectoryController'
+[ros2_control_node-2] [INFO] [1796689972.882368079] [controller_manager]: Loading controller 'arm_controller'
+[ros2_control_node-2] [INFO] [1796689972.887879797] [controller_manager]: Controller 'arm_controller' node arguments: --ros-args --params-file /home/leo/Robot-Arm/robot_software/install/pinchy_bringup/share/pinchy_bringup/config/arm_controllers.yaml --params-file /tmp/launch_params_d06n6ngn 
+[spawner-3] [INFO] [1796689972.939026304] [spawner_joint_state_broadcaster]: Loaded arm_controller
+[ros2_control_node-2] [INFO] [1796689972.939654280] [controller_manager]: Configuring controller: 'arm_controller'
+[ros2_control_node-2] [INFO] [1796689972.940097390] [arm_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[ros2_control_node-2] [INFO] [1796689972.940163343] [arm_controller]: Command interfaces are [position] and state interfaces are [position].
+[ros2_control_node-2] [INFO] [1796689972.940231279] [arm_controller]: Using 'splines' interpolation method.
+[ros2_control_node-2] [INFO] [1796689972.944068448] [arm_controller]: Action status changes will be monitored at 20.00 Hz.
+[ros2_control_node-2] [INFO] [1796689972.957624589] [arm_controller]: Setting initial scaling factor to 1.000000
+[ros2_control_node-2] [INFO] [1796689972.957708910] [arm_controller]: No scaling interface set. This controller will not read speed scaling from the hardware.
+[ros2_control_node-2] [INFO] [1796689972.978511350] [controller_manager]: Activating controllers: [ arm_controller ]
+[ros2_control_node-2] [INFO] [1796689972.996803711] [arm_controller]: action_execution_timeout is disabled (set to 0.0)
+[ros2_control_node-2] [INFO] [1796689972.996936705] [controller_manager]: Successfully switched controllers!
+ROS adopted all six powered zero holds; controllers and feedback ready.
+[spawner-3] [INFO] [1796689973.019295742] [spawner_joint_state_broadcaster]: Configured and activated arm_controller
+[INFO] [spawner-3]: process has finished cleanly [pid 196366]
+[motion_monitor.py-4] [INFO] [1796689973.418915071] [pinchy_motion_monitor]: Motion diagnostics: /tmp/pinchy-motion-196367.jsonl (30 MiB maximum with rotation)
+READY: ROS owns the arm. Use the Cartesian pose panel; Plan previews, Execute moves. Keep this terminal open; Ctrl+C stops ROS and releases torque.
+[INFO] [launch]: All log files can be found below /home/leo/.ros/log/2026-12-07-19-32-55-016644-leo-196450
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [force_sensor-1]: process started with pid [196491]
+[INFO] [planning_stack.py-2]: process started with pid [196492]
+[INFO] [motion_server-3]: process started with pid [196493]
+[force_sensor-1] [INFO] [1796689975.941802855] [pinchy_force]: Force monitor hardware; recording /home/leo/.ros/pinchy_force/20261207T193255-ad11f5d0.jsonl; no motor commands
+[planning_stack.py-2] [INFO] [1796689977.806691613] [pinchy_planning_stack]: MoveIt uses the live calibrated model; execution stays in the powered-hold gateway
+[planning_stack.py-2] [INFO] [1796689978.380712621] [move_group.moveit.moveit.ros.rdf_loader]: Loaded robot model in 0.0107507 seconds
+[planning_stack.py-2] [INFO] [1796689978.381082033] [move_group.moveit.moveit.core.robot_model]: Loading robot model 'pinchy_hardware'...
+[planning_stack.py-2] [INFO] [1796689978.381123890] [move_group.moveit.moveit.core.robot_model]: No root/virtual joint specified in SRDF. Assuming fixed joint
+[planning_stack.py-2] [WARN] [1796689978.979022966] [move_group.moveit.moveit.core.robot_model]: Link pen_tip has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[planning_stack.py-2] [WARN] [1796689978.979159224] [move_group.moveit.moveit.core.robot_model]: Link pointer_tip has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[planning_stack.py-2] [WARN] [1796689978.984622878] [kdl_parser]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.
+[planning_stack.py-2] [INFO] [1796689978.984885345] [move_group.moveit.moveit.kinematics.kdl_kinematics_plugin]: Joint weights for group 'arm': 1 1 1 1 1 1
+[planning_stack.py-2] [INFO] [1796689981.008622706] [move_group.moveit.moveit.ros.planning_scene_monitor]: Publishing maintained planning scene on 'monitored_planning_scene'
+[planning_stack.py-2] [INFO] [1796689981.009138681] [move_group.moveit.moveit.ros.moveit_cpp]: Listening to 'joint_states' for joint states
+[planning_stack.py-2] [INFO] [1796689981.011089810] [move_group.moveit.moveit.ros.current_state_monitor]: Listening to joint states on topic 'joint_states'
+[planning_stack.py-2] [INFO] [1796689981.012498084] [move_group.moveit.moveit.ros.planning_scene_monitor]: Listening to '/attached_collision_object' for attached collision objects
+[planning_stack.py-2] [INFO] [1796689981.012558757] [move_group.moveit.moveit.ros.planning_scene_monitor]: Stopping existing planning scene publisher.
+[planning_stack.py-2] [INFO] [1796689981.013464977] [move_group.moveit.moveit.ros.planning_scene_monitor]: Stopped publishing maintained planning scene.
+[planning_stack.py-2] [INFO] [1796689981.014505566] [move_group.moveit.moveit.ros.planning_scene_monitor]: Publishing maintained planning scene on 'monitored_planning_scene'
+[planning_stack.py-2] [INFO] [1796689981.014697920] [move_group.moveit.moveit.ros.planning_scene_monitor]: Starting planning scene monitor
+[planning_stack.py-2] [INFO] [1796689981.016575737] [move_group.moveit.moveit.ros.planning_scene_monitor]: Listening to '/planning_scene'
+[planning_stack.py-2] [INFO] [1796689981.016637145] [move_group.moveit.moveit.ros.planning_scene_monitor]: Starting world geometry update monitor for collision objects, attached objects, octomap updates.
+[planning_stack.py-2] [INFO] [1796689981.017657798] [move_group.moveit.moveit.ros.planning_scene_monitor]: Listening to 'collision_object'
+[planning_stack.py-2] [INFO] [1796689981.018535986] [move_group.moveit.moveit.ros.planning_scene_monitor]: Listening to 'planning_scene_world' for planning scene world geometry
+[planning_stack.py-2] [ERROR] [1796689981.019006680] [move_group.moveit.moveit.ros.occupancy_map_monitor]: No 3D sensor plugin(s) defined for octomap updates
+[planning_stack.py-2] [INFO] [1796689983.128362825] [move_group.moveit.moveit.ros.planning_pipeline]: Successfully loaded planner 'OMPL'
+[planning_stack.py-2] [INFO] [1796689983.130312674] [move_group]: Try loading adapter 'default_planning_request_adapters/ResolveConstraintFrames'
+[planning_stack.py-2] [INFO] [1796689983.131995608] [move_group]: Loaded adapter 'default_planning_request_adapters/ResolveConstraintFrames'
+[planning_stack.py-2] [INFO] [1796689983.132045240] [move_group]: Try loading adapter 'default_planning_request_adapters/ValidateWorkspaceBounds'
+[planning_stack.py-2] [INFO] [1796689983.132578399] [move_group]: Loaded adapter 'default_planning_request_adapters/ValidateWorkspaceBounds'
+[planning_stack.py-2] [INFO] [1796689983.132612352] [move_group]: Try loading adapter 'default_planning_request_adapters/CheckStartStateBounds'
+[planning_stack.py-2] [INFO] [1796689983.132679393] [move_group]: Loaded adapter 'default_planning_request_adapters/CheckStartStateBounds'
+[planning_stack.py-2] [INFO] [1796689983.132698177] [move_group]: Try loading adapter 'default_planning_request_adapters/CheckStartStateCollision'
+[planning_stack.py-2] [INFO] [1796689983.132732097] [move_group]: Loaded adapter 'default_planning_request_adapters/CheckStartStateCollision'
+[planning_stack.py-2] [INFO] [1796689983.134504088] [move_group]: Try loading adapter 'default_planning_response_adapters/AddTimeOptimalParameterization'
+[planning_stack.py-2] [INFO] [1796689983.138462411] [move_group]: Loaded adapter 'default_planning_response_adapters/AddTimeOptimalParameterization'
+[planning_stack.py-2] [INFO] [1796689983.138516204] [move_group]: Try loading adapter 'default_planning_response_adapters/ValidateSolution'
+[planning_stack.py-2] [INFO] [1796689983.143375466] [move_group]: Loaded adapter 'default_planning_response_adapters/ValidateSolution'
+[planning_stack.py-2] [INFO] [1796689983.143450091] [move_group]: Try loading adapter 'default_planning_response_adapters/DisplayMotionPath'
+[planning_stack.py-2] [INFO] [1796689983.145929195] [move_group]: Loaded adapter 'default_planning_response_adapters/DisplayMotionPath'
+[planning_stack.py-2] [INFO] [1796689983.202367937] [move_group.moveit.moveit.plugins.simple_controller_manager]: Added FollowJointTrajectory controller for arm_controller
+[planning_stack.py-2] [INFO] [1796689983.202834535] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[planning_stack.py-2] [INFO] [1796689983.202923560] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[planning_stack.py-2] [INFO] [1796689983.204138456] [move_group.moveit.moveit.ros.trajectory_execution_manager]: Trajectory execution is not managing controllers
+[planning_stack.py-2] [INFO] [1796689983.204213304] [move_group]: MoveGroup debug mode is ON
+[planning_stack.py-2] [INFO] [1796689983.236695162] [move_group.moveit.moveit.ros.move_group.executable]: 
+[planning_stack.py-2] 
+[planning_stack.py-2] ********************************************************
+[planning_stack.py-2] * MoveGroup using: 
+[planning_stack.py-2] *     - apply_planning_scene_service
+[planning_stack.py-2] *     - clear_octomap_service
+[planning_stack.py-2] *     - get_group_urdf
+[planning_stack.py-2] *     - load_geometry_from_file
+[planning_stack.py-2] *     - CartesianPathService
+[planning_stack.py-2] *     - get_planning_scene_service
+[planning_stack.py-2] *     - kinematics_service
+[planning_stack.py-2] *     - motion_plan_service
+[planning_stack.py-2] *     - query_planners_service
+[planning_stack.py-2] *     - state_validation_service
+[planning_stack.py-2] *     - save_geometry_to_file
+[planning_stack.py-2] ********************************************************
+[planning_stack.py-2] 
+[planning_stack.py-2] [INFO] [1796689983.236919997] [move_group.moveit.moveit.ros.move_group.context]: MoveGroup context using pipeline ompl
+[planning_stack.py-2] [INFO] [1796689983.236965086] [move_group.moveit.moveit.ros.move_group.context]: MoveGroup context initialization complete
+[planning_stack.py-2] [96mLoading 'move_group/ApplyPlanningSceneService'...[0m
+[planning_stack.py-2] [96mLoading 'move_group/ClearOctomapService'...[0m
+[planning_stack.py-2] [96mLoading 'move_group/GetUrdfService'...[0m
+[planning_stack.py-2] [96mLoading 'move_group/LoadGeometryFromFileService'...[0m
+[planning_stack.py-2] [96mLoading 'move_group/MoveGroupCartesianPathService'...[0m
+[planning_stack.py-2] [96mLoading 'move_group/MoveGroupGetPlanningSceneService'...[0m
+[planning_stack.py-2] [96mLoading 'move_group/MoveGroupKinematicsService'...[0m
+[planning_stack.py-2] [96mLoading 'move_group/MoveGroupPlanService'...[0m
+[planning_stack.py-2] [96mLoading 'move_group/MoveGroupQueryPlannersService'...[0m
+[planning_stack.py-2] [96mLoading 'move_group/MoveGroupStateValidationService'...[0m
+[planning_stack.py-2] [96mLoading 'move_group/SaveGeometryToFileService'...[0m
+[planning_stack.py-2] 
+[planning_stack.py-2] [92mYou can start planning now![0m
+[planning_stack.py-2] 
+
+Last motion status:
+{
+  "ready": false,
+  "reason": "Model/zero/direction changed; review and teach the table again",
+  "stage": "waiting",
+  "hardware": true,
+  "active": false,
+  "tcp_frame": "pointer_tip",
+  "frame": "base_link",
+  "current_pose_xyz_rpy_deg": [
+    0.48318286099999935,
+    -0.0011607472836228094,
+    0.2545460795262885,
+    -89.99993832892261,
+    -87.21086925015044,
+    -90.00006173245423
+  ],
+  "plan_id": "",
+  "motion_mode": "pose_and_ordered_paths",
+  "contact_motion_supported": false,
+  "contact_timing_planning_supported": false,
+  "safety": "READY",
+  "proxy_tcp": true,
+  "max_speed_deg_s": 5.729577951308233,
+  "max_acceleration_deg_s2": 34.8,
+  "scene": "Waiting for scene",
+  "planning_progress": {
+    "active": false
+  },
+  "free_drive_phase": "idle",
+  "job": null,
+  "force_sensor": {
+    "sequence": 1941,
+    "voltage_v": 3.436125,
+    "filtered_voltage_v": 3.4433962029222647,
+    "drop_v": -0.01339620292226451,
+    "age_s": 0.0065852389961946756,
+    "valid": true,
+    "contact": false,
+    "state": "no_contact",
+    "recommendation": "closer",
+    "error": "",
+    "force_n": null,
+    "force_calibrated": false,
+    "hardware_qualified": false,
+    "session_id": "ad11f5d0f4014ab695197b1af997edd2",
+    "hardware": true,
+    "time_unix": 1796690015.1178856,
+    "sample_monotonic": 65848.630750787,
+    "raw": 27489,
+    "log_file": "/home/leo/.ros/pinchy_force/20261207T193255-ad11f5d0.jsonl",
+    "log_drops": 0,
+    "nominal_excitation_v": 3.3,
+    "above_nominal_excitation": true,
+    "voltage_band_provisional": true,
+    "correction_advisory": {
+      "applied": false,
+      "suggested_tool_z_offset_m": 0.0
+    },
+    "bands": {
+      "baseline_v": 3.43,
+      "contact_below_v": 3.31,
+      "target_low_v": 2.58,
+      "target_high_v": 2.98,
+      "overload_below_v": 2.13
+    }
+  },
+  "automatic_force_correction": false,
+  "pickup_calibration": null,
+  "pen_handling": {
+    "inventory": {
+      "held": null,
+      "source": "startup_unknown"
+    },
+    "session": null
+  },
+  "current_tcp_speed_m_s": 0.0,
+  "commanded_tcp_speed_m_s": 0.0,
+  "tcp_speed_source": "encoder_position_window",
+  "tcp_speed_estimation_window_s": 0.2,
+  "ik_attempts": 0,
+  "ik_report": {},
+  "current_conditioning_modes": {
+    "full": {
+      "mode": "full",
+      "task_dimensions": 6,
+      "smallest_singular_value": 0.011642809448867227,
+      "condition_number": 218.53352803277934,
+      "near_singular": true,
+      "translation_scale_m": 0.4
+    },
+    "tool_axis": {
+      "mode": "tool_axis",
+      "task_dimensions": 5,
+      "smallest_singular_value": 0.03573809172724615,
+      "condition_number": 71.19418105837616,
+      "near_singular": false,
+      "translation_scale_m": 0.4
+    },
+    "position": {
+      "mode": "position",
+      "task_dimensions": 3,
+      "smallest_singular_value": 0.21294433186585798,
+      "condition_number": 7.643219494365048,
+      "near_singular": false,
+      "translation_scale_m": 0.4
+    }
+  },
+  "current_conditioning": {
+    "mode": "tool_axis",
+    "task_dimensions": 5,
+    "smallest_singular_value": 0.03573809172724615,
+    "condition_number": 71.19418105837616,
+    "near_singular": false,
+    "translation_scale_m": 0.4
+  },
+  "target_revision": 1,
+  "workspace": {
+    "frame": "base_link",
+    "minimum_m": [
+      -1.0,
+      -1.0,
+      -0.2
+    ],
+    "maximum_m": [
+      1.0,
+      1.0,
+      1.2
+    ],
+    "meaning": "Numerical planning/input bounds, NOT a guaranteed reachable or collision-free volume",
+    "sample_count": 192,
+    "design_working_region": {
+      "size_m": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "placement_in_base": {
+        "center_m": [
+          0.30463529,
+          0.0,
+          0.2
+        ],
+        "rpy_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "meaning": "Designated 0.4 m working cube. Near X face is 0.127 m (5 inches) forward of the central printed base rear edge at X=-0.02236471 m; centered on base Y=0. Guidance volume, not certified reachability or a collision obstacle.",
+      "minimum_m": [
+        0.10463529,
+        -0.2,
+        0.0
+      ],
+      "maximum_m": [
+        0.50463529,
+        0.2,
+        0.4
+      ],
+      "placement_reference": {
+        "component": "central printed arm-mount base (Base_SO101_T.stl)",
+        "feature": "rear face of central base section, source mesh Z=-16 mm; camera/pen-rack wing ends and electronics plate are not the reference",
+        "source_mesh": "package://pinchy_description/meshes/2026_12_02/Base_SO101_T.stl",
+        "base_link_mesh_origin_x_m": -0.00636471,
+        "rear_edge_x_m": -0.02236471,
+        "forward_direction": "+X in base_link",
+        "offset_m": 0.127,
+        "offset_inches": 5.0,
+        "box_face": "minimum X",
+        "basis": "Nominal CAD rear plane; not an independent physical measurement"
+      }
+    }
+  },
+  "joint_limits_deg": {
+    "shoulder_pan": {
+      "minimum": -90.0,
+      "maximum": 90.0,
+      "current": 0.0
+    },
+    "shoulder_lift": {
+      "minimum": -90.0,
+      "maximum": 90.0,
+      "current": 0.0
+    },
+    "elbow_flex": {
+      "minimum": -90.0,
+      "maximum": 90.0,
+      "current": 0.0
+    },
+    "wrist_flex": {
+      "minimum": -90.0,
+      "maximum": 90.0,
+      "current": 0.0
+    },
+    "wrist_roll": {
+      "minimum": -90.0,
+      "maximum": 90.0,
+      "current": 0.0
+    },
+    "pen_pitch": {
+      "minimum": -1.40625,
+      "maximum": 90.0,
+      "current": 0.0
+    }
+  }
+}
+
+
+
+----------------------------------------------------------------------
+Ran 1 test in 68.912s
+
+FAILED (failures=1)

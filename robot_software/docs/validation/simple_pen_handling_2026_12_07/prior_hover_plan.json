@@ -1,0 +1,39 @@
+[
+  {
+    "event": "planned",
+    "request_id": "0bdb9aee1409414d816952d4b5496a07",
+    "job_id": "attended-return-three",
+    "plan_id": "34a5e303a3f74e44b02a1cd388774401",
+    "duration_s": 24.737912309,
+    "steps": [
+      {
+        "step_id": "phase-4",
+        "name": "Pen handling",
+        "kind": "pen_handling",
+        "start_s": 0.0,
+        "end_s": 24.737912309,
+        "timing": [
+          {
+            "current_step": 4,
+            "total_steps": 9,
+            "title": "Move to drop hover",
+            "detail": "Checked pen-up pose transit from staging, pen pointing down and tip above its assigned hole. No seating or descent into the hole.",
+            "steps": [
+              "Confirm held marker",
+              "Lift straight up",
+              "Level pen at clearance",
+              "Move to joint staging",
+              "Move to drop hover",
+              "Release marker",
+              "Wait for marker to fall",
+              "Confirm marker dropped",
+              "Return to joint staging"
+            ]
+          }
+        ],
+        "operation_start": 0,
+        "operation_count": 1
+      }
+    ]
+  }
+]

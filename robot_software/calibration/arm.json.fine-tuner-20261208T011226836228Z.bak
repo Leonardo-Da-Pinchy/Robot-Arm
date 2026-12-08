@@ -1,0 +1,1370 @@
+{
+  "schema_version": 1,
+  "profile_kind": "assembled_arm",
+  "calibration_confirmed": false,
+  "capture_backend": "hardware",
+  "cad4_source_sha256": "92ab62409e9267e84250e2581e34781d901ed8e5b9e884b6b680620c613f7d51",
+  "port": "/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79078770-if00",
+  "timeout_ms": 20,
+  "speed": 1000,
+  "acceleration": 64,
+  "torque_limit": 1000,
+  "max_feedback_age": 0.25,
+  "joints": {
+    "shoulder_pan": {
+      "servo_id": 1,
+      "zero_tick": 2197,
+      "direction": 1,
+      "min_tick": 945,
+      "max_tick": 3449,
+      "min_radians": -1.91986217719376,
+      "max_radians": 1.91986217719376,
+      "max_velocity": 1.6081463727875753
+    },
+    "shoulder_lift": {
+      "servo_id": 2,
+      "zero_tick": 1904,
+      "direction": 1,
+      "min_tick": 766,
+      "max_tick": 3042,
+      "min_radians": -1.74532925199432,
+      "max_radians": 1.74532925199434,
+      "max_velocity": 1.6081463727875753
+    },
+    "elbow_flex": {
+      "servo_id": 3,
+      "zero_tick": 2246,
+      "direction": 1,
+      "min_tick": 1147,
+      "max_tick": 3347,
+      "min_radians": -1.6858448858863198,
+      "max_radians": 1.688912847462091,
+      "max_velocity": 1.6081463727875753
+    },
+    "wrist_flex": {
+      "servo_id": 4,
+      "zero_tick": 2186,
+      "direction": 1,
+      "min_tick": 1129,
+      "max_tick": 3236,
+      "min_radians": -1.6214176927951227,
+      "max_radians": 1.6106798272799232,
+      "max_velocity": 1.6081463727875753
+    },
+    "wrist_roll": {
+      "servo_id": 5,
+      "zero_tick": 1748,
+      "direction": 1,
+      "min_tick": -528,
+      "max_tick": 4024,
+      "min_radians": -3.490658503988659,
+      "max_radians": 3.490658503988659,
+      "max_velocity": 1.6081463727875753,
+      "unwrapped": true
+    },
+    "pen_pitch": {
+      "servo_id": 6,
+      "zero_tick": 2311,
+      "direction": 1,
+      "min_tick": 2290,
+      "max_tick": 3432,
+      "min_radians": -0.032213596545598466,
+      "max_radians": 1.7195924632198039,
+      "max_velocity": 1.6081463727875753
+    }
+  },
+  "observations": {
+    "shoulder_pan": {
+      "zero": {
+        "position": 2197,
+        "samples": [
+          2197,
+          2197,
+          2197,
+          2197,
+          2197
+        ],
+        "configuration": {
+          "stored_id": 1,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T01:32:52.945717+00:00",
+        "pose": "Operator aligned this joint to CAD angle 0 rad"
+      },
+      "positive_direction": {
+        "position": 2610,
+        "samples": [
+          2610,
+          2610,
+          2610,
+          2610,
+          2610
+        ],
+        "configuration": {
+          "stored_id": 1,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T01:42:25.361118+00:00",
+        "encoder_delta": 413,
+        "pose": "Operator moved this joint a small positive CAD angle from its saved zero"
+      },
+      "safe_position_1": {
+        "position": 3436,
+        "samples": [
+          3436,
+          3436,
+          3436,
+          3436,
+          3436
+        ],
+        "configuration": {
+          "stored_id": 1,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T02:02:03.732805+00:00",
+        "angle_radians": 1.9006021961903095
+      },
+      "safe_position_2": {
+        "position": 1097,
+        "samples": [
+          1097,
+          1097,
+          1097,
+          1097,
+          1097
+        ],
+        "configuration": {
+          "stored_id": 1,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T02:02:14.411749+00:00",
+        "angle_radians": -1.6873788666742053
+      },
+      "limit_lower": {
+        "position": 1097,
+        "samples": [
+          1097,
+          1097,
+          1097,
+          1097,
+          1097
+        ],
+        "configuration": {
+          "stored_id": 1,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T02:02:14.411749+00:00",
+        "angle_radians": -1.6873788666742053
+      },
+      "limit_upper": {
+        "position": 3436,
+        "samples": [
+          3436,
+          3436,
+          3436,
+          3436,
+          3436
+        ],
+        "configuration": {
+          "stored_id": 1,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T02:02:03.732805+00:00",
+        "angle_radians": 1.9006021961903095
+      }
+    },
+    "shoulder_lift": {
+      "zero": {
+        "position": 1904,
+        "samples": [
+          1904,
+          1904,
+          1904,
+          1904,
+          1904
+        ],
+        "configuration": {
+          "stored_id": 2,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T03:31:42.141050+00:00",
+        "pose": "Operator corrected this joint to CAD angle zero"
+      },
+      "positive_direction": {
+        "position": 2552,
+        "samples": [
+          2552,
+          2552,
+          2552,
+          2552,
+          2552
+        ],
+        "configuration": {
+          "stored_id": 2,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T01:43:02.933810+00:00",
+        "encoder_delta": 636,
+        "pose": "Operator moved this joint a small positive CAD angle from its saved zero",
+        "reference_zero_tick": 1916
+      },
+      "safe_position_1": {
+        "position": 867,
+        "samples": [
+          867,
+          867,
+          867,
+          867,
+          867
+        ],
+        "configuration": {
+          "stored_id": 2,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T02:02:24.891321+00:00",
+        "angle_radians": -1.59073807703741
+      },
+      "safe_position_2": {
+        "position": 2901,
+        "samples": [
+          2901,
+          2901,
+          2901,
+          2901,
+          2901
+        ],
+        "configuration": {
+          "stored_id": 2,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T02:02:35.322712+00:00",
+        "angle_radians": 1.5293788455219843
+      },
+      "limit_lower": {
+        "position": 867,
+        "samples": [
+          867,
+          867,
+          867,
+          867,
+          867
+        ],
+        "configuration": {
+          "stored_id": 2,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T02:02:24.891321+00:00",
+        "angle_radians": -1.59073807703741
+      },
+      "limit_upper": {
+        "position": 2901,
+        "samples": [
+          2901,
+          2901,
+          2901,
+          2901,
+          2901
+        ],
+        "configuration": {
+          "stored_id": 2,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T02:02:35.322712+00:00",
+        "angle_radians": 1.5293788455219843
+      },
+      "zero_adjustments": [
+        {
+          "previous_zero": {
+            "position": 1916,
+            "samples": [
+              1916,
+              1916,
+              1916,
+              1916,
+              1916
+            ],
+            "configuration": {
+              "stored_id": 2,
+              "model_raw": 777,
+              "offset_raw": 85,
+              "phase_raw": 12,
+              "resolution_raw": 1,
+              "mode": 0,
+              "baud_code": 0,
+              "min_position_raw": 0,
+              "max_position_raw": 4095
+            },
+            "captured_at": "2026-11-09T01:34:41.773338+00:00",
+            "pose": "Operator aligned this joint to CAD angle 0 rad"
+          },
+          "previous_bounds": {
+            "min_tick": 867,
+            "max_tick": 2901,
+            "min_radians": -1.6091458464920376,
+            "max_radians": 1.5109710760673565
+          },
+          "new_zero_tick": 1889,
+          "captured_at": "2026-11-09T03:31:31.681854+00:00"
+        },
+        {
+          "previous_zero": {
+            "position": 1889,
+            "samples": [
+              1889,
+              1889,
+              1889,
+              1889,
+              1889
+            ],
+            "configuration": {
+              "stored_id": 2,
+              "model_raw": 777,
+              "offset_raw": 85,
+              "phase_raw": 12,
+              "resolution_raw": 1,
+              "mode": 0,
+              "baud_code": 0,
+              "min_position_raw": 0,
+              "max_position_raw": 4095
+            },
+            "captured_at": "2026-11-09T03:31:31.681854+00:00",
+            "pose": "Operator corrected this joint to CAD angle zero"
+          },
+          "previous_bounds": {
+            "min_tick": 867,
+            "max_tick": 2901,
+            "min_radians": -1.5677283652191252,
+            "max_radians": 1.552388557340269
+          },
+          "new_zero_tick": 1904,
+          "captured_at": "2026-11-09T03:31:42.141050+00:00"
+        }
+      ]
+    },
+    "elbow_flex": {
+      "zero": {
+        "position": 2246,
+        "samples": [
+          2246,
+          2246,
+          2246,
+          2246,
+          2246
+        ],
+        "configuration": {
+          "stored_id": 3,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-12-08T01:10:54.543992+00:00",
+        "pose": "Operator corrected this joint to CAD angle zero"
+      },
+      "positive_direction": {
+        "position": 3062,
+        "samples": [
+          3062,
+          3062,
+          3062,
+          3062,
+          3062
+        ],
+        "configuration": {
+          "stored_id": 3,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T01:43:21.777686+00:00",
+        "encoder_delta": 787,
+        "pose": "Operator moved this joint a small positive CAD angle from its saved zero",
+        "reference_zero_tick": 2275
+      },
+      "safe_position_1": {
+        "position": 3255,
+        "samples": [
+          3255,
+          3255,
+          3255,
+          3255,
+          3256
+        ],
+        "configuration": {
+          "stored_id": 3,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T02:02:51.185510+00:00",
+        "angle_radians": 1.547786614976612
+      },
+      "safe_position_2": {
+        "position": 1281,
+        "samples": [
+          1281,
+          1281,
+          1281,
+          1281,
+          1281
+        ],
+        "configuration": {
+          "stored_id": 3,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T02:02:57.988604+00:00",
+        "angle_radians": -1.4802914603096438
+      },
+      "limit_lower": {
+        "position": 1281,
+        "samples": [
+          1281,
+          1281,
+          1281,
+          1281,
+          1281
+        ],
+        "configuration": {
+          "stored_id": 3,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T02:02:57.988604+00:00",
+        "angle_radians": -1.4802914603096438
+      },
+      "limit_upper": {
+        "position": 3255,
+        "samples": [
+          3255,
+          3255,
+          3255,
+          3255,
+          3256
+        ],
+        "configuration": {
+          "stored_id": 3,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T02:02:51.185510+00:00",
+        "angle_radians": 1.547786614976612
+      },
+      "zero_adjustments": [
+        {
+          "previous_zero": {
+            "position": 2275,
+            "samples": [
+              2275,
+              2275,
+              2275,
+              2275,
+              2275
+            ],
+            "configuration": {
+              "stored_id": 3,
+              "model_raw": 777,
+              "offset_raw": 85,
+              "phase_raw": 12,
+              "resolution_raw": 1,
+              "mode": 0,
+              "baud_code": 0,
+              "min_position_raw": 0,
+              "max_position_raw": 4095
+            },
+            "captured_at": "2026-11-09T01:34:53.647464+00:00",
+            "pose": "Operator aligned this joint to CAD angle 0 rad"
+          },
+          "previous_bounds": {
+            "min_tick": 1281,
+            "max_tick": 3255,
+            "min_radians": -1.5247769031583274,
+            "max_radians": 1.5033011721279284
+          },
+          "new_zero_tick": 2249,
+          "captured_at": "2026-11-09T05:00:13.673972+00:00"
+        },
+        {
+          "previous_zero": {
+            "position": 2249,
+            "samples": [
+              2249,
+              2249,
+              2249,
+              2249,
+              2249
+            ],
+            "configuration": {
+              "stored_id": 3,
+              "model_raw": 777,
+              "offset_raw": 85,
+              "phase_raw": 12,
+              "resolution_raw": 1,
+              "mode": 0,
+              "baud_code": 0,
+              "min_position_raw": 0,
+              "max_position_raw": 4095
+            },
+            "captured_at": "2026-11-09T05:00:13.673972+00:00",
+            "pose": "Operator corrected this joint to CAD angle zero"
+          },
+          "previous_bounds": {
+            "min_tick": 1147,
+            "max_tick": 3351,
+            "min_radians": -1.69,
+            "max_radians": 1.69
+          },
+          "new_zero_tick": 2246,
+          "captured_at": "2026-12-08T01:10:54.543992+00:00"
+        }
+      ]
+    },
+    "wrist_flex": {
+      "zero": {
+        "position": 2186,
+        "samples": [
+          2186,
+          2186,
+          2186,
+          2186,
+          2186
+        ],
+        "configuration": {
+          "stored_id": 4,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-12-08T01:07:07.358622+00:00",
+        "pose": "Operator corrected this joint to CAD angle zero"
+      },
+      "positive_direction": {
+        "position": 2958,
+        "samples": [
+          2958,
+          2958,
+          2958,
+          2958,
+          2958
+        ],
+        "configuration": {
+          "stored_id": 4,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T01:43:44.590881+00:00",
+        "encoder_delta": 760,
+        "pose": "Operator moved this joint a small positive CAD angle from its saved zero",
+        "reference_zero_tick": 2198
+      },
+      "safe_position_1": {
+        "position": 1129,
+        "samples": [
+          1129,
+          1129,
+          1129,
+          1129,
+          1129
+        ],
+        "configuration": {
+          "stored_id": 4,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-24T09:26:15.842004+00:00",
+        "angle_radians": -1.6214176927951227
+      },
+      "safe_position_2": {
+        "position": 3236,
+        "samples": [
+          3240,
+          3237,
+          3236,
+          3236,
+          3236
+        ],
+        "configuration": {
+          "stored_id": 4,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-24T09:26:26.136076+00:00",
+        "angle_radians": 1.6106798272799232
+      },
+      "limit_lower": {
+        "position": 1129,
+        "samples": [
+          1129,
+          1129,
+          1129,
+          1129,
+          1129
+        ],
+        "configuration": {
+          "stored_id": 4,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-24T09:26:15.842004+00:00",
+        "angle_radians": -1.6214176927951227
+      },
+      "limit_upper": {
+        "position": 3236,
+        "samples": [
+          3240,
+          3237,
+          3236,
+          3236,
+          3236
+        ],
+        "configuration": {
+          "stored_id": 4,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-24T09:26:26.136076+00:00",
+        "angle_radians": 1.6106798272799232
+      },
+      "operating_range_review": {
+        "captured_at": "2026-11-24T09:26:26.137431+00:00",
+        "method": "negative and positive manual endpoints; saved zero/direction retained",
+        "zero_boundary_explicitly_allowed": false
+      },
+      "zero_adjustments": [
+        {
+          "previous_zero": {
+            "position": 2198,
+            "samples": [
+              2198,
+              2198,
+              2198,
+              2198,
+              2198
+            ],
+            "configuration": {
+              "stored_id": 4,
+              "model_raw": 777,
+              "offset_raw": 85,
+              "phase_raw": 12,
+              "resolution_raw": 1,
+              "mode": 0,
+              "baud_code": 0,
+              "min_position_raw": 0,
+              "max_position_raw": 4095
+            },
+            "captured_at": "2026-11-09T01:35:16.352781+00:00",
+            "pose": "Operator aligned this joint to CAD angle 0 rad"
+          },
+          "previous_bounds": {
+            "min_tick": 1129,
+            "max_tick": 3236,
+            "min_radians": -1.6398254622497503,
+            "max_radians": 1.5922720578252956
+          },
+          "new_zero_tick": 2186,
+          "captured_at": "2026-12-08T01:06:00.412468+00:00"
+        },
+        {
+          "previous_zero": {
+            "position": 2186,
+            "samples": [
+              2186,
+              2186,
+              2186,
+              2186,
+              2186
+            ],
+            "configuration": {
+              "stored_id": 4,
+              "model_raw": 777,
+              "offset_raw": 85,
+              "phase_raw": 12,
+              "resolution_raw": 1,
+              "mode": 0,
+              "baud_code": 0,
+              "min_position_raw": 0,
+              "max_position_raw": 4095
+            },
+            "captured_at": "2026-12-08T01:06:00.412468+00:00",
+            "pose": "Operator corrected this joint to CAD angle zero"
+          },
+          "previous_bounds": {
+            "min_tick": 1129,
+            "max_tick": 3236,
+            "min_radians": -1.6214176927951227,
+            "max_radians": 1.6106798272799232
+          },
+          "new_zero_tick": 2186,
+          "captured_at": "2026-12-08T01:07:07.358622+00:00"
+        }
+      ]
+    },
+    "wrist_roll": {
+      "zero": {
+        "position": 1748,
+        "samples": [
+          1748,
+          1748,
+          1748,
+          1748,
+          1748
+        ],
+        "configuration": {
+          "stored_id": 5,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 28,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 0
+        },
+        "captured_at": "2026-11-09T01:36:19.469385+00:00",
+        "pose": "Operator aligned this joint to CAD angle 0 rad"
+      },
+      "positive_direction": {
+        "position": 2315,
+        "samples": [
+          2315,
+          2315,
+          2315,
+          2315,
+          2315
+        ],
+        "configuration": {
+          "stored_id": 5,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 28,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 0
+        },
+        "captured_at": "2026-11-09T01:49:09.580093+00:00",
+        "encoder_delta": 567,
+        "pose": "Operator moved this joint a small positive CAD angle from its saved zero"
+      },
+      "safe_position_1": {
+        "position": 110,
+        "samples": [
+          110,
+          110,
+          110,
+          110,
+          110
+        ],
+        "configuration": {
+          "stored_id": 5,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 28,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 0
+        },
+        "captured_at": "2026-11-14T23:38:01.765675+00:00",
+        "angle_radians": -2.5126605305566803
+      },
+      "safe_position_2": {
+        "position": 3361,
+        "samples": [
+          3361,
+          3361,
+          3361,
+          3361,
+          3361
+        ],
+        "configuration": {
+          "stored_id": 5,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 28,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 0
+        },
+        "captured_at": "2026-11-14T23:38:17.605487+00:00",
+        "angle_radians": 2.474311010859539
+      },
+      "limit_lower": {
+        "position": 110,
+        "samples": [
+          110,
+          110,
+          110,
+          110,
+          110
+        ],
+        "configuration": {
+          "stored_id": 5,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 28,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 0
+        },
+        "captured_at": "2026-11-14T23:38:01.765675+00:00",
+        "angle_radians": -2.5126605305566803
+      },
+      "limit_upper": {
+        "position": 3361,
+        "samples": [
+          3361,
+          3361,
+          3361,
+          3361,
+          3361
+        ],
+        "configuration": {
+          "stored_id": 5,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 28,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 0
+        },
+        "captured_at": "2026-11-14T23:38:17.605487+00:00",
+        "angle_radians": 2.474311010859539
+      },
+      "operating_range_review": {
+        "captured_at": "2026-11-14T23:38:17.606798+00:00",
+        "method": "negative and positive manual endpoints; saved zero/direction retained",
+        "zero_boundary_explicitly_allowed": false
+      }
+    },
+    "pen_pitch": {
+      "zero": {
+        "position": 1288,
+        "samples": [
+          1288,
+          1288,
+          1288,
+          1288,
+          1288
+        ],
+        "configuration": {
+          "stored_id": 6,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T01:36:42.388814+00:00",
+        "pose": "Operator aligned this joint to CAD angle 0 rad"
+      },
+      "positive_direction": {
+        "position": 2081,
+        "samples": [
+          2081,
+          2081,
+          2081,
+          2081,
+          2081
+        ],
+        "configuration": {
+          "stored_id": 6,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-11-09T01:49:45.454978+00:00",
+        "encoder_delta": 793,
+        "pose": "Operator moved this joint a small positive CAD angle from its saved zero"
+      },
+      "safe_position_1": {
+        "position": 2290,
+        "samples": [
+          2290,
+          2290,
+          2290,
+          2290,
+          2290
+        ],
+        "configuration": {
+          "stored_id": 6,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-12-07T06:47:00.220112+00:00",
+        "angle_radians": -0.032213596545598466
+      },
+      "operating_range_review": {
+        "captured_at": "2026-12-07T06:47:10.250548+00:00",
+        "method": "negative and positive manual endpoints; saved zero/direction retained",
+        "zero_boundary_explicitly_allowed": false
+      },
+      "encoder_reference_rebases": [
+        {
+          "at": "2026-12-07T05:44:56.496945+00:00",
+          "servo_id": 6,
+          "joint": "pen_pitch",
+          "method": "owner_supplied_encoder_reference_and_shifted_endpoints",
+          "previous_zero_tick": 1288,
+          "new_zero_tick": 2311,
+          "encoder_translation_ticks": 1023,
+          "previous_min_tick": 1280,
+          "previous_max_tick": 2416,
+          "new_min_tick": 2303,
+          "new_max_tick": 3439,
+          "direction_unchanged": true,
+          "angular_limits_unchanged": true,
+          "physical_endpoints_remeasured": false,
+          "configuration_read_live": false,
+          "motor_commands_sent": false,
+          "backup": "calibration/backups/arm-before-pen-pitch-rebase-20261207T054456496945Z.json",
+          "original_observations_retained": true
+        }
+      ],
+      "safe_position_2": {
+        "position": 3432,
+        "samples": [
+          3432,
+          3432,
+          3432,
+          3432,
+          3432
+        ],
+        "configuration": {
+          "stored_id": 6,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-12-07T06:47:10.249601+00:00",
+        "angle_radians": 1.7195924632198039
+      },
+      "limit_lower": {
+        "position": 2290,
+        "samples": [
+          2290,
+          2290,
+          2290,
+          2290,
+          2290
+        ],
+        "configuration": {
+          "stored_id": 6,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-12-07T06:47:00.220112+00:00",
+        "angle_radians": -0.032213596545598466
+      },
+      "limit_upper": {
+        "position": 3432,
+        "samples": [
+          3432,
+          3432,
+          3432,
+          3432,
+          3432
+        ],
+        "configuration": {
+          "stored_id": 6,
+          "model_raw": 777,
+          "offset_raw": 85,
+          "phase_raw": 12,
+          "resolution_raw": 1,
+          "mode": 0,
+          "baud_code": 0,
+          "min_position_raw": 0,
+          "max_position_raw": 4095
+        },
+        "captured_at": "2026-12-07T06:47:10.249601+00:00",
+        "angle_radians": 1.7195924632198039
+      }
+    }
+  },
+  "updated_at": "2026-12-08T01:10:54.550854+00:00",
+  "operating_profile_updates": [
+    {
+      "date": "2026-11-19",
+      "reason": "Owner requests 90 deg/s maximum joint velocity; default command speed remains 30 deg/s. No physical motion or motor setting write.",
+      "joint_velocity_changes": {
+        "shoulder_pan": {
+          "previous_rad_s": 1.0471975511965976,
+          "new_rad_s": 1.5707963267948966
+        },
+        "shoulder_lift": {
+          "previous_rad_s": 1.0471975511965976,
+          "new_rad_s": 1.5707963267948966
+        },
+        "elbow_flex": {
+          "previous_rad_s": 1.0471975511965976,
+          "new_rad_s": 1.5707963267948966
+        },
+        "wrist_flex": {
+          "previous_rad_s": 1.0471975511965976,
+          "new_rad_s": 1.5707963267948966
+        },
+        "wrist_roll": {
+          "previous_rad_s": 1.0471975511965976,
+          "new_rad_s": 1.5707963267948966
+        },
+        "pen_pitch": {
+          "previous_rad_s": 1.0471975511965976,
+          "new_rad_s": 1.5707963267948966
+        }
+      },
+      "backup": "calibration/backups/arm-2026-11-19-before-90deg-s.json"
+    },
+    {
+      "date": "2026-11-22",
+      "reason": "Owner requests estimated joint-compatible operating-envelope pair minus 10 in each unit, never below pre-task ceilings 90/360. Nominal coupled CAD/datasheet estimate, not measured safe limits. Defaults, raw motor profile and startup ramp unchanged.",
+      "previous": {
+        "speed": 1000,
+        "acceleration": 64,
+        "joint_max_velocities": {
+          "shoulder_pan": 1.5707963267948966,
+          "shoulder_lift": 1.5707963267948966,
+          "elbow_flex": 1.5707963267948966,
+          "wrist_flex": 1.5707963267948966,
+          "wrist_roll": 1.5707963267948966,
+          "pen_pitch": 1.5707963267948966
+        }
+      },
+      "estimated_speed_deg_s": 102.1434913733111,
+      "new_joint_ceiling_deg_s": 92.14,
+      "new_joint_acceleration_ceiling_deg_s2": 398.5,
+      "backup": "calibration/backups/arm-2026-11-22-before-estimated-caps.json",
+      "estimated_acceleration_deg_s2": 408.5739654932444,
+      "method": "Common relative scaling of baseline speed and acceleration under conservative coupled torque-envelope bounds; independent single-parameter extrema are not combined."
+    },
+    {
+      "at": "2026-12-07T07:43:26.979233+00:00",
+      "reason": "Owner explicitly requested widening joints 1\u20133 position bounds to existing URDF minimum/maximum; retain zeros, directions, speeds and other joints. No physical range measurement or motor command.",
+      "backup": "calibration/backups/arm-before-joints-1-3-urdf-limits-20261207T074326978455Z.json",
+      "physical_range_qualified": false,
+      "changes": {
+        "shoulder_pan": {
+          "previous": {
+            "min_tick": 1097,
+            "max_tick": 3436,
+            "min_radians": -1.6873788666742053,
+            "max_radians": 1.9006021961903095
+          },
+          "current": {
+            "min_tick": 945,
+            "max_tick": 3449,
+            "min_radians": -1.91986217719376,
+            "max_radians": 1.91986217719376
+          },
+          "degrees": [
+            -109.99999999999986,
+            109.99999999999986
+          ]
+        },
+        "shoulder_lift": {
+          "previous": {
+            "min_tick": 867,
+            "max_tick": 2901,
+            "min_radians": -1.59073807703741,
+            "max_radians": 1.5293788455219843
+          },
+          "current": {
+            "min_tick": 766,
+            "max_tick": 3042,
+            "min_radians": -1.74532925199432,
+            "max_radians": 1.74532925199434
+          },
+          "degrees": [
+            -99.99999999999946,
+            100.0000000000006
+          ]
+        },
+        "elbow_flex": {
+          "previous": {
+            "min_tick": 1281,
+            "max_tick": 3255,
+            "min_radians": -1.4848934026733007,
+            "max_radians": 1.543184672612955
+          },
+          "current": {
+            "min_tick": 1147,
+            "max_tick": 3351,
+            "min_radians": -1.69,
+            "max_radians": 1.69
+          },
+          "degrees": [
+            -96.82986737710912,
+            96.82986737710912
+          ]
+        }
+      }
+    }
+  ],
+  "software_overrides": {
+    "wrist_roll_2026_11_29": {
+      "owner_authorized": true,
+      "mechanical_tab_removed_by_owner": true,
+      "range_degrees": [
+        -200,
+        200
+      ],
+      "physical_range_qualified": false,
+      "servo_multiturn_setup_required": true,
+      "previous_profile": "calibration/arm.before-wrist-200-20261129.json.bak"
+    },
+    "multiturn_configuration": {
+      "time": "2026-11-29T23:47:14.073709+00:00",
+      "before": {
+        "position": 1747,
+        "torque": 0,
+        "mode": 0,
+        "voltage_raw": 123,
+        "temperature_raw": 33,
+        "model_raw": 777,
+        "stored_id": 5,
+        "baud_code": 0,
+        "min_position_raw": 0,
+        "max_position_raw": 4095,
+        "offset_raw": 85,
+        "goal_position_raw": 0,
+        "eeprom_lock": 1,
+        "phase_raw": 12,
+        "resolution_raw": 1,
+        "status_raw": 0
+      },
+      "after": {
+        "position": 1747,
+        "torque": 0,
+        "mode": 0,
+        "voltage_raw": 123,
+        "temperature_raw": 33,
+        "model_raw": 777,
+        "stored_id": 5,
+        "baud_code": 0,
+        "min_position_raw": 0,
+        "max_position_raw": 0,
+        "offset_raw": 85,
+        "goal_position_raw": 0,
+        "eeprom_lock": 1,
+        "phase_raw": 28,
+        "resolution_raw": 1,
+        "status_raw": 0
+      },
+      "physical_motion_commanded": false
+    }
+  },
+  "encoder_reference_rebases": [
+    {
+      "at": "2026-12-07T05:44:56.496945+00:00",
+      "servo_id": 6,
+      "joint": "pen_pitch",
+      "method": "owner_supplied_encoder_reference_and_shifted_endpoints",
+      "previous_zero_tick": 1288,
+      "new_zero_tick": 2311,
+      "encoder_translation_ticks": 1023,
+      "previous_min_tick": 1280,
+      "previous_max_tick": 2416,
+      "new_min_tick": 2303,
+      "new_max_tick": 3439,
+      "direction_unchanged": true,
+      "angular_limits_unchanged": true,
+      "physical_endpoints_remeasured": false,
+      "configuration_read_live": false,
+      "motor_commands_sent": false,
+      "backup": "calibration/backups/arm-before-pen-pitch-rebase-20261207T054456496945Z.json",
+      "original_observations_retained": true
+    }
+  ],
+  "calibration_repairs": [
+    {
+      "at": "2026-12-07T07:12:02.855022+00:00",
+      "reason": "Limit review included historical pre-rebase zero encoder in raw bounds; use effective zero 2311 and new measured endpoints",
+      "previous_min_tick": 1288,
+      "new_min_tick": 2290,
+      "new_measurements_fabricated": false
+    }
+  ]
+}

@@ -20,6 +20,8 @@ rectangular_8:
     SSE: null
     SSW: null
 quality:
+  refine_pair_spacing: true
+  maximum_pair_spacing_change_fraction: 0.10
   minimum_visible_tags: 2
   minimum_decision_margin: 20.0
   maximum_corner_error_px: 3.0

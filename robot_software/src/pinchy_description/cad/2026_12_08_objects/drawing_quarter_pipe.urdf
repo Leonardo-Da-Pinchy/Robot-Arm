@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Team B2 drawing scene: drawing_quarter_pipe. Written by cad/drawing_platform/objects_urdf.py; read README.txt. -->
+<robot name="drawing_quarter_pipe">
+  <link name="drawing_quarter_pipe">
+    <inertial>
+      <origin xyz="0.01511282 3.320696e-06 0.01714299" rpy="0 0 0"/>
+      <mass value="0.03873469"/>
+      <inertia ixx="2.567808e-05" ixy="1.943904e-09" ixz="-5.660014e-06" iyy="1.897995e-05" iyz="2.925079e-09" izz="2.470964e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="meshes/Object_Quarter_Pipe.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="drawing_quarter_pipe"><color rgba="0.78 0.78 0.77 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="meshes/Object_Quarter_Pipe.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+  </link>
+</robot>

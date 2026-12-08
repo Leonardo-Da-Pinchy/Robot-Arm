@@ -1,0 +1,8 @@
+
+HandlingSystem artifacts: /tmp/pinchy-cartesian-tests-48n4ney_
+test_04_pickup_sensor_steps_and_manual_retention_confirmation (test_pen_handling_system.HandlingSystem.test_04_pickup_sensor_steps_and_manual_retention_confirmation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 262.505s
+
+OK

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "calibration_file": "",
+  "assembly_id": "",
+  "excitation_v": 3.3,
+  "resistor_ohm": 10000.0,
+  "force_limits_n": null
+}

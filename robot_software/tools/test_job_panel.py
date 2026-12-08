@@ -13,11 +13,14 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class JobPanelTests(unittest.TestCase):
+    def test_startup_placeholder_does_not_clamp_sixty_but_real_limit_does(self):
+        w=self.window;w.speed.setValue(60.);w.status=dict(hardware=False,ready=False,joint_limits_available=False,max_speed_deg_s=30,max_acceleration_deg_s2=180);w.status_at=time.monotonic();w.tick();self.assertEqual(w.speed.value(),60.)
+        w.status.update(joint_limits_available=True);w.tick();self.assertEqual(w.speed.value(),30.)
     @classmethod
     def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
     def setUp(self):
         self.context=Context();rclpy.init(context=self.context,domain_id=217);self.node=rclpy.create_node('job_panel_unit',context=self.context)
-        self.window=JobPanel(self.node);self.window.timer.stop();self.window.load_path(ROOT/'src/pinchy_jobs/examples/01_two_air_strokes.json')
+        self.window=JobPanel(self.node);self.window.timer.stop();self.assertEqual(self.window.speed.value(),60.);self.window.load_path(ROOT/'src/pinchy_jobs/examples/01_two_air_strokes.json')
     def tearDown(self):
         self.window.busy=False;self.window.executing=False;self.window.timer.stop();self.window.executor.shutdown();self.window.close();self.app.processEvents();self.node.destroy_node();self.context.shutdown()
     def test_loaded_job_and_table_edits_preserve_format_and_invalidate_preview(self):
@@ -63,6 +66,14 @@ class JobPanelTests(unittest.TestCase):
         self.assertFalse(w.plan_id);self.assertEqual(w.document()['steps'][0]['pressure'],'supervise')
         w.kind.setCurrentIndex(w.kind.findData('pen_up'))
         self.assertNotIn('pressure',w.document()['steps'][0])
+
+    def test_drag_tilt_box_defaults_zero_saves_selected_stroke_and_invalidates(self):
+        w=self.window;self.assertEqual(w.drag_tilt.value(),0.)
+        w.plan_id='old';w.drag_tilt.setValue(5.)
+        self.assertFalse(w.plan_id);self.assertEqual(w.document()['steps'][0]['point_set']['drag_tilt_deg'],5.)
+        w.steps.setCurrentRow(1);self.assertEqual(w.drag_tilt.value(),0.);self.assertFalse(w.drag_tilt.isEnabled())
+        w.steps.setCurrentRow(0);self.assertEqual(w.drag_tilt.value(),5.)
+        w.kind.setCurrentIndex(w.kind.findData('pen_up'));self.assertEqual(w.document()['steps'][0]['point_set']['drag_tilt_deg'],0.)
 
 
 class WebsiteInboxTests(unittest.TestCase):

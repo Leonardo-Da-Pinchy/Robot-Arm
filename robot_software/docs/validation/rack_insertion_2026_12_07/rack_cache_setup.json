@@ -1,0 +1,38 @@
+{
+  "pen_hole_1/approach": {
+    "found": true,
+    "setup_seconds": 6.43702694500098,
+    "candidates": 1,
+    "last_rejection": null
+  },
+  "pen_hole_1/drop": {
+    "found": true,
+    "setup_seconds": 1.3435284139995929,
+    "candidates": 1,
+    "last_rejection": null
+  },
+  "pen_hole_2/approach": {
+    "found": true,
+    "setup_seconds": 6.342070453007182,
+    "candidates": 1,
+    "last_rejection": null
+  },
+  "pen_hole_2/drop": {
+    "found": true,
+    "setup_seconds": 1.3976547709971783,
+    "candidates": 1,
+    "last_rejection": null
+  },
+  "pen_hole_3/approach": {
+    "found": true,
+    "setup_seconds": 6.392790680001781,
+    "candidates": 1,
+    "last_rejection": null
+  },
+  "pen_hole_3/drop": {
+    "found": true,
+    "setup_seconds": 1.5793744870024966,
+    "candidates": 1,
+    "last_rejection": null
+  }
+}

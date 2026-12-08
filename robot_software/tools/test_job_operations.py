@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Manifest, pickup geometry and HTTPS queue tests without hardware."""
-import copy,json,unittest
+import copy,json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import Mock,patch
 import xml.etree.ElementTree as ET
@@ -14,6 +14,11 @@ ROOT=Path(__file__).resolve().parents[1]
 def run():return dict(schema_version=2,job_id='run-1',name='Complete run',steps=[dict(step_id='get-pen',name='Pickup',kind='pickup',pickup=dict(holder='pen_hole_1')),dict(step_id='pause',kind='wait',duration_s=.1),dict(step_id='open',kind='release')])
 
 class JobOperationTests(unittest.TestCase):
+    def setUp(self):
+        from pinchy_motion import rack_teaching as rt
+        temporary=tempfile.TemporaryDirectory();self.addCleanup(temporary.cleanup)
+        teaching=patch.object(rt,'PATH',Path(temporary.name)/'rack.json');teaching.start();self.addCleanup(teaching.stop)
+
     def test_complete_run_operations_roundtrip(self):
         d=normalize(run());self.assertEqual([s['kind'] for s in d['steps']],['pickup','wait','release']);self.assertEqual(normalize(d),d)
     def test_actions_cannot_smuggle_motion_tokens_or_hardware_qualification(self):
@@ -49,8 +54,18 @@ class JobOperationTests(unittest.TestCase):
         for value in [-1,0,11,float('nan'),True]:
             d=run();d['steps'][1]['duration_s']=value
             with self.assertRaises(ValueError):normalize(d)
-    def test_pressure_request_cannot_silently_enable_unqualified_motor_control(self):
+    def test_automatic_pressure_requires_explicit_mode_and_checked_stroke_setup(self):
         d=read(ROOT/'src/pinchy_jobs/examples/01_two_air_strokes.json');d['steps'][0]['pressure']='regulate'
-        with self.assertRaisesRegex(ValueError,'qualified controller'):normalize(d)
+        self.assertEqual(normalize(d)['steps'][0]['pressure'],'regulate')
+        d['steps'][0]['point_set']['plan_pen_up_approach']=False
+        with self.assertRaisesRegex(ValueError,'pen-up approach'):normalize(d)
+
+    def test_imported_circle_pressure_reaches_ordered_job_planner(self):
+        from pinchy_motion import point_sets
+        circle=point_sets.read(ROOT/'src/pinchy_motion/examples/point_sets/09_tabletop_circle_100mm.json')
+        d=dict(schema_version=2,job_id='circle',steps=[dict(step_id='circle',kind='stroke',point_set=circle)])
+        result=normalize(d)
+        self.assertEqual(result['steps'][0]['pressure'],'regulate')
+        self.assertEqual(normalize(result),result)
 
 if __name__=='__main__':unittest.main()

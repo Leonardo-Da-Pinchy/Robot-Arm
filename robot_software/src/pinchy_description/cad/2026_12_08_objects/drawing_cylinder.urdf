@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Team B2 drawing scene: drawing_cylinder. Written by cad/drawing_platform/objects_urdf.py; read README.txt. -->
+<robot name="drawing_cylinder">
+  <link name="drawing_cylinder">
+    <inertial>
+      <origin xyz="0 0 0.03948609" rpy="0 0 0"/>
+      <mass value="0.05921939"/>
+      <inertia ixx="5.07829e-05" ixy="0" ixz="0" iyy="5.07829e-05" iyz="0" izz="3.629292e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="meshes/Object_Cylinder.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="drawing_cylinder"><color rgba="0.78 0.78 0.77 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="meshes/Object_Cylinder.stl" scale="0.001 0.001 0.001"/></geometry>
+    </collision>
+  </link>
+</robot>

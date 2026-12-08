@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-07T06:02:53.100598+00:00",
+  "reason": "Owner confirms unchanged table and requests keeping prior plane after EE/motor-6 reference reindex",
+  "owner_confirmed_equivalent_physical_reference": true,
+  "servo_id": 6,
+  "old_zero_tick": 1288,
+  "new_zero_tick": 2311,
+  "shift_ticks": 1023,
+  "previous_model_signature": "f7e54224ac2b80e03a1d9c952dab2149286b57bb4da447ef1e0ac99ebf8c744c",
+  "new_model_signature": "3033953e498d27a8541f0cac77985e57a584d15bd436269a56ecab02e11a3dc8",
+  "contact_datum_unchanged": true,
+  "samples_and_fit_unchanged": true,
+  "physical_remeasurement_performed": false,
+  "previous_calibration": "calibration/backups/arm-before-pen-pitch-rebase-20261207T054456496945Z.json",
+  "backup": "calibration/table_plane.before-pen-pitch-reference-20261207T060253100598Z.json.bak",
+  "activated_unchanged": true,
+  "samples": 10,
+  "table_z_m": -0.005543838099537364,
+  "signature_validation": "passed",
+  "unrelated_zero_and_direction_changes_rejected": true,
+  "motor_commands_sent": false
+}

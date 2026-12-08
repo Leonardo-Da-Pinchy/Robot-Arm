@@ -24,6 +24,7 @@ APPROACH_SPEED_M_S = .02       # conservative TCP speed assumed for the approach
 STEP_OVERHEAD_SECONDS = .5
 MIN_ENFORCED_LENGTH_M = .004   # shorter traces use joint timing instead of a constant TCP speed
 DOT_TRAVEL_M = .001
+CORNER_DEG = 45.               # turns sharper than this stop the pen: a constant-speed curve can't take them
 
 
 def _length(points):
@@ -90,6 +91,20 @@ def _chunks(stroke, drawing, budget_s):
     return pieces
 
 
+def _corners(stroke):
+    """Split a stroke where it turns more than CORNER_DEG; the pieces share the corner point."""
+    pieces, current = [], [stroke[0]]
+    for before, corner, after in zip(stroke, stroke[1:], stroke[2:]):
+        current.append(corner)
+        a, b = np.subtract(corner, before), np.subtract(after, corner)
+        if np.dot(a, b) < math.cos(math.radians(CORNER_DEG)) * np.linalg.norm(a) * np.linalg.norm(b):
+            pieces.append(current)
+            current = [corner]
+    if len(stroke) > 1:
+        current.append(stroke[-1])
+    return pieces + [current]
+
+
 def convert(job, setup):
     """Return {'parts': [normalized job dicts], 'summary': {...}} for a validated drawing job."""
     target = job['target']
@@ -104,41 +119,52 @@ def convert(job, setup):
     budget = drawing['max_part_seconds']
     max_steps = drawing['max_part_steps'] - drawing['max_part_steps'] % 2
     order = order_strokes(job['strokes'])
-    pieces = [(index, piece) for index in order for piece in _chunks(job['strokes'][index], drawing, budget)]
-    pieces_per_stroke = Counter(index for index, _ in pieces)
+    # (stroke index, points, joined): a joined piece goes on from the previous piece's
+    # corner without lifting; the pen stops there, then sets off in the new direction.
+    pieces = [(index, corner_piece, n > 0) for index in order for chunk in _chunks(job['strokes'][index], drawing, budget)
+              for n, corner_piece in enumerate(_corners(chunk))]
+    pieces_per_stroke = Counter(index for index, _, _ in pieces)
 
     parts, estimates, current, seconds, waypoints = [], [], [], 0., 0
-    previous_end = None
-    for number, (index, piece) in enumerate(pieces, start=1):
+    previous_end, pending_lift = None, None  # the last piece's lift, dropped if the next piece is joined
+    for number, (index, piece, joined) in enumerate(pieces, start=1):
         trace, points, normal = _stroke_geometry(setup, patch_id, piece)
         lift_end = points[-1] + normal * drawing['lift_m']
         length = _length(points)
         enforce = length >= MIN_ENFORCED_LENGTH_M
-        approach_s = APPROACH_SECONDS + (np.linalg.norm(points[0] - previous_end) / APPROACH_SPEED_M_S if previous_end is not None else 6.)
+        approach_s = 0. if joined else APPROACH_SECONDS + (np.linalg.norm(points[0] - previous_end) / APPROACH_SPEED_M_S if previous_end is not None else 6.)
         stroke_s = length / drawing['stroke_speed_m_s'] + drawing['stroke_speed_m_s'] / drawing['stroke_acceleration_m_s2'] + STEP_OVERHEAD_SECONDS
         lift_s = drawing['lift_m'] / drawing['lift_speed_m_s'] + drawing['lift_speed_m_s'] / .02 + STEP_OVERHEAD_SECONDS
         pair_s = approach_s + stroke_s + lift_s
         pair_points = len(trace) + 2
-        if current and (len(current) + 2 > max_steps or seconds + pair_s > budget or waypoints + pair_points > MAX_PART_WAYPOINTS):
+        if current and (len(current) + 3 > max_steps or seconds + pair_s > budget or waypoints + pair_points > MAX_PART_WAYPOINTS):
+            current.append(pending_lift[0])  # a part always ends lifted
             parts.append(current)
             estimates.append(seconds)
             current, seconds, waypoints = [], 0., 0
-            approach_s = APPROACH_SECONDS + 6.
+            joined, approach_s = False, APPROACH_SECONDS + 6.
             pair_s = approach_s + stroke_s + lift_s
+        elif pending_lift and not joined:
+            current.append(pending_lift[0])
+        elif pending_lift:  # joined: no lift, so take back its time and waypoints
+            seconds -= pending_lift[1]
+            waypoints -= 2
         label = f'Stroke {index + 1}' + (f' piece {number}' if pieces_per_stroke[index] > 1 else '')
         stroke_step = dict(step_id=f's{number:03d}', name=label, kind='stroke',
-            point_set=_point_set(label, trace, drawing, approach=True, speed=drawing['stroke_speed_m_s'],
+            point_set=_point_set(label, trace, drawing, approach=not joined, speed=drawing['stroke_speed_m_s'],
                                  acceleration=drawing['stroke_acceleration_m_s2'], enforce=enforce))
         lift = [dict(xyz=[float(c) for c in points[-1]], direction=[float(c) for c in -normal], contact=False),
                 dict(xyz=[float(c) for c in lift_end], direction=[float(c) for c in -normal], contact=False)]
         lift_step = dict(step_id=f'l{number:03d}', name=f'Lift {drawing["lift_m"] * 1000:g} mm after {label.lower()}', kind='pen_up',
             point_set=_point_set(f'Lift after {label.lower()}', lift, drawing, approach=False, speed=drawing['lift_speed_m_s'],
                                  acceleration=.02, enforce=True))
-        current += [stroke_step, lift_step]
+        current.append(stroke_step)
+        pending_lift = (lift_step, lift_s)
         seconds += pair_s
         waypoints += pair_points
         previous_end = lift_end
     if current:
+        current.append(pending_lift[0])
         parts.append(current)
         estimates.append(seconds)
 

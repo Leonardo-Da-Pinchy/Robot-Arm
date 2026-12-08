@@ -1,0 +1,18 @@
+{
+  "optical_correction_m": [
+    -0.00635,
+    0.0,
+    -0.003175
+  ],
+  "base_correction_m": [
+    -0.006628193288668481,
+    0.002543654600776236,
+    -0.0
+  ],
+  "yaw_unchanged": true,
+  "only_camera_mount_origin_changed": true,
+  "table_and_rack_measurements_unchanged": true,
+  "table_and_rack_validated": true,
+  "running_stack_restarted": false,
+  "physical_validation_pending": true
+}

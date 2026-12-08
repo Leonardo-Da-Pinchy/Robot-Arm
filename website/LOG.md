@@ -250,3 +250,28 @@ resends the events before the refused `seq` and skips only that one.
   422. 185 tests pass. `draw.js` was run under `gjs` with a fake DOM: draw,
   tap, send, and a non-JSON 502 reply. The simplified site and bridge were
   run together: submit → delivered → received → converted → awaiting_operator.
+
+## Vercel hosting, 2026-12-06 night
+
+Hosting is decided: Vercel, for the demo week (PLAN.md M0). Not deployed yet.
+
+- **Postgres when `DATABASE_URL` is set** (Neon on Vercel), SQLite otherwise,
+  so local use and the tests are unchanged. The SQL is written once:
+  `app/db.py` gives psycopg sqlite3's `?` placeholders and rows by column name,
+  timestamps are `DOUBLE PRECISION` (Postgres `REAL` is 4 bytes), and the
+  three positional reads now name their columns. Writes take a Postgres
+  advisory lock, the equivalent of SQLite's `BEGIN IMMEDIATE`: 24 submits at
+  once all got their own queue place; without the lock 22 crashed on the
+  unique `queue_rank`.
+- Event `seq`, `part` and `parts` are capped at 2³¹−1: a larger number was a
+  500 on either database, now a 422.
+- On Vercel (`VERCEL=1`) one proxy is trusted by default, so the per-IP limit
+  sees visitors, not Vercel's edge.
+- `vercel.json`: the Next.js studio and the Flask site as two services of one
+  project, with traefik's path split. Steps and the free-plan budget are in
+  README.md, *Host on Vercel*.
+- Checked: 188 tests pass on SQLite and on Postgres 16 (`PINCHY_TEST_DATABASE_URL`);
+  the real Jetson bridge (`--once`, scratch inbox) against the site on
+  Postgres: catalog, heartbeat, submit → delivered → received → converted →
+  awaiting_operator. Not checked: a Vercel build; the first preview deploy is
+  the test of `vercel.json`.

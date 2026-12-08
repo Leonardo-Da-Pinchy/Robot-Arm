@@ -1,0 +1,40 @@
+[
+  {
+    "target_corner_base_xy_m": [
+      0.3,
+      -0.1
+    ],
+    "frames": 65,
+    "mean_corner_error_mm": [
+      -0.15552726427122518,
+      0.191549220165295
+    ],
+    "max_corner_error_mm": 0.3050753407366443,
+    "mean_rendered_edge_error_mm": [
+      -0.14931535161750295,
+      0.10458244301315042
+    ],
+    "max_rendered_edge_error_mm": 0.2166958842339788,
+    "pair_spacing_refined": false,
+    "used_for_fit": true
+  },
+  {
+    "target_corner_base_xy_m": [
+      0.4,
+      -0.1
+    ],
+    "frames": 40,
+    "mean_corner_error_mm": [
+      1.8571728957919056,
+      -0.4178969369840752
+    ],
+    "max_corner_error_mm": 1.9908872003933322,
+    "mean_rendered_edge_error_mm": [
+      0.7782965782949249,
+      -0.34083434287715286
+    ],
+    "max_rendered_edge_error_mm": 0.9029991280892082,
+    "pair_spacing_refined": false,
+    "used_for_fit": true
+  }
+]

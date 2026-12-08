@@ -1,0 +1,28 @@
+{
+  "source": "/home/leo/Downloads/3 - Objects and mug (URDF and STL)-20261208T070820Z-1-001/3 - Objects and mug (URDF and STL)",
+  "source_files": {
+    "cad/2026_12_08_objects/README.txt": "ca374177f90b78b7ebb1699f8f4f112f86ed84d1b7c57225790c855fc0fa0756",
+    "cad/2026_12_08_objects/drawing_objects_urdf.zip": "e6af6e7bd82de79f48eb3435e2ee0c22fbd2fbfd9fc67ea320a66a46f99006a3",
+    "cad/2026_12_08_objects/drawing_objects.png": "846f7c945f94925fd0886e5124c9daad0867c93f5bb21e193ba5b2e9ba6e5ae8",
+    "meshes/2026_12_08_objects/Platform_v3.stl": "8dd0c651e6d1d421ab4cf64a69da2f3fc8cf36e178cb3d5c8240571c43974462",
+    "cad/2026_12_08_objects/drawing_platform.urdf": "e1a78f4c11d927074e120f1029fbe8ed4dab6811e6fba0988e935689237bf88c",
+    "meshes/2026_12_08_objects/Object_Cube.stl": "c40402eb481a7d622dfcc9aa20f81d7e57a6a4a12148fe7c75486cdf5d84d32f",
+    "cad/2026_12_08_objects/drawing_cube.urdf": "2ed9323219e7daf562f61c82dda713b0b82a0d8905de8d518bd176d74ea68a06",
+    "meshes/2026_12_08_objects/Object_Cylinder.stl": "d4363a0fd71f1956108c30d58501fd1f18f7bb0ad028ad9b2ee0ad5be30bf479",
+    "cad/2026_12_08_objects/drawing_cylinder.urdf": "2b4d44fd1caebed6ddac16eb1045a679af63d3b69345ed11e3c9473ff7cbe51f",
+    "meshes/2026_12_08_objects/Object_45Deg_Plane.stl": "60a8ccaab8192eb6f8fb6c12ed214cb9c6aa0cba2b552ba5c7626eebdd562018",
+    "cad/2026_12_08_objects/drawing_plane_45deg.urdf": "855d24b2068a1380ff6bd872a27b130bdebd6553b66392b56d5823221f2ac064",
+    "meshes/2026_12_08_objects/Object_Quarter_Pipe.stl": "e619e94f300fd4a966cceca593d8bc63730dad40f4d67b1fba72ad46859d4900",
+    "cad/2026_12_08_objects/drawing_quarter_pipe.urdf": "b1096df17c6911cb2599cfd991868488c3b6077f779e5a91aaf5d79ac53f0b08",
+    "meshes/2026_12_08_objects/Object_Mug.stl": "459e4968d4640aeb9582f5f22ea93e415d9598a4628ecab1ddad59bc55d92c12",
+    "cad/2026_12_08_objects/drawing_mug.urdf": "fa937c07e3de1b0863d5a9e7a4a31cc8a08a8b82fc8b32b3201a2370dc501932"
+  },
+  "generated_files": {
+    "urdf/objects_2026_12_08/drawing_platform.urdf": "45f575ead83a1b84b4a012bf6832204c128736e851eeede5a22a40f0adc0b951",
+    "urdf/objects_2026_12_08/drawing_cube.urdf": "930dfec4253303ace19f0c5dda833dff4242a5c198d9fc79c95e0fb2ed8057e5",
+    "urdf/objects_2026_12_08/drawing_cylinder.urdf": "f8060b897923220f2e5a3d5005a9616e282fcdffde32d0b937a1932b8d28976c",
+    "urdf/objects_2026_12_08/drawing_plane_45deg.urdf": "449615352fd580817e304bcf086ab629cca82b5c7030565b64f5a02b61ea1f9e",
+    "urdf/objects_2026_12_08/drawing_quarter_pipe.urdf": "3e74cf8d720266f40faa23a915e597f5dbf7a3b7eabbe1d6dc4d674adead789f",
+    "urdf/objects_2026_12_08/drawing_mug.urdf": "e66a86cf3d74549ba5face86e3d60626cb9ecc72234486853d9858cc6c6a00f5"
+  }
+}

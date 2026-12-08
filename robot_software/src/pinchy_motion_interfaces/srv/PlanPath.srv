@@ -12,6 +12,11 @@ float64 tcp_speed
 # Interior speed floor is strict; endpoint ramps remain explicit exceptions.
 float64 tcp_min_speed
 float64 tcp_acceleration
+# Optional trailing-nib lean along travel, in degrees; zero preserves normals.
+# Requires tool_axis mode and an explicit pen-up approach to the stroke start.
+float64 drag_tilt_deg
+# monitor, supervise, or regulate (automatic bounded tabletop contact/pressure).
+string pressure_mode
 # One label for each current/previous -> waypoint segment. Empty means all pen-up.
 bool[] contact_segments
 # Explicitly permit smooth speed ramps at the stroke's ends during contact.

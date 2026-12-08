@@ -207,6 +207,40 @@ class Converter(unittest.TestCase):
         for a, b in zip(traces, traces[1:]):
             np.testing.assert_allclose(a[-1]['xyz'], b[0]['xyz'])
 
+    SCRIBBLE = [[0.72, 4.2], [-1.96, 3.62], [-4.93, 1.85], [2.39, -0.29], [-0.25, -4.96], [5.42, -5.45],
+                [6.61, -5.81], [6.65, -6.78], [7.68, -6.19]]  # a visitor's scribble that failed to plan, 7 Dec
+
+    def test_sharp_corners_stop_the_pen_without_lifting_it(self):
+        setup = setup_for()
+        steps = convert(example_job(setup, strokes=[self.SCRIBBLE]), setup)['parts'][0]['steps']
+        self.assertEqual([s['kind'] for s in steps], ['stroke'] * 6 + ['pen_up'])  # turns of 133, 103, 115, 71, 117°
+        self.assertEqual([s['point_set']['plan_pen_up_approach'] for s in steps[:6]], [True] + [False] * 5)
+        for a, b in zip(steps[:5], steps[1:6]):
+            np.testing.assert_allclose(a['point_set']['waypoints'][-1]['xyz'], b['point_set']['waypoints'][0]['xyz'])
+        drawn = [w['xyz'] for w in steps[0]['point_set']['waypoints']]
+        drawn += [w['xyz'] for s in steps[1:6] for w in s['point_set']['waypoints'][1:]]
+        self.assertEqual(len(drawn), len(self.SCRIBBLE))  # every point kept, none added
+
+    def test_gentle_curves_stay_one_stroke(self):
+        setup = setup_for()
+        circle = [[round(15 * math.cos(a), 3), round(15 * math.sin(a), 3)] for a in np.linspace(0, 2 * math.pi, 40)]
+        steps = convert(example_job(setup, strokes=[circle]), setup)['parts'][0]['steps']
+        self.assertEqual([s['kind'] for s in steps], ['stroke', 'pen_up'])
+
+    def test_a_part_never_ends_in_a_corner(self):
+        setup = setup_for(max_part_steps=8)
+        zigzag = [[-20. + 2 * i, 3. * (i % 2)] for i in range(20)]  # 18 corners
+        parts = convert(example_job(setup, strokes=[zigzag]), setup)['parts']
+        self.assertGreater(len(parts), 1)
+        for part in parts:
+            steps = part['steps']
+            self.assertLessEqual(len(steps), 8)
+            self.assertEqual(steps[-1]['kind'], 'pen_up')
+            self.assertTrue(steps[0]['point_set']['plan_pen_up_approach'])
+            for a, b in zip(steps, steps[1:]):  # a lift only ever follows a stroke; strokes start lifted or at the corner
+                if b['kind'] == 'stroke' and a['kind'] == 'stroke':
+                    self.assertFalse(b['point_set']['plan_pen_up_approach'])
+
     def test_dots_are_short_moves_toward_the_surface(self):
         setup = setup_for()
         trace = convert(example_job(setup, strokes=[[[0., 0.]]]), setup)['parts'][0]['steps'][0]['point_set']['waypoints']

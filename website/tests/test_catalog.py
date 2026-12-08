@@ -94,7 +94,7 @@ def test_new_catalog_cancels_queued_jobs_for_the_old_one(client, ready, example_
     with client.application.app_context():
         from app.db import get_db
 
-        state = get_db().execute("SELECT state FROM jobs WHERE job_id = ?", (job_id,)).fetchone()[0]
+        state = get_db().execute("SELECT state FROM jobs WHERE job_id = ?", (job_id,)).fetchone()["state"]
     assert state == "cancelled"
 
 

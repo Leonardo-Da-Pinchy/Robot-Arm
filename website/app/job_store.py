@@ -55,7 +55,7 @@ def job_events(conn, job_id):
 
 def count_waiting(conn):
     marks = ",".join("?" * len(jobs.WAITING_STATES))
-    return conn.execute(f"SELECT COUNT(*) FROM jobs WHERE state IN ({marks})", jobs.WAITING_STATES).fetchone()[0]
+    return conn.execute(f"SELECT COUNT(*) AS n FROM jobs WHERE state IN ({marks})", jobs.WAITING_STATES).fetchone()["n"]
 
 
 def queue_position(conn, row):
@@ -63,9 +63,9 @@ def queue_position(conn, row):
     if row["state"] != "queued":
         return None
     ahead = conn.execute(
-        "SELECT COUNT(*) FROM jobs WHERE state = 'queued' AND queue_rank < ?",
+        "SELECT COUNT(*) AS n FROM jobs WHERE state = 'queued' AND queue_rank < ?",
         (row["queue_rank"],),
-    ).fetchone()[0]
+    ).fetchone()["n"]
     return ahead + 1
 
 
@@ -121,8 +121,8 @@ def _set_state(conn, job_id, state, now, **columns):
 
 def has_expired_leases(conn, now):
     return conn.execute(
-        "SELECT EXISTS (SELECT 1 FROM leases WHERE status = 'active' AND expires_at <= ?)", (now,)
-    ).fetchone()[0] == 1
+        "SELECT 1 FROM leases WHERE status = 'active' AND expires_at <= ? LIMIT 1", (now,)
+    ).fetchone() is not None
 
 
 def expire_leases(conn, now):

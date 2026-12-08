@@ -10,7 +10,7 @@ CAMERA_FRAME = "camera_color_optical_frame"  # RGB optical center, not depth/hou
 TAG_SIZE = 0.0238125  # 15/16 inches, meters
 AXIS_LENGTH = TAG_SIZE / 2
 DISTANCE_OFFSET = 0.0086  # Empirical forward offset, meters
-APPLY_OFFSET = True  # Revalidate offset after rectification
+APPLY_OFFSET = False  # Focal length is already included in intrinsics; no physical Z subtraction.
 
 
 def rotation_to_euler(R):

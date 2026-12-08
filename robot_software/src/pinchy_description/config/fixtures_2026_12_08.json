@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "objects": {
+    "platform": {
+      "mesh_resource": "package://pinchy_description/meshes/2026_12_08_objects/Platform_v3.stl",
+      "stl_scale_to_m": 0.001,
+      "source_bounds_mm": [
+        [
+          -60.0,
+          -60.0,
+          0.0
+        ],
+        [
+          60.0,
+          60.0,
+          35.0
+        ]
+      ],
+      "standalone_urdf": "urdf/objects_2026_12_08/drawing_platform.urdf",
+      "source_frame": "platform bottom-center",
+      "physical_registration_verified": false
+    },
+    "cube": {
+      "mesh_resource": "package://pinchy_description/meshes/2026_12_08_objects/Object_Cube.stl",
+      "stl_scale_to_m": 0.001,
+      "source_bounds_mm": [
+        [
+          -30.0,
+          -30.0,
+          -12.0
+        ],
+        [
+          30.0,
+          30.0,
+          60.0
+        ]
+      ],
+      "standalone_urdf": "urdf/objects_2026_12_08/drawing_cube.urdf",
+      "source_frame": "object seating face center; pegs below Z=0",
+      "physical_registration_verified": false
+    },
+    "cylinder": {
+      "mesh_resource": "package://pinchy_description/meshes/2026_12_08_objects/Object_Cylinder.stl",
+      "stl_scale_to_m": 0.001,
+      "source_bounds_mm": [
+        [
+          -35.0,
+          -35.0,
+          -12.0
+        ],
+        [
+          35.0,
+          35.0,
+          80.0
+        ]
+      ],
+      "standalone_urdf": "urdf/objects_2026_12_08/drawing_cylinder.urdf",
+      "source_frame": "object seating face center; pegs below Z=0",
+      "physical_registration_verified": false
+    },
+    "plane_45deg": {
+      "mesh_resource": "package://pinchy_description/meshes/2026_12_08_objects/Object_45Deg_Plane.stl",
+      "stl_scale_to_m": 0.001,
+      "source_bounds_mm": [
+        [
+          -30.0,
+          -35.0,
+          -12.0
+        ],
+        [
+          30.0,
+          35.0,
+          63.0
+        ]
+      ],
+      "standalone_urdf": "urdf/objects_2026_12_08/drawing_plane_45deg.urdf",
+      "source_frame": "object seating face center; pegs below Z=0",
+      "physical_registration_verified": false
+    },
+    "quarter_pipe": {
+      "mesh_resource": "package://pinchy_description/meshes/2026_12_08_objects/Object_Quarter_Pipe.stl",
+      "stl_scale_to_m": 0.001,
+      "source_bounds_mm": [
+        [
+          -32.5,
+          -35.0,
+          -12.0
+        ],
+        [
+          32.5,
+          35.0,
+          63.0
+        ]
+      ],
+      "standalone_urdf": "urdf/objects_2026_12_08/drawing_quarter_pipe.urdf",
+      "source_frame": "object seating face center; pegs below Z=0",
+      "physical_registration_verified": false
+    },
+    "mug": {
+      "mesh_resource": "package://pinchy_description/meshes/2026_12_08_objects/Object_Mug.stl",
+      "stl_scale_to_m": 0.001,
+      "source_bounds_mm": [
+        [
+          -60.0,
+          -60.0,
+          -12.0
+        ],
+        [
+          94.0,
+          60.0,
+          150.0
+        ]
+      ],
+      "standalone_urdf": "urdf/objects_2026_12_08/drawing_mug.urdf",
+      "source_frame": "object seating face center; pegs below Z=0",
+      "physical_registration_verified": false
+    }
+  },
+  "source_platform_size_mm": [
+    120,
+    120,
+    35
+  ],
+  "owner_physical_platform_size_mm": [
+    119.0625,
+    119.0625,
+    31.75
+  ],
+  "physical_object_registration_verified": false
+}

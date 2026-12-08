@@ -9,6 +9,7 @@
   },
   "orientation_mode": "tool_axis",
   "style": "spline_axis",
+  "pressure_mode": "regulate",
   "waypoints": [
     {
       "xyz": [

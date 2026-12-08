@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "calibration_file": "df9_16_2kg_reference.json",
+  "assembly_id": "df9-16-2kg-provisional",
+  "excitation_v": 3.41,
+  "resistor_ohm": 10000.0,
+  "force_limits_n": null
+}

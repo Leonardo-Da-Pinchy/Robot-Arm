@@ -1,5 +1,15 @@
 # Drawing pressure feedback and travel-following pen tilt
 
+December 8 implementation: optional trailing-nib tilt is now available as an
+editable **Drag tilt** angle in both windows, default 0°. It uses a continuous
+arc-length tangent field through whole-stroke IK/timing/collision planning.
+See [usage and scope](drag_tilt.md). Historical statements below that tilt is
+design-only are superseded for this explicit fixed-angle feature; automatic
+force-corrected motor control is now implemented for bounded horizontal tabletop
+tests in the shared controller. See [automatic tabletop testing](tabletop_force_testing.md).
+The historical proposal below describes broader mechanical/curved-surface work;
+its earlier implementation-status statements are superseded by that workflow.
+
 > December 5 implementation update: see [force monitoring and ordered complete
 > runs](force_runtime_and_ordered_jobs.md). This adds the ROS ADC monitor,
 > logging/supervision and ordered pickup/gripper operations. Earlier statements

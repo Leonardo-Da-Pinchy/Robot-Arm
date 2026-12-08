@@ -1,0 +1,78 @@
+schema_version: 1
+platform_id: drawing_platform
+family: tag36h11
+layout_verified: false
+mock_only: false
+origin: top_surface_center
+orientation_constraint:
+  enabled: true
+  mode: planar_yaw
+  # Preserve the pre-yaw position when both fits agree within image quality.
+  preserve_position_within_m: 0.002
+  frame: base_link
+  rpy_deg: [0.0, 0.0, 0.0]
+  # Keep the platform level while measuring continuous yaw on the calibrated plane.
+  yaw_offsets_deg: [0.0]
+position_constraint:
+  enabled: true
+  frame: base_link
+  # Shared tracking-surface height from the multi-placement image fit. This is
+  # not a new physical table/contact qualification.
+  height_m: 0.030695230318482383
+# Platform-local +X east, +Y north/front, +Z up. Owner-confirmed face order:
+# 16/17 north, 18/19 west, 20/21 south, 22/23 east (counterclockwise from above).
+# Lower ID is on the left when looking straight at each face from outside.
+# Black-square size/inset reference owner-confirmed; tags assumed vertically centered.
+rectangular_8:
+  # 4 11/16 inch square; body 1 1/4 inch. Height excludes bottom Velcro.
+  size_m: [0.1190625, 0.1190625, 0.03175]
+  bottom_standoff_m: 0.0015875
+  tag_size_m: 0.0238125
+  edge_inset_m: 0.0015875
+  # Insets are from face edges to tag black-square edges.
+  slot_edge_insets_m:
+    WNW: 0.003175  # ID 18: left of west face, viewed from outside.
+    WSW: 0.003175  # ID 19: right of west face, viewed from outside.
+    ESE: 0.003175  # ID 22: left of east face, viewed from outside.
+  # Calibrated from recorded pairs and confirmed black-square size. Preserve
+  # each inset-derived midpoint; final spacing refinement remains bounded.
+  face_pair_spacing_m:
+    north: 0.08270923705014187
+    west: 0.08136
+    south: 0.08268562102425006
+    east: 0.08113
+  ids:
+    NNE: 16
+    NNW: 17
+    ENE: 23
+    ESE: 22
+    WNW: 18
+    WSW: 19
+    SSE: 21
+    SSW: 20
+quality:
+  refine_pair_spacing: true
+  maximum_pair_spacing_change_fraction: 0.10
+  minimum_visible_tags: 2
+  minimum_decision_margin: 20.0
+  maximum_corner_error_px: 3.0
+  maximum_reprojection_rms_px: 2.0
+  ambiguity_error_gap_px: 0.25
+  maximum_age_s: 0.25
+# CAD is nominally 120 x 120 x 35 mm; register its rounded body to the owner's
+# measured 119.0625 x 119.0625 x 31.75 mm body. Velcro is below the mesh.
+visual:
+  mesh_resource: package://pinchy_description/meshes/2026_12_08_objects/Platform_v3.stl
+  scale: [0.0009921875, 0.0009921875, 0.0009071428571428571]
+  xyz_m: [0.0, 0.0, -0.03175]
+  rpy_deg: [0.0, 0.0, 0.0]
+
+# Installed south tag-pair datum from the confirmed grid-aligned (3,2) pose.
+# Camera TF, tracking height and other face geometries are unchanged.
+face_registration:
+  south:
+    xy_m:
+    - -0.004341917209477591
+    - 0.003495113419138098
+    yaw_deg: 4.053525479399874
+    source: docs/validation/platform_south_face_2026_12_08/fit.json
