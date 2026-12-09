@@ -36,7 +36,7 @@ export default function ObjectPreview() {
     setMessage("Loading model…")
     const abort = new AbortController()
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(0xf6f6f4)
+    scene.background = new THREE.Color(0xf4f1eb)
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 2500)
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enablePan = false
