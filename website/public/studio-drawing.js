@@ -1,5 +1,6 @@
 import { makeBudget } from "/static/drawing-budget.js";
 import { strokeHistory } from "/static/stroke-history.js";
+import { OBJECTS, paper, onPaperChange, warpStrokes, toPatchPixels, patchCanvas } from "/anamorphic.js";
 const canvas = document.getElementById("drawing-canvas");
 const context = canvas.getContext("2d");
 const inks = document.querySelectorAll("[data-ink]");
@@ -41,11 +42,17 @@ function getPoint(event) {
   ];
 }
 
-let rules, budget, rawCount = 0, overBudget = false, sending = false;
-const mappedStrokes = () => drawing.strokes.map(stroke => stroke.points.map(([x,y]) => [x,y+100]));
+let rules, rawCount = 0, overBudget = false, sending = false;
+const budgets = {};
+// The drawing as the robot will trace it: warped onto the object's face for the viewer's spot, in patch pixels.
+const warpedStrokes = ({ object, centre }) =>
+  toPatchPixels(object, warpStrokes(object, centre, drawing.strokes.map(stroke => stroke.points), canvas.width, canvas.height));
 function checkBudget() {
   if (!rules) return;
-  const result = budget(mappedStrokes());
+  const current = paper();
+  if (!OBJECTS[current.object].patch) { overBudget = false; send.disabled = sending || activePointerId !== null; return; }
+  const budget = budgets[current.object] ??= makeBudget(rules, patchCanvas(current.object), OBJECTS[current.object].extent);
+  const result = budget(warpedStrokes(current));
   const {limits} = rules;
   const wasOver = overBudget;
   overBudget = result.strokeCount > limits.strokes || result.pointCount > limits.points || result.length > limits.draw_length_mm;
@@ -145,19 +152,18 @@ canvas.addEventListener("lostpointercapture", stopDrawing);
 
 const send = document.getElementById("studio-send");
 const status = document.getElementById("send-status");
-const patches = { plane: "plane_45_deg.slope", pipe: "quarter_pipe.curve", cube: "cube.front", cylinder: "cylinder.side" };
 send.addEventListener("click", async () => {
   if (!drawing.strokes.length) { status.textContent = "Draw a stroke first."; return; }
-  const object = document.querySelector("[data-object]")?.dataset.object;
-  const patch = patches[object];
+  const current = paper(), { object } = current, { patch, extent } = OBJECTS[object];
   if (!patch) { status.textContent = "The mug is preview-only. Select an available drawing surface."; return; }
   if (!rules || overBudget || sending || activePointerId !== null) return;
-  const strokes = mappedStrokes();
+  const strokes = warpedStrokes(current);
+  if (!strokes.length) { status.textContent = "The drawing lands off the surface. Move the paper and try again."; return; }
   sending = true;
   const preview = document.createElement("canvas");
   preview.width = 150;
-  preview.height = 100;
-  preview.getContext("2d").drawImage(canvas, 0, 0, 150, 100);
+  preview.height = 150;
+  preview.getContext("2d").drawImage(canvas, 0, 0, 150, 150);
   send.disabled = true;
   status.textContent = "Checking surface…";
   try {
@@ -165,11 +171,12 @@ send.addEventListener("click", async () => {
     if (config.status === 404) { status.textContent = "This surface is unavailable. Try the 45° plane."; return; }
     if (!config.ok) throw new Error("Could not check the drawing surface.");
     const { catalog_version, extent_mm } = await config.json();
-    if (extent_mm[0] !== 50 || extent_mm[1] !== 50) throw new Error("The surface size has changed. Use the robot catalog to draw on this face.");
+    if (extent_mm[0] !== extent[0] || extent_mm[1] !== extent[1])
+      throw new Error("The robot hasn't loaded the new paper sizes yet. Restart its web bridge, then send again.");
     status.textContent = "Sending…";
     const response = await fetch("/api/jobs", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ catalog_version, patch_id: patch, title: "", canvas_px: [600, 600], strokes })
+      body: JSON.stringify({ catalog_version, patch_id: patch, title: "", canvas_px: patchCanvas(object), strokes })
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || "The drawing could not be queued.");
@@ -187,6 +194,6 @@ send.disabled = true;
 fetch("/api/drawing-rules").then(async response => {
   if (!response.ok) throw new Error();
   rules = await response.json();
-  budget = makeBudget(rules, [600,600], [50,50]);
   checkBudget();
+  onPaperChange(checkBudget);
 }).catch(() => { status.textContent = "Could not load drawing limits. Reload to try again."; });

@@ -12,6 +12,12 @@
 body { color: #23342f; background: #fff; font-family: Nunito, Arial, sans-serif; }
 pre, select, button { font-family: inherit; }
 .drawing-surface { background-image: radial-gradient(#d9dfdb 0.8px, transparent 0.8px); background-size: 14px 14px; }
+/* The paper is square (the full patch height); keep it inside one screen. */
+#drawing-canvas { aspect-ratio: 1; width: min(100%, 72svh); margin-inline: auto; display: block; }
+.paper-help { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .5rem; font-size: .875rem; }
+.paper-help p { margin: 0; }
+.paper-help button { flex: none; min-height: 44px; padding: 0 .9rem; border: 1px solid #151515; border-radius: 8px; background: #fff; font-weight: 700; cursor: pointer; }
+.paper-help button:hover { background: #f0f0f0; }
 #drawing-canvas { touch-action: none; cursor: crosshair; }
 
 .object-preview { color: #000; font-family: Nunito, Arial, sans-serif; }

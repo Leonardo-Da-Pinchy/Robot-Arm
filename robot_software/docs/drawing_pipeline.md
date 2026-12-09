@@ -145,3 +145,20 @@ Corner stops, 7 Dec:
   is kept. Gentle curves stay one stroke, and a part never ends mid-corner.
 - That scribble now converts to 6 pieces, plans in 26 s (11.5 s trajectory) and
   executes in mock. Tests: drawing pipeline 34.
+
+Movable, perspective-warped paper, 8 Dec (website studio + patch sizes):
+
+- The studio canvas is square, and the paper is 50 mm tall on the surface. It is
+  warped for one viewing spot (in front, 35° up, 500 mm from the face centre;
+  `EYE` in `website/public/anamorphic.js`), so from there the drawing looks flat.
+  The browser sends the warped (u, v) strokes; the Jetson code is unchanged
+  apart from the patch sizes.
+- Visitors drag the paper in the 3D preview: its centre moves up to 20% of the
+  object's front width/height each way, and the paper never crosses a sharp edge.
+- Front patches grew to cover that area (the face minus 2 mm at sharp edges):
+  slope 66 × 80, cube front 56 × 56, cylinder side 80 × 76 (about ±65° around),
+  quarter pipe 66 × 90 mm. `anamorphic.js` must match `drawing_surfaces.py`
+  (checked to 1e-12 mm on 8 Dec). **Reach over the larger patches is unchecked:**
+  rerun `tools/check_drawing_reach.py`; points out of reach fail at Plan.
+- The bridge must be restarted to upload the new catalog; until then the studio
+  says the robot hasn't loaded the new paper sizes.

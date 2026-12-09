@@ -96,7 +96,7 @@ def _broken_jobs():
         return rehash(job)
 
     def out_of_bounds(job):
-        job["strokes"][0][0] = [25.5, 8.0]
+        job["strokes"][0][0] = [33.5, 8.0]
         return restat(job)
 
     def too_many_decimals(job):

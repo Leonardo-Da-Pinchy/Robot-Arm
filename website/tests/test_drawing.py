@@ -161,7 +161,7 @@ def test_limits():
 def test_parse_submission_accepts_the_canvas_payload():
     submission = drawing.parse_submission(drawing_payload(title="  My\tdrawing\n "))
     assert submission.title == "My drawing"
-    assert submission.canvas_px == (600, 600)
+    assert submission.canvas_px == (660, 800)
 
 
 @pytest.mark.parametrize("change,expected", [

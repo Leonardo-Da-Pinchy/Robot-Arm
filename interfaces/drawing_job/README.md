@@ -58,7 +58,7 @@ On 6 Dec they were checked against the `Object_*.stl` meshes in
 - the cube is 60 mm.
 
 This checks the CAD only; the placement on the real platform is still
-unmeasured. Patches are 50 × 50 mm to start, the size of the 2-inch dry runs.
+unmeasured. Patches started at 50 × 50 mm (the 2-inch dry runs); on Dec 8 the front faces grew to the face minus 2 mm at sharp edges (see `robot_software/docs/drawing_pipeline.md`).
 They can grow once larger areas are shown to be reachable.
 
 | `patch_id` | Surface | Patch centre (mm) | `u` | `v` | Outward normal |

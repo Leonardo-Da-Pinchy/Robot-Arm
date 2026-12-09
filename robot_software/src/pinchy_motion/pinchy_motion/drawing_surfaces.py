@@ -47,24 +47,28 @@ def _pipe_curve(u, v):
 
 
 # patch_id: object, names, extent (mm), catalog display shape, and the mapper.
+# Front-face extents (Dec 8): the face minus 2 mm wherever a sharp edge bounds it, so the website's
+# movable, perspective-warped paper (website/public/anamorphic.js) can sit anywhere it allows.
+# The cylinder side is 80 mm around (about +/-65 deg) by 76 mm tall. Reach over the larger
+# patches is unchecked: rerun tools/check_drawing_reach.py.
 PATCHES = {
     'plane_45_deg.slope': dict(object='plane_45_deg', object_name='45° plane', face='slope', face_name='Sloped face',
-        extent_mm=[50, 50], surface={'kind': 'plane'}, uv_description='u to the right, v up the slope, seen from the robot side',
+        extent_mm=[66, 80], surface={'kind': 'plane'}, uv_description='u to the right, v up the slope, seen from the robot side',
         map=_plane((0, 0, 33), (0, -1, 0), (SQRT_HALF, 0, SQRT_HALF), (-SQRT_HALF, 0, SQRT_HALF))),
     'cube.front': dict(object='cube', object_name='Cube', face='front', face_name='Front face',
-        extent_mm=[50, 50], surface={'kind': 'plane'}, uv_description='u to the right, v up, seen from the robot side',
+        extent_mm=[56, 56], surface={'kind': 'plane'}, uv_description='u to the right, v up, seen from the robot side',
         map=_plane((-30, 0, 30), (0, -1, 0), (0, 0, 1), (-1, 0, 0))),
     'cube.top': dict(object='cube', object_name='Cube', face='top', face_name='Top face',
         extent_mm=[50, 50], surface={'kind': 'plane'}, uv_description='u to the right, v away from the robot, seen from above',
         map=_plane((0, 0, 60), (0, -1, 0), (1, 0, 0), (0, 0, 1))),
     'cylinder.side': dict(object='cylinder', object_name='Cylinder', face='side', face_name='Side (wraps around)',
-        extent_mm=[50, 50], surface={'kind': 'cylinder_convex', 'radius_mm': CYLINDER_RADIUS_MM, 'wrap_axis': 'u'},
+        extent_mm=[80, 76], surface={'kind': 'cylinder_convex', 'radius_mm': CYLINDER_RADIUS_MM, 'wrap_axis': 'u'},
         uv_description='u around the side to the right, v up, seen from the robot side', map=_cylinder_side),
     'cylinder.top': dict(object='cylinder', object_name='Cylinder', face='top', face_name='Top face',
         extent_mm=[45, 45], surface={'kind': 'plane'}, uv_description='u to the right, v away from the robot, seen from above',
         map=_plane((0, 0, 80), (0, -1, 0), (1, 0, 0), (0, 0, 1))),
     'quarter_pipe.curve': dict(object='quarter_pipe', object_name='Quarter pipe', face='curve', face_name='Curved face',
-        extent_mm=[50, 50], surface={'kind': 'cylinder_concave', 'radius_mm': PIPE_RADIUS_MM, 'wrap_axis': 'v'},
+        extent_mm=[66, 90], surface={'kind': 'cylinder_concave', 'radius_mm': PIPE_RADIUS_MM, 'wrap_axis': 'v'},
         uv_description='u to the right, v up the curve, seen from the robot side', map=_pipe_curve),
 }
 OBJECT_MESHES = {

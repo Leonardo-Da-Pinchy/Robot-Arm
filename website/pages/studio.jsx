@@ -22,7 +22,7 @@ export default function DrawingPage() {
       </h1>
       <div className="studio-workspace grid items-start gap-6 lg:gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className="drawing-panel min-w-0">
-          <canvas id="drawing-canvas" width="600" height="400" aria-label="Drawing area" className="h-auto w-full drawing-surface" />
+          <canvas id="drawing-canvas" width="600" height="600" aria-label="Drawing area: the paper on the object" className="h-auto w-full drawing-surface" />
           <DrawingTools />
         </section>
         <ObjectPreview />

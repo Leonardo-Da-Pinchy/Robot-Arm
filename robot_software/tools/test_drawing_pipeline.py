@@ -109,7 +109,7 @@ class Surfaces(unittest.TestCase):
 
     def test_points_outside_the_patch_are_refused(self):
         with self.assertRaisesRegex(ValueError, 'outside'):
-            patch_point('plane_45_deg.slope', 25.01, 0)
+            patch_point('plane_45_deg.slope', PATCHES['plane_45_deg.slope']['extent_mm'][0] / 2 + .01, 0)
 
     def test_setup_and_object_pose(self):
         setup = setup_for()
@@ -281,7 +281,7 @@ class Validation(unittest.TestCase):
             'content_sha256': lambda j: j['strokes'][0][0].__setitem__(0, -11.),
             'catalog': lambda j: j['target'].__setitem__('catalog_version', 'old'),
             'stats': lambda j: j['stats'].__setitem__('draw_length_mm', 50.),
-            'leaves the patch': lambda j: j['strokes'][0][0].__setitem__(0, 25.5),
+            'leaves the patch': lambda j: j['strokes'][0][0].__setitem__(0, 33.5),
             'decimal': lambda j: j['strokes'][0][0].__setitem__(0, -12.0001),
             '0.2 mm': lambda j: j['strokes'][2].__setitem__(1, [-14.9, -6.1]),
             'additional': lambda j: j.update(robot_xyz=[0, 0, 0]),

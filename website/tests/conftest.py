@@ -189,7 +189,7 @@ def drawing_payload(**overrides):
         "catalog_version": "2026-12-06.1",
         "patch_id": "plane_45_deg.slope",
         "title": "Smiley",
-        "canvas_px": [600, 600],
+        "canvas_px": [660, 800],  # the example plane patch is 66 x 80 mm
         "strokes": copy.deepcopy(SMILEY),
     }
     payload.update(overrides)

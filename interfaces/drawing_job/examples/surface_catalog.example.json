@@ -10,10 +10,7 @@
       "object_name": "45° plane",
       "face": "slope",
       "face_name": "Sloped face",
-      "extent_mm": [
-        50,
-        50
-      ],
+      "extent_mm": [66, 80],
       "surface": {
         "kind": "plane"
       },
@@ -27,10 +24,7 @@
       "object_name": "Cube",
       "face": "front",
       "face_name": "Front face",
-      "extent_mm": [
-        50,
-        50
-      ],
+      "extent_mm": [56, 56],
       "surface": {
         "kind": "plane"
       },
@@ -61,10 +55,7 @@
       "object_name": "Cylinder",
       "face": "side",
       "face_name": "Side (wraps around)",
-      "extent_mm": [
-        50,
-        50
-      ],
+      "extent_mm": [80, 76],
       "surface": {
         "kind": "cylinder_convex",
         "radius_mm": 35,
@@ -97,10 +88,7 @@
       "object_name": "Quarter pipe",
       "face": "curve",
       "face_name": "Curved face",
-      "extent_mm": [
-        50,
-        50
-      ],
+      "extent_mm": [66, 90],
       "surface": {
         "kind": "cylinder_concave",
         "radius_mm": 60,

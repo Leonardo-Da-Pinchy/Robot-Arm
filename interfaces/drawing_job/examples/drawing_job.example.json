@@ -10,10 +10,7 @@
     "object": "plane_45_deg",
     "face": "slope"
   },
-  "extent_mm": [
-    50,
-    50
-  ],
+  "extent_mm": [66, 80],
   "strokes": [
     [
       [
@@ -70,5 +67,5 @@
     "draw_length_mm": 43.4,
     "travel_length_mm": 69.3
   },
-  "content_sha256": "5f5e44bde3cc511d5c048f16f1ae397e2945d84775b3ed86c97dde12ddb76eda"
+  "content_sha256": "431df4d44970fc205cea55197ea60b2a6bf7af84933ab1fb7689b6ac945171d5"
 }
