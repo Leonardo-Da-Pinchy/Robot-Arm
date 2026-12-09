@@ -9,6 +9,7 @@ from pathlib import Path
 import signal
 import threading
 import time
+from types import SimpleNamespace
 import uuid
 import xml.etree.ElementTree as ET
 import numpy as np
@@ -39,6 +40,10 @@ from control_msgs.msg import JointTrajectoryControllerState
 from tf2_ros import Buffer, TransformListener
 from pinchy_motion_interfaces.srv import PlanPose,PlanPath,PlanJob,GrabberCommand,ConfigureForce
 from pinchy_motion_interfaces.msg import ForceControlState
+try:  # Built with pinchy_moveit_capabilities; older builds keep per-state checks.
+    from pinchy_motion_interfaces.srv import CheckStates
+except ImportError:
+    CheckStates=None
 from pinchy_motion_interfaces.action import ExecutePlan
 from pinchy_bringup.control_contract import *
 from pinchy_bringup.powered_hold import PoweredHold
@@ -97,6 +102,8 @@ class MotionServer(Node):
         self.fk=self.create_client(GetPositionFK,'/compute_fk',callback_group=self.group)
         self.planner=self.create_client(GetMotionPlan,'/plan_kinematic_path',callback_group=self.group)
         self.validity=self.create_client(GetStateValidity,'/check_state_validity',callback_group=self.group)
+        self.batch_validity=self.create_client(CheckStates,'/pinchy_motion/check_states',callback_group=self.group) if CheckStates else None
+        self.batch_validity_warned=False;self.validation_stats=dict(states=0,requests=0,seconds=0.)
         self.scene=self.create_client(GetPlanningScene,'/get_planning_scene',callback_group=self.group)
         self.apply=self.create_client(ApplyPlanningScene,'/apply_planning_scene',callback_group=self.group)
         self.controller=ActionClient(self,FollowJointTrajectory,TRAJECTORY_ACTION,callback_group=self.group)
@@ -308,8 +315,83 @@ class MotionServer(Node):
         request=GetStateValidity.Request();request.group_name='arm';request.robot_state=self.robot_state(positions)
         self.check_validity_response(self.call(self.validity,request))
 
+    def begin_planning(self,operation):
+        self.validation_stats=dict(states=0,requests=0,seconds=0.)
+        self.planning_progress.begin(self.request_id,operation)
+
+    def end_planning(self):
+        """End progress tracking and log wall time per planning phase."""
+        timing=self.planning_progress.end()
+        if not timing:return
+        try:  # telemetry only: must never stop the caller releasing the operation lock
+            stats=self.validation_stats
+            self.get_logger().info('PLAN_EVENT '+json.dumps(dict(event='planning_timing',request_id=self.request_id,
+                phases_s={k:round(v,3) for k,v in timing.items()},batch_collision=dict(stats,seconds=round(stats['seconds'],3)))))
+        except Exception as error:
+            self.get_logger().warn('Planning timing log failed: '+str(error))
+
     def planning_step(self,phase,completed=None,total=None,unit='',**context):
         self.planning_progress.update(phase,completed,total,unit,**context)
+
+    BATCH_STATES=256
+
+    def batch_validity_ready(self):
+        """True when move_group's batch capability (same check as /check_state_validity) is up."""
+        client=getattr(self,'batch_validity',None)
+        if client is not None and client.service_is_ready():return True
+        if client is not None and not self.batch_validity_warned:
+            self.batch_validity_warned=True
+            self.get_logger().warn('Batch collision service /pinchy_motion/check_states unavailable; using one /check_state_validity call per state')
+        return False
+
+    def check_state_batch(self,states,check):
+        """Collision results for in-bounds states, one per state and in order.
+
+        Each result carries ``valid``, ``contacts`` and ``constraint_result``
+        like a GetStateValidity response, so the existing checks apply as-is.
+        ``check`` is polled while waiting and must raise to stop.
+        """
+        began=time.monotonic()
+        request=CheckStates.Request(group_name='arm',robot_state=self.robot_state(states[0]),joint_names=list(JOINTS),
+            positions=[float(value) for positions in states for value in positions])
+        future=self.batch_validity.call_async(request);event=threading.Event();future.add_done_callback(lambda _:event.set())
+        deadline=time.monotonic()+30
+        try:
+            while not event.wait(.02):
+                check()
+                if time.monotonic()>deadline:raise RuntimeError('Batch collision service timed out')
+        finally:
+            if not future.done():future.cancel()
+        check();response=future.result()
+        if response is None or not response.success or len(response.valid)!=len(states) or len(response.contacts)!=len(response.contact_state):
+            raise RuntimeError('Batch collision check failed: '+(response.message if response is not None else 'empty response'))
+        results=[SimpleNamespace(valid=bool(valid),contacts=[],constraint_result=[]) for valid in response.valid]
+        for index,contact in zip(response.contact_state,response.contacts):results[index].contacts.append(contact)
+        stats=self.validation_stats;stats['states']+=len(states);stats['requests']+=1;stats['seconds']+=time.monotonic()-began
+        return results
+
+    def states_valid(self,states,stop=None,rejections=None):
+        """Batch form of ``valid()`` for IK candidates: one bool per state.
+
+        Out-of-bounds states are False without a collision check, as ``valid()``
+        raises for them before calling MoveIt. Rejection messages are appended
+        to ``rejections`` like the per-state wrappers do.
+        """
+        def check():
+            if self.stop_requested or self.model_changed or (stop is not None and stop()):
+                raise RuntimeError('Stopped during collision validation')
+        verdicts=[False]*len(states);inside=[]
+        for index,positions in enumerate(states):
+            try:self.check_bounds(positions);inside.append(index)
+            except ValueError as error:
+                if rejections is not None:rejections.append(str(error))
+        for start in range(0,len(inside),self.BATCH_STATES):
+            check();chunk=inside[start:start+self.BATCH_STATES]
+            for index,result in zip(chunk,self.check_state_batch([states[i] for i in chunk],check)):
+                try:self.check_validity_response(result);verdicts[index]=True
+                except RuntimeError as error:
+                    if rejections is not None:rejections.append(str(error))
+        return verdicts
 
     def validate_states(self,states,stop=None):
         """Check every original sample, pipelining DDS requests in bounded batches.
@@ -328,6 +410,23 @@ class MotionServer(Node):
         def check():
             if self.stop_requested or self.model_changed or (stop is not None and stop()):
                 raise RuntimeError('Stopped during trajectory collision validation')
+        ready=getattr(self,'batch_validity_ready',None)  # absent on lightweight test doubles
+        if ready is not None and ready():
+            # Same states and the same first-in-order failure as below; bounds
+            # are checked before any later state's collision result is used.
+            while True:
+                check();batch=list(islice(states,self.BATCH_STATES))
+                if not batch:return
+                inside=[];bounds_error=None
+                for positions in batch:
+                    try:self.check_bounds(positions)
+                    except ValueError as error:bounds_error=error;break
+                    inside.append(positions)
+                if inside:
+                    for result in self.check_state_batch(inside,check):self.check_validity_response(result)
+                    if tracker is not None:
+                        completed+=len(inside);tracker.update(phase,completed,total,'collision checks')
+                if bounds_error is not None:raise bounds_error
         while True:
             check();batch=list(islice(states,4))
             if not batch:return
@@ -588,7 +687,7 @@ class MotionServer(Node):
         if not self.operation.acquire(False): response.message='Another planning/execution operation is active'; return response
         try:
             self.request_id=uuid.uuid4().hex
-            self.planning_progress.begin(self.request_id,'pose')
+            self.begin_planning('pose')
             self.clear_path_preview()
             self.check_ready(); self.stage='planning'; self.plans.clear(); self.stop_requested=False
             mode=request.orientation_mode or 'tool_axis';path_mode=request.path_mode or 'joint'
@@ -665,7 +764,7 @@ class MotionServer(Node):
             self.stage='rejected'; response.message=str(error); self.get_logger().warn(response.message)
             self.get_logger().info('PLAN_EVENT '+json.dumps(dict(event='rejected',request_id=self.request_id,message=response.message,ik_report=self.last_ik_report)))
         finally:
-            self.planning_progress.end()
+            self.end_planning()
             if response.success:self.get_logger().info('PLAN_EVENT '+json.dumps(dict(event='planned',request_id=self.request_id,plan_id=response.plan_id,duration=response.duration,ik_report=self.last_ik_report,endpoint=list(response.trajectory.joint_trajectory.points[-1].positions))))
             self.operation.release()
         return response
@@ -703,7 +802,11 @@ class MotionServer(Node):
                 self.validate_states(sampled_positions(trajectory),stopped)
                 return trajectory,summary
             try:
-                distances,positions,(trajectory,summary),selection=select_trace(curve,mode,q,self.ik_solver,trace_valid,stopped,finish,progress=self.planning_step)
+                # Speculative batches record no rejections: the step holding the first
+                # bad state is re-run serially through trace_valid, so `rejected`
+                # (used in the failure message) matches the serial search exactly.
+                trace_many=(lambda states:self.states_valid(states,stopped)) if getattr(self,'batch_validity_ready',lambda:False)() else None
+                distances,positions,(trajectory,summary),selection=select_trace(curve,mode,q,self.ik_solver,trace_valid,stopped,finish,progress=self.planning_step,check_many=trace_many)
                 summary['configuration_selection']=selection
                 self.get_logger().info('PLAN_EVENT '+json.dumps(dict(event='trace_configuration_selection',request_id=self.request_id,**selection)))
             except RuntimeError as error:
@@ -747,6 +850,14 @@ class MotionServer(Node):
                 try:self.valid(q);state_checks[key]=True
                 except (RuntimeError,ValueError):state_checks[key]=False
             return state_checks[key]
+        def valid_many(states):
+            # Batch form of valid(), sharing its cache.
+            if stopped():raise RuntimeError('Whole-stroke planning stopped')
+            keys=[tuple(map(float,q)) for q in states]
+            missing=[key for key in dict.fromkeys(keys) if key not in state_checks]
+            if missing:
+                for key,ok in zip(missing,self.states_valid([list(key) for key in missing],stopped)):state_checks[key]=ok
+            return [state_checks[key] for key in keys]
         def finish(distances,positions):
             def stage(name):
                 self.planning_step(name)
@@ -782,7 +893,8 @@ class MotionServer(Node):
                 **{k:state[k] for k in ('configuration_attempt','configuration_limit','starting_configurations','rejected_candidates') if k in state})
             if 'completed' in state:return
             self.get_logger().info('PLAN_EVENT '+json.dumps(dict(event='stroke_search_progress',request_id=self.request_id,**state)))
-        distances,positions,(trajectory,summary),selection=select_stroke(curve,mode,start,self.ik_solver,valid,stopped,finish,progress=progress)
+        distances,positions,(trajectory,summary),selection=select_stroke(curve,mode,start,self.ik_solver,valid,stopped,finish,progress=progress,
+            check_many=valid_many if getattr(self,'batch_validity_ready',lambda:False)() else None)
         summary['configuration_selection']=selection
         self.get_logger().info('PLAN_EVENT '+json.dumps(dict(event='stroke_start_selected',request_id=self.request_id,**selection)))
         resolved=[self.pose_from_joints(positions[int(np.argmin(abs(distances-distance)))]) for distance in curve.waypoint_distances]
@@ -793,7 +905,7 @@ class MotionServer(Node):
         try:
             self.clear_path_preview()
             self.check_ready();self.plans.clear();self.stop_requested=False;self.stage='planning ordered path';self.request_id=uuid.uuid4().hex
-            self.planning_progress.begin(self.request_id,'ordered path')
+            self.begin_planning('ordered path')
             if not 1<=len(request.waypoints)<=80:raise ValueError('Path requires 1..80 ordered waypoints')
             mode=request.orientation_mode or 'tool_axis'
             contacts=list(request.contact_segments) or [False]*len(request.waypoints)
@@ -962,7 +1074,7 @@ class MotionServer(Node):
             self.get_logger().info('PLAN_EVENT '+json.dumps(dict(event='path_rejected',request_id=self.request_id,message=response.message,
                 selection=getattr(error,'selection_report',{}))))
         finally:
-            self.planning_progress.end();self.operation.release()
+            self.end_planning();self.operation.release()
         return response
 
     def plan_job(self,request,response):

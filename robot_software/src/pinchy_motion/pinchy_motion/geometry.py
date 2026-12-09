@@ -131,8 +131,14 @@ def prepare_trajectory(trajectory, limits, velocity_scaling=1.0, acceleration_sc
                     (1.05*math.sqrt(max(abs(acceleration[i]))/(limit['acceleration']*acceleration_scaling)),'acceleration')]:
                 if candidate>factor:factor=candidate;limiter=f'{name} {kind} at {seconds(a):.6f}s (interval {duration:.6f}s)'
     if progress:progress(total,total)
-    if not rescale and factor>1.+1e-6:
-        raise ValueError(f'Requested contact speed exceeds joint timing limits; reduce speed/acceleration (required time scale at least {factor:.2f}; {limiter})')
+    if not rescale:
+        if factor>1.+1e-6:
+            raise ValueError(f'Requested contact speed exceeds joint timing limits; reduce speed/acceleration (required time scale at least {factor:.2f}; {limiter})')
+        # Validation only: keep the checked times exactly. A factor within 1e-6
+        # is rounding inside the 5% margin; applying it shifted every point
+        # (e.g. 87 ns at 8 s) away from the planner's recorded stroke times.
+        if seconds(joint.points[-1])>max_duration: raise ValueError(f'Timed trajectory exceeds {max_duration:g} seconds')
+        return result
     for point in joint.points:
         set_seconds(point, seconds(point)*factor)
         if point.velocities: point.velocities=[v/factor for v in point.velocities]

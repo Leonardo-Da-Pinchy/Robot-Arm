@@ -36,6 +36,8 @@ def parameters(model):
         ompl=load('ompl_planning.yaml'), allow_trajectory_execution=False,
         publish_robot_description=False, publish_robot_description_semantic=True,
         disable_capabilities='move_group/MoveGroupExecuteTrajectoryAction move_group/MoveGroupExecuteService move_group/MoveGroupMoveAction',
+        # Batch /check_state_validity against this same live scene (planning speed).
+        capabilities='pinchy_moveit_capabilities/BatchStateValidity',
         planning_scene_monitor_options=dict(name='pinchy_planning_scene_monitor',
             robot_description='robot_description', joint_state_topic='/joint_states',
             attached_collision_object_topic='/attached_collision_object',

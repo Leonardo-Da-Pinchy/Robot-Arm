@@ -40,7 +40,7 @@ def plan_job(server,request,response):
     from .tool_payload import handling_mode,begin,end,mode as payload_mode,inventory_signature
     try:
         server.clear_path_preview();server.check_ready();server.plans.clear();server.stop_requested=False
-        server.request_id=uuid.uuid4().hex;server.stage='planning job';server.job_state=None;server.planning_progress.begin(server.request_id,'complete job')
+        server.request_id=uuid.uuid4().hex;server.stage='planning job';server.job_state=None;(server.begin_planning('complete job') if hasattr(server,'begin_planning') else server.planning_progress.begin(server.request_id,'complete job'))
         if len(request.job_json.encode())>1_000_000:raise ValueError('Job exceeds 1 MB')
         job=normalize(json.loads(request.job_json),server.workspace);response.job_id=job['job_id']
         if job['steps'][0]['kind']=='pen_handling':payload_context=begin(handling_mode(server,job['steps'][0]['handling']))
@@ -225,5 +225,7 @@ def plan_job(server,request,response):
         server.get_logger().warn('Job rejected: '+str(error));server.get_logger().info('JOB_EVENT '+json.dumps(dict(event='rejected',request_id=server.request_id,message=str(error))))
     finally:
         if payload_context is not None:end(payload_context)
-        server.job_deadline=None;server.joint_validation_context=None;server.planning_progress.end();server.operation.release()
+        server.job_deadline=None;server.joint_validation_context=None
+        server.end_planning() if hasattr(server,'end_planning') else server.planning_progress.end()  # end_planning also logs phase timing
+        server.operation.release()
     return response

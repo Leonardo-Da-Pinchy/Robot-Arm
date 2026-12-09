@@ -55,8 +55,9 @@ has valid bounded IK and passed collision-checked mock transit planning. Raising
 speed limits cannot solve a position/direction mismatch.
 
 Current selectable caps: joints 92.14 deg/s and 398.5 deg/s²; queued TCP 400 mm/s
-and 2000 mm/s². Starting values remain 30 deg/s, 180 deg/s², 20 mm/s and
-50 mm/s². Zeroing speed remains unchanged. Joint caps live in the shared control contract and are also
+and 2000 mm/s². Starting joint speed is 60 deg/s (owner default, December 8); 180 deg/s², 20 mm/s and
+50 mm/s² are unchanged. A lower live-profile cap limits the box only while that cap
+applies; the requested value returns when the cap rises. Zeroing speed remains unchanged. Joint caps live in the shared control contract and are also
 bounded by calibration, URDF, raw motor settings and the driver (which currently
 rejects configured max_velocity above 92.14 deg/s). TCP request caps are checked by
 both panel and gateway. Change the matching layers together when selecting new
@@ -241,7 +242,7 @@ fixture/base-wing geometry before correcting the scene. The currently installed
 single attachment also differs from the long RViz pointer proxy; actual geometry
 and TCP remain to be measured. Inspect the whole path before physical execution.
 
-Defaults/maxima are 30 deg/s and 180 deg/s², narrowed by the live profile. These
+Defaults are 60 deg/s and 180 deg/s², narrowed by the live profile. These
 are joint limits, not a guaranteed Cartesian speed or physical qualification.
 
 ## CLI: the same plan/execute workflow

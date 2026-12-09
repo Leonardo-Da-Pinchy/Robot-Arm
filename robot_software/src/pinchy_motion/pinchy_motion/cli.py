@@ -31,7 +31,7 @@ def main():
     plan.add_argument('--orientation',choices=['full','tool_axis','position'],default='tool_axis',help='Exact RPY, pen +z with free twist, or XYZ only. Default: tool_axis.')
     plan.add_argument('--path',choices=['joint','cartesian'],default='joint',help='OMPL free-space transit, or straight TCP LERP + SLERP. Both preview first.')
     plan.add_argument('--frame',default='base_link'); plan.add_argument('--radians',action='store_true')
-    plan.add_argument('--speed',type=float,help='Maximum joint deg/s (default: 30, up to loaded cap)')
+    plan.add_argument('--speed',type=float,help='Maximum joint deg/s (default: 60, up to loaded cap)')
     plan.add_argument('--acceleration',type=float,help='Maximum joint deg/s² (default: 180, up to loaded cap)')
     plan.add_argument('--out',type=Path,help='Write plan ID and summary JSON; execution still uses server-held plan')
     path_command=sub.add_parser('path',help='Preview one complete ordered path from a JSON file; never moves')
@@ -102,7 +102,7 @@ def main():
                 drag_tilt_deg=tilt_angle(data.get('drag_tilt_deg',0.)),
                 pressure_mode=data.get('pressure_mode','monitor'),
                 tcp_min_speed=float(data.get('tcp_min_speed_m_s',0.)),tcp_speed=float(data.get('tcp_speed_m_s',.02)),tcp_acceleration=float(data.get('tcp_acceleration_m_s2',.05)),
-                velocity_scaling=float(data.get('velocity_scaling',min(1.,30./current.get('max_speed_deg_s',30.)))),acceleration_scaling=float(data.get('acceleration_scaling',min(1.,180./current.get('max_acceleration_deg_s2',180.)))))
+                velocity_scaling=float(data.get('velocity_scaling',min(1.,60./current.get('max_speed_deg_s',60.)))),acceleration_scaling=float(data.get('acceleration_scaling',min(1.,180./current.get('max_acceleration_deg_s2',180.)))))
             for name in ('allow_contact_ramps','plan_pen_up_approach','enforce_tcp_speed'):
                 value=data.get(name,False)
                 if not isinstance(value,bool):raise ValueError(name+' must be true or false')
@@ -146,7 +146,7 @@ def main():
             q=quaternion_from_rpy(args.rpy,degrees=not args.radians)
             target.pose.orientation=Quaternion(x=q[0],y=q[1],z=q[2],w=q[3])
             max_speed=current.get('max_speed_deg_s',30.); max_acceleration=current.get('max_acceleration_deg_s2',180.)
-            speed=args.speed if args.speed is not None else min(30.,max_speed)
+            speed=args.speed if args.speed is not None else min(60.,max_speed)
             acceleration=args.acceleration if args.acceleration is not None else min(180.,max_acceleration)
             if not all(math.isfinite(v) and 0<v<=cap+1e-8 for v,cap in [(speed,max_speed),(acceleration,max_acceleration)]):
                 raise ValueError(f'Speed/acceleration must be positive and within loaded caps {max_speed:g} deg/s, {max_acceleration:g} deg/s²')

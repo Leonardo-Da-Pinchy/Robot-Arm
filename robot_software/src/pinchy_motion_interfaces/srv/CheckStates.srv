@@ -1,0 +1,20 @@
+# Check many joint states exactly like move_group's /check_state_validity
+# (self + world collision with contacts, group `group_name`), all against one
+# read-locked snapshot of move_group's live planning scene. Bounds are the
+# caller's responsibility, as with /check_state_validity.
+string group_name
+# Template state: attached-object diffs etc. are applied once, then each row's
+# joint positions are set on a copy.
+moveit_msgs/RobotState robot_state
+string[] joint_names
+# Row-major: positions[i * len(joint_names) + j] is joint j of state i.
+float64[] positions
+---
+bool success
+string message
+# One entry per state, in request order.
+bool[] valid
+# Contacts of every invalid state; contact_state[k] is the state index of
+# contacts[k]. Header frame/stamp as /check_state_validity sets them.
+moveit_msgs/ContactInformation[] contacts
+uint32[] contact_state

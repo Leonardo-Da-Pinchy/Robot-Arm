@@ -38,7 +38,7 @@ def dry_run_loop(kind='cylinder',center=None,span=.0508,stand_off=.005,speed=.00
         points.append(dict(xyz=xyz,direction=direction,contact=False))
     return dict(schema_version=1,name=f'{kind.replace("_"," ").title()}: continuous 2-inch dry run, {speed*1000:g} mm/s',
         frame='base_link',tcp_frame='pointer_tip',orientation_mode='tool_axis',style='spline',
-        joint_speed_deg_s=30.,joint_acceleration_deg_s2=180.,tcp_speed_m_s=speed,tcp_acceleration_m_s2=.02,
+        joint_speed_deg_s=60.,joint_acceleration_deg_s2=180.,tcp_speed_m_s=speed,tcp_acceleration_m_s2=.02,
         plan_pen_up_approach=True,allow_contact_ramps=False,enforce_tcp_speed=True,waypoints=points,
         notes=f'Hypothetical pen-up dry run, not contact. Smooth oval spans {span*1000:g} mm in both surface coordinates. {stand_off*1000:g} mm stand-off, normals preserved. Approach is pen-up; cruise speed is enforced through all interior points. Confirm actual scene and tool before physical use.',
         source=dict(generator='nominal_paths.dry_run_loop',surface=kind,center_m=list(center),surface_span_m=[span,span],
@@ -175,7 +175,7 @@ def paper_plane_loop(foot_front=.06463529232458132,table_z=-.0024):
     points=[dict(xyz=[center[0]+.05*math.cos(a),.05*math.sin(a),table_z+.005],direction=[0.,0.,-1.],contact=False)
             for a in np.linspace(0,2*math.pi,65)]
     return dict(schema_version=1,name='Tabletop: 100 mm circle, TCP range 4–18 mm/s',frame='base_link',tcp_frame='pointer_tip',
-        orientation_mode='tool_axis',style='spline_axis',pressure_mode='regulate',waypoints=points,joint_speed_deg_s=30.,joint_acceleration_deg_s2=180.,
+        orientation_mode='tool_axis',style='spline_axis',pressure_mode='regulate',waypoints=points,joint_speed_deg_s=60.,joint_acceleration_deg_s2=180.,
         tcp_min_speed_m_s=.004,tcp_speed_m_s=.018,tcp_acceleration_m_s2=.08,plan_pen_up_approach=True,
         allow_contact_ramps=False,enforce_tcp_speed=True,
         notes='Requested horizontal paper placement, not a passing saved-limit trajectory or contact qualification. '

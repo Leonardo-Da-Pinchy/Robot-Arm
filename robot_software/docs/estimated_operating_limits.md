@@ -5,7 +5,7 @@ subtract 10 in each corresponding unit, and retain the previous ceiling if the
 result would be lower. The pre-task ceilings were 90 deg/s and 360 deg/s².
 
 The resulting **software ceilings are 92.14 deg/s and 398.5 deg/s²**. Selected
-defaults remain 30 deg/s and 180 deg/s². No physical motion was commanded to
+defaults are 60 deg/s (raised from 30 on December 8 at the owner's request) and 180 deg/s². No physical motion was commanded to
 obtain or apply these estimates. They are conditional model-based operating
 settings, **not physically established safe limits**.
 

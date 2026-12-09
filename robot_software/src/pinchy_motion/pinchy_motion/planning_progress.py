@@ -11,18 +11,28 @@ class PlanningProgress:
         with self.lock:
             self.started=self.phase_started=self.clock();self.active=True
             self.data=dict(request_id=request_id,operation=operation,phase='Checking request',completed=None,total=None,unit='')
+            # Wall time per phase name, for the end-of-planning timing log.
+            self.timing={};self.timing_phase='Checking request';self.timing_started=self.started
 
     def update(self,phase,completed=None,total=None,unit='',**context):
         with self.lock:
             if not self.active:return
             old=self.data
+            if phase!=self.timing_phase:
+                now=self.clock();self.timing[self.timing_phase]=self.timing.get(self.timing_phase,0.)+now-self.timing_started
+                self.timing_phase=phase;self.timing_started=now
             if phase!=old['phase'] or total!=old['total'] or unit!=old['unit'] or (completed is not None and old['completed'] is not None and completed<old['completed']):
                 self.phase_started=self.clock()
             self.data.update(phase=phase,completed=completed,total=total,unit=unit)
             self.data.update(context)
 
     def end(self):
-        with self.lock:self.active=False
+        """Stop tracking; returns seconds per phase name (empty if not active)."""
+        with self.lock:
+            if not self.active:return {}
+            self.active=False;now=self.clock()
+            self.timing[self.timing_phase]=self.timing.get(self.timing_phase,0.)+now-self.timing_started
+            return dict(self.timing,total=now-self.started)
 
     def snapshot(self):
         with self.lock:

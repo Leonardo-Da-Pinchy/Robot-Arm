@@ -42,6 +42,7 @@ class GoalDirectionTests(unittest.TestCase):
             status(92.14,True,CURRENT);self.assertEqual(window.speed.value(),60.)
             window.speed.setValue(45.);status(92.14,True,CURRENT);self.assertEqual(window.speed.value(),45.)
             status(30,True,CURRENT);self.assertEqual(window.speed.value(),30.)
+            status(92.14,True,CURRENT);self.assertEqual(window.speed.value(),45.)
         finally:
             window.target_timer.stop();window.queue_timer.stop();window.executor.shutdown();window.close();app.processEvents();node.destroy_node();context.shutdown()
     def test_current_tcp_speed_labels_distinguish_feedback_reference_and_unknown(self):

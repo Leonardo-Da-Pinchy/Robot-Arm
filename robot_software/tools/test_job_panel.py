@@ -16,6 +16,9 @@ class JobPanelTests(unittest.TestCase):
     def test_startup_placeholder_does_not_clamp_sixty_but_real_limit_does(self):
         w=self.window;w.speed.setValue(60.);w.status=dict(hardware=False,ready=False,joint_limits_available=False,max_speed_deg_s=30,max_acceleration_deg_s2=180);w.status_at=time.monotonic();w.tick();self.assertEqual(w.speed.value(),60.)
         w.status.update(joint_limits_available=True);w.tick();self.assertEqual(w.speed.value(),30.)
+        # A raised cap restores the requested 60 instead of keeping the clamp.
+        w.status.update(max_speed_deg_s=92.14);w.tick();self.assertEqual(w.speed.value(),60.)
+        w.speed.setValue(45.);w.status.update(max_speed_deg_s=30);w.tick();w.status.update(max_speed_deg_s=92.14);w.tick();self.assertEqual(w.speed.value(),45.)
     @classmethod
     def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
     def setUp(self):

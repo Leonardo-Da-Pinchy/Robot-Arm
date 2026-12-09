@@ -26,6 +26,7 @@ from .geometry import quaternion_from_rpy
 from .workspace import configuration as workspace_configuration
 from . import point_sets
 from .planning_progress import progress_text,duration_text
+from .capped_spin import track,apply_cap
 
 
 class PosePanel(QWidget):
@@ -57,6 +58,7 @@ class PosePanel(QWidget):
         for i,box in enumerate(self.inputs[:3]):box.setRange(self.workspace['minimum_m'][i],self.workspace['maximum_m'][i])
         self.speed=QDoubleSpinBox();self.speed.setRange(.1,math.degrees(MAX_SPEED));self.speed.setValue(60.);self.speed.setSuffix(' deg/s')
         self.acceleration=QDoubleSpinBox();self.acceleration.setRange(.1,math.degrees(MAX_ACCELERATION));self.acceleration.setValue(180.);self.acceleration.setSuffix(' deg/s²')
+        track(self.speed);track(self.acceleration)
         self.speed.valueChanged.connect(self.invalidate);self.acceleration.valueChanged.connect(self.invalidate)
         grid.addWidget(QLabel('Max joint speed'),1,2);grid.addWidget(self.speed,1,3)
         grid.addWidget(QLabel('Max joint acceleration'),2,2);grid.addWidget(self.acceleration,2,3)
@@ -400,8 +402,8 @@ class PosePanel(QWidget):
         # Initial server status has placeholder caps before the model arrives.
         # Applying those caps would permanently clamp the intended 60 default.
         if self.status_data.get('joint_limits_available',pose is not None):
-            self.speed.setMaximum(self.status_data.get('max_speed_deg_s',30.))
-            self.acceleration.setMaximum(self.status_data.get('max_acceleration_deg_s2',180.))
+            apply_cap(self.speed,self.status_data.get('max_speed_deg_s',30.))
+            apply_cap(self.acceleration,self.status_data.get('max_acceleration_deg_s2',180.))
         if self.status_data.get('safety','').startswith('HOLD:'):
             self.invalidate();self.notice.setText(self.status_data['safety']+'; correct cause, then Recover / hold')
         elif not self.status_data.get('ready') and not self.busy:

@@ -1,0 +1,5 @@
+<library path="pinchy_moveit_capabilities">
+  <class name="pinchy_moveit_capabilities/BatchStateValidity" type="pinchy_moveit_capabilities::BatchStateValidity" base_class_type="move_group::MoveGroupCapability">
+    <description>Batch /check_state_validity: many states under one planning-scene read lock, checked in parallel.</description>
+  </class>
+</library>

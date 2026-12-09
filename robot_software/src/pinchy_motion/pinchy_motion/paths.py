@@ -139,11 +139,15 @@ def trace_knots(curve,step):
     return separated(np.r_[fixed,grid])
 
 
-def sample_ik(curve,mode,start,solver,valid,stop,step=.002,progress=None):
-    """Adaptive continuation; never turn a partial trace into an executable path."""
+def sample_ik(curve,mode,start,solver,valid,stop,step=.002,progress=None,check_many=None):
+    """Adaptive continuation; never turn a partial trace into an executable path.
+
+    With ``check_many`` (batch form of ``valid``), collision checks are batched
+    by ``run_deferred``; the trace is the one the serial loop returns.
+    """
     knots=trace_knots(curve,step)
     positions=[list(start)];distances=[0.]
-    def advance(distance,depth=0):
+    def advance(distance,depth=0,valid=valid):
         if stop():raise RuntimeError('Cartesian path stopped')
         previous=np.array(positions[-1]);target=curve.evaluate(distance,mode)
         # Try local continuation first. Global jumps are not valid tracing.
@@ -151,16 +155,21 @@ def sample_ik(curve,mode,start,solver,valid,stop,step=.002,progress=None):
         if found is not None and max(abs(np.array(found)-previous))<=.15:
             distances.append(distance);positions.append(found);return
         if depth<5 and distance-distances[-1]>.0001:
-            middle=(distance+distances[-1])/2;advance(middle,depth+1);advance(distance,depth+1);return
+            middle=(distance+distances[-1])/2;advance(middle,depth+1,valid);advance(distance,depth+1,valid);return
         raise TraceIncomplete(f'Cartesian trace incomplete at {100*distances[-1]/curve.length:.1f}%: no continuous collision-free IK step found within saved limits. A different twist/approach configuration may be needed; Visit poses permits pen-up repositioning, not contact tracing. No partial plan retained',distance,distances[-1],positions[-1],target)
     if progress:progress(0,len(knots)-1)
+    if check_many is not None:
+        from .deferred_validation import run_deferred
+        run_deferred(len(knots)-1,lambda step,check:advance(float(knots[step+1]),0,check),valid,check_many,[distances,positions],solver,
+            on_step=(lambda step:progress(step+1,len(knots)-1)) if progress else None,failures=(TraceIncomplete,))
+        return np.array(distances),np.array(positions)
     for index,distance in enumerate(knots[1:],1):
         advance(float(distance))
         if progress:progress(index,len(knots)-1)
     return np.array(distances),np.array(positions)
 
 
-def select_trace(curve,mode,start,solver,valid,stop,finish,step=.002,width=4,progress=None):
+def select_trace(curve,mode,start,solver,valid,stop,finish,step=.002,width=4,progress=None,check_many=None):
     """Select a complete connected trace, including timing/interpolation checks.
 
     Keep the inexpensive continuation when it passes. Otherwise retain several
@@ -174,7 +183,7 @@ def select_trace(curve,mode,start,solver,valid,stop,finish,step=.002,width=4,pro
     check()
     try:
         distances,positions=sample_ik(curve,mode,start,solver,valid,stop,step,
-            progress=(lambda done,total:progress('Solving continuous Cartesian IK',done,total,'path samples')) if progress else None)
+            progress=(lambda done,total:progress('Solving continuous Cartesian IK',done,total,'path samples')) if progress else None,check_many=check_many)
         result=finish(distances,positions)
         check()
         return distances,positions,result,dict(method='local_continuation',complete_candidates=1)
@@ -187,7 +196,7 @@ def select_trace(curve,mode,start,solver,valid,stop,finish,step=.002,width=4,pro
     if 'positions' in locals() and hasattr(solver,'errors'):
         from .stroke_search import smooth_trace
         try:
-            optimized_distances,optimized_positions,report=smooth_trace(curve,mode,distances,positions,solver,valid,stop,progress=progress)
+            optimized_distances,optimized_positions,report=smooth_trace(curve,mode,distances,positions,solver,valid,stop,progress=progress,check_many=check_many)
             result=finish(optimized_distances,optimized_positions)
             check()
             return optimized_distances,optimized_positions,result,report

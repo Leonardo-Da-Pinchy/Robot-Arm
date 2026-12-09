@@ -17,6 +17,7 @@ from pinchy_motion_interfaces.srv import PlanJob,GrabberCommand
 from pinchy_motion_interfaces.action import ExecutePlan
 from pinchy_motion import job_files,point_sets
 from pinchy_motion.planning_progress import progress_text
+from pinchy_motion.capped_spin import track,apply_cap
 from pinchy_bringup.control_contract import MAX_SPEED,MAX_ACCELERATION,MAX_TCP_SPEED,MAX_TCP_ACCELERATION
 
 
@@ -42,6 +43,7 @@ class JobPanel(QWidget):
         self.range=QCheckBox('TCP speed range');self.range.setChecked(True);self.minimum=self.spin(4,1,MAX_TCP_SPEED*1000,' mm/s min');self.maximum=self.spin(18,1,MAX_TCP_SPEED*1000,' mm/s max');self.tcp_acceleration=self.spin(80,1,MAX_TCP_ACCELERATION*1000,' mm/s² TCP')
         for w in (self.speed,self.acceleration,self.range,self.minimum,self.maximum,self.tcp_acceleration):settings.addWidget(w)
         layout.addLayout(settings)
+        track(self.speed);track(self.acceleration)
         for w in (self.speed,self.acceleration,self.minimum,self.maximum,self.tcp_acceleration):w.valueChanged.connect(self.invalidate)
         self.range.stateChanged.connect(self.invalidate)
         buttons=QHBoxLayout();self.edit_buttons=[]
@@ -393,7 +395,7 @@ class JobPanel(QWidget):
         self.drag_tilt.setEnabled(not self.busy and self.selected>=0 and self.job['steps'][self.selected]['kind']=='stroke')
         if not self.busy:
             if self.status.get('joint_limits_available',self.status.get('current_pose_xyz_rpy_deg') is not None):
-                self.speed.setMaximum(self.status.get('max_speed_deg_s',math.degrees(MAX_SPEED)));self.acceleration.setMaximum(self.status.get('max_acceleration_deg_s2',math.degrees(MAX_ACCELERATION)))
+                apply_cap(self.speed,self.status.get('max_speed_deg_s',math.degrees(MAX_SPEED)));apply_cap(self.acceleration,self.status.get('max_acceleration_deg_s2',math.degrees(MAX_ACCELERATION)))
         force=self.status.get('force_sensor',{})
         from pinchy_force.feedback import status_text
         self.force_info.setText(status_text(force))

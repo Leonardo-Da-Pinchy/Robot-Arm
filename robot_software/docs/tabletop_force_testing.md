@@ -53,8 +53,11 @@ surface-speed bands. Runtime also checks combined joint velocity/acceleration.
 Acquisition, recovery, and unload are explicit contact transitions; the drawing
 clock pauses and ramps at these transitions, rather than stopping at waypoints.
 
-The initial settings are 0.5 mm/s seek, 0.2 mm/s pressure correction and
-1 mm/s² normal acceleration. Seek travel is at most 10 mm, further limited by
+The settings are 1 mm/s seek (the controller's commissioning maximum),
+0.2 mm/s pressure correction and 3 mm/s² normal acceleration. They were
+0.5 mm/s and 1 mm/s² until December 8, when the owner asked for faster contact
+acquisition; braking from seek to correction speed after first contact grew
+from about 0.11 mm to 0.16 mm, inside the 1 mm modeled nib compression. Seek travel is at most 10 mm, further limited by
 the saved table to 1 mm modeled nib compression; outward reserve is 1 mm.
 Only narrowly checked nib contact with `calibrated_table_patch` is allowed.
 Rigid hand/arm collisions and other object collisions still reject preview.

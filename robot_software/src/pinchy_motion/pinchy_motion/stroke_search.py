@@ -10,7 +10,7 @@ from scipy.optimize import least_squares
 from scipy.sparse import block_diag,diags,eye,kron,vstack
 
 
-def smooth_trace(curve,mode,distances,positions,solver,valid,stop,fixed_start=True,progress=None):
+def smooth_trace(curve,mode,distances,positions,solver,valid,stop,fixed_start=True,progress=None,check_many=None):
     """Jointly fit a redundant trajectory with smoothness and travel reserve.
 
     A complete IK history supplies the branch. Optimization can move *earlier*
@@ -60,7 +60,7 @@ def smooth_trace(curve,mode,distances,positions,solver,valid,stop,fixed_start=Tr
     # soft residuals or optimizer success as permission to execute.
     seeds=CubicSpline(samples,unpack(fit.x),axis=0)
     output_distances=[];output=[]
-    def project(distance,depth=0):
+    def project(distance,depth=0,valid=valid):
         check();target=curve.evaluate(distance,mode)
         q=first.tolist() if fixed_start and distance==0. else solver.search(target,seeds(distance),mode,
             valid=valid,stop=stop,budget=.25,attempts=1,position_tolerance=1e-7,angle_tolerance=1e-6)
@@ -69,16 +69,22 @@ def smooth_trace(curve,mode,distances,positions,solver,valid,stop,fixed_start=Tr
         if distance_error>1e-6 or angle_error>1e-5 or not valid(q):raise ValueError('Whole-stroke candidate failed exact task/state verification')
         if output and max(abs(np.asarray(q)-output[-1]))>.15:
             if depth<5 and distance-output_distances[-1]>.0001:
-                project((distance+output_distances[-1])/2,depth+1);project(distance,depth+1);return
+                project((distance+output_distances[-1])/2,depth+1,valid);project(distance,depth+1,valid);return
             raise ValueError('Whole-stroke candidate has a joint jump')
         output.append(np.asarray(q));output_distances.append(float(distance))
     # Dense reprojection controls nonlinear FK/speed error between joint knots,
     # particularly when free twist changes quickly near a sensitive posture.
     knots=trace_knots(curve,.0005)
     if progress:progress('Refining stroke IK',0,len(knots),'samples')
-    for index,distance in enumerate(knots,1):
-        project(float(distance))
-        if progress:progress('Refining stroke IK',index,len(knots),'samples')
+    if check_many is not None:
+        # Same output as the loop below; collision checks batched (see run_deferred).
+        from .deferred_validation import run_deferred
+        run_deferred(len(knots),lambda step,check:project(float(knots[step]),0,check),valid,check_many,[output_distances,output],solver,
+            on_step=(lambda step:progress('Refining stroke IK',step+1,len(knots),'samples')) if progress else None)
+    else:
+        for index,distance in enumerate(knots,1):
+            project(float(distance))
+            if progress:progress('Refining stroke IK',index,len(knots),'samples')
     return np.asarray(output_distances),np.asarray(output),dict(method='whole_stroke_optimization',iterations=fit.nfev,fixed_start=fixed_start)
 
 
@@ -91,7 +97,7 @@ class CurveSection:
     def evaluate(self,distance,mode):return self.curve.evaluate(self.start+self.sign*distance,mode)
 
 
-def bidirectional_candidates(curve,mode,failure,solver,valid,stop,attempts=4):
+def bidirectional_candidates(curve,mode,failure,solver,valid,stop,attempts=4,check_many=None):
     """An interior IK witness is usable only after connecting *both* sides.
 
     This can escape greedy start choices at a wrist-limit bottleneck without
@@ -110,13 +116,13 @@ def bidirectional_candidates(curve,mode,failure,solver,valid,stop,attempts=4):
         if witness is None:continue
         seen.append(np.asarray(witness))
         try:
-            dl,ql=sample_ik(CurveSection(curve,pivot,0.),mode,witness,solver,valid,stop)
-            dr,qr=sample_ik(CurveSection(curve,pivot,curve.length),mode,witness,solver,valid,stop)
+            dl,ql=sample_ik(CurveSection(curve,pivot,0.),mode,witness,solver,valid,stop,check_many=check_many)
+            dr,qr=sample_ik(CurveSection(curve,pivot,curve.length),mode,witness,solver,valid,stop,check_many=check_many)
         except TraceIncomplete:continue
         yield np.r_[pivot-dl[::-1],pivot+dr[1:]],np.vstack([ql[::-1],qr[1:]])
 
 
-def select_stroke(curve,mode,reference,solver,valid,stop,finish,attempts=8,progress=None):
+def select_stroke(curve,mode,reference,solver,valid,stop,finish,attempts=8,progress=None,check_many=None):
     """Search starting configurations *before* committing a pen-up approach.
 
     ``finish`` must validate both the complete timed stroke and a collision-
@@ -151,7 +157,7 @@ def select_stroke(curve,mode,reference,solver,valid,stop,finish,attempts=8,progr
         try:
             phase='whole-stroke optimization'
             check()
-            distances,positions,report=smooth_trace(curve,mode,distances,positions,solver,valid,stop,fixed_start=False,progress=detail)
+            distances,positions,report=smooth_trace(curve,mode,distances,positions,solver,valid,stop,fixed_start=False,progress=detail,check_many=check_many)
             phase='optimized trajectory and approach validation';check();result=finish(distances,positions);check()
             report.update(starting_configurations=len(starts),rejections=rejections,seed_method=seed_method)
             return distances,positions,result,report
@@ -176,13 +182,13 @@ def select_stroke(curve,mode,reference,solver,valid,stop,finish,attempts=8,progr
         try:
             phase='continuous IK'
             check()
-            distances,positions=sample_ik(curve,mode,start,solver,valid,stop,progress=lambda done,total:detail('Solving continuous stroke IK',done,total,'path samples'))
+            distances,positions=sample_ik(curve,mode,start,solver,valid,stop,progress=lambda done,total:detail('Solving continuous stroke IK',done,total,'path samples'),check_many=check_many)
         except (ValueError,RuntimeError) as error:
             check();rejections.append(str(error))
             if attempt==0 and hasattr(error,'target'):
                 phase='bidirectional bottleneck search'
                 check()
-                for distances,positions in bidirectional_candidates(curve,mode,error,solver,valid,stop):
+                for distances,positions in bidirectional_candidates(curve,mode,error,solver,valid,stop,check_many=check_many):
                     accepted=accept(distances,positions,'whole_stroke_bidirectional')
                     if accepted is not None:return accepted
             continue

@@ -76,7 +76,7 @@ OBJECT_MESHES = {
 }
 PLATFORM_HEIGHT_M = .035
 DRAWING_DEFAULTS = dict(mode='air', stand_off_m=.005, lift_m=.010, stroke_speed_m_s=.006, stroke_acceleration_m_s2=.02,
-    lift_speed_m_s=.006, joint_speed_deg_s=30., joint_acceleration_deg_s2=180., max_part_seconds=90., max_part_steps=64)
+    lift_speed_m_s=.006, joint_speed_deg_s=60., joint_acceleration_deg_s2=180., max_part_seconds=90., max_part_steps=64)
 
 
 def patch_point(patch_id, u_mm, v_mm):

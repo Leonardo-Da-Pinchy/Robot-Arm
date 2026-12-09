@@ -14,6 +14,7 @@ PWM servo clamps the pen; it is independent of the six positioning axes.
 - `src/pinchy_bringup`: visualization, mock/hardware control launches and joint-target UI.
 - `src/pinchy_hardware`: calibrated Feetech STS3215 ros2_control hardware adapter.
 - `src/pinchy_moveit_config`: live-model IK/planning configuration and planning launches.
+- `src/pinchy_moveit_capabilities`: move_group plugin that checks many robot states against the same live planning scene in one request. See [planning performance](docs/planning_performance.md).
 - `src/pinchy_motion`: Cartesian XYZ/RPY planning, preview, execution and powered Stop controls.
 - `src/pinchy_motion_interfaces`: typed planning, grabber and plan-execution interfaces.
 - `src/pinchy_grabber`: sustained auxiliary FS90 hardware PWM and ROS command service.
