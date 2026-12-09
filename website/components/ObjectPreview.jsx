@@ -42,7 +42,7 @@ export default function ObjectPreview() {
     setMessage("Loading model…")
     const abort = new AbortController()
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(0xffffff)
+    scene.background = new THREE.Color(0xf4f1eb)
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 4000)
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enablePan = false
@@ -197,8 +197,8 @@ export default function ObjectPreview() {
       renderer.domElement.remove()
     }
   }, [selected, warp])
-  return <section className="object-preview" aria-label="Object preview" data-object={selected}>
-    <ObjectCarousel objects={objects} onSelect={setSelected} />
+  return <section id="preview" className="object-preview" aria-label="Object preview" data-object={selected}>
+    <h2 className="panel-heading">Object preview</h2>
     <div className="relative">
       <div ref={viewport} role="img" aria-label={objects[selected].label + " 3D preview. Drag the paper to move it."} className="aspect-square w-full" />
       {message && <p role="status" className="absolute inset-x-0 top-1/2 text-center text-sm">{message}</p>}
@@ -207,5 +207,6 @@ export default function ObjectPreview() {
       <p>Drag the paper to move it. From the viewer’s spot, the drawing looks flat.</p>
       <button type="button" onClick={() => toEye.current?.()}>Viewer’s spot</button>
     </div>
+    <ObjectCarousel objects={objects} onSelect={setSelected} />
   </section>
 }
