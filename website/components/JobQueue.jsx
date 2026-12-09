@@ -42,7 +42,7 @@ export default function JobQueue() {
     } catch (e) { setError(e.message) }
     finally { setMoving(false) }
   }
-  return <aside className="job-queue" aria-labelledby="queue-heading">
+  return <aside tabIndex={0} className="job-queue" aria-labelledby="queue-heading">
     <h2 id="queue-heading">Job queue</h2>
     {error && <p role="status">{error}</p>}
     {submitted && (submitted.length ? <ol>{ordered.map(({job, number}) => {
