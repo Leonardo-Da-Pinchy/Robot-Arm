@@ -20,6 +20,9 @@ class HandlingStateTests(unittest.TestCase):
         self.assertTrue(all(r['holder']=='pen_hole_2' for r in rows[1:]));self.assertEqual(rows[kinds.index('confirm_drop')]['value'],0)
     def test_change_returns_old_before_pickup_and_same_marker_is_no_change(self):
         rows=ph.sequence(spec('change',held=1,target=3));kinds=[r['kind'] for r in rows];self.assertLess(kinds.index('confirm_drop'),kinds.index('pickup_approach'))
+        # Single-touch pickup backs off the sensor before gripping, so the grip traps no load.
+        basic=dict(spec('pickup',held=0,target=2));basic['settings']=normalize_pickup(dict(use_staging=True,require_contact=True,calibration_cycles=1,post_grip_check=False))
+        kinds=[r['kind'] for r in ph.sequence(basic)];touch=kinds.index('touch');self.assertEqual(kinds[touch:touch+3],['touch','unload','grip']);self.assertEqual(kinds.count('unload'),1)
         self.assertEqual([r['kind'] for r in ph.sequence(spec('change',held=3,target=3))],['confirm_inventory'])
     def test_unknown_inventory_invalid_drop_and_contact_bypass_reject(self):
         for change in [dict(declared_held=-1),dict(drop_height_m=0),dict(drop_height_m=.08),dict(action='return',declared_held=0),dict(action='pickup',declared_held=2)]:

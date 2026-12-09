@@ -167,23 +167,23 @@ def paper_plane_loop(foot_front=.06463529232458132,table_z=-.0024):
     """Owner's 100 mm circle, 5.5 inches beyond the current CAD front feet.
 
     Surface normal is +Z; the pen's +Z points down into the surface. This is
-    an explicit 5 mm air trace, not qualified contact drawing. Current saved
+    a pen-up trace at Z = -3 mm (December 9: pen contact was recorded between about -6 and -10 mm commanded; the pressure seek has 12 mm of travel), not qualified contact drawing. Current saved
     wrist limits have not yielded this tabletop placement; never bypass them.
     """
     if not all(math.isfinite(v) for v in (foot_front,table_z)):raise ValueError('Finite paper placement required')
     center=[foot_front+.1397,0.,table_z]
-    points=[dict(xyz=[center[0]+.05*math.cos(a),.05*math.sin(a),table_z+.005],direction=[0.,0.,-1.],contact=False)
+    points=[dict(xyz=[center[0]+.05*math.cos(a),.05*math.sin(a),table_z-.0006],direction=[0.,0.,-1.],contact=False)
             for a in np.linspace(0,2*math.pi,65)]
     return dict(schema_version=1,name='Tabletop: 100 mm circle, TCP range 4–18 mm/s',frame='base_link',tcp_frame='pointer_tip',
         orientation_mode='tool_axis',style='spline_axis',pressure_mode='regulate',waypoints=points,joint_speed_deg_s=60.,joint_acceleration_deg_s2=180.,
         tcp_min_speed_m_s=.004,tcp_speed_m_s=.018,tcp_acceleration_m_s2=.08,plan_pen_up_approach=True,
         allow_contact_ramps=False,enforce_tcp_speed=True,
         notes='Requested horizontal paper placement, not a passing saved-limit trajectory or contact qualification. '
-              'Surface normal up (+Z), pen axis down (-Z), 5 mm air gap. Center is 139.7 mm beyond current CAD front feet; '
+              'Surface normal up (+Z), pen axis down (-Z), start height Z = -3 mm. Center is 139.7 mm beyond current CAD front feet; '
               'letter paper has its 11-inch length along +X and 8.5-inch width along Y. '
               'Current saved wrist limits have not admitted this placement. Confirm actual feet/table/TCP and review feasibility before physical use.',
         source=dict(generator='nominal_paths.paper_plane_loop',surface='tabletop',shape='circle',center_m=center,
-            surface_span_m=[.1,.1],stand_off_m=.005,normal_outward=[0.,0.,1.],front_foot_x_m=foot_front,
+            surface_span_m=[.1,.1],stand_off_m=-.0006,normal_outward=[0.,0.,1.],front_foot_x_m=foot_front,
             center_from_front_foot_m=.1397,paper_size_xy_m=[.2794,.2159],
             scene='tabletop_paper_dry_run.yaml',hypothetical_placement=True,physical_contact_qualified=False,
             saved_limits_qualified=False))

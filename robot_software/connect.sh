@@ -28,6 +28,9 @@ Examples after setup:
   arm                         # Interactive physical zero/hold, then RViz/sliders
   calibrate --status
   pickup_teach                # Read-only top/middle/bottom snapshots for holders 1–3
+  fine_teach                  # Powered fine jog: save commanded marker/table points
+  platform_setup              # Capture platform pose, pick the object, make example strokes
+  draw                        # Pick a website drawing from the inbox and draw all of it
   fine_tuner                  # Shared physical startup + single-key powered zero refinement
 
 The servo venv is used by the helper commands, not activated globally, so ROS
@@ -211,7 +214,7 @@ PY
     fi
     source "$ROBOT_SOFTWARE_ROOT/install/setup.bash" || return
 
-    unalias servo chain arm calibrate grabber force_sensor job pickup_teach fine_tuner 2>/dev/null || true
+    unalias servo chain arm calibrate grabber force_sensor job pickup_teach fine_teach platform_setup draw fine_tuner 2>/dev/null || true
     function servo { "$ROBOT_SOFTWARE_ROOT/.venv/bin/python" "$ROBOT_SOFTWARE_ROOT/tools/servo_setup.py" --hardware --port "$PORT" "$@"; }
     function chain { "$ROBOT_SOFTWARE_ROOT/.venv/bin/python" "$ROBOT_SOFTWARE_ROOT/tools/servo_chain.py" --hardware --port "$PORT" "$@"; }
     function arm { "$ROBOT_SOFTWARE_ROOT/.venv/bin/python" "$ROBOT_SOFTWARE_ROOT/tools/start_arm.py" --hardware --domain "$ROS_DOMAIN_ID" "$@"; }
@@ -220,12 +223,15 @@ PY
     function force_sensor { /usr/bin/python3 "$ROBOT_SOFTWARE_ROOT/tools/force_sensor.py" "$@"; }
     function job { ros2 run pinchy_jobs job "$@"; }
     function pickup_teach { ros2 run pinchy_motion pickup_teach "$@"; }
+    function fine_teach { ros2 run pinchy_motion fine_teach "$@"; }
+    function platform_setup { ros2 run pinchy_motion platform_setup "$@"; }
+    function draw { ros2 run pinchy_jobs draw_runner "$@"; }
     function fine_tuner { "$ROBOT_SOFTWARE_ROOT/.venv/bin/python" "$ROBOT_SOFTWARE_ROOT/tools/fine_tuner.py" --hardware --port "$PORT" --domain "$ROS_DOMAIN_ID" "$@"; }
-    export -f servo chain arm calibrate grabber force_sensor job pickup_teach fine_tuner
+    export -f servo chain arm calibrate grabber force_sensor job pickup_teach fine_teach platform_setup draw fine_tuner
     printf '\nRobot terminal ready: %s\nPort: %s\nROS: %s | domain %s\n' "$ROBOT_SOFTWARE_ROOT" "$PORT" "$ROS_DISTRO" "$ROS_DOMAIN_ID"
     printf 'Venv dependencies ready; ROS/workspace sourced. No motor requests sent.\n'
     if (( skip_port )); then printf 'USB discovery/access check skipped (--no-port).\n'; fi
-    printf 'Commands: servo | chain | calibrate | arm | grabber | force_sensor | job | pickup_teach | fine_tuner\n'
+    printf 'Commands: servo | chain | calibrate | arm | grabber | force_sensor | job | pickup_teach | fine_teach | platform_setup | draw | fine_tuner\n'
     if (( !skip_port )) && [[ -n "$calibration_port" && "$PORT" != "$calibration_port" &&
           "$actual_port" != "$(readlink -f -- "$calibration_port")" ]]; then
         printf 'Adapter differs from calibration port %s. Bench commands use PORT; review the calibration adapter before arm startup.\n' "$calibration_port"

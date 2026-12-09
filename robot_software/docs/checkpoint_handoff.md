@@ -147,6 +147,13 @@ Normal pickup insertion/extraction default and maximum are now 4 mm/s (was
 probe remains 0.5 mm/s. All live sensor/overload, collision/limits and Stop/hold
 checks remain. Restart motion and reopen pickup setup to load these changes.
 
+December 8: the insertion/extraction speed was briefly 8 mm/s and is back to
+4 mm/s. The normal (single-touch) pickup now backs off until the sensor clears
+before gripping. Recorded on the arm that evening: gripping right after
+"insert until sensor contact" left the sensor at 2.66 V instead of its 3.41 V
+unloaded reading, inside the 2.58-2.98 V drawing band, so automatic pressure
+strokes skipped contact seeking and drew in the air.
+
 ## December 7: owner authorizes attended pickup without qualification gate
 
 Owner explicitly requests step 5 runnable and chooses attended physical testing.

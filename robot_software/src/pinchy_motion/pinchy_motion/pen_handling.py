@@ -52,7 +52,9 @@ def sequence(data):
         for i in range(cycles):
             if i:add('unload',f'Unload before touch {i+1}','Back off until contact clears, within the configured limit.',h)
             add('touch','Insert until sensor contact' if basic else f'Seating touch {i+1}','Read unloaded signal, then insert on the checked branch at the insertion speed; sensor contact stops anywhere along this bounded move.' if basic else 'Slow bounded descent until contact; records actual stopped position and voltage.',h)
-        add('grip','Grip marker','Servo only: 1800 µs for one second, then PWM off. Loaded arm clearance is checked at Extract.',h)
+        # Gripping while still pressed on the sensor traps that load in the grip; it then reads as paper contact when drawing.
+        if basic:add('unload','Back off until sensor clears','Lift along the insertion line until contact clears, within the configured limit, so the grip does not trap load on the sensor.',h)
+        add('grip','Grip marker','Servo only: 1800 µs for one second, then PWM off. The sensor must read unloaded first; if the grip pushes the pen onto it, it reopens and grips again (twice at most).',h)
         if d['settings']['post_grip_check']:
             add('post_unload','Unload after grip','Bounded lift until contact clears; requires a verified supporting rack.',h)
             add('baseline','Read supported unloaded baseline','Read the unloaded voltage after gripping; no robot movement.',h)
@@ -165,7 +167,7 @@ def compile_step(server,data,start):
         if not status.get(command+'_configured'):raise ValueError('Grabber endpoint not configured: '+command)
         if kind=='drop':
             check_drop_pose(server,start,anchors)
-        op=dict(kind='grabber',command=command,requires_sensor=kind=='grip',settle_s=.5 if kind=='drop' else 0.);path=stationary(start,(status.get('grab_pwm_seconds') or 1.)+1 if kind=='grip' else .5)
+        op=dict(kind='grabber',command=command,requires_sensor=kind=='grip',unloaded_check=kind=='grip',settle_s=.5 if kind=='drop' else 0.);path=stationary(start,(status.get('grab_pwm_seconds') or 1.)+1 if kind=='grip' else .5)
     elif kind=='drop_wait':op=dict(kind='wait',duration_s=.5);path=stationary(start,.5)
     elif kind=='baseline':op=dict(kind='pen_sensor_baseline',requires_sensor=True);path=stationary(start,.2)
     elif kind=='transfer':
@@ -209,7 +211,7 @@ def compile_step(server,data,start):
     if kind in ('touch','unload','post_touch','post_unload'):
         # Both planned endpoints remain inside the originally previewed slow
         # corridor; never back out farther or press deeper based on the sensor.
-        bottom=anchors['pickup_bottom'];axis=insertion_axis(anchors['pickup_top'],anchors['pickup_bottom']);span=settings['insertion_m'] if kind=='touch' and settings['calibration_cycles']==1 and not settings['post_grip_check'] else settings['probe_span_m'];top=bottom[:3,3]-axis*span
+        bottom=anchors['pickup_bottom'];axis=insertion_axis(anchors['pickup_top'],anchors['pickup_bottom']);span=settings['insertion_m'] if kind in ('touch','unload') and settings['calibration_cycles']==1 and not settings['post_grip_check'] else settings['probe_span_m'];top=bottom[:3,3]-axis*span
         for q in (start,path.joint_trajectory.points[-1].positions):
             point=current_pose(server,q)[:3,3];progress=float((point-top)@axis)
             if not -.0002<=progress<=span+.0002 or np.linalg.norm(point-top-progress*axis)>.0002:raise ValueError('Sensor move would leave the original probe corridor')

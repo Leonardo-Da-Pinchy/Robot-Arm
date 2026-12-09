@@ -25,7 +25,7 @@
       "xyz_m": [
         0.2045460123589924,
         0.231257160656306,
-        -0.010302429614219899
+        -0.019258591514682538
       ],
       "normal_into_table": [
         -0.10860888291895028,
@@ -46,7 +46,7 @@
       "xyz_m": [
         0.21796896378422445,
         0.10683674039474213,
-        -0.0050492359154405975
+        -0.014005397815903238
       ],
       "normal_into_table": [
         -0.04168820146984587,
@@ -67,7 +67,7 @@
       "xyz_m": [
         0.33029089257973665,
         0.10291393488959158,
-        -0.00942505043649823
+        -0.01838121233696087
       ],
       "normal_into_table": [
         -0.05620229924865059,
@@ -88,7 +88,7 @@
       "xyz_m": [
         0.34591565983053546,
         -0.04820110988337446,
-        -0.006044436256318217
+        -0.015000598156780858
       ],
       "normal_into_table": [
         0.0005334278874992108,
@@ -109,7 +109,7 @@
       "xyz_m": [
         0.22893093468670908,
         -0.005709293836886946,
-        -0.004416159940598255
+        -0.013372321841060896
       ],
       "normal_into_table": [
         -0.010290836323060696,
@@ -130,7 +130,7 @@
       "xyz_m": [
         0.19452725274508553,
         -0.15247002176214344,
-        -0.000312372188080029
+        -0.009268534088542668
       ],
       "normal_into_table": [
         0.07939040720461141,
@@ -151,7 +151,7 @@
       "xyz_m": [
         0.15944091874007343,
         -0.1261568187235244,
-        -0.00065920517592373
+        -0.009615367076386369
       ],
       "normal_into_table": [
         0.06949274387451557,
@@ -172,7 +172,7 @@
       "xyz_m": [
         0.25972942901116547,
         -0.03134240934331187,
-        -0.0026393290524208413
+        -0.01159549095288348
       ],
       "normal_into_table": [
         -0.0065038948145671426,
@@ -193,7 +193,7 @@
       "xyz_m": [
         0.27809601451442206,
         0.03610884420891343,
-        -0.008230227336111368
+        -0.017186389236574007
       ],
       "normal_into_table": [
         -0.07992810862094189,
@@ -214,7 +214,7 @@
       "xyz_m": [
         0.3513440737099624,
         0.08911634908118425,
-        -0.008359935079762473
+        -0.017316096980225112
       ],
       "normal_into_table": [
         -0.06962110412012258,
@@ -238,11 +238,11 @@
       0.0,
       1.0
     ],
-    "offset_m": 0.005543838099537364,
+    "offset_m": 0.014500000000000002,
     "center_m": [
       0.2553924962250179,
       0.03939356944708128,
-      -0.005543838099537364
+      -0.014500000000000002
     ],
     "rotation": [
       [
@@ -266,23 +266,23 @@
       0.4237271824184494
     ],
     "rms_m": 0.0033806216409383288,
-    "max_error_m": 0.005231465911457335,
+    "max_error_m": 0.005231465911457334,
     "residuals_m": [
-      -0.004758591514682535,
-      0.0004946021840967667,
-      -0.0038812123369608665,
-      -0.0005005981567808527,
-      0.0011276781589391093,
-      0.005231465911457335,
-      0.004884632923613634,
-      0.002904509047116523,
-      -0.0026863892365740034,
-      -0.002816096980225109
+      -0.004758591514682536,
+      0.0004946021840967641,
+      -0.0038812123369608674,
+      -0.0005005981567808553,
+      0.0011276781589391067,
+      0.005231465911457334,
+      0.004884632923613633,
+      0.002904509047116522,
+      -0.0026863892365740043,
+      -0.00281609698022511
     ],
     "spread_singular_values_m": [
       0.35639190785133973,
       0.19323253184997344,
-      0.003385868644057618
+      0.0033858686440576173
     ],
     "unconstrained_normal": [
       0.019951033302415565,
@@ -290,7 +290,7 @@
       0.9995194202361255
     ],
     "unconstrained_tilt_deg": 1.7763877286218768,
-    "unconstrained_rms_m": 0.0010707056773368007
+    "unconstrained_rms_m": 0.0010707056773368003
   },
   "fit_tolerance_m": 0.006,
   "extent_source": "sampled patch plus 20 mm margin; table edges unmeasured",
@@ -406,5 +406,113 @@
     "camera_mount_origin_only": true,
     "rgb_optical_origin_allowed": false,
     "measurements_unchanged": true
-  }
+  },
+  "height_adjustments": [
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.001,
+      "reason": "Owner request: pen touched paper without pressing; modeled table lowered 1 mm (all contact samples shifted equally) so the pen may travel 1 mm further. Not a new contact measurement.",
+      "backup": "calibration/backups/table-plane-1796791547998628887.json"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0016561619004626356,
+      "reason": "Pen-tip first contact recorded at commanded tip Z = -7.15 mm in the 23:47 automatic-pressure run (sensor fell 3.41 to 2.83 V). Modeled table set 1 mm below that so the pressure seek has room to reach its band. Samples shifted equally; not a new flat-face measurement."
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0017999999999999978,
+      "reason": "Temporary: lets the planner lift a pen left pressed on the paper after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.0017999999999999995,
+      "reason": "Pen-tip first contact recorded at commanded tip Z = -7.15 mm in the 23:47 automatic-pressure run (sensor fell 3.41 to 2.83 V). Modeled table set 1 mm below that so the pressure seek has room to reach its band. Samples shifted equally; not a new flat-face measurement."
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0023000000000000034,
+      "reason": "Temporary: lets the planner lift a pen left pressed on the paper after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.0023000000000000017,
+      "reason": "Restore: modeled table 1 mm below the lowest recorded pen first-contact height (-7.15 mm)"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0022999999999999982,
+      "reason": "Pen first contact varied between about -5.8 and below -8.2 mm commanded across runs (joint configuration dependent). Modeled table set to -10.5 mm so the sensor-stopped seek has room; this is a travel allowance, not a measured table height."
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0020000000000000018,
+      "reason": "Temporary: lets the planner lift a pen left low after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.002,
+      "reason": "Restore the -10.5 mm travel allowance after the lift"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0015000000000000013,
+      "reason": "Travel allowance widened with the 12 mm seek bound (owner request, December 8); not a measured table height."
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0025000000000000005,
+      "reason": "Travel allowance for the 12 mm sensor-stopped seek from the -3 mm circle start; not a measured table height."
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.003499999999999996,
+      "reason": "Temporary: lets the planner lift a pen left low after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.0034999999999999944,
+      "reason": "Restore the travel allowance after the lift"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.003499999999999996,
+      "reason": "Temporary: lets the planner lift a pen left low after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.003499999999999998,
+      "reason": "Restore the travel allowance after the lift"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.003499999999999996,
+      "reason": "Temporary: lets the planner lift a pen left low after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.0034999999999999944,
+      "reason": "Restore the travel allowance after the lift"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.003499999999999996,
+      "reason": "Temporary: lets the planner lift a pen left low after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.003499999999999998,
+      "reason": "Restore the travel allowance after the lift"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.003499999999999996,
+      "reason": "Temporary: lets the planner lift a pen left low after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.0034999999999999944,
+      "reason": "Restore the travel allowance after the lift"
+    }
+  ]
 }

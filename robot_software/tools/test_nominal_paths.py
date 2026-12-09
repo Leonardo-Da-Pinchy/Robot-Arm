@@ -104,7 +104,7 @@ class NominalPathTests(unittest.TestCase):
         curve=CartesianCurve([axis_frame(p['xyz'],[0,0,-1]) for p in data['waypoints']],data['style'])
         for distance in np.linspace(0,curve.length,501):
             t=curve.evaluate(distance,'tool_axis');axis,gap=surface_measurement('tabletop',center,t[:3,3])
-            np.testing.assert_allclose(t[:3,2],axis,atol=1e-12);self.assertAlmostEqual(gap,.005,places=12)
+            np.testing.assert_allclose(t[:3,2],axis,atol=1e-12);self.assertAlmostEqual(gap,-.0006,places=12)
             self.assertLess(abs(np.linalg.norm(t[:2,3]-center[:2])-.05),.0001)
         self.assertEqual(data['tcp_min_speed_m_s'],.004);self.assertEqual(data['tcp_speed_m_s'],.018)
         self.assertFalse(data['source']['saved_limits_qualified']);self.assertFalse(any(p['contact'] for p in data['waypoints']))

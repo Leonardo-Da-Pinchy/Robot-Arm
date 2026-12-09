@@ -204,3 +204,46 @@ sample and clears old XY tweaks (they are already reflected in the newly taught
 physical alignment). The last capture bounds insertion. Force stopping remains
 live. Changed teaching invalidates previous previews/sessions/caches; reset and
 replan after teaching. Existing points are retained until each holder is saved.
+
+## Powered fine teaching (`fine_teach`)
+
+Hand-moved captures store the **measured** joint angles. Under power the
+servos settle away from their command (the controller allows about 1.7 degrees
+of residual), so replaying a measured capture lands somewhere else. On
+December 8, with the arm holding at a holder 2 hover, command and measurement
+differed by up to 1.25 degrees (elbow), which is about 7 mm at the pointer tip.
+
+`fine_teach` (or `ros2 run pinchy_motion fine_teach`) saves the **commanded**
+joint angles instead. Workflow, with the normal motion application running:
+
+1. Free-drive near the point, then press **End free drive**.
+2. Start `fine_teach`, choose holder 1/2/3 or the table.
+3. Select a joint with `1`–`6`. `+`/`-` nudge one step, `[`/`]` nudge three
+   steps, and `,`/`.` change the step (0.1, 0.25, 0.5, 1 or 2 degrees). `p`
+   shows commanded/measured angles.
+4. Holder: two captures with the empty, open gripper, in either order.
+   `t` = PEN TIP: pen standing in the rack, bore centered on its top end.
+   `h` = HOLE: pen removed, bore lined up with the empty rack hole.
+   The two modeled bore points define the pen line. The hover is the tip
+   capture moved 3 mm up that line with its orientation unchanged
+   (`approach_above_m` 0). Pickup then descends straight down in world Z to the
+   hole height; `w` reports the line's tilt and how far that vertical descent
+   ends sideways from the captured hole point (warning above 2 mm), shows the
+   change from the previous hover, saves, clears the old XY tweak and
+   activates. Hover/middle/bottom snapshots are solved from the two captures;
+   the raw captures are kept under `fine_teach`. The menu lists when each
+   holder was last saved and by which method.
+5. Table: `c` captures a contact of the flat holder face, `u` undoes, `f`
+   fits, `w` saves. Free-drive between contacts while the tool stays open.
+   Activate the saved table from the table window afterwards.
+
+An open pickup setup window notices a changed `rack_teaching.json` within a
+second, reloads the selected holder and resets its routine.
+
+Nudges are ordinary small goals to the running `arm_controller` (no second
+servo writer), at most 6 degrees at 5 deg/s, only while the motion server is
+READY, idle and out of free drive. As with the commissioning joint sliders they
+are checked against joint limits only, **not collisions**. Records stay
+`hardware_qualified: false`; force stopping and planning checks are unchanged.
+The tool was unit tested and checked read-only against the live stack; its
+nudges had not been exercised on the mock or real arm when this was written.

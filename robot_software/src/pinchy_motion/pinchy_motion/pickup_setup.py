@@ -97,8 +97,8 @@ class PickupSetup(QWidget):
         self.steps=QListWidget();self.steps.setMaximumHeight(220);self.steps.setSelectionMode(QListWidget.NoSelection);layout.addWidget(self.steps)
         self.step_detail=QLabel('Choose the actual held marker, then plan the first confirmation step.');self.step_detail.setWordWrap(True);layout.addWidget(self.step_detail)
         self.progress=QLabel('');self.progress.setWordWrap(True);layout.addWidget(self.progress)
-        row=QHBoxLayout();self.show_button=QPushButton('Show intended geometry in RViz');self.show_button.clicked.connect(self.show_geometry);self.plan_button=QPushButton('Plan next step');self.plan_button.clicked.connect(self.plan);self.execute_button=QPushButton('Execute highlighted step');self.execute_button.clicked.connect(self.execute);self.stop_button=QPushButton('Stop / hold');self.stop_button.clicked.connect(self.stop)
-        for b in [self.show_button,self.plan_button,self.execute_button,self.stop_button]:row.addWidget(b)
+        row=QHBoxLayout();self.show_button=QPushButton('Show intended geometry in RViz');self.show_button.clicked.connect(self.show_geometry);self.plan_button=QPushButton('Plan next step');self.plan_button.clicked.connect(self.plan);self.execute_button=QPushButton('Execute highlighted step');self.execute_button.clicked.connect(self.execute);self.run_all_button=QPushButton('Run all remaining steps');self.run_all_button.setToolTip('Plans and executes every remaining step in order, including the visual confirmation steps, until one fails or you press Stop.');self.run_all_button.clicked.connect(self.run_all);self.auto=False;self.stop_button=QPushButton('Stop / hold');self.stop_button.clicked.connect(self.stop)
+        for b in [self.show_button,self.plan_button,self.execute_button,self.run_all_button,self.stop_button]:row.addWidget(b)
         self.replay_button=QPushButton('Replay this step in RViz (no motor commands)');self.replay_button.clicked.connect(self.replay);layout.addLayout(row);layout.addWidget(self.replay_button)
         self.notice=QLabel('Plan and review each step, then confirm physical execution. Live sensor, collision and joint-limit checks remain enforced.');self.notice.setWordWrap(True);layout.addWidget(self.notice)
         qos=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -162,7 +162,7 @@ class PickupSetup(QWidget):
         if self.busy:return
         if self.cursor>0 or self.needs_reset:
             self.held.blockSignals(True);self.held.setCurrentIndex(0);self.held.blockSignals(False)
-        self.flow_id=uuid.uuid4().hex;self.cursor=0;self.completed.clear();self.failed_index=None;self.needs_reset=False;self.planned_index=None;self.plan_id='';self.preview_trajectory=None;self.generation+=1;self.render_steps()
+        self.auto=False;self.flow_id=uuid.uuid4().hex;self.cursor=0;self.completed.clear();self.failed_index=None;self.needs_reset=False;self.planned_index=None;self.plan_id='';self.preview_trajectory=None;self.generation+=1;self.render_steps()
     def model(self,message):
         if self.root is not None:return
         self.root=ET.fromstring(message.data);plugin=self.root.find('ros2_control/hardware/plugin');self.hardware=plugin is not None and plugin.text=='pinchy_hardware/FeetechSystem';self.confirm.setVisible(self.hardware);self.load_teaching_defaults();self.show_geometry()
@@ -181,6 +181,10 @@ class PickupSetup(QWidget):
         d=self.settings();held=self.held.currentData();rows=sequence(self.spec(preview=True));row=rows[min(self.cursor,len(rows)-1)];d['holder']=row['holder'] or ('pen_hole_'+str(held) if held>0 and self.action.currentData()!='pickup' else d['holder'])
         returning=self.action.currentData()=='return' or (self.action.currentData()=='change' and held>0 and d['holder']=='pen_hole_'+str(held) and d['holder']!=self.holder.currentData())
         return markers(self.root,d,self.drop_height.value()/1000 if returning else None)
+    def run_all(self):
+        if self.busy or self.needs_reset or self.hardware and not self.confirm.isChecked():return
+        self.auto=True;self.plan()
+        if not self.busy:self.auto=False
     def plan(self):
         if self.busy or self.needs_reset:return
         try:
@@ -198,7 +202,10 @@ class PickupSetup(QWidget):
             result=future.result();self.plan_id=result.plan_id if result.success and all(r.get('execution_qualified',True) for r in json.loads(getattr(result,'steps_report_json','[]') or '[]')) else '';self.notice.setText(result.message)
             self.preview_trajectory=getattr(result,'trajectory',None) if result.success else None
             self.failed_index=None if result.success else self.cursor;self.render_steps()
-        except Exception as e:self.notice.setText(str(e))
+            if self.auto:
+                if self.plan_id:self.execute()
+                if not self.executing:self.auto=False
+        except Exception as e:self.auto=False;self.notice.setText(str(e))
     def replay(self):
         trajectory=self.preview_trajectory
         if self.busy or trajectory is None or not trajectory.joint_trajectory.points:return
@@ -215,21 +222,36 @@ class PickupSetup(QWidget):
             handle=future.result()
             if not handle.accepted:raise ValueError('Preview expired or execution rejected; plan again')
             handle.get_result_async().add_done_callback(self.finished)
-        except Exception as e:self.busy=self.executing=False;self.notice.setText(str(e))
+        except Exception as e:self.busy=self.executing=self.auto=False;self.notice.setText(str(e))
     def finished(self,future):
         self.busy=self.executing=False
         try:
             result=future.result().result;self.notice.setText(result.message)
             if result.success:self.completed.add(self.cursor);self.cursor+=1;self.failed_index=None;self.preview_trajectory=None;self.planned_index=None
-            else:self.failed_index=self.cursor;self.needs_reset=True
+            else:self.failed_index=self.cursor;self.needs_reset=True;self.auto=False
             self.render_steps()
-        except Exception as e:self.notice.setText(str(e))
+            if self.auto:
+                if self.cursor<self.steps.count():self.plan()
+                if not self.busy:self.auto=False
+        except Exception as e:self.auto=False;self.notice.setText(str(e))
     def stop(self):
-        self.plan_id='';self.needs_reset=True;self.generation+=1
+        self.auto=False;self.plan_id='';self.needs_reset=True;self.generation+=1
         if not self.stopper.service_is_ready():self.notice.setText('Shared Stop unavailable; use main controls');return
         self.stopper.call_async(Trigger.Request()).add_done_callback(lambda f:self.notice.setText(f.result().message))
         if not self.executing:self.busy=False
+    def reload_changed_teaching(self):
+        """Pick up rack points saved by pickup_teach/fine_teach while this window is open."""
+        now=time.monotonic()
+        if now-getattr(self,'teaching_checked',0.)<1.:return
+        self.teaching_checked=now
+        from .rack_teaching import PATH
+        try:stamp=PATH.stat().st_mtime_ns
+        except OSError:stamp=None
+        if not hasattr(self,'teaching_stamp'):self.teaching_stamp=stamp
+        elif stamp!=self.teaching_stamp and not self.busy and self.root is not None:
+            self.teaching_stamp=stamp;self.reset_routine();self.notice.setText('Saved rack points changed: reloaded this holder and reset the routine.');self.load_teaching_defaults()
     def tick(self):
+        self.reload_changed_teaching()
         self.executor.spin_once(timeout_sec=0);fresh=time.monotonic()-self.status_at<1.;ready=fresh and self.status.get('ready',False)
         self.banner.setText(('Waiting for robot model' if self.root is None else 'REAL hardware' if self.hardware else 'MOCK')+' | '+str(self.status.get('stage','waiting'))+' | '+str(self.status.get('reason','')))
         force=self.status.get('force_sensor',{});v=force.get('filtered_voltage_v');self.sensor.setText('Pressure: '+(f'{v:.3f} V | ' if isinstance(v,(int,float)) else '')+str(force.get('state','unavailable')))
@@ -245,6 +267,7 @@ class PickupSetup(QWidget):
         returning=self.action.currentData()=='return';self.holder.setVisible(not returning);self.cycles.setVisible(not returning);self.cycles_label.setVisible(not returning)
         self.target_label.setText(('Return slot: '+('choose held marker above' if self.held.currentData()<1 else 'marker '+str(self.held.currentData()))) if returning else 'Pickup target')
         self.plan_button.setEnabled(ready and not self.busy and not self.needs_reset and self.held.currentData()>=0 and self.cursor<self.steps.count());self.execute_button.setEnabled(ready and not self.busy and not self.needs_reset and self.planned_index==self.cursor and bool(self.plan_id) and (not self.hardware or self.confirm.isChecked()))
+        self.run_all_button.setEnabled(self.plan_button.isEnabled() and (not self.hardware or self.confirm.isChecked()));self.run_all_button.setText('Running all steps…' if self.auto else 'Run all remaining steps')
         self.replay_button.setEnabled(not self.busy and self.preview_trajectory is not None)
         if self.root is not None and time.monotonic()-self.marker_at>1.:
             try:self.publisher.publish(self.geometry());self.marker_at=time.monotonic()

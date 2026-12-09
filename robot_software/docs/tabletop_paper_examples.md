@@ -30,7 +30,7 @@ center at Y=0. Distances below are in `base_link`:
 | Shape X bounds | 154.335–254.335 mm |
 | Shape Y bounds | −50 to +50 mm |
 | Assumed paper/table height | Z = −2.400 mm |
-| Air-trace pen-tip height | Z = +2.600 mm (5 mm above paper) |
+| Air-trace pen-tip height | Z = -3.000 mm (December 9; pen contact was recorded between about -6 and -10 mm commanded) |
 | Square lift endpoint | Z = +12.600 mm (10 mm above the air trace) |
 
 The horizontal surface's outward normal is **+Z**; the pen axis is **−Z**,

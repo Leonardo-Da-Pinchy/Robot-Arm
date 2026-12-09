@@ -324,284 +324,50 @@
       "snapshots": {
         "top": {
           "joint_radians": [
-            -1.6367575006739796,
-            -0.25617479157690193,
-            -0.0026384469551633035,
-            1.159689475641544,
-            -3.229029558499274,
-            0.7424467013366508
+            -1.6748408412867073,
+            -0.3474215235593018,
+            -0.0016881448614355931,
+            0.9480801539832716,
+            -3.1876059789520417,
+            0.9669311934679196
           ],
-          "joint_spread_deg": [
-            0.0,
-            0.0,
-            0.087890625,
-            0.0,
-            0.0,
-            0.0
-          ],
-          "samples": 50,
-          "captured_unix": 1796694793.2997794,
-          "motion_safety": "FREE_DRIVE_FAULT: Measured ticks outside calibrated bounds; support the arm; no automatic torque enable",
-          "pressure": {
-            "sequence": 75512,
-            "voltage_v": 3.451625,
-            "filtered_voltage_v": 3.4509400756694486,
-            "drop_v": -0.020940075669448444,
-            "age_s": 0.022417036001570523,
-            "valid": true,
-            "contact": false,
-            "state": "no_contact",
-            "recommendation": "closer",
-            "error": "",
-            "force_n": null,
-            "force_calibrated": false,
-            "hardware_qualified": false,
-            "session_id": "cb71a29021844693b320477955f0c132",
-            "hardware": true,
-            "time_unix": 1796694792.9686868,
-            "sample_monotonic": 70626.484536798,
-            "raw": 27613,
-            "log_file": "/home/leo/.ros/pinchy_force/20261207T202749-cb71a290.jsonl",
-            "log_drops": 0,
-            "nominal_excitation_v": 3.3,
-            "above_nominal_excitation": true,
-            "voltage_band_provisional": true,
-            "correction_advisory": {
-              "applied": false,
-              "suggested_tool_z_offset_m": 0.0
-            },
-            "bands": {
-              "baseline_v": 3.43,
-              "contact_below_v": 3.31,
-              "target_low_v": 2.58,
-              "target_high_v": 2.98,
-              "overload_below_v": 2.13
-            }
-          },
-          "modeled_tcp_matrix": [
-            [
-              -0.034378040589042376,
-              -0.9956070291952647,
-              -0.08709072133262172,
-              0.008931631761200508
-            ],
-            [
-              -0.9964617674709341,
-              0.040833582560595105,
-              -0.07346131297470983,
-              0.18199125522208967
-            ],
-            [
-              0.07669482573133181,
-              0.08425711811025391,
-              -0.993488118577064,
-              0.028015780725426653
-            ],
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ]
-          ]
+          "derived": "hover",
+          "captured_unix": 1796787602.2731638,
+          "capture": "fine_teach_line"
         },
         "middle": {
           "joint_radians": [
-            -1.6349730740431754,
-            -0.2546408107890165,
-            0.21322332951610426,
-            1.0875923786109205,
-            -3.232097520075047,
-            0.5169515255174606
+            -1.6748408412880578,
+            -0.42276823700409255,
+            0.31895389945732316,
+            0.7027848231347653,
+            -3.187605978952257,
+            0.9669311934424452
           ],
-          "joint_spread_deg": [
-            0.08789062499999652,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0
-          ],
-          "samples": 49,
-          "captured_unix": 1796694802.1581402,
-          "motion_safety": "FREE_DRIVE_FAULT: Measured ticks outside calibrated bounds; support the arm; no automatic torque enable",
-          "pressure": {
-            "sequence": 75959,
-            "voltage_v": 3.4133750000000003,
-            "filtered_voltage_v": 3.413774974137909,
-            "drop_v": 0.01622502586209107,
-            "age_s": 0.030076053997618146,
-            "valid": true,
-            "contact": false,
-            "state": "no_contact",
-            "recommendation": "closer",
-            "error": "",
-            "force_n": null,
-            "force_calibrated": false,
-            "hardware_qualified": false,
-            "session_id": "cb71a29021844693b320477955f0c132",
-            "hardware": true,
-            "time_unix": 1796694801.9890308,
-            "sample_monotonic": 70635.487504566,
-            "raw": 27307,
-            "log_file": "/home/leo/.ros/pinchy_force/20261207T202749-cb71a290.jsonl",
-            "log_drops": 0,
-            "nominal_excitation_v": 3.3,
-            "above_nominal_excitation": true,
-            "voltage_band_provisional": true,
-            "correction_advisory": {
-              "applied": false,
-              "suggested_tool_z_offset_m": 0.0
-            },
-            "bands": {
-              "baseline_v": 3.43,
-              "contact_below_v": 3.31,
-              "target_low_v": 2.58,
-              "target_high_v": 2.98,
-              "overload_below_v": 2.13
-            }
-          },
-          "modeled_tcp_matrix": [
-            [
-              -0.05669439585140535,
-              -0.9959916564979362,
-              -0.06918356499589079,
-              0.012590534591775261
-            ],
-            [
-              -0.9983855875897203,
-              0.056317704552028294,
-              0.007384757756324048,
-              0.18939276774643943
-            ],
-            [
-              -0.0034588975372622983,
-              0.06949054856947776,
-              -0.9975766134424663,
-              -0.005926340809217973
-            ],
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ]
-          ]
+          "derived": "halfway down",
+          "captured_unix": 1796787602.2822256,
+          "capture": "fine_teach_line"
         },
         "bottom": {
           "joint_radians": [
-            -1.6339712906714934,
-            -0.25617479157690193,
-            0.2807184841830725,
-            1.0139613007924095,
-            -3.2305635392871577,
-            0.5169515255174606
+            -1.6748408412880567,
+            -0.4285028653788404,
+            0.569714228620925,
+            0.45775912234588867,
+            -3.1876059789522575,
+            0.9669311934424676
           ],
-          "joint_spread_deg": [
-            0.08789062499999652,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0
-          ],
-          "samples": 49,
-          "captured_unix": 1796694808.8888729,
-          "motion_safety": "FREE_DRIVE_FAULT: Measured ticks outside calibrated bounds; support the arm; no automatic torque enable",
-          "pressure": {
-            "sequence": 76287,
-            "voltage_v": 3.4137500000000003,
-            "filtered_voltage_v": 3.4134042575545194,
-            "drop_v": 0.016595742445480788,
-            "age_s": 0.005293120993883349,
-            "valid": true,
-            "contact": false,
-            "state": "no_contact",
-            "recommendation": "closer",
-            "error": "",
-            "force_n": null,
-            "force_calibrated": false,
-            "hardware_qualified": false,
-            "session_id": "cb71a29021844693b320477955f0c132",
-            "hardware": true,
-            "time_unix": 1796694808.5887668,
-            "sample_monotonic": 70642.102668811,
-            "raw": 27310,
-            "log_file": "/home/leo/.ros/pinchy_force/20261207T202749-cb71a290.jsonl",
-            "log_drops": 0,
-            "nominal_excitation_v": 3.3,
-            "above_nominal_excitation": true,
-            "voltage_band_provisional": true,
-            "correction_advisory": {
-              "applied": false,
-              "suggested_tool_z_offset_m": 0.0
-            },
-            "bands": {
-              "baseline_v": 3.43,
-              "contact_below_v": 3.31,
-              "target_low_v": 2.58,
-              "target_high_v": 2.98,
-              "overload_below_v": 2.13
-            }
-          },
-          "modeled_tcp_matrix": [
-            [
-              -0.05636989664087638,
-              -0.9960294491845292,
-              -0.0689040717944913,
-              0.012801076451154476
-            ],
-            [
-              -0.9983475125682973,
-              0.055460143794688166,
-              0.015047145874415836,
-              0.19155719992128895
-            ],
-            [
-              -0.011165970687331784,
-              0.06963841473953873,
-              -0.9975098056115408,
-              -0.014618518816090886
-            ],
-            [
-              0.0,
-              0.0,
-              0.0,
-              1.0
-            ]
-          ]
+          "derived": "lowest descent",
+          "captured_unix": 1796787602.2910557,
+          "capture": "fine_teach_line"
         }
       },
       "hardware_qualified": false,
-      "source": "manual_joint_feedback",
-      "review": {
-        "length_m": 0.04131695045170183,
-        "middle_depth_m": 0.03285871314912992,
-        "max_lateral_error_m": 0.01473339753635288,
-        "max_axis_difference": 0.09044708660799103,
-        "bottom_contact_recorded": false,
-        "issues": [
-          "Top-to-bottom insertion must be 50..100 mm for the current pickup settings",
-          "Top pen direction must point vertically down (within about 2.5 degrees)",
-          "Points deviate more than 2 mm from the top pen axis",
-          "Pen direction changes more than about 2 degrees"
-        ],
-        "warnings": [
-          "Top-to-bottom insertion must be 50..100 mm for the current pickup settings",
-          "Top pen direction must point vertically down (within about 2.5 degrees)",
-          "Points deviate more than 2 mm from the top pen axis",
-          "Pen direction changes more than about 2 degrees"
-        ],
-        "record_usable": true,
-        "straight_line_compatible": false,
-        "planning_usable": false
-      },
-      "warnings_accepted": true,
-      "warnings_accepted_unix": 1796695885.4337204,
+      "source": "powered_fine_jog_two_point_line",
       "activation_source": "owner_requested_saved_placements_2026_12_07",
       "planning_mode": "top_vertical",
-      "vertical_span_m": 0.04263429954151754,
-      "approach_above_m": 0.02,
+      "vertical_span_m": 0.06621929017977357,
+      "approach_above_m": 0.0,
       "planning_mode_source": "owner_requested_saved_top_alignment_and_world_Z_descent",
       "planning_mode_updated_unix": 1796696549.3891444,
       "payload_collision_migration": {
@@ -614,7 +380,76 @@
         "camera_mount_origin_only": true,
         "rgb_optical_origin_allowed": false,
         "measurements_unchanged": true
-      }
+      },
+      "world_xy_offset_m": [
+        0.0,
+        0.0
+      ],
+      "fine_teach": {
+        "pen_tip": {
+          "joint_radians": [
+            -1.6746434172885591,
+            -0.36145768808802564,
+            0.035430183815484885,
+            0.9232791743050003,
+            -3.187494812917244,
+            0.9686577348568529
+          ],
+          "capture": "powered_fine_jog_commanded",
+          "captured_unix": 1796786756.7970107,
+          "entered": "typed from fine_teach terminal output, rounded to 0.01 deg"
+        },
+        "hole": {
+          "joint_radians": [
+            -1.668883830756978,
+            -0.24853488548399252,
+            0.6380923745291269,
+            0.4494222823885399,
+            -3.190636405570834,
+            0.8375835080320788
+          ],
+          "capture": "powered_fine_jog_commanded",
+          "captured_unix": 1796786756.7970164,
+          "entered": "typed from fine_teach terminal output, rounded to 0.01 deg"
+        },
+        "hover_above_tip_m": 0.003,
+        "line_length_m": 0.10626849401028964,
+        "line_tilt_deg": 6.999610410989136,
+        "hole_below_hover_m": 0.10845411376992956,
+        "descent_capped": true,
+        "kept_lowest_pointer_z_m": -0.013499581701452962,
+        "sideways_at_hole_m": 0.013315742174429454,
+        "bore_tip_m": [
+          0.009432470215813015,
+          0.2001072164102254,
+          0.12904719176753845
+        ],
+        "bore_hole_m": [
+          0.012248620727694337,
+          0.18746697135542875,
+          0.023570718938456414
+        ]
+      },
+      "review": {
+        "length_m": 0.0660168100033776,
+        "middle_depth_m": 0.033008405001684456,
+        "max_lateral_error_m": 0.005174474745420961,
+        "max_axis_difference": 1.186761735921697e-12,
+        "bottom_contact_recorded": false,
+        "issues": [
+          "Top pen direction must point vertically down (within about 2.5 degrees)",
+          "Points deviate more than 2 mm from the top pen axis"
+        ],
+        "warnings": [
+          "Top pen direction must point vertically down (within about 2.5 degrees)",
+          "Points deviate more than 2 mm from the top pen axis"
+        ],
+        "record_usable": true,
+        "straight_line_compatible": false,
+        "planning_usable": false
+      },
+      "warnings_accepted": true,
+      "warnings_accepted_unix": 1796787602.326731
     },
     "pen_hole_3": {
       "active": true,

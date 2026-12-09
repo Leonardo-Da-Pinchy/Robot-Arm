@@ -27,6 +27,37 @@ def fresh_sensor(server):
             time.sleep(.02)
 
 
+# First-touch reference (owner request, December 8): every stroke measures the
+# sensor with the pen stationary in the air, then judges touch, hold pressure
+# and overload as voltage drops from that reading. A load already trapped in
+# the grip therefore no longer passes for paper contact.
+# Values from the December 8-9 runs on the arm. Unloaded pen: 0.005 V in-air
+# noise, contact drops of 0.30 and 0.58 V. Pen clamped against the sensor
+# (about 2.84 V at rest): the reading rose 0.07 V when the arm moved and fell
+# only 0.1-0.2 V over the last 2-3 mm on the paper. The controller measures
+# these drops from the highest reading it sees while seeking.
+# December 9 (owner): higher touch threshold, debounced and held 1 s in the controller;
+# in-air dips of 0.11 V were recorded, real touches dropped 0.3-0.58 V.
+TOUCH_DROP_V=.2;HOLD_DROP_V=(.3,.8);OVERLOAD_DROP_V=1.
+
+
+def air_baseline(server,duration=.5):
+    seen={};start=time.monotonic()
+    while len(seen)<8 or time.monotonic()-start<duration:
+        sample=fresh_sensor(server);seen[sample['sequence']]=float(sample['filtered_voltage_v'])
+        if time.monotonic()-start>duration+2.:raise RuntimeError('Force sensor too slow for an in-air reading before the stroke')
+        time.sleep(.02)
+    values=list(seen.values())[len(seen)//3:];baseline=float(np.median(values));spread=float(np.ptp(values))
+    if spread>.08:raise RuntimeError(f'Pressure reading not steady before touch-down ({spread:.2f} V swing); no stroke sent')
+    if baseline-OVERLOAD_DROP_V<.3:raise RuntimeError(f'In-air pressure reading {baseline:.2f} V leaves no room to sense touch; unload the pen')
+    return baseline,spread
+
+
+def referenced(request,baseline):
+    r=copy.copy(request);r.contact_below_v=baseline-TOUCH_DROP_V;r.target_high_v=baseline-HOLD_DROP_V[0]
+    r.target_low_v=baseline-HOLD_DROP_V[1];r.overload_below_v=baseline-OVERLOAD_DROP_V;return r
+
+
 def trajectory_sampler(trajectory):
     points=trajectory.joint_trajectory.points;times=np.array([seconds(p) for p in points])
     coefficients=[segment_coefficients(a,b)[1] for a,b in zip(points,points[1:])]
@@ -152,7 +183,7 @@ def corridor_checks(server,at,grid,times,offsets,zero,validation_times,summary):
             delta_t=(upper[cruise]-lower[cruise]-grid[r+1,zero][:,None]+grid[r,zero][:,None])/(times[r+1]-times[r])[:,None,None]
             delta_offset=((1-f)*(grid[r][:,columns+1]-grid[r][:,columns])+f*(grid[r+1][:,columns+1]-grid[r+1][:,columns]))/(offsets[columns+1]-offsets[columns])[None,:,None]
             nominal_rate=np.array([at(t,1) for t in validation_times[cruise]])[:,None]
-            for normal_rate in (-.0002,0.,.0002):
+            for normal_rate in (-.0003,0.,.0003):  # the correction speed sent below
                 tangent=np.einsum('tlij,tlj->tli',jacobian[cruise],nominal_rate+delta_t+delta_offset*normal_rate)[...,:2]
                 surface_speeds.extend(np.linalg.norm(tangent,axis=-1).ravel().tolist())
     return states.reshape(-1,6).tolist(),surface_speeds
@@ -165,42 +196,57 @@ def build_envelope(server,stroke,velocity_scale=1.,acceleration_scale=1.,summary
     bands=sensor.get('bands',{})
     if not all(k in bands for k in ('target_low_v','target_high_v','contact_below_v','overload_below_v')):raise ValueError('Force monitor pressure bands unavailable')
     height=table_height(server);at=trajectory_sampler(stroke);duration=seconds(stroke.joint_trajectory.points[-1])
-    times=np.linspace(0,duration,max(2,math.ceil(duration/.12)+1))
-    nominal=np.array([at(t) for t in times]);poses=[server.ik_solver.evaluate(q)[0] for q in nominal]
-    if np.ptp([p[2,3] for p in poses])>.0003:raise ValueError('Automatic pressure requires a horizontal tabletop stroke')
-    if any(p[2,2]>-math.cos(math.radians(16)) for p in poses):raise ValueError('Automatic tabletop pressure requires the pen within 16 degrees of vertical')
-    # At most 10 mm inward seek, 1 mm outward; nib compression allowance is
-    # limited to the first 1.5 mm and separately checked against contact geometry.
-    minimum=max(-.010,height-min(p[2,3] for p in poses)-.001)
-    if minimum>=-.0002:raise ValueError('Stroke is already below the bounded tabletop contact corridor')
-    offsets=np.unique(np.r_[np.linspace(minimum,0,math.ceil(-minimum/.001)+1),.0005,.001])
-    zero=int(np.where(offsets==0)[0][0])
-    # Rows are independent; see envelope_grid for the worker pool and why its
-    # grid is identical to the in-process one.
-    server.planning_step('Building continuous pressure correction branch',0,len(times),'time rows')
-    grid=build_grid(server,times,nominal,poses,offsets,zero);states=grid.reshape(-1,6).tolist()
-    server.planning_step('Building continuous pressure correction branch',len(times),len(times),'time rows')
-    # Check the actual additive reference used by the combined controller at
-    # temporal/offset midpoints too, retaining the nominal JTC polynomial path.
-    validation_times=np.unique(np.r_[np.arange(0,duration,.02),duration])
-    server.planning_step('Checking pressure correction geometry and surface speed',0,len(validation_times),'time samples')
-    checks,surface_speeds=corridor_checks(server,at,grid,times,offsets,zero,validation_times,summary)
-    server.planning_step('Checking pressure correction geometry and surface speed',len(validation_times),len(validation_times),'time samples')
-    if summary:
-        band=summary['speed_range'];maximum=summary['requested_tcp_speed_m_s']
-        low,high=(band['minimum_m_s'],band['maximum_m_s']) if band['enabled'] else (maximum*.95,maximum*1.05)
-        if not surface_speeds or min(surface_speeds)<low-1e-7 or max(surface_speeds)>high+1e-7:
-            raise ValueError('Pressure correction corridor leaves the requested surface-speed band; no force plan retained')
+    # The controller blends linearly between precomputed (time, push depth) joint states.
+    # A tilted pen (drag tilt 10-15 deg, December 9) bends that blend beyond the checked
+    # 0.15 mm / 0.086 deg corridor at the default 0.12 s x 1 mm grid, so a failing
+    # check is retried on a finer grid. The accuracy limits themselves are unchanged.
+    for attempt,(row_step,depth_step) in enumerate(((.12,.001),(.06,.0005))):
+      try:
+        times=np.linspace(0,duration,max(2,math.ceil(duration/row_step)+1))
+        nominal=np.array([at(t) for t in times]);poses=[server.ik_solver.evaluate(q)[0] for q in nominal]
+        if np.ptp([p[2,3] for p in poses])>.0003:raise ValueError('Automatic pressure requires a horizontal tabletop stroke')
+        if any(p[2,2]>-math.cos(math.radians(16)) for p in poses):raise ValueError('Automatic tabletop pressure requires the pen within 16 degrees of vertical')
+        # At most 12 mm inward seek, 2 mm outward; nib compression allowance is
+        # limited to the first 1.5 mm and separately checked against contact geometry.
+        # Widened December 8 at the owner's request to the controller's own caps: 12 mm inward, 2 mm outward.
+        minimum=max(-.012,height-min(p[2,3] for p in poses)-.001)
+        if minimum>=-.0002:raise ValueError('Stroke is already below the bounded tabletop contact corridor')
+        offsets=np.unique(np.r_[np.linspace(minimum,0,math.ceil(-minimum/depth_step)+1),.0005,.001,.002])
+        zero=int(np.where(offsets==0)[0][0])
+        # Rows are independent; see envelope_grid for the worker pool and why its
+        # grid is identical to the in-process one.
+        server.planning_step('Building continuous pressure correction branch',0,len(times),'time rows')
+        grid=build_grid(server,times,nominal,poses,offsets,zero);states=grid.reshape(-1,6).tolist()
+        server.planning_step('Building continuous pressure correction branch',len(times),len(times),'time rows')
+        # Check the actual additive reference used by the combined controller at
+        # temporal/offset midpoints too, retaining the nominal JTC polynomial path.
+        validation_times=np.unique(np.r_[np.arange(0,duration,.02),duration])
+        server.planning_step('Checking pressure correction geometry and surface speed',0,len(validation_times),'time samples')
+        checks,surface_speeds=corridor_checks(server,at,grid,times,offsets,zero,validation_times,summary)
+        server.planning_step('Checking pressure correction geometry and surface speed',len(validation_times),len(validation_times),'time samples')
+        if summary:
+            band=summary['speed_range'];maximum=summary['requested_tcp_speed_m_s']
+            low,high=(band['minimum_m_s'],band['maximum_m_s']) if band['enabled'] else (maximum*.95,maximum*1.05)
+            if not surface_speeds or min(surface_speeds)<low-1e-7 or max(surface_speeds)>high+1e-7:
+                raise ValueError('Pressure correction corridor leaves the requested surface-speed band; no force plan retained')
+        break
+      except ValueError as error:
+        if attempt or not any(k in str(error) for k in ('corridor accuracy','surface-speed band')):raise
+        server.get_logger().warning(f'{error}; retrying on a finer pressure grid')
     validate_contacts(server,states+checks,height)
     if sensor_identity(fresh_sensor(server))!=identity:raise RuntimeError('Force monitor changed during corridor preview; replan')
     r=ConfigureForce.Request(command='configure',token=uuid.uuid4().hex,nominal=copy.deepcopy(stroke.joint_trajectory),
         times=times.tolist(),offsets=offsets.tolist(),positions=grid.ravel().tolist(),hardware=server.hardware,
         session_id=identity['session_id'],profile_id=identity['profile_id'],calibration_id=str(identity['calibration_id'] or ''),
         target_low_v=bands['target_low_v'],target_high_v=bands['target_high_v'],contact_below_v=bands['contact_below_v'],overload_below_v=bands['overload_below_v'],
-        # Seek uses the 1 mm/s commissioning maximum; 3 mm/s² normal acceleration
-        # keeps braking from seek to the 0.2 mm/s correction speed within
-        # 0.16 mm after first contact (0.11 mm at the former 0.5 mm/s, 1 mm/s²).
-        seek_speed=.001,correction_speed=.0002,correction_acceleration=.003,gain=.0004,stale_s=.15,acquire_timeout=45.,recovery_timeout=5.)
+        # Correction was 0.2 mm/s with gain 0.0004 m/s/V; a 100 mm circle on a table tilted
+        # about 1.8 degrees needs up to ~0.5 mm/s of height change, and contact was lost
+        # within a second (December 8). All values stay inside the controller's caps.
+        # December 9: drawing correction slowed to 0.3 mm/s and bounded in the controller to
+        # 3 mm deeper / 1.5 mm shallower than the depth after the 1 s hold.
+        # 1 mm/s seek: the recorded reading stayed within 0.01 V at this speed on
+        # December 8. The controller accepts up to 2 mm/s.
+        seek_speed=.001,correction_speed=.0003,correction_acceleration=.006,gain=.003,stale_s=.15,acquire_timeout=45.,recovery_timeout=5.)
     for field,key in [('lower','lower'),('upper','upper'),('velocity','velocity'),('acceleration','acceleration')]:setattr(r,field,[float(server.limits[n][key]) for n in JOINTS])
     r.velocity=[v*velocity_scale for v in r.velocity];r.acceleration=[a*acceleration_scale for a in r.acceleration]
     return dict(request=r,identity=identity,table_height_m=height,states_checked=len(states)+len(checks),
@@ -213,7 +259,10 @@ def execute_force(server,handle,record,force,stroke):
     fresh_sensor(server)
     guard(server,handle,record,True)
     if not server.force_config.service_is_ready():raise RuntimeError('Combined pressure controller unavailable; restart the normal application after rebuilding')
-    response=awaited(server,server.force_config.call_async(force['request']),handle,record,timeout=8,required_sensor=True)
+    baseline,spread=air_baseline(server);request=referenced(force['request'],baseline)
+    server.get_logger().info('FORCE_BASELINE '+json.dumps(dict(token=request.token,baseline_v=baseline,spread_v=spread,touch_below_v=request.contact_below_v,
+        hold_v=[request.target_low_v,request.target_high_v],overload_below_v=request.overload_below_v)))
+    response=awaited(server,server.force_config.call_async(request),handle,record,timeout=8,required_sensor=True)
     if not response.success:raise RuntimeError(response.message)
     # Once armed, the real-time controller checks fresh typed samples and the
     # bound identities every update. A delayed Python JSON observer must not

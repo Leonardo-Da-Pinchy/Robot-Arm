@@ -85,6 +85,10 @@ int EncoderTurns::observe(int native)
   total=candidate;previous=raw;return total;
 }
 
+// A servo that did not answer (timeout/checksum) but reported no alarm status.
+// The control loop tolerates a few of these in a row; anything else faults at once.
+struct CommunicationMiss : std::runtime_error { using std::runtime_error::runtime_error; };
+
 // Reuse the official protocol layer; replace only its Linux serial transport.
 class CheckedPort : public SMS_STS
 {
@@ -115,9 +119,11 @@ public:
   { checked(writeWord(id, address, value) == 1, id); }
   void checked(bool okay, int id)
   {
-    require(okay && getLastError() == 0 && getState() == 0,
-            "ID " + std::to_string(id) + ": SDK communication/status fault (communication=" +
-            std::to_string(getLastError()) + ", status=" + std::to_string(getState()) + ")");
+    if (okay && getLastError() == 0 && getState() == 0) return;
+    const std::string message = "ID " + std::to_string(id) + ": SDK communication/status fault (communication=" +
+            std::to_string(getLastError()) + ", status=" + std::to_string(getState()) + ")";
+    if (getState() == 0) throw CommunicationMiss(message);
+    throw std::runtime_error(message);
   }
 protected:
   int writeSCS(unsigned char * bytes, int size) override
@@ -599,8 +605,25 @@ return_type FeetechSystem::read(const rclcpp::Time &, const rclcpp::Duration &)
     stationary_cycles_ = stationary ? std::min(4, stationary_cycles_+1) : 0;
     if (free_drive_) publish_targets(positions_);
     else if (faulted_) publish_targets(held_commands_);
+    missed_reads_ = 0;
     if (safety_executor_) safety_executor_->spin_some(std::chrono::nanoseconds(0));
     return return_type::OK;
+  } catch (const CommunicationMiss & e) {
+    // Owner request (December 9): one lost packet must not cancel a run. Keep the
+    // previous positions; feedback age is still enforced by write(), and the
+    // max_missed_reads_-th consecutive miss holds the arm as before.
+    if (++missed_reads_ < max_missed_reads_) {
+      const auto now = std::chrono::steady_clock::now();
+      if (std::chrono::duration<double>(now - last_miss_warning_).count() >= 1.0) {
+        RCLCPP_WARN(logger, "Skipped feedback sweep %d/%d: %s", missed_reads_, max_missed_reads_, e.what());
+        last_miss_warning_ = now;
+      }
+      if (safety_executor_) safety_executor_->spin_some(std::chrono::nanoseconds(0));
+      return return_type::OK;
+    }
+    const auto result = fault(std::runtime_error(std::string(e.what()) + " (" + std::to_string(missed_reads_) + " consecutive)"));
+    if (safety_executor_) safety_executor_->spin_some(std::chrono::nanoseconds(0));
+    return result;
   } catch (const std::exception & e) {
     const auto result = fault(e);
     if (safety_executor_) safety_executor_->spin_some(std::chrono::nanoseconds(0));
