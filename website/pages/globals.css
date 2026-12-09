@@ -162,8 +162,8 @@ body:has(.studio-page) { background: #fcfaf7; }
 .object-rail button { font-size: .75rem; font-weight: 500; }
 .drawing-tools { justify-content: flex-start; gap: .35rem; }
 .ink-palette, .drawing-tools .history-tool, .drawing-tools .studio-send, .queue-actions button { border: 0; border-radius: 2rem; background: #f1efeb; box-shadow: none; }
-.drawing-tools .studio-send { color: #211f1c; background: #e9e6df; font-size: .82rem; font-weight: 600; }
-.drawing-tools .studio-send:hover { background: #dedbd4; }
+.drawing-tools .studio-send { color: #211f1c; background: #ff963f; font-size: .82rem; font-weight: 600; }
+.drawing-tools .studio-send:hover, .drawing-tools .studio-send:focus-visible { background: #ff8126; }
 .studio-workspace .job-queue { grid-column: 1 / -1; grid-row: auto; padding-top: 1.1rem; }
 .job-queue .queue-caption { color: #62625f; }
 .job-queue ol { grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); }
