@@ -1,8 +1,6 @@
 import { penImage } from "./penImage"
 import { Button } from "@/components/ui/button"
 
-const inks = { Black: "#151515", Red: "#ed2939", Blue: "#175df5" }
-
 function HistoryIcon({ redo }) {
   return <svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true">
     <g transform={redo ? "translate(32) scale(-1 1)" : undefined}>
@@ -13,11 +11,8 @@ function HistoryIcon({ redo }) {
 
 export default function DrawingTools() {
   return <><div className="drawing-tools" role="group" aria-label="Drawing tools">
-    <div className="ink-palette" role="group" aria-label="Ink color">
-      {Object.entries(inks).map(([name, color]) => <button type="button" key={name}
-        data-ink={color} title={name} aria-label={name + " ink"} aria-pressed={name === "Black"}>
-        <img src={penImage(color)} alt="" width="34" height="34" />
-      </button>)}
+    <div className="ink-palette">
+      <img id="studio-pen" src={penImage("#151515")} alt="Black pen" width="34" height="34" />
     </div>
     {["Undo", "Redo"].map(name => <Button key={name} variant="ghost" id={name.toLowerCase()}
       className="history-tool" aria-label={name} title={name} disabled><HistoryIcon redo={name === "Redo"} /></Button>)}

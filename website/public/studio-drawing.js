@@ -3,19 +3,9 @@ import { strokeHistory } from "/static/stroke-history.js";
 import { OBJECTS, paper, onPaperChange, warpStrokes, toPatchPixels, patchCanvas } from "/anamorphic.js";
 const canvas = document.getElementById("drawing-canvas");
 const context = canvas.getContext("2d");
-const inks = document.querySelectorAll("[data-ink]");
-let selectedColor = inks[0].dataset.ink;
-function setPenCursor(button) {
-  canvas.style.cursor = `url("${button.querySelector("img").src}") 23 4, crosshair`;
-}
-setPenCursor(inks[0]);
-for (const button of inks) {
-  button.addEventListener("click", () => {
-    selectedColor = button.dataset.ink;
-    setPenCursor(button);
-    for (const ink of inks) ink.setAttribute("aria-pressed", String(ink === button));
-  });
-}
+const blackInk = "#151515";
+const pen = document.getElementById("studio-pen");
+if (pen) canvas.style.cursor = `url("${pen.src}") 23 4, crosshair`;
 function drawingChanged() { canvas.dispatchEvent(new Event("drawingchange")); }
 const drawing = {
   width: canvas.width,
@@ -76,8 +66,8 @@ function startDrawing(event) {
   activePointerId = event.pointerId;
   canvas.setPointerCapture(event.pointerId);
   const point = getPoint(event);
-  currentStroke = { color: selectedColor, points: [point] };
-  context.fillStyle = context.strokeStyle = selectedColor;
+  currentStroke = { color: blackInk, points: [point] };
+  context.fillStyle = context.strokeStyle = blackInk;
   drawing.strokes.push(currentStroke);
   history.added(currentStroke);
 
