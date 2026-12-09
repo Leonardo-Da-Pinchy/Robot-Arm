@@ -138,11 +138,8 @@ body:has(.studio-page) { background: #fcfaf7; }
   min-height: 100svh; max-width: 82rem; display: grid; grid-template-rows: auto 1fr; padding: 1.25rem clamp(1rem, 4vw, 4rem) max(1.5rem, env(safe-area-inset-bottom));
   color: #20201f; font-family: Arial, Helvetica, sans-serif;
 }
-.studio-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; }
+.studio-header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1rem; }
 .studio-header h1 { font-size: 1rem; font-weight: 850; letter-spacing: -.045em; text-transform: uppercase; }
-.studio-header nav { display: flex; gap: 2px; }
-.studio-header nav a { background: #f1efeb; border: 0; border-radius: 2rem; padding: .45rem .75rem; font-size: .78rem; }
-.studio-header nav a:hover, .studio-header nav a:focus-visible { background: #e4e4e0; }
 .studio-header .robot-status { position: static; justify-self: end; font-size: .75rem; font-weight: 500; background: transparent; padding: 0; }
 .studio-workspace {
   align-self: center; width: 100%; margin-block: 1.5rem; display: grid; align-items: start;
@@ -175,19 +172,9 @@ body:has(.studio-page) { background: #fcfaf7; }
 .job-queue ol { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 47.99rem) {
   .studio-header { grid-template-columns: 1fr auto; }
-  .studio-header nav { grid-row: 2; grid-column: 1 / -1; justify-self: center; }
   .studio-header .robot-status { grid-column: 2; grid-row: 1; }
-  /* The header links switch panels on narrow screens so the queue stays one tap away. */
-  .studio-workspace { grid-template-columns: minmax(0,1fr); }
-  .studio-workspace > :is(.object-preview, .job-queue) { display: none; }
-  .studio-workspace:has(:target) > .drawing-panel:not(:target) { display: none; }
-  .studio-workspace > .object-preview:target,
-  .studio-workspace > .job-queue:has(#queue-heading:target) { display: block; }
-  .studio-workspace .job-queue { height: min(55svh, 24rem); }
-  .studio-page:not(:has(:target)) a[href="#drawing"],
-  .studio-page:has(#drawing:target) a[href="#drawing"],
-  .studio-page:has(#preview:target) a[href="#preview"],
-  .studio-page:has(#queue-heading:target) a[href="#queue-heading"] { background: #dedbd4; }
+  .studio-workspace { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .studio-workspace .job-queue { grid-row: auto; height: min(40svh, 18rem); }
   .object-preview [role="img"] { max-height: 22rem; }
 }
 

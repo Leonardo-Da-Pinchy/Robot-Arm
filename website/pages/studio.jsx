@@ -12,11 +12,6 @@ export default function DrawingPage() {
       <Head><title>Leonardo da Pinchy · Drawing studio</title></Head>
       <header className="studio-header">
         <h1>Leonardo da Pinchy</h1>
-        <nav aria-label="Studio sections">
-          <a href="#drawing">Drawing</a>
-          <a href="#preview">Preview</a>
-          <a href="#queue-heading">Queue</a>
-        </nav>
         <RobotStatus />
       </header>
       <div className="studio-workspace">
