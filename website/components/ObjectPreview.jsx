@@ -68,6 +68,19 @@ export default function ObjectPreview() {
     world.rotation.x = -Math.PI / 2
     scene.add(world)
     const material = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.65, side: THREE.DoubleSide })
+    // Use CAD-space height and face orientation so the wrap stays attached during orbit.
+    material.onBeforeCompile = shader => {
+      shader.uniforms.paperBottom = { value: warp.paperBottom(selected) }
+      shader.vertexShader = "varying float cadHeight; varying float cadNormalZ;\n" + shader.vertexShader
+      shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\n cadHeight = position.z; cadNormalZ = normal.z;")
+      shader.fragmentShader = "varying float cadHeight; varying float cadNormalZ; uniform float paperBottom;\n" + shader.fragmentShader
+      shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `
+        #include <color_fragment>
+        if (cadHeight >= 0.0 && (cadNormalZ > 0.01 || (cadNormalZ >= -0.01 && cadHeight >= paperBottom))) {
+          diffuseColor.rgb = vec3(1.0, 0.983, 0.930);
+        }`)
+    }
     const source = document.getElementById("drawing-canvas")
     const bitmap = document.createElement("canvas")
     bitmap.width = source.width
@@ -118,47 +131,6 @@ export default function ObjectPreview() {
       render()
     }
 
-    // Drag the paper over the face; it stops at the 40% travel limit and at sharp edges.
-    const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2()
-    let drag = null
-    function surfaceUnder(event) {
-      const box = renderer.domElement.getBoundingClientRect()
-      pointer.set((event.clientX - box.left) / box.width * 2 - 1, -(event.clientY - box.top) / box.height * 2 + 1)
-      raycaster.setFromCamera(pointer, camera)
-      const origin = world.worldToLocal(raycaster.ray.origin.clone())
-      const ahead = world.worldToLocal(raycaster.ray.origin.clone().add(raycaster.ray.direction))
-      return { hit: raycaster.intersectObject(paper).length > 0, uv: warp.surfaceHit(selected, origin.toArray(), ahead.sub(origin).toArray()) }
-    }
-    function grab(event) {
-      if (event.button !== 0) return
-      const { hit, uv } = surfaceUnder(event)
-      if (!hit || !uv) return
-      event.stopPropagation()  // keep OrbitControls from turning the view
-      drag = { id: event.pointerId, start: uv, centre: warp.paper().centre }
-      host.setPointerCapture(event.pointerId)
-      host.style.cursor = "grabbing"
-    }
-    function move(event) {
-      if (!drag) {
-        if (event.pointerType === "mouse") host.style.cursor = surfaceUnder(event).hit ? "grab" : ""
-        return
-      }
-      if (event.pointerId !== drag.id) return
-      const { uv } = surfaceUnder(event)
-      if (!uv) return
-      const wanted = [drag.centre[0] + uv[0] - drag.start[0], drag.centre[1] + uv[1] - drag.start[1]]
-      warp.setCentre(selected, warp.clampCentre(selected, wanted, warp.paper().centre))
-    }
-    function release(event) {
-      if (!drag || event.pointerId !== drag.id) return
-      drag = null
-      host.style.cursor = ""
-    }
-    host.addEventListener("pointerdown", grab, { capture: true })
-    host.addEventListener("pointermove", move)
-    host.addEventListener("pointerup", release)
-    host.addEventListener("pointercancel", release)
-
     let geometry
     geometryFor(selected, abort.signal).then(result => {
       if (abort.signal.aborted) { result.dispose(); return }
@@ -181,10 +153,6 @@ export default function ObjectPreview() {
       observer.disconnect()
       controls.dispose()
       stopListening()
-      host.removeEventListener("pointerdown", grab, { capture: true })
-      host.removeEventListener("pointermove", move)
-      host.removeEventListener("pointerup", release)
-      host.removeEventListener("pointercancel", release)
       toEye.current = null
       geometry?.dispose()
       source.removeEventListener("drawingchange", refreshInk)
@@ -200,11 +168,11 @@ export default function ObjectPreview() {
   return <section id="preview" className="object-preview" aria-label="Object preview" data-object={selected}>
     <h2 className="panel-heading">Object preview</h2>
     <div className="relative">
-      <div ref={viewport} role="img" aria-label={objects[selected].label + " 3D preview. Drag the paper to move it."} className="aspect-square w-full" />
+      <div ref={viewport} role="img" aria-label={objects[selected].label + " 3D preview. Drag to rotate the view."} className="aspect-square w-full" />
       {message && <p role="status" className="absolute inset-x-0 top-1/2 text-center text-sm">{message}</p>}
     </div>
     <div className="paper-help">
-      <p>Drag the paper to move it. From the viewer’s spot, the drawing looks flat.</p>
+      <p>Drag to rotate the object.</p>
       <button type="button" onClick={() => toEye.current?.()}>Viewer’s spot</button>
     </div>
     <ObjectCarousel objects={objects} onSelect={setSelected} />

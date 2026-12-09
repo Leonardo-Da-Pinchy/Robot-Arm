@@ -17,10 +17,10 @@ const EYE_ELEVATION_DEG = 35, EYE_DISTANCE_MM = 500, EYE_AIM_HEIGHT_MM = 40
 const elevation = EYE_ELEVATION_DEG * Math.PI / 180
 export const EYE = [-EYE_DISTANCE_MM * Math.cos(elevation), 0, EYE_AIM_HEIGHT_MM + EYE_DISTANCE_MM * Math.sin(elevation)]
 
-/** Height of the paper on the surface at the face centre, mm. Its width follows from looking square from the eye. */
-export const PAPER_HEIGHT_MM = 50
-/** The paper's centre may move this fraction of the object's front width/height each way (40% in total). */
-const TRAVEL_FRACTION = 0.2
+// CAD body heights exclude the fixture below z = 0.
+const heights = { plane: 63, cylinder: 80, mug: 150, pipe: 63, cube: 60 }
+export const paperBottom = key => heights[key] * 0.4
+const fixedCentre = key => ["cube", "mug", "cylinder"].includes(key) ? [0, heights[key] * 0.2] : [0, 0]
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
@@ -119,41 +119,22 @@ function outline(key, f, n = 12) {
 }
 
 const sizes = {}
-/** Apparent paper size (mm across, as seen at the face centre) that makes the paper PAPER_HEIGHT_MM tall on the surface. */
+/** Largest square projection inside both the calibrated patch and the fixed paper wrap. */
 export function paperSize(key) {
   if (sizes[key]) return sizes[key]
-  let lo = 5, hi = 150
+  const { extent, surface } = OBJECTS[key]
+  let lo = 0, hi = Math.max(...extent)
   for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2, pts = outline(key, frame(key, [0, 0], mid))
-    if (pts.some(p => !p)) { hi = mid; continue }
-    const vs = pts.map(p => p[1])
-    if (Math.max(...vs) - Math.min(...vs) > PAPER_HEIGHT_MM) hi = mid
-    else lo = mid
+    const mid = (lo + hi) / 2
+    const fits = outline(key, frame(key, fixedCentre(key), mid)).every(uv => {
+      if (!uv || uv.some((v, axis) => Math.abs(v) > extent[axis] / 2)) return false
+      const { point, normal } = surface.map(...uv)
+      return normal[2] > 0.01 || point[2] >= paperBottom(key)
+    })
+    if (fits) lo = mid
+    else hi = mid
   }
-  return (sizes[key] = lo)
-}
-
-/** True when the paper centred here is within the 40% travel and lies wholly inside the robot patch (so off sharp edges). */
-export function fits(key, centre) {
-  const { extent, front } = OBJECTS[key]
-  if (Math.abs(centre[0]) > TRAVEL_FRACTION * front[0] + 1e-9 || Math.abs(centre[1]) > TRAVEL_FRACTION * front[1] + 1e-9) return false
-  return outline(key, frame(key, centre, paperSize(key))).every(p => p && Math.abs(p[0]) <= extent[0] / 2 && Math.abs(p[1]) <= extent[1] / 2)
-}
-
-/** The allowed centre nearest to `wanted`, moving from the allowed centre `from`; slides along a blocked edge. */
-export function clampCentre(key, wanted, from) {
-  if (fits(key, wanted)) return wanted
-  const reach = target => {
-    let lo = 0, hi = 1
-    for (let i = 0; i < 18; i++) {
-      const mid = (lo + hi) / 2
-      if (fits(key, [from[0] + (target[0] - from[0]) * mid, from[1] + (target[1] - from[1]) * mid])) lo = mid
-      else hi = mid
-    }
-    return [from[0] + (target[0] - from[0]) * lo, from[1] + (target[1] - from[1]) * lo]
-  }
-  const options = [wanted, [wanted[0], from[1]], [from[0], wanted[1]]].map(reach)
-  return options.reduce((best, c) => Math.hypot(c[0] - wanted[0], c[1] - wanted[1]) < Math.hypot(best[0] - wanted[0], best[1] - wanted[1]) ? c : best)
+  return (sizes[key] = lo * 0.995)
 }
 
 /**
@@ -215,9 +196,8 @@ export function toPatchPixels(key, strokes) {
 }
 
 /* Shared state between the drawing canvas and the 3D preview (both load this module from /anamorphic.js). */
-const state = { object: "plane", centres: {} }, listeners = new Set()
+const state = { object: "plane" }, listeners = new Set()
 const notify = () => listeners.forEach(fn => fn(paper()))
-export const paper = () => ({ object: state.object, centre: state.centres[state.object] || [0, 0] })
+export const paper = () => ({ object: state.object, centre: fixedCentre(state.object) })
 export function setObject(key) { if (OBJECTS[key] && key !== state.object) { state.object = key; notify() } }
-export function setCentre(key, centre) { state.centres[key] = centre; if (key === state.object) notify() }
 export function onPaperChange(fn) { listeners.add(fn); return () => listeners.delete(fn) }
