@@ -167,7 +167,9 @@ def plan_job(server,request,response):
                     from .force_control import split_approach,build_envelope
                     if len(summaries)!=1:raise ValueError('Automatic pressure requires one complete stroke')
                     approach,stroke=split_approach(trajectory,summaries[0]);envelope=build_envelope(server,stroke,velocity,acceleration,summaries[0],data.get('pressure_surface'))
-                    append_motion(approach,step,index,step['name']+' pen-up contact approach')
+                    # Touch is judged from free air, so a spring block stuck pressed would read as touching:
+                    # the pen's in-air reading is checked before the approach (force_control.check_in_air).
+                    append_motion(approach,step,index,step['name']+' pen-up contact approach',**({} if data.get('pressure_hold')=='fixed' else {'air_check':True}))
                     if data.get('pressure_hold')=='fixed':
                         # No pressure control: preview keeps the nominal stroke; execution runs the fixed-depth
                         # branch from the checked grid, with the sensor only as an overload stop.

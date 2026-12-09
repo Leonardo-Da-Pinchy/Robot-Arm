@@ -1236,11 +1236,12 @@ class MotionServer(Node):
                 response.success=True;response.message=('Completed step '+str(record['pen_handling']['index']+1)+': '+record['pen_handling']['row']['title'] if record.get('pen_handling') else 'Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified.')
                 handle.succeed();self.stage='completed';return response
             if record.get('force_plan'):
-                from .force_control import execute_force
+                from .force_control import execute_force,check_in_air
                 from .job_operations import run_motion
                 from .job_planning import operation_digest
                 force=record['force_plan']
                 if operation_digest([force['envelope']['request']])!=record['force_digest']:raise RuntimeError('Force preview changed; replan')
+                check_in_air(self)   # touch is judged from free air: refuse a stuck spring block while still in the air
                 run_motion(self,handle,dict(record,operations=[{},{}]),dict(trajectory=force['approach'],name='Pen-up contact approach',index=0))
                 execute_force(self,handle,record,force['envelope'],force['stroke'])
                 response.success=True;response.measured_pose=self.estimated_pose();response.message='Automatic contact, pressure-controlled stroke and unload completed.'

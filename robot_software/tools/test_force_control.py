@@ -37,28 +37,27 @@ class ForcePreviewTests(unittest.TestCase):
 
 
 class PressureThresholdTests(unittest.TestCase):
-    """December 9 (night): touch from the pre-stroke reading, load limits from free air."""
+    """December 9 (owner): stay in about 3.1-3.3 V; every threshold from free air, no press after touch."""
     def request(self):
         return NS(contact_below_v=0.,target_high_v=0.,target_low_v=0.,overload_below_v=0.,press_after_touch_m=0.)
 
-    def test_band_mode_holds_in_the_spring_plateau_and_presses_after_touch(self):
+    def test_band_mode_stays_between_3_10_and_3_30_volts_without_a_press(self):
         r=referenced(self.request(),3.41,3.41)
-        self.assertAlmostEqual(r.contact_below_v,3.31);self.assertAlmostEqual(r.target_high_v,2.91)
-        self.assertAlmostEqual(r.target_low_v,2.51);self.assertAlmostEqual(r.overload_below_v,2.41)
-        self.assertAlmostEqual(r.press_after_touch_m,.0015)
+        self.assertAlmostEqual(r.contact_below_v,3.31);self.assertAlmostEqual(r.target_high_v,3.30)
+        self.assertAlmostEqual(r.target_low_v,3.10);self.assertAlmostEqual(r.overload_below_v,2.41)
+        self.assertEqual(r.press_after_touch_m,0.)
         self.assertAlmostEqual(referenced(self.request(),3.41,3.41,press=.0005).press_after_touch_m,.0005)
 
-    def test_touch_mode_holds_just_past_touch(self):
+    def test_touch_mode_backs_off_only_near_overload(self):
         r=referenced(self.request(),3.41,3.41,hold='touch')
-        self.assertAlmostEqual(r.target_high_v,3.29);self.assertAlmostEqual(r.press_after_touch_m,.001)
+        self.assertAlmostEqual(r.target_high_v,3.30);self.assertAlmostEqual(r.target_low_v,2.51);self.assertEqual(r.press_after_touch_m,0.)
 
-    def test_a_stuck_block_moves_touch_but_not_the_load_limits(self):
-        r=referenced(self.request(),3.18,3.41)
-        self.assertAlmostEqual(r.contact_below_v,3.08);self.assertAlmostEqual(r.target_high_v,2.91)
-        self.assertAlmostEqual(r.target_low_v,2.51);self.assertAlmostEqual(r.overload_below_v,2.41)
-
-    def test_a_block_stuck_near_the_load_limits_is_refused(self):
-        with self.assertRaisesRegex(RuntimeError,'stuck pressed'):referenced(self.request(),2.55,3.41)
+    def test_a_pressed_reading_before_the_stroke_does_not_move_the_thresholds(self):
+        # 10:52: the pen landed on the paper in the approach (2.70 V); touch at 2.60 V pushed it to the end of travel.
+        for baseline in (3.18,2.70):
+            r=referenced(self.request(),baseline,3.41)
+            self.assertAlmostEqual(r.contact_below_v,3.31);self.assertAlmostEqual(r.target_high_v,3.30)
+            self.assertAlmostEqual(r.target_low_v,3.10);self.assertAlmostEqual(r.overload_below_v,2.41)
 
     def test_free_air_uses_the_sensor_nominal_only_when_plausible(self):
         self.assertAlmostEqual(free_air(dict(nominal_excitation_v=3.41),3.2),3.41)

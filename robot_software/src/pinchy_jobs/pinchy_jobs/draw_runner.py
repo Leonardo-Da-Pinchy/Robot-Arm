@@ -31,7 +31,7 @@ STATE_TEXT=dict(received='Received (not converted)',converted='Converted',awaiti
 EXAMPLE_PREFIX='example_'
 PEN_MODES=(('pressure','Touch and pressure: touch, press into the spring, hold; pushes deeper when the load lightens',.003),
            ('fixed','Fixed on the calibrated face: no pressure sensing, pen runs a set depth past the calibrated face (sensor only as overload stop)',.003),
-           ('touch','Touch once, press into the spring, then hold that depth (only lost contact / overload corrected)',.003),
+           ('touch','Touch once, then hold that depth (only lost contact / overload corrected)',.003),
            ('air','Air: trace 5 mm above the face, no touching',.005))
 STALE_S=5.
 FOLLOW_MOVE_M=.002      # update the scene when the tracked platform moved this far...
@@ -90,7 +90,7 @@ def with_pen_mode(setup,mode):
 
 # Default "Press" per pen mode (mm). pressure/touch: past the first touch, into the pen's spring block
 # (~5 mm travel; the load hardly changes once 1-2 mm in). fixed: past the calibrated face.
-PRESS_DEFAULT_MM=dict(pressure=1.5,touch=1.,fixed=2.5)
+PRESS_DEFAULT_MM=dict(pressure=0.,touch=0.,fixed=2.5)   # owner, Dec 9: no extra push after touch (3.1-3.3 V band)
 
 
 def prepare(inbox,job_id,setup,job=None,drag_tilt_deg=0.,pressure_hold='band',press_m=None):
@@ -269,7 +269,11 @@ def main():
             self.touch_button.setToolTip('Move the pen with arrow buttons to touch the face corners; each one shows in RViz; then fit and save the platform position')
             self.touch_button.clicked.connect(self.open_touch_off);right.addWidget(self.touch_button);self.touch_window=None
             self.calibration=QLabel('');self.calibration.setWordWrap(True);right.addWidget(self.calibration);self.calibration_at=0.
-            self.reset_button=QPushButton('Reset face pen calibration (use the camera placement as-is)');self.reset_button.clicked.connect(self.reset_touch_off);right.addWidget(self.reset_button)
+            self.offset_box=QCheckBox('Add the pen offset to the camera placement (untick: camera placement as-is; the calibration is kept)')
+            self.offset_box.setToolTip('The face pen calibration is kept as an offset from where the camera sees the platform, in the platform frame, so it follows the platform and applies to any object on it')
+            self.offset_box.toggled.connect(self.toggle_offset);right.addWidget(self.offset_box)
+            self.link_button=QPushButton('Link the camera to this calibration (only if the platform has not moved since the touch-off)')
+            self.link_button.clicked.connect(self.link_camera);right.addWidget(self.link_button)
             qos=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
             node.create_subscription(String,'/pinchy_motion/status',self.on_status,qos)
             node.create_subscription(String,'/robot_description',lambda m:setattr(self,'model',m.data),qos)
@@ -347,13 +351,42 @@ def main():
                 if not self.run:self.notice.setText(f'Platform {why}: scene updated.' if ok else 'Could not follow the platform: '+message)
             try:self.platform.select_object(name);self.shown_object=name;self.platform.save(on_done=done)
             except Exception as error:done(False,str(error))
-        def reset_touch_off(self):
+        def toggle_offset(self,on):
+            """Add or leave out the pen offset, then re-place the object from the camera (or the touched placement)."""
+            from pinchy_motion import face_touch_off as touch
+            from pinchy_motion.platform_setup import average_pose
+            self.calibration_at=0.
+            if self.run is not None:self.notice.setText('Finish or stop the drawing first.');self.sync_offset_box();return
+            if not touch.set_enabled(on):self.notice.setText('No face pen calibration is saved yet.');self.sync_offset_box();return
+            data=touch.active();name=(self.platform.setup or {}).get('mounted',{}).get('object')
+            if on and data and not data.get('camera'):
+                xyz,yaw,how=data['touched']['top_center_m'],data['touched']['yaw_deg'],'touched placement restored (no camera reference)'
+            else:
+                try:xyz,yaw,_,_=average_pose(self.platform.fresh())
+                except ValueError:
+                    self.notice.setText('Pen offset '+('on' if on else 'off')+'. The camera does not see the platform now: the object moves when it does (Follow the camera or Capture current placement).');return
+                xyz,yaw,_=touch.corrected(xyz,yaw);how='camera placement'+(' + pen offset' if on else ' as-is')
+            self.platform.captured=(xyz,yaw,f"{how[0].upper()+how[1:]} {time.strftime('%Y-%m-%d %H:%M:%S')} (draw window)")
+            def done(ok,message):self.notice.setText(('Pen offset '+('ON' if on else 'OFF')+f': {how}; scene updated.') if ok else 'Could not move the object: '+message)
+            try:
+                if name:self.platform.select_object(name)
+                self.platform.save(on_done=done)
+            except Exception as error:done(False,str(error))
+        def sync_offset_box(self):
+            from pinchy_motion import face_touch_off as touch
+            self.offset_box.blockSignals(True);self.offset_box.setChecked(touch.active() is not None);self.offset_box.blockSignals(False)
+        def link_camera(self):
             from python_qt_binding.QtWidgets import QMessageBox
             from pinchy_motion import face_touch_off as touch
-            if not touch.active():self.notice.setText('No face pen calibration is on.');return
-            if QMessageBox.question(self,'Reset calibration','Switch off the face pen calibration? It stays in calibration/backups.')!=QMessageBox.Yes:return
-            touch.reset();self.calibration_at=0.
-            self.notice.setText('Face pen calibration switched off. Follow the camera or Capture current placement to put the object back where the camera sees it.')
+            from pinchy_motion.platform_setup import average_pose
+            try:xyz,yaw,spread,_=average_pose(self.platform.fresh())
+            except ValueError as error:self.notice.setText('The camera must see the platform steadily: '+str(error));return
+            if QMessageBox.question(self,'Link the camera',f'Use the camera\'s current view of the platform (x {xyz[0]*1000:.0f}, y {xyz[1]*1000:.0f} mm, yaw {yaw:.1f}°) as the reference for the pen calibration? '
+                'Only right if the platform has not moved since the touch-off (Check corners in the face window first).')!=QMessageBox.Yes:return
+            try:data=touch.link_camera(xyz,yaw)
+            except ValueError as error:self.notice.setText(str(error));return
+            self.calibration_at=0.
+            self.notice.setText(f"Camera linked: the pen offset is {math.hypot(*data['offset_in_platform_frame_m'])*1000:.1f} mm, {data['yaw_offset_deg']:+.2f}° from the camera's placement and now follows the platform.")
         def open_touch_off(self):
             if self.run is not None:self.notice.setText('Finish or stop the drawing first.');return
             if self.touch_window is not None and self.touch_window.isVisible():self.touch_window.raise_();return
@@ -538,7 +571,8 @@ def main():
                 self.calibration_at=time.monotonic()
                 try:
                     from pinchy_motion import face_touch_off as touch
-                    self.calibration.setText(touch.describe());self.reset_button.setEnabled(touch.active() is not None)
+                    self.calibration.setText(touch.describe());self.sync_offset_box();self.offset_box.setEnabled(touch.saved() is not None and self.run is None)
+                    self.link_button.setVisible(touch.locked());self.link_button.setEnabled(touch.locked() and len(self.platform.fresh())>=5 and self.run is None)
                 except Exception as error:self.calibration.setText('Face pen calibration: '+str(error))
             phase=(self.run or {}).get('phase')
             self.banner.setText(('Robot not connected' if not self.fresh() else ('REAL hardware' if self.hardware() else 'MOCK')+' | '+str(self.status.get('stage',''))+(' | '+str(self.status.get('reason')) if self.status.get('reason') else '')))

@@ -48,11 +48,16 @@ def fresh_sensor(server):
 #   was only reached 3.9 mm past the face.
 # - After touch the pen is pressed a set distance into the spring (PRESS_AFTER_TOUCH_M) and that
 #   depth is held; 'band' (pressure) also pushes deeper once the load lightens toward the edge.
+# - December 9 (owner, after the 10:51 run): the 1.5 mm press drove the pen to ~2.7 V and pulled
+#   the paper; a pen that landed on the paper during the approach set touch at 2.60 V and was
+#   pushed to the end of travel. Stay light, in about 3.1-3.3 V: every threshold now comes from
+#   free air, touch and "light" both at 0.10 V below it, back off at 3.10 V, no press after touch.
 TOUCH_DROP_V=.10
-LIGHT_DROP_V=.50          # 'band': lighter than free-0.50 V (leaving the plateau) -> push deeper
-NEAR_OVERLOAD_DROP_V=.90  # back off
+LIGHT_DROP_V=.11          # lighter than free-0.11 V -> push deeper (just under touch)
+NEAR_OVERLOAD_DROP_V=.31  # 'band': heavier than free-0.31 V (3.10 V) -> back off
+TOUCH_HOLD_BACKOFF_DROP_V=.90   # 'touch' (hold the depth): back off only near overload
 OVERLOAD_DROP_V=1.        # stop
-PRESS_AFTER_TOUCH_M=dict(band=.0015,touch=.001)
+PRESS_AFTER_TOUCH_M=dict(band=0.,touch=0.)
 STUCK_WARNING_V=.15
 
 
@@ -75,14 +80,27 @@ def air_baseline(server,duration=.5):
     return baseline,spread
 
 
+STUCK_REFUSE_DROP_V=.08   # in the air before the approach, this far below free air: the block is stuck
+
+
+def check_in_air(server):
+    """Before a pressure stroke's pen-up approach (pen still in the air): refuse a spring block stuck pressed.
+
+    Touch is judged from free air (3.31 V), so a stuck block would read as touching and the stroke
+    would be drawn in the air. Returns (reading, free air)."""
+    baseline,_=air_baseline(server);free=free_air(fresh_sensor(server),baseline)
+    if free-baseline>STUCK_REFUSE_DROP_V:
+        raise RuntimeError(f'The pen reads {baseline:.2f} V in the air before the stroke ({free-baseline:.2f} V below free air {free:.2f} V): '
+            'its spring block is stuck pressed. Push the pen in and let it go (or tap the holder) until it reads near free air, then run again')
+    return baseline,free
+
+
 def referenced(request,baseline,free=None,hold='band',press=None):
-    """Controller thresholds for one stroke: touch from the pre-stroke reading, load limits from free air."""
+    """Controller thresholds for one stroke, all from free air (the pre-stroke reading may already be pressed)."""
     free=float(baseline) if free is None else max(float(free),float(baseline))
-    contact=baseline-TOUCH_DROP_V;overload=free-OVERLOAD_DROP_V;low=free-NEAR_OVERLOAD_DROP_V
-    high=contact-.02 if hold=='touch' else min(free-LIGHT_DROP_V,contact-.02)
-    if not overload<low<high<contact:
-        raise RuntimeError(f'The pen reads {baseline:.2f} V in the air, {free-baseline:.2f} V below free air ({free:.2f} V): it is stuck pressed in its '
-            'spring holder, leaving no room to sense touch. Lift the pen and tap or wiggle the holder until it reads near free air, then run again')
+    contact=free-TOUCH_DROP_V;overload=free-OVERLOAD_DROP_V;high=free-LIGHT_DROP_V
+    low=free-(TOUCH_HOLD_BACKOFF_DROP_V if hold=='touch' else NEAR_OVERLOAD_DROP_V)
+    if not overload<low<high<contact:raise RuntimeError(f'Pressure thresholds out of order for free air {free:.2f} V')
     r=copy.copy(request);r.contact_below_v=contact;r.target_high_v=high;r.target_low_v=low;r.overload_below_v=overload
     r.press_after_touch_m=float(PRESS_AFTER_TOUCH_M.get(hold,0.) if press is None else press);return r
 
@@ -345,7 +363,12 @@ def build_envelope(server,stroke,velocity_scale=1.,acceleration_scale=1.,summary
         # December 9 (night): with the pen pressed into the spring block, deeper costs little load
         # (~0.03 V/mm), so lost contact is corrected at the controller's 1 mm/s cap (the smiley's
         # mouth needed ~2 mm more depth over 3 s: 0.3 mm/s left the pen off the paper for 2 s).
-        seek_speed=.001,correction_speed=.001,correction_acceleration=.01,gain=.003,stale_s=.15,acquire_timeout=45.,recovery_timeout=5.)
+        # December 9 (owner band 3.10-3.30 V, the steep first ~0.5 mm of contact, ~0.46 V/mm): a face
+        # falling away 2-3 mm along a stroke needs the full 1 mm/s from a slightly light reading, so the
+        # gain is the controller's cap (1 mm/s at 0.1 V light) and contact is judged over 0.3 s, not 0.5 s.
+        # Offline (tools/force_law_sim.cpp, 80 ms servo lag, false releases): <= 0.8 % off the paper,
+        # 0.1-1.5 mm into the spring; gain 0.003 / 0.5 s left the pen off the paper 10-60 % there.
+        seek_speed=.001,correction_speed=.001,correction_acceleration=.01,gain=.01,stale_s=.15,acquire_timeout=45.,recovery_timeout=5.,drawing_window_s=.3)
     for field,key in [('lower','lower'),('upper','upper'),('velocity','velocity'),('acceleration','acceleration')]:setattr(r,field,[float(server.limits[n][key]) for n in JOINTS])
     r.velocity=[v*velocity_scale for v in r.velocity];r.acceleration=[a*acceleration_scale for a in r.acceleration]
     return dict(request=r,identity=identity,table_height_m=height,surface=dict(name=surface.name,object_id=surface.object_id,normal=surface.normal.tolist(),offset_m=height),states_checked=len(states)+len(checks),
@@ -395,7 +418,7 @@ def execute_force(server,handle,record,force,stroke):
     if not server.force_config.service_is_ready():raise RuntimeError('Combined pressure controller unavailable; restart the normal application after rebuilding')
     baseline,spread=air_baseline(server);free=free_air(fresh_sensor(server),baseline)
     request=referenced(force['request'],baseline,free,force.get('hold','band'),force.get('press_m'))
-    if free-baseline>STUCK_WARNING_V:server.get_logger().warning(f'Pen reads {baseline:.2f} V in the air ({free-baseline:.2f} V below free air): spring block stuck pressed; touch is judged from {baseline:.2f} V, load limits from {free:.2f} V')
+    if free-baseline>STUCK_WARNING_V:server.get_logger().warning(f'Pen reads {baseline:.2f} V before the stroke ({free-baseline:.2f} V below free air): already on the paper (it backs off to the band) or the spring block is stuck pressed (push and release it)')
     server.get_logger().info('FORCE_BASELINE '+json.dumps(dict(token=request.token,baseline_v=baseline,free_air_v=free,spread_v=spread,touch_below_v=request.contact_below_v,
         hold_v=[request.target_low_v,request.target_high_v],overload_below_v=request.overload_below_v,press_after_touch_m=request.press_after_touch_m,hold=force.get('hold','band'))))
     response=awaited(server,server.force_config.call_async(request),handle,record,timeout=8,required_sensor=True)

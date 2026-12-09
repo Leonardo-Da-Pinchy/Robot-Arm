@@ -8,7 +8,10 @@ face, because drawing targets go through the same FK.
 
 The fitted pose is written to the drawing setup. The camera pose seen at touch-off is kept in
 ``calibration/platform_touch_off.json``, so a later camera reading of the same platform can be
-corrected by the same offset (expressed in the platform frame, so it survives small moves).
+corrected by the same offset (expressed in the platform frame, so it follows the platform as it
+moves or turns, whichever object is mounted on it). The offset can be switched off and on
+(`set_enabled`) without losing it. A touch-off saved while the camera did not see the platform
+gets its camera reference later with `link_camera`, if the platform has not moved since.
 """
 import json,math,struct,time
 from pathlib import Path
@@ -135,13 +138,56 @@ def write_reference(camera_xyz,camera_yaw_deg,touched_xyz,touched_yaw_deg,detail
     archive(path)
     data=dict(format='pinchy.platform_touch_off',version=1,enabled=True,time_unix=time.time(),camera=None if camera_xyz is None else dict(top_center_m=list(camera_xyz),yaw_deg=float(camera_yaw_deg)),
               touched=dict(top_center_m=list(touched_xyz),yaw_deg=float(touched_yaw_deg)),**detail)
-    if camera_xyz is not None:
-        # The correction itself: offset of the touched platform from the camera's, in the platform's own frame.
-        a=math.radians(camera_yaw_deg);delta=np.subtract(touched_xyz,camera_xyz)
-        data['offset_in_platform_frame_m']=[math.cos(a)*delta[0]+math.sin(a)*delta[1],-math.sin(a)*delta[0]+math.cos(a)*delta[1],float(delta[2])]
-        data['yaw_offset_deg']=float(touched_yaw_deg-camera_yaw_deg)
+    _set_offset(data)
     _write(path,data)
     return data
+
+
+def _set_offset(data):
+    """The correction itself: offset of the touched platform from the camera's, in the platform's own frame."""
+    camera=data.get('camera')
+    if not camera:return
+    a=math.radians(camera['yaw_deg']);delta=np.subtract(data['touched']['top_center_m'],camera['top_center_m'])
+    data['offset_in_platform_frame_m']=[math.cos(a)*delta[0]+math.sin(a)*delta[1],-math.sin(a)*delta[0]+math.cos(a)*delta[1],float(delta[2])]
+    data['yaw_offset_deg']=float(data['touched']['yaw_deg']-camera['yaw_deg'])
+
+
+def saved(path=None):
+    """The saved pen calibration whether it is switched on or off, else None."""
+    path=touch_off_path() if path is None else Path(path)
+    try:return json.loads(path.read_text())
+    except (OSError,ValueError):return None
+
+
+def set_enabled(on,path=None):
+    """Add (on) or leave out (off) the pen offset; the calibration stays on disk. False if there is none."""
+    path=touch_off_path() if path is None else Path(path)
+    data=saved(path)
+    if not data:return False
+    if bool(data.get('enabled',True))!=bool(on):
+        archive(path);data['enabled']=bool(on);data['toggled_unix']=time.time();_write(path,data)
+    return True
+
+
+def link_camera(camera_xyz,camera_yaw_deg,path=None):
+    """Give a calibration saved without a camera view its camera reference now, so it becomes an
+    offset that follows the camera. Right only if the platform has not moved since the touch-off
+    (check the corners first)."""
+    path=touch_off_path() if path is None else Path(path)
+    data=active(path)
+    if not data:raise ValueError('No face pen calibration is on')
+    if data.get('camera'):raise ValueError('The face pen calibration already has a camera reference')
+    archive(path);data['camera']=dict(top_center_m=[float(v) for v in camera_xyz],yaw_deg=float(camera_yaw_deg));data['camera_linked_unix']=time.time()
+    _set_offset(data);_write(path,data);return data
+
+
+def move_reference(touched_xyz,touched_yaw_deg,note,path=None):
+    """Replace the touched platform pose (e.g. re-centred after a corner check); the camera reference stays."""
+    path=touch_off_path() if path is None else Path(path)
+    data=active(path)
+    if not data:raise ValueError('No face pen calibration is on')
+    archive(path);data['touched']=dict(top_center_m=[float(v) for v in touched_xyz],yaw_deg=float(touched_yaw_deg))
+    data.setdefault('adjustments',[]).append(dict(time_unix=time.time(),note=str(note)));_set_offset(data);_write(path,data);return data
 
 
 def _write(path,data):
@@ -179,12 +225,14 @@ def reset(path=None):
 
 def describe(path=None):
     data=active(path)
-    if not data:return 'Face pen calibration: OFF (camera placement used as-is)'
+    if not data:
+        return ('Face pen offset: OFF, camera placement used as-is (a saved calibration is kept; tick “Add the pen offset” to use it).'
+                if saved(path) else 'Face pen calibration: none saved (camera placement used as-is)')
     when=time.strftime('%b %d %H:%M',time.localtime(data.get('time_unix',0)))
     shift=data.get('shift_m') or [0,0,0]
     return (f"Face pen calibration: ON, saved {when} on {data.get('patch_id','?')} ({len(data.get('corners',[]))} corners). "
             +(f"Kept as an offset from the camera's platform pose ({np.linalg.norm(data['offset_in_platform_frame_m'])*1000:.1f} mm, {data['yaw_offset_deg']:+.1f}°), so it follows the platform."
-              if data.get('camera') else 'No camera reference: the touched placement is locked (camera follow paused) until you reset.'))
+              if data.get('camera') else 'No camera reference yet: the touched placement is locked (camera follow paused). If the platform has not moved since, Link the camera; else untick the offset.'))
 
 
 def touched_tilt(path=None):

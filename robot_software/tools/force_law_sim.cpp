@@ -22,7 +22,7 @@
 using namespace pinchy_force_controller;
 
 struct Scenario {const char *name; double error_mm, drift_mm, stuck_mm; int dropouts;};
-struct Tuning {std::string name; double press, speed, accel, seek, gain, window; bool absolute; bool touch_band=false;};
+struct Tuning {std::string name; double press, speed, accel, seek, gain, window; bool absolute; bool touch_band=false; bool owner_band=false;};
 
 static double reading(double c_mm) {
   if (c_mm <= 0) return 3.41;
@@ -42,6 +42,8 @@ static Result run(const Scenario &sc, const Tuning &tu, unsigned seed) {
   L.contact = baseline - .10; L.overload = (tu.absolute ? free_v : baseline) - 1.0;
   if (tu.absolute) {L.high = tu.touch_band ? L.contact - .02 : std::min(free_v - .50, L.contact - .02); L.low = free_v - .90;}
   else {L.high = baseline - .22; L.low = baseline - .45;}
+  // Owner, December 9 (after the 10:51 run): stay in 3.1-3.3 V, every threshold from free air.
+  if (tu.owner_band) {L.contact = free_v - .10; L.high = free_v - .11; L.low = free_v - .31; L.overload = free_v - 1.;}
   L.release = std::min(.06, .5 * (L.contact - L.overload));
   L.press = tu.press; L.speed = tu.speed; L.accel = tu.accel; L.seek = tu.seek; L.gain = tu.gain; L.window = tu.window;
   L.min_offset = -.008; L.max_offset = .002;   // 3 mm stand-off + 5 mm past the face (OBJECT_SEEK_PAST_M)
@@ -95,12 +97,16 @@ int main() {
     {"one 2.2 s false release", 0., 0., 0., 3},
     {"drop 2 mm + press/drag dropouts", 0., 2., 0., 2},
     {"stuck 0.5 mm + press/drag dropouts", .5, 0., .5, 2},
+    {"landed on the paper (4.5 mm nearer)", 4.5, 0., 0., 0},
+    {"landed on paper + drag dropouts", 4.5, 0., 0., 1},
   };
   const std::vector<Tuning> tunings = {
     {"before: band 0.22-0.45 V from baseline, 0.3 mm/s", 0., .0003, .006, .001, .003, .5, 0},
     {"after: touch +1.5 mm press, abs. limits, 1 mm/s", .0015, .001, .01, .001, .003, .5, 1},
     {"touch mode: +0.5 mm press, hold, 1 mm/s", .0005, .001, .01, .001, .003, .5, true, 1},
     {"touch mode: no press (hold at touch)", 0., .001, .01, .001, .003, .5, true, 1},
+    {"owner band 3.10-3.30 V, no press, gain .003, 0.5 s window", 0., .001, .01, .001, .003, .5, true, false, true},
+    {"owner band 3.10-3.30 V, no press, gain .01, 0.3 s window (current)", 0., .001, .01, .001, .01, .3, true, false, true},
   };
   for (const auto &tu : tunings) {
     std::printf("\n== %s\n%-32s %8s %8s %9s %9s %9s\n", tu.name.c_str(), "scenario", "skip %", "start s", "mean mm", "min mm", "max mm");

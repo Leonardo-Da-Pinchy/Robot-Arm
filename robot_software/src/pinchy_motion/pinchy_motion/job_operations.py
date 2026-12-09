@@ -142,6 +142,9 @@ def run_operations(server,handle,record):
             branch['retract_trajectory']=reverse_prefix(server,op['descent_trajectory'],branch['held'],op['settings']['speed_m_s'])
             contact_branches[key]=branch
         elif op['kind']=='motion':
+            if op.get('air_check'):
+                from .force_control import check_in_air
+                check_in_air(server)
             if op.get('baseline_before'):
                 from .pickup_calibration import sample_baseline
                 record['pen_sensor_baseline']=sample_baseline(server,handle,record)

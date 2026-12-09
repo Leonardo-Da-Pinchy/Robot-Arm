@@ -3,13 +3,13 @@
   "robot_id": "pinchy-1",
   "platform": {
     "top_center_m": [
-      0.38611867179651416,
-      -0.0026934918497791283,
-      0.048298876962938324
+      0.3896689522303582,
+      -0.009148297437815658,
+      0.054787724222122074
     ],
-    "yaw_deg": -0.23456278463966207,
+    "yaw_deg": 5.23722852748688,
     "verified": false,
-    "source": "Pen touch-off of plane_45_deg.slope corners 2026-12-09 05:33:23 (4 corners, rms 7.2 mm)"
+    "source": "Camera tracking 2026-12-09 11:30:04 (draw window follow; moved 9.8 mm, turned 5.0\u00b0)"
   },
   "mounted": {
     "object": "plane_45_deg",
