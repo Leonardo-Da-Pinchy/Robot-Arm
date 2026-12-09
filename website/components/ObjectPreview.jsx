@@ -133,7 +133,14 @@ export default function ObjectPreview() {
     function refreshInk() {
       ink.fillStyle = "#fffdf7"
       ink.fillRect(0, 0, bitmap.width, bitmap.height)
-      ink.drawImage(source, 0, 0)
+      if (selected === "cube") {
+        const { extent, front } = warp.OBJECTS.cube
+        const w = bitmap.width * extent[0] / front[0]
+        const h = bitmap.height * extent[1] / front[1]
+        ink.drawImage(source, (bitmap.width - w) / 2, (bitmap.height - h) / 2, w, h)
+      } else {
+        ink.drawImage(source, 0, 0)
+      }
       texture.needsUpdate = true
       render()
     }

@@ -20,7 +20,7 @@ export const EYE = [-EYE_DISTANCE_MM * Math.cos(elevation), 0, EYE_AIM_HEIGHT_MM
 // CAD body heights exclude the fixture below z = 0.
 const heights = { plane: 63, cylinder: 80, mug: 150, pipe: 63, cube: 60 }
 export const paperBottom = key => heights[key] * 0.4
-const fixedCentre = key => ["cube", "mug", "cylinder"].includes(key) ? [0, heights[key] * 0.2] : [0, 0]
+const fixedCentre = key => ["mug", "cylinder"].includes(key) ? [0, heights[key] * 0.2] : [0, 0]
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
@@ -106,6 +106,8 @@ function frame(key, centre, size) {
 }
 /** Surface (u, v) for window coordinates a, b in [-1, 1] (a right, b up), or null where the ray misses the face. */
 function landing(key, f, a, b) {
+  // On the cube the canvas maps directly to the calibrated front-face patch.
+  if (key === "cube") return [a * OBJECTS.cube.extent[0] / 2, b * OBJECTS.cube.extent[1] / 2]
   const target = add(add(f.middle, mul(f.right, a * f.size / 2)), mul(f.up, b * f.size / 2))
   return OBJECTS[key].surface.hit(EYE, sub(target, EYE))
 }
@@ -121,6 +123,7 @@ function outline(key, f, n = 12) {
 const sizes = {}
 /** Largest square projection inside both the calibrated patch and the fixed paper wrap. */
 export function paperSize(key) {
+  if (key === "cube") return OBJECTS.cube.extent[0]
   if (sizes[key]) return sizes[key]
   const { extent, surface } = OBJECTS[key]
   let lo = 0, hi = Math.max(...extent)
@@ -146,7 +149,9 @@ export function paperMesh(key, centre, n = 24, lift = 0.25) {
   const positions = [], uvs = []
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
     const a = -1 + 2 * i / n, b = -1 + 2 * j / n, uv = landing(key, f, a, b)
-    const { point, normal } = surface.map(...(uv || [centre[0], centre[1]]))
+    // The physical sheet goes to the edges. The drawing keeps the robot's 2 mm inset.
+    const sheetPoint = key === "cube" ? [a * OBJECTS.cube.front[0] / 2, b * OBJECTS.cube.front[1] / 2] : uv
+    const { point, normal } = surface.map(...(sheetPoint || centre))
     positions.push(...add(point, mul(normal, lift)))
     uvs.push(i / n, j / n)
   }
