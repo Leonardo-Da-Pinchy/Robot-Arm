@@ -100,3 +100,54 @@ real stack busy, so none of the following has been seen working end to end:
   part loader into the draw window, or retire it, after the demo.
 - **Hosted service.** The website and bridge have only run locally in mock
   (roadmap rows 20-22).
+
+## December 9: touch-and-pressure drawing on object faces
+
+- Draw window **Pen** selector: *Touch and pressure* (default) plans every stroke
+  3 mm off the face with automatic pressure; *Air* traces 5 mm off. A **Drag tilt**
+  box (0–15°) leans the pen back against the stroke direction; pressure still pushes
+  along the face's outward normal, not the pen axis.
+- Pressure planning now uses the face normal (`force_control.Surface`): grid
+  offsets, planarity (≤1 mm), pen angle (≤16° from the normal), surface speed
+  (tangential part only) and the pen-vs-object contact check. The controller may
+  seek 4 mm past the modeled face; the pen alone may enter only that object, ≤5.5 mm.
+  Object-face depth is judged from the tip pose (mesh contact points are unreliable);
+  this relies on the face being convex (verified for the 45° plane mesh).
+- Grid rows keep the nominal pen twist (`full` IK, free twist only as fallback);
+  the free twist made the tip speed wobble at deep offsets.
+- Built-in examples (line, circle, zigzag, square) appear in the window for the
+  mounted object; they are local runs and report nothing to the website.
+- Older inbox drawings made for a 50×50 mm face now run if every point fits the
+  current face.
+- Window robustness: no blocking calls; a run ends with a message if the motion
+  server is silent for 5 s; **Lift pen clear** backs the pen 20 mm along its axis.
+- Mock planning (Dec 9, no tilt): line, circle and square plan. **Known failure:**
+  zigzag (pre-fix contact check; not re-tested). Drag tilt not yet tested on the plane.
+- Debug aid: `PINCHY_CORRIDOR_DUMP=<dir>` on the motion server saves per-level
+  corridor surface speeds when planning pressure strokes.
+- Draw window opens the shared planning RViz view (same layout and model parameters
+  as `planning_stack.py`, display only) when no RViz is running; **Open RViz** reopens it.
+- Selecting a drawing puts its object on the holder in the scene straight away.
+- **Follow the camera** (default on): while idle, the scene object moves to the
+  camera-tracked platform pose when it moved ≥2 mm or turned ≥1.5° with steady
+  tracking (≤3 mm / 3° spread); each move is saved to `drawing_setup.json`. Pressing
+  Plan/Draw takes the latest pose, then the scene stays frozen until the run ends.
+- Draw window platform column is compact: Capture current placement, Object,
+  Seating, Save and show (the pose panel keeps the full column). Each drawing row has
+  a **View** button that opens the drawing on its face outline, in drawing order.
+- Reach failures in the window now quote the scene's platform placement.
+- Dec 9 03:05 hardware attempt: the camera placed the platform at x 405, y −14 mm,
+  turned 99° (tags 16, 17, steady), versus the design pose x 279, y 0, 0°. The
+  example line then failed with "no alternative start IK found" (it plans at the
+  design pose on the mock). Open: confirm the physical placement / camera yaw.
+- **Face-corner pen touch-off** (`fine_teach` → `f`): touch the pen tip to the four
+  physical corners of the mounted object's flat face (from the mesh; the slope is
+  70 × 84.9 mm around the 66 × 80 mm drawing area). A level rigid fit (x, y, z, yaw)
+  moves the platform so modeled corners meet the touched ones, using commanded joints
+  through the planner's FK, so camera-to-arm and local kinematic error are absorbed.
+  Saves `drawing_setup.json`, applies the scene, and keeps the camera pose seen at that
+  moment in `calibration/platform_touch_off.json`; Capture current placement and
+  Follow the camera then apply the same offset (in the platform frame). Tested with a
+  scripted arm (recovers a planted 5 mm / 1.5° error exactly); not yet on hardware.
+- Dec 9 hardware attempt on the slope (0° tilt): stick-slip swoops ("pen sticks,
+  then the tip shoots over"), and the drawing landed low on the page.

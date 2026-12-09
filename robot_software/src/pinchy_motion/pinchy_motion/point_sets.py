@@ -93,6 +93,20 @@ def normalize(data,bounds=None,allow_empty=False):
         raise ValueError('Required TCP cruise speed needs a continuous trace style')
     for field in ('notes','source'):
         if field in data:result[field]=data[field]
+    if data.get('pressure_surface') is not None:
+        # The object face a pressure stroke touches (drawing jobs): outward normal and
+        # normal-offset in base_link, and the scene object the pen may enter.
+        surface=data['pressure_surface']
+        if result['pressure_mode']!='regulate' or not isinstance(surface,dict):raise ValueError('pressure_surface belongs to an automatic-pressure stroke')
+        normal=np.asarray(vector(surface.get('normal'),'Pressure surface normal'),dtype=float);norm=float(np.linalg.norm(normal))
+        if norm<1e-9:raise ValueError('Pressure surface normal must be nonzero')
+        object_id=surface.get('object_id')
+        if not isinstance(object_id,str) or not object_id.startswith('drawing_object_'):raise ValueError('Pressure surface object must be a drawing object')
+        result['pressure_surface']=dict(object_id=object_id,name=str(surface.get('name',object_id)),normal=(normal/norm).tolist(),
+            offset_m=number(surface.get('offset_m'),'Pressure surface offset',-2.,2.))
+    if data.get('pressure_hold') is not None:
+        if result['pressure_mode']!='regulate' or data['pressure_hold'] not in ('band','touch','fixed'):raise ValueError('pressure_hold is band, touch or fixed, on an automatic-pressure stroke')
+        result['pressure_hold']=data['pressure_hold']
     json.dumps(result,allow_nan=False)
     return result
 

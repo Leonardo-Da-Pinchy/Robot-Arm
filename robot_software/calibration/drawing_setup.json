@@ -2,13 +2,33 @@
   "schema_version": 1,
   "robot_id": "pinchy-1",
   "platform": {
-    "top_center_m": [0.2788353, 0.0, 0.029456],
-    "yaw_deg": 0.0,
+    "top_center_m": [
+      0.38611867179651416,
+      -0.0026934918497791283,
+      0.048298876962938324
+    ],
+    "yaw_deg": -0.23456278463966207,
     "verified": false,
-    "source": "Dec 2 design placement (platform centre x 278.8 mm on the base centreline, top 35 mm above the measured table plane at z -5.544 mm); x, y and yaw not measured"
+    "source": "Pen touch-off of plane_45_deg.slope corners 2026-12-09 05:33:23 (4 corners, rms 7.2 mm)"
   },
-  "mounted": {"object": "plane_45_deg", "seating_yaw_deg": 0},
-  "enabled_patches": ["plane_45_deg.slope"],
-  "drawing": {"mode": "air", "stand_off_m": 0.005, "lift_m": 0.010},
+  "mounted": {
+    "object": "plane_45_deg",
+    "seating_yaw_deg": 0
+  },
+  "enabled_patches": [
+    "plane_45_deg.slope"
+  ],
+  "drawing": {
+    "mode": "air",
+    "stand_off_m": 0.005,
+    "lift_m": 0.01,
+    "stroke_speed_m_s": 0.006,
+    "stroke_acceleration_m_s2": 0.02,
+    "lift_speed_m_s": 0.006,
+    "joint_speed_deg_s": 60.0,
+    "joint_acceleration_deg_s2": 180.0,
+    "max_part_seconds": 90.0,
+    "max_part_steps": 64
+  },
   "notes": "Edit after measuring the platform (PLAN.md adjustment 7). Change enabled_patches only after tools/check_drawing_reach.py passes for that patch."
 }

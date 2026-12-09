@@ -29,15 +29,25 @@ class RowFailed(ValueError):
     pass
 
 
-def solve_row(solver, cache, q, target, t, offsets, zero, stop=lambda: False):
+def solve_row(solver, cache, q, target, t, offsets, zero, stop=lambda: False, normal=(0., 0., 1.)):
+    """Offsets move the tip along the outward surface normal (world +Z for the table)."""
+    normal = np.asarray(normal, dtype=float)
     solver.cache = [np.array(c) for c in cache]
     row = np.empty((len(offsets), 6)); row[zero] = q
     for indices in (range(zero - 1, -1, -1), range(zero + 1, len(offsets))):
         seed = np.array(q, dtype=float)
         for k in indices:
-            shifted = np.array(target, dtype=float); shifted[2, 3] += offsets[k]
-            found = solver.search(shifted, seed, 'tool_axis', valid=lambda value: np.max(abs(np.asarray(value) - seed)) < .12,
-                stop=stop, budget=.12, attempts=2, position_tolerance=1e-7, angle_tolerance=1e-6)
+            shifted = np.array(target, dtype=float); shifted[:3, 3] += offsets[k] * normal
+            # Keep the nominal row's full orientation (twist about the pen too) so the solution
+            # varies smoothly from row to row; a free twist let neighbouring rows choose
+            # different twists, and blending between them wobbled the tip speed at deep levels.
+            # Free twist remains the fallback where the fixed orientation has no solution.
+            found = None
+            for mode in ('full', 'tool_axis'):
+                found = solver.search(shifted, seed, mode, valid=lambda value: np.max(abs(np.asarray(value) - seed)) < .12,
+                    stop=stop, budget=.12, attempts=2, position_tolerance=1e-7, angle_tolerance=1e-6)
+                if found is not None:
+                    break
             if found is None:
                 raise RowFailed(f'No continuous IK for pressure corridor at {t:.2f}s / {offsets[k]*1000:.2f}mm; no force plan retained')
             seed = np.asarray(found); row[k] = seed
@@ -47,22 +57,22 @@ def solve_row(solver, cache, q, target, t, offsets, zero, stop=lambda: False):
 _worker = None
 
 
-def _start_worker(model, limits, cache, offsets, zero):
+def _start_worker(model, limits, cache, offsets, zero, normal=(0., 0., 1.)):
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # the parent owns Stop/shutdown
     global _worker
     from .ik import BoundedIK
-    _worker = (BoundedIK(model, limits), cache, offsets, zero)
+    _worker = (BoundedIK(model, limits), cache, offsets, zero, np.asarray(normal, dtype=float))
 
 
 def _worker_row(index, q, target, t):
-    solver, cache, offsets, zero = _worker
+    solver, cache, offsets, zero, normal = _worker
     try:
-        return index, solve_row(solver, cache, q, target, t, offsets, zero), None
+        return index, solve_row(solver, cache, q, target, t, offsets, zero, normal=normal), None
     except RowFailed as error:
         return index, None, str(error)
 
 
-def build_grid(server, times, nominal, poses, offsets, zero, workers=None):
+def build_grid(server, times, nominal, poses, offsets, zero, workers=None, normal=(0., 0., 1.)):
     """Return the (rows, offsets, 6) grid or raise the first row's failure in time order."""
     solver = server.ik_solver
     cache = [np.array(c) for c in solver.cache]
@@ -71,13 +81,13 @@ def build_grid(server, times, nominal, poses, offsets, zero, workers=None):
     try:
         if workers > 1 and len(times) >= MIN_POOL_ROWS and isinstance(getattr(server, 'model', None), str):
             try:
-                return _pooled(server, times, nominal, poses, offsets, zero, cache, stopped, min(workers, os.cpu_count() or 1))
+                return _pooled(server, times, nominal, poses, offsets, zero, cache, stopped, min(workers, os.cpu_count() or 1), normal)
             except _PoolUnavailable as error:
                 server.get_logger().warn(f'Pressure corridor worker pool unavailable ({error}); solving rows in-process')
         grid = np.empty((len(times), len(offsets), 6))
         for i, (t, q, target) in enumerate(zip(times, nominal, poses)):
             if stopped(): raise RuntimeError('Force corridor planning stopped')
-            grid[i] = solve_row(solver, cache, q, target, t, offsets, zero, stopped)
+            grid[i] = solve_row(solver, cache, q, target, t, offsets, zero, stopped, normal)
             if i % 10 == 0: server.planning_step(PHASE, i, len(times), 'time rows')
         return grid
     finally:
@@ -88,11 +98,11 @@ class _PoolUnavailable(RuntimeError):
     pass
 
 
-def _pooled(server, times, nominal, poses, offsets, zero, cache, stopped, workers):
+def _pooled(server, times, nominal, poses, offsets, zero, cache, stopped, workers, normal=(0., 0., 1.)):
     grid = np.empty((len(times), len(offsets), 6)); failures = {}; done = 0
     try:
         pool = ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context('spawn'), initializer=_start_worker,
-            initargs=(server.model, server.limits, cache, np.asarray(offsets, dtype=float), int(zero)))
+            initargs=(server.model, server.limits, cache, np.asarray(offsets, dtype=float), int(zero), tuple(float(c) for c in normal)))
     except Exception as error:
         raise _PoolUnavailable(str(error)) from error
     try:

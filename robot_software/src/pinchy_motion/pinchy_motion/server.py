@@ -483,6 +483,10 @@ class MotionServer(Node):
                 for future,_ in futures:
                     if not future.done():future.cancel()
 
+    def scene_object_ids(self):
+        request=GetPlanningScene.Request();request.components.components=PlanningSceneComponents.WORLD_OBJECT_NAMES
+        return {o.id for o in self.call(self.scene,request).scene.world.collision_objects}
+
     def scene_digest(self):
         request=GetPlanningScene.Request()
         request.components.components=(PlanningSceneComponents.WORLD_OBJECT_GEOMETRY|PlanningSceneComponents.OCTOMAP|

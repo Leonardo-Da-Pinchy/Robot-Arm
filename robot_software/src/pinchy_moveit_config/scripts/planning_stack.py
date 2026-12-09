@@ -66,6 +66,8 @@ def visualization_config(grid_view=False):
                   'History Policy':'Keep Last','Reliability Policy':'Reliable'}},
         {'Class':'rviz_default_plugins/InteractiveMarkers','Name':'Draggable goal','Enabled':True,
          'Interactive Markers Namespace':'/pinchy_motion/goal','Show Descriptions':True,'Show Axes':False},
+        {'Class':'rviz_default_plugins/MarkerArray','Name':'Pen touch-off points','Enabled':True,
+         'Topic':{'Value':'/pinchy_motion/touch_off_points','Depth':1,'Durability Policy':'Transient Local','History Policy':'Keep Last','Reliability Policy':'Reliable'}},
         {'Class':'rviz_default_plugins/MarkerArray','Name':'Working region (400 mm cube)','Enabled':True,
          'Topic':{'Value':'/pinchy_motion/working_region','Depth':1,'Durability Policy':'Transient Local',
                   'History Policy':'Keep Last','Reliability Policy':'Reliable'}},

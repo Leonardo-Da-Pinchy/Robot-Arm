@@ -204,6 +204,26 @@ class Session:
         if outcome.status!=GoalStatus.STATUS_SUCCEEDED or outcome.result.error_code!=0:
             raise ValueError('Nudge did not finish cleanly: '+(outcome.result.error_string or f'status {outcome.status}'))
         time.sleep(.25)
+    def step_to(self,target):
+        """Move all joints to `target` in nudge-sized pieces (at most 6 degrees per joint each, 5 deg/s)."""
+        from action_msgs.msg import GoalStatus
+        limits=model_limits(self.root())
+        for name,value in zip(JOINTS,target):
+            if not limits[name]['lower']<=value<=limits[name]['upper']:raise ValueError(f'{name} would leave its limits')
+        while True:
+            reason=self.blocked()
+            if reason:raise ValueError('Not moved: '+reason)
+            commanded,_=self.state();gap=np.subtract(target,commanded)
+            if np.max(np.abs(gap))<1e-6:return
+            piece=list(np.asarray(commanded)+gap*min(1.,MAX_STEP/np.max(np.abs(gap))))
+            goal,seconds=jog_goal(commanded,piece,limits)
+            accepted=self.client.send_goal_async(goal);self.wait(accepted,3.);self.handle=accepted.result()
+            if not self.handle.accepted:self.handle=None;raise ValueError('Controller rejected the move')
+            try:
+                result=self.handle.get_result_async();self.wait(result,seconds+4.);outcome=result.result()
+            finally:self.handle=None
+            if outcome.status!=GoalStatus.STATUS_SUCCEEDED or outcome.result.error_code!=0:raise ValueError('Move did not finish cleanly: '+(outcome.result.error_string or f'status {outcome.status}'))
+            time.sleep(.25)
     def wait(self,future,seconds):
         deadline=time.monotonic()+seconds
         while not future.done():
@@ -360,6 +380,278 @@ def teach_table(session,keys,hardware):
         {'c':('capture a contact here',grab),'u':('undo the last contact',undo),'f':('fit and show the error',lambda:fit() and False),'w':('fit, review and save',write)})
 
 
+def teach_face(session,keys):
+    """Touch the pen tip to the four physical corners of the mounted object's face."""
+    from geometry_msgs.msg import PoseStamped
+    from scipy.spatial.transform import Rotation
+    from std_srvs.srv import Trigger
+    from . import face_touch_off as touch
+    from . import platform_setup as ps
+    from .drawing_surfaces import PATCHES,default_setup_path,read_setup
+    setup=read_setup(default_setup_path());name=setup['mounted']['object']
+    faces=[p for p in setup['enabled_patches'] if PATCHES[p]['object']==name and PATCHES[p]['surface']['kind']=='plane']
+    if not faces:raise ValueError(f'The {name} has no flat enabled face to touch off')
+    patch=faces[0]
+    if len(faces)>1:
+        for i,f in enumerate(faces,1):print(f'  {i}  {f}')
+        choice=keys.ask('  Which face? [1]: ') or '1'
+        patch=faces[int(choice)-1] if choice.isdigit() and 1<=int(choice)<=len(faces) else faces[0]
+    uv=touch.corner_uv(patch);modeled=touch.modeled_corners(setup,patch,uv);_,u_axis,v_axis,_=touch.face_frame(patch)
+    rotation=touch.object_pose(setup)[:3,:3];u_axis,v_axis=rotation@u_axis,rotation@v_axis;normal=np.cross(u_axis,v_axis)
+    camera=deque(maxlen=60)
+    def on_pose(m):
+        if m.header.frame_id!='base_link':return
+        t=np.eye(4);q=m.pose.orientation;t[:3,:3]=Rotation.from_quat([q.x,q.y,q.z,q.w]).as_matrix();t[:3,3]=[m.pose.position.x,m.pose.position.y,m.pose.position.z]
+        camera.append((time.monotonic(),t))
+    subscription=session.node.create_subscription(PoseStamped,'/pinchy_perception/platform_pose_base',on_pose,10)
+    touched={}
+    width,height=np.ptp(uv[:,0]),np.ptp(uv[:,1])
+    def nxt():return next((i for i in range(4) if i not in touched),None)
+    def parts(d):return f'right {d@u_axis*1000:+.1f}, up the face {d@v_axis*1000:+.1f}, out of the face {d@normal*1000:+.1f} mm'
+    def grab():
+        i=nxt()
+        if i is None:raise ValueError('All four corners are captured: w to fit and save, u to redo the last one')
+        commanded=session.capture()['joint_radians']
+        tip=forward_kinematics(session.root(),dict(zip(JOINTS,commanded)),'pointer_tip')[:3,3];touched[i]=tip
+        print(f'  {touch.CORNER_NAMES[i].upper()} captured at (mm) '+', '.join(f'{v*1000:.1f}' for v in tip)+'.')
+        print(f'  The model has that corner {np.linalg.norm(tip-modeled[i])*1000:.1f} mm away: pen is '+parts(tip-modeled[i])+' of it.')
+        j=nxt();print('  Next: '+(touch.CORNER_NAMES[j].upper()+' corner.' if j is not None else 'all four done; press w to fit and save.'))
+    def undo():
+        if touched:i=max(touched);touched.pop(i);print(f'  {touch.CORNER_NAMES[i]} removed; capture it again.')
+    def fit(show=True):
+        if len(touched)<3:raise ValueError('Capture at least three corners first (all four is best)')
+        idx=sorted(touched);centre,yaw,residuals,summary=touch.fit_platform(setup,modeled[idx],np.array([touched[i] for i in idx]))
+        if show:
+            print(f"  Fit: move the platform {np.linalg.norm(summary['shift_m'][:2])*1000:.1f} mm sideways "
+                  f"(x {summary['shift_m'][0]*1000:+.1f}, y {summary['shift_m'][1]*1000:+.1f}), z {summary['shift_m'][2]*1000:+.1f} mm, turn {summary['turn_deg']:+.2f}°.")
+            for i,r in zip(idx,residuals):print(f'    {touch.CORNER_NAMES[i]:>12}: before {np.linalg.norm(touched[i]-modeled[i])*1000:5.1f} mm, after the fit {r*1000:4.1f} mm')
+            worst=max(residuals)
+            if worst>.003:print(f'  WARNING: a corner is still {worst*1000:.1f} mm off after the fit: a corner was touched wrongly, the pen was tilted a lot, or the arm model bends the face. Redo that corner if unsure.')
+        return centre,yaw,residuals,summary,idx
+    def write():
+        centre,yaw,residuals,summary,idx=fit()
+        if keys.ask('  Save this placement and show it in the scene? [y/N]: ')!='y':print('  Not saved.');return False
+        if session.blocked():raise ValueError('Keep the motion server idle and READY while saving')
+        rms=math.sqrt(sum(r*r for r in residuals)/len(residuals))
+        new=ps.updated_setup(setup,name,setup['mounted']['seating_yaw_deg'],centre,yaw,
+            f"Pen touch-off of {patch} corners {time.strftime('%Y-%m-%d %H:%M:%S')} ({len(idx)} corners, rms {rms*1000:.1f} mm)")
+        ps.save_setup(new)
+        fresh=[t for at,t in camera if time.monotonic()-at<2.]
+        try:camera_xyz,camera_yaw,_,_=ps.average_pose(fresh)
+        except ValueError:camera_xyz=camera_yaw=None
+        touch.write_reference(camera_xyz,camera_yaw,centre,yaw,dict(patch_id=patch,corners=[touch.CORNER_NAMES[i] for i in idx],residuals_m=residuals,**summary))
+        print(f"\n  *** SAVED platform at x {centre[0]*1000:.1f}, y {centre[1]*1000:.1f}, z {centre[2]*1000:.1f} mm, yaw {yaw:.2f}° ***")
+        if camera_xyz is None:print('  The camera did not see the platform, so camera placement cannot be corrected later: turn OFF "Follow the camera" in the draw window.')
+        else:print('  Camera readings of this platform are now corrected by the same offset (Follow the camera and Capture current placement keep this calibration).')
+        client=session.node.create_client(Trigger,'/pinchy_motion/apply_drawing_setup')
+        if client.wait_for_service(timeout_sec=3.):
+            done=threading.Event();future=client.call_async(Trigger.Request());future.add_done_callback(lambda _:done.set())
+            if done.wait(20.) and future.result() is not None:print('  Scene: '+future.result().message)
+            else:print('  Scene update did not answer; press Save and show in the draw window.')
+        else:print('  Motion server not reachable; press Save and show in the draw window.')
+        return True
+    title=(f'FACE CORNERS of the {PATCHES[patch]["object_name"]} {PATCHES[patch]["face_name"].lower()} ({width:.0f} x {height:.0f} mm face; '
+        f'{PATCHES[patch]["uv_description"]}).\n'
+        '  Pen in the gripper, held as for drawing. For each corner: free-drive the tip near it, End free drive,\n'
+        '  nudge joints until the tip JUST touches the very corner, keeping the pen roughly square to the face, then press c.\n'
+        '  Order: '+', '.join(n.upper() for n in touch.CORNER_NAMES)+'.')
+    try:
+        jog_loop(session,keys,title,{'c':('capture the next corner here',grab),'u':('undo the last corner',undo),
+            'f':('fit and show the error',lambda:fit() and False),'w':('fit, review, save and show',write)})
+    finally:session.node.destroy_subscription(subscription)
+
+
+GRID_LIFT_M=.02
+GRID_HOVER_M=.015
+GRID_STEPS_MM=(5.,2.,1.,.5,.2)
+GRID_CONTACT_V=(.10,.6)   # sensor drop for a light touch: about 0.3-1.2 mm of pen press
+
+
+def grid_sequence():
+    """Snake through the 25 points, row 1 nearest the robot."""
+    from . import workspace_calibration as wc
+    order=[]
+    for row in range(1,6):
+        columns=range(1,6) if row%2 else range(5,0,-1)
+        order+=[dict(point=wc.label(row,c),tilt_deg=0.,roll_deg=0.) for c in columns]
+    return order
+
+
+def pen_rotation(tilt_deg,roll_deg):
+    from scipy.spatial.transform import Rotation
+    return Rotation.from_euler('z',roll_deg,degrees=True).as_matrix()@Rotation.from_euler('y',tilt_deg,degrees=True).as_matrix()@np.diag([1.,-1.,-1.])
+
+
+class Mover:
+    """Lift straight up through the controller, then plan/execute through the motion server."""
+    def __init__(self,session,hardware):
+        from rclpy.action import ActionClient
+        from pinchy_motion_interfaces.srv import PlanPose
+        from pinchy_motion_interfaces.action import ExecutePlan
+        self.session=session;self.hardware=hardware
+        self.planner=session.node.create_client(PlanPose,'/pinchy_motion/plan_pose');self.executor=ActionClient(session.node,ExecutePlan,'/pinchy_motion/execute_plan')
+    def lift(self,distance=GRID_LIFT_M):
+        from .ik import BoundedIK
+        root=self.session.root();commanded,_=self.session.state();solver=BoundedIK(root,model_limits(root))
+        pose=solver.evaluate(np.asarray(commanded))[0];target=pose.copy();target[2,3]+=distance
+        found=solver.search(target,np.asarray(commanded),'tool_axis',valid=lambda q:np.max(np.abs(np.asarray(q)-commanded))<.35,budget=2.)
+        if found is None:raise ValueError('No small joint move lifts the pen straight up here; free-drive it up instead')
+        self.session.step_to(list(found))
+    def shift(self,offset_m):
+        """Move the pen tip by a small base-frame x/y/z offset, keeping the pen's angle."""
+        from .ik import BoundedIK
+        root=self.session.root();commanded,_=self.session.state();solver=BoundedIK(root,model_limits(root))
+        target=solver.evaluate(np.asarray(commanded))[0].copy();target[:3,3]+=offset_m
+        found=solver.search(target,np.asarray(commanded),'full',valid=lambda q:np.max(np.abs(np.asarray(q)-commanded))<.2,budget=1.5)
+        if found is None:raise ValueError('That step needs a big joint change here; try a smaller step')
+        self.session.step_to(list(found))
+    def go(self,point,table_z,tilt_deg=0.,roll_deg=0.):
+        from geometry_msgs.msg import PoseStamped
+        from scipy.spatial.transform import Rotation
+        from pinchy_motion_interfaces.srv import PlanPose
+        from pinchy_motion_interfaces.action import ExecutePlan
+        from . import workspace_calibration as wc
+        reason=self.session.blocked()
+        if reason:raise ValueError('Not moved: '+reason)
+        if not self.planner.service_is_ready() or not self.executor.server_is_ready():raise ValueError('Motion server planning/execution is not available')
+        # Pen straight down where the arm can; otherwise (far rows) a few modest tilts, then any angle.
+        leans=[(0.,0.),(15.,0.),(15.,180.),(30.,180.)]
+        candidates=[('tool_axis',pen_rotation(*lean),lean) for lean in leans]+[('position',pen_rotation(0.,0.),None)]
+        message=None
+        for mode,R,lean in candidates:
+            target=PoseStamped();target.header.frame_id='base_link'
+            target.pose.position.x,target.pose.position.y,target.pose.position.z=(float(v) for v in (wc.grid_point(*wc.parse_label(point),table_z)-R[:,2]*GRID_HOVER_M))
+            x,y,z,w=Rotation.from_matrix(R).as_quat();target.pose.orientation.x,target.pose.orientation.y,target.pose.orientation.z,target.pose.orientation.w=float(x),float(y),float(z),float(w)
+            future=self.planner.call_async(PlanPose.Request(target=target,velocity_scaling=.25,acceleration_scaling=.25,orientation_mode=mode,path_mode=''))
+            self.session.wait(future,60.);result=future.result()
+            if result.success:break
+            message=result.message
+        else:raise ValueError('Could not plan the move above '+point+': '+str(message))
+        sent=self.executor.send_goal_async(ExecutePlan.Goal(plan_id=result.plan_id,hardware_confirmed=self.hardware));self.session.wait(sent,5.)
+        handle=sent.result()
+        if not handle.accepted:raise ValueError('The robot refused the move')
+        done=handle.get_result_async();self.session.wait(done,90.)
+        if not done.result().result.success:raise ValueError('Move did not finish: '+done.result().result.message)
+        return lean!=(0.,0.)
+
+
+def teach_grid(session,keys,hardware):
+    """Pen-tip touches on the 5 x 5 table grid; fit and save the joint zeros."""
+    from . import workspace_calibration as wc
+    path=wc.calibration_dir()/'workspace_touches_in_progress.json'
+    touches=[]
+    if path.exists():
+        try:
+            old=json.loads(path.read_text())
+            if keys.ask(f"  Resume the {len(old['touches'])} touches saved {time.strftime('%b %d %H:%M',time.localtime(old['updated_unix']))}? [Y/n]: ")!='n':touches=old['touches']
+        except (ValueError,KeyError):pass
+    profile=json.loads((wc.calibration_dir()/'arm.json').read_text())
+    try:table_z=float(json.loads((wc.calibration_dir()/'table_plane.json').read_text())['fit']['center_m'][2])
+    except (OSError,ValueError,KeyError):table_z=-.0145
+    sequence=grid_sequence();done=lambda item:any(t['point']==item['point'] and abs(t.get('tilt_deg',0.)-item['tilt_deg'])<1 and abs(t.get('roll_deg',0.)-item['roll_deg'])<1 for t in touches)
+    state=dict(index=next((i for i,item in enumerate(sequence) if not done(item)),len(sequence)))
+    automatic=keys.ask('  After each capture, lift 20 mm and move above the next point automatically? [Y/n]: ')!='n'
+    mover=Mover(session,hardware);sensor=dict(free=None)
+    def volts():
+        with session.lock:data=dict(session.status.get('force_sensor') or {})
+        v=data.get('filtered_voltage_v')
+        return float(v) if data.get('valid') and isinstance(v,(int,float)) else None
+    def drop():
+        """Pen-sensor drop below the free-air reading (highest seen since the last capture)."""
+        v=volts()
+        if v is None:return None
+        sensor['free']=v if sensor['free'] is None else max(sensor['free'],v)
+        return sensor['free']-v
+    def table_estimate():return float(np.mean([t['tip_m'][2] for t in touches])) if touches else table_z
+    def current():return sequence[state['index']] if state['index']<len(sequence) else None
+    def describe(item):
+        if item is None:return 'all points and re-touches are done: press f to fit, w to save'
+        rc=wc.parse_label(item['point']);xyz=wc.grid_point(*rc)
+        lean=''
+        return f"{item['point']} (row {rc[0]} of 5 from the robot, column {rc[1]} from the camera side; x {xyz[0]*1000:.0f}, y {xyz[1]*1000:+.0f} mm{lean})"
+    def persist():
+        tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(dict(updated_unix=time.time(),touches=touches),indent=1));tmp.replace(path)
+    def move_next():
+        item=current()
+        if item is None or not automatic:return
+        try:
+            print('  Lifting 20 mm…');mover.lift()
+            print(f"  Moving above {describe(item)}…")
+            tilted=mover.go(item['point'],table_estimate());time.sleep(.3);sensor['free']=None;drop()
+            print('  About 15 mm above it'+(' (pen tilted: this one cannot be reached straight down; that is fine)' if tilted else '')+'. Bring the tip onto the mark with i/k j/l e/d, then c.')
+        except ValueError as error:print('  Automatic move stopped: '+str(error)+'\n  Free-drive to the point instead.')
+    def grab():
+        item=current()
+        if item is None:raise ValueError('Everything is captured; press f or w')
+        contact=drop()
+        if contact is None:
+            if keys.ask('  Pen sensor not reading; capture without the contact check? [y/N]: ')!='y':return
+        elif contact<GRID_CONTACT_V[0]:raise ValueError(f'Not touching (sensor drop {contact:.2f} V). Press d until the drop is {GRID_CONTACT_V[0]}-{GRID_CONTACT_V[1]} V')
+        elif contact>GRID_CONTACT_V[1]:raise ValueError(f'Pressing too hard (sensor drop {contact:.2f} V). Press e (0.2-0.5 mm steps) until it is {GRID_CONTACT_V[0]}-{GRID_CONTACT_V[1]} V')
+        sample=session.capture();q=sample['joint_radians'];root=session.root()
+        tip=forward_kinematics(root,dict(zip(JOINTS,q)),'pointer_tip')
+        goal=wc.grid_point(*wc.parse_label(item['point']),table_estimate())
+        touches.append(dict(point=item['point'],tilt_deg=item['tilt_deg'],roll_deg=item['roll_deg'],commanded_rad=list(q),measured_rad=sample['measured_joint_radians'],
+            tip_m=tip[:3,3].tolist(),pen_axis=tip[:3,2].tolist(),captured_unix=sample['captured_unix'],sensor_drop_v=contact));persist();sensor['free']=None
+        off=(tip[:3,3]-goal)*1000
+        print(f"  {item['point']} captured ({len(touches)} touches). Model says the tip is x {off[0]:+.1f}, y {off[1]:+.1f} mm from the mark; height {tip[2,3]*1000:.1f} mm.")
+        state['index']+=1
+        while current() is not None and done(current()):state['index']+=1
+        print('  Next: '+describe(current()));move_next()
+    def undo():
+        if touches:gone=touches.pop();persist();print(f"  Removed the last touch ({gone['point']}).");state['index']=next((i for i,item in enumerate(sequence) if not done(item)),len(sequence));print('  Next: '+describe(current()))
+    def skip():
+        state['index']=min(state['index']+1,len(sequence));print('  Skipped. Next: '+describe(current()));move_next()
+    def goto():
+        text=keys.ask('  Go to which point (e.g. 23 or R2C3)? ')
+        rc=wc.parse_label(text);item=dict(point=wc.label(*rc),tilt_deg=0.,roll_deg=0.)
+        match=next((i for i,s in enumerate(sequence) if s['point']==item['point'] and not done(s)),None)
+        if match is not None:state['index']=match
+        else:sequence.insert(state['index'],item)
+        print('  Next: '+describe(current()));move_next()
+    def report():
+        print('  Fitting (about half a minute)…');r=wc.evaluate(session.root(),touches,profile,table_estimate())
+        print(f"  Before: {r['before_rms_m']*1000:.2f} mm RMS, worst {r['before_max_m']*1000:.1f} mm.  After: {r['rms_m']*1000:.2f} mm RMS, worst {r['max_m']*1000:.1f} mm.")
+        for name in JOINTS:print(f"    {name:>13}: zero correction {r['correction_deg'][name]:+.2f}°  (± {r['std_deg'][name]:.2f}°)  -> zero tick {profile['joints'][name]['zero_tick']} to {r['zero_ticks'][name]}")
+        print(f"    pen length vs model {r['pen_length_m']*1000:+.1f} mm (not saved; changes with each grip), table height {r['table_z_m']*1000:.1f} mm")
+        if r['leave_one_out_m']:worst=max(r['leave_one_out_m'],key=r['leave_one_out_m'].get);print(f"    leave-one-point-out: worst {worst} predicted {r['leave_one_out_m'][worst]*1000:.1f} mm off")
+        bad=sorted(r['per_touch'],key=lambda t:-t['after_m'])[:3];print('    largest after the fit: '+', '.join(f"{t['point']} {t['after_m']*1000:.1f} mm" for t in bad))
+        print('  READY TO SAVE.' if r['ok'] else '  NOT SAVEABLE YET:\n    - '+'\n    - '.join(r['problems']))
+        return r
+    def write():
+        r=report()
+        if not r['ok']:return False
+        if keys.ask('  Write these zeros to calibration/arm.json (backups kept) and convert the rack and table points? [y/N]: ')!='y':print('  Not saved.');return False
+        if session.blocked():raise ValueError('Keep the motion server idle and READY while saving')
+        with session.lock:model=session.model
+        summary=wc.apply(model,r,touches)
+        print('\n  *** SAVED new joint zeros ***');print('  '+', '.join(f"{n} {summary['old_zero_ticks'][n]}->{summary['new_zero_ticks'][n]}" for n in JOINTS))
+        print('  Backups:',', '.join(summary['backups'].values()));print('  Raw touches:',summary['touches'])
+        for holder,note in summary['rack'].items():print(f'  {holder}: {note}')
+        print('  Table plane:',summary['table'])
+        print('  RESTART the arm stack to use them. Then redo the face-corner touch-off (f) and check a pen pickup.')
+        path.unlink(missing_ok=True);return True
+    print(f"\nWORKSPACE GRID: 25 points 0.1 m apart; row 1 is {wc.GRID_FIRST_ROW_X_M*1000:.1f} mm in front of the base (5 in from the motor-holder back face),")
+    print('  column 3 on the robot centreline. The arm goes about 15 mm above each point; you bring the tip down onto the mark.')
+    print('  Pen gripped firmly. Put the pen TIP on the exact grid mark (cross centre), just touching, then press c.')
+    print(f'  {len(touches)} touches so far. Next: '+describe(current()))
+    if automatic and current() is not None:move_next()
+    size=dict(index=2)
+    def mover_key(axis,sign):
+        def run():
+            mm=GRID_STEPS_MM[size['index']];offset=np.zeros(3);offset[axis]=sign*mm/1000;mover.shift(offset);time.sleep(.3);d=drop()
+            state='' if d is None else f"   sensor drop {d:.2f} V "+('(touching - ready for c)' if GRID_CONTACT_V[0]<=d<=GRID_CONTACT_V[1] else '(too hard - press e)' if d>GRID_CONTACT_V[1] else '(not touching)')
+            print(f"  {'xyz'[axis]} {sign*mm:+g} mm"+state)
+        return run
+    def step_size():size['index']=(size['index']+1)%len(GRID_STEPS_MM);print(f"  step {GRID_STEPS_MM[size['index']]:g} mm")
+    jog_loop(session,keys,'GRID touches (pen tip on each mark).',{
+        'i':('tip away from the robot (+x)',mover_key(0,1)),'k':('tip toward the robot (-x)',mover_key(0,-1)),
+        'l':('tip toward column 5 (+y)',mover_key(1,1)),'j':('tip toward column 1 (-y)',mover_key(1,-1)),
+        'e':('tip up',mover_key(2,1)),'d':('tip down',mover_key(2,-1)),'s':('change the x/y/z step: 5, 2, 1, 0.5, 0.2 mm (starts at 1)',step_size),
+        'c':('capture this point, then move to the next',grab),'u':('undo the last touch',undo),
+        'n':('skip this point',skip),'g':('go to a chosen point',goto),'f':('fit and show the result (nothing saved)',lambda:report() and False),'w':('fit, check and save the zeros',write)})
+
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--file',default=None,help='rack teaching file (default: the one pickup planning reads)');args=p.parse_args(argv)
@@ -384,12 +676,18 @@ def main(argv=None):
                 print('\nWhat are you calibrating?')
                 holders=saved.read(path)['holders']
                 for i in (1,2,3):print(f"  {i}          hover point over holder {i}  [{saved_line(holders.get('pen_hole_'+str(i)))}]")
-                print('  t          table contacts\n  q          quit')
+                print('  t          table contacts\n  f          drawing face corners (pen touch-off of the platform object)\n  z          workspace grid: calibrate the joint zeros (25 table points)\n  q          quit')
                 key=''
                 while not key:key=keys.read()
                 if key=='q':return
                 if key in '123':teach_holder(session,keys,int(key),path)
                 elif key=='t':teach_table(session,keys,hardware)
+                elif key=='z':
+                    try:teach_grid(session,keys,hardware)
+                    except (ValueError,KeyError,OSError) as error:print('  '+str(error))
+                elif key=='f':
+                    try:teach_face(session,keys)
+                    except (ValueError,KeyError,OSError) as error:print('  '+str(error))
     except (EOFError,KeyboardInterrupt):session.cancel();print('\nStopped; anything already saved is kept.')
     except (ValueError,KeyError) as error:p.exit(1,str(error)+'\n')
     finally:

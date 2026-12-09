@@ -3,7 +3,7 @@
 The controller follows one timed stroke; it does not receive a goal per sample.
 Only bounded nib contacts with the selected calibrated table are permitted.
 """
-import copy,json,math,threading,time,uuid
+import copy,json,math,os,threading,time,uuid
 from pathlib import Path
 import numpy as np
 from control_msgs.action import FollowJointTrajectory
@@ -38,7 +38,11 @@ def fresh_sensor(server):
 # these drops from the highest reading it sees while seeking.
 # December 9 (owner): higher touch threshold, debounced and held 1 s in the controller;
 # in-air dips of 0.11 V were recorded, real touches dropped 0.3-0.58 V.
-TOUCH_DROP_V=.2;HOLD_DROP_V=(.3,.8);OVERLOAD_DROP_V=1.
+TOUCH_DROP_V=.10;HOLD_DROP_V=(.22,.45);OVERLOAD_DROP_V=1.  # Dec 9: lighter band, ~0.5 V per mm of push; touch at 0.10 V (idle noise p99 ~0.03 V), owner: 0.2 missed real touches
+# Owner request (Dec 9) "travel along the face, no pressure control": after touch-down the hold band
+# spans everything from just past touch to just short of overload, so the depth reached at
+# touch-down is kept along the face and only lost contact or near-overload is corrected.
+TOUCH_HOLD_DROP_V=(.11,.9)
 
 
 def air_baseline(server,duration=.5):
@@ -53,9 +57,9 @@ def air_baseline(server,duration=.5):
     return baseline,spread
 
 
-def referenced(request,baseline):
-    r=copy.copy(request);r.contact_below_v=baseline-TOUCH_DROP_V;r.target_high_v=baseline-HOLD_DROP_V[0]
-    r.target_low_v=baseline-HOLD_DROP_V[1];r.overload_below_v=baseline-OVERLOAD_DROP_V;return r
+def referenced(request,baseline,hold=HOLD_DROP_V):
+    r=copy.copy(request);r.contact_below_v=baseline-TOUCH_DROP_V;r.target_high_v=baseline-hold[0]
+    r.target_low_v=baseline-hold[1];r.overload_below_v=baseline-OVERLOAD_DROP_V;return r
 
 
 def trajectory_sampler(trajectory):
@@ -95,18 +99,65 @@ def table_height(server):
     return -float(data['fit']['offset_m'])
 
 
+class Surface:
+    """Where the pen may touch: the calibrated table (default) or one face of a scene object.
+
+    ``normal`` points out of the surface; ``offset_m`` is normal·x on the surface. Pressure
+    offsets move the tip along ``normal`` (negative = into the surface). ``max_depth_m`` is how
+    far the pen alone may reach past the modeled surface: the table keeps its former 1.5 mm;
+    an object face allows a few millimetres for placement error, pen only, that object only.
+    """
+    def __init__(self,normal=(0.,0.,1.),offset_m=0.,object_id='calibrated_table_patch',max_depth_m=.0015,seek_past_m=.001,name='table',mesh=False):
+        n=np.asarray(normal,dtype=float);norm=float(np.linalg.norm(n))
+        if not math.isfinite(norm) or norm<1e-9:raise ValueError('Pressure surface normal must be nonzero')
+        self.normal=n/norm;self.offset_m=float(offset_m);self.object_id=str(object_id);self.max_depth_m=float(max_depth_m);self.seek_past_m=float(seek_past_m);self.name=name
+        # Mesh objects: MoveIt reports a mesh-mesh contact at a triangle vertex, which can be
+        # centimetres from the actual overlap, so depth is judged from the tip's own pose.
+        self.mesh=bool(mesh)
+    def height(self,point):return float(self.normal@np.asarray(point,dtype=float))
+
+
+# An object face's modeled placement can be off by a few millimetres: the controller may seek
+# this far past the modeled face, and the pen (only) may enter that object this deep in checks.
+OBJECT_SEEK_PAST_M=.004
+OBJECT_MAX_DEPTH_M=.0055
+
+
+def surface_from(server,data=None):
+    """The table, or the object face named by a job's ``pressure_surface``."""
+    if not data:return Surface(offset_m=table_height(server))
+    normal=np.asarray(data['normal'],dtype=float)
+    object_id=str(data['object_id'])
+    known=getattr(server,'scene_object_ids',None)
+    if callable(known) and object_id not in known():raise ValueError(f'Pressure surface object {object_id} is not in the planning scene; show the object first')
+    return Surface(normal,float(data['offset_m']),object_id,OBJECT_MAX_DEPTH_M,OBJECT_SEEK_PAST_M,str(data.get('name',object_id)),mesh=True)
+
+
 def check_contact(server,q,response,height):
     if response.valid:return
     if not response.contacts or any(not c.result for c in response.constraint_result):
         server.check_validity_response(response)
-    tip=server.ik_solver.evaluate(q)[0][:3,3]
+    surface=height if isinstance(height,Surface) else Surface(offset_m=height)
+    tip_pose=server.ik_solver.evaluate(q)[0];tip=tip_pose[:3,3];pen=tip_pose[:3,2]
     # This is a per-state contact proof, not an ACM/table/arm exemption. Every
     # reported rigid-hand/arm/other-object collision still rejects the envelope.
     for c in response.contacts:
         pair={c.contact_body_1,c.contact_body_2}
         pos=np.array([c.position.x,c.position.y,c.position.z])
-        if pair!={PAYLOAD_ID,'calibrated_table_patch'} or c.header.frame_id not in ('','base_link') or not math.isfinite(c.depth) or c.depth>.0015 or np.linalg.norm(pos-tip)>.004 or pos[2]<height-.0015:
+        if pair!={PAYLOAD_ID,surface.object_id} or c.header.frame_id not in ('','base_link') or not math.isfinite(c.depth):
             server.check_validity_response(response)
+        # The pen touching the drawing surface: explain which limit the deepest search state breaks.
+        if surface.mesh:
+            # A convex object lies behind its face plane, and the pen stays within 16° of
+            # the face normal with the tip over the face, so only the tip region can meet it.
+            below=surface.offset_m-surface.height(tip);away=0.
+        else:below=surface.offset_m-surface.height(pos);away=float(np.linalg.norm(pos-tip))
+        if c.depth>surface.max_depth_m or away>.0025+surface.max_depth_m or below>surface.max_depth_m:
+            raise RuntimeError(f'Pressure search would push the pen too far into the {surface.name}: contact depth {c.depth*1000:.1f} mm, '
+                f'{below*1000:.1f} mm past the modeled face, {away*1000:.1f} mm from the tip (limits {surface.max_depth_m*1000:.1f}, '
+                f'{surface.max_depth_m*1000:.1f}, {(.0025+surface.max_depth_m)*1000:.1f} mm). The pen body, not the tip, may be touching: use less drag tilt or a smaller seek range. '
+                f'[tip {surface.height(tip)*1000-surface.offset_m*1000:+.1f} mm from the face at {np.round(tip*1000,1).tolist()} mm, contact at {np.round(pos*1000,1).tolist()} mm, '
+                f'pen {math.degrees(math.acos(float(np.clip(-pen@surface.normal,-1,1)))):.1f}° from the face normal]')
 
 
 def validate_contacts(server,states,height):
@@ -138,7 +189,7 @@ def validate_contacts(server,states,height):
     server.planning_step('Checking bounded nib/table contact corridor',len(states),len(states),'states')
 
 
-def corridor_checks(server,at,grid,times,offsets,zero,validation_times,summary):
+def corridor_checks(server,at,grid,times,offsets,zero,validation_times,summary,normal=(0.,0.,1.)):
     """Check the additive reference the combined controller actually uses.
 
     At every 20 ms validation time and every offset level and level midpoint,
@@ -168,7 +219,8 @@ def corridor_checks(server,at,grid,times,offsets,zero,validation_times,summary):
     nominal_pose=server.ik_solver.evaluate_many(nominal_q)[0]
     pose,jacobian,_=server.ik_solver.evaluate_many(states.reshape(-1,6))
     pose=pose.reshape(len(validation_times),len(levels),4,4);jacobian=jacobian.reshape(len(validation_times),len(levels),3,6)
-    target=nominal_pose[:,None,:3,3]+np.array([0.,0.,1.])*levels[None,:,None]
+    normal=np.asarray(normal,dtype=float)
+    target=nominal_pose[:,None,:3,3]+normal*levels[None,:,None]
     distance=np.linalg.norm(pose[...,:3,3]-target,axis=-1)
     angle=np.arccos(np.clip(np.einsum('tli,ti->tl',pose[...,:3,2],nominal_pose[:,:3,2]),-1,1))
     if np.any(distance>.00015) or np.any(angle>.0015):raise ValueError('Force interpolation exceeds checked Cartesian corridor accuracy')
@@ -183,19 +235,27 @@ def corridor_checks(server,at,grid,times,offsets,zero,validation_times,summary):
             delta_t=(upper[cruise]-lower[cruise]-grid[r+1,zero][:,None]+grid[r,zero][:,None])/(times[r+1]-times[r])[:,None,None]
             delta_offset=((1-f)*(grid[r][:,columns+1]-grid[r][:,columns])+f*(grid[r+1][:,columns+1]-grid[r+1][:,columns]))/(offsets[columns+1]-offsets[columns])[None,:,None]
             nominal_rate=np.array([at(t,1) for t in validation_times[cruise]])[:,None]
+            dump={}
             for normal_rate in (-.0003,0.,.0003):  # the correction speed sent below
-                tangent=np.einsum('tlij,tlj->tli',jacobian[cruise],nominal_rate+delta_t+delta_offset*normal_rate)[...,:2]
-                surface_speeds.extend(np.linalg.norm(tangent,axis=-1).ravel().tolist())
+                velocity=np.einsum('tlij,tlj->tli',jacobian[cruise],nominal_rate+delta_t+delta_offset*normal_rate)
+                tangent=velocity-np.einsum('tli,i->tl',velocity,normal)[...,None]*normal  # along the surface
+                speeds=np.linalg.norm(tangent,axis=-1);dump[f'rate_{normal_rate:+.4f}']=speeds
+                surface_speeds.extend(speeds.ravel().tolist())
+            if os.environ.get('PINCHY_CORRIDOR_DUMP'):  # debugging aid: per time/level surface speeds
+                nominal_speed=np.linalg.norm(np.einsum('tij,tj->ti',server.ik_solver.evaluate_many(nominal_q[cruise])[1],nominal_rate[:,0]),axis=-1)
+                np.savez(Path(os.environ['PINCHY_CORRIDOR_DUMP'])/f'corridor_{time.strftime("%H%M%S")}.npz',times=validation_times[cruise],levels=levels,
+                         nominal_speed=nominal_speed,**dump)
     return states.reshape(-1,6).tolist(),surface_speeds
 
 
-def build_envelope(server,stroke,velocity_scale=1.,acceleration_scale=1.,summary=None):
+def build_envelope(server,stroke,velocity_scale=1.,acceleration_scale=1.,summary=None,surface=None):
     from pinchy_force.feedback import sensor_identity
     sensor=fresh_sensor(server);identity=sensor_identity(sensor)
     if sensor.get('state')=='overload':raise ValueError('Unload the pen before automatic contact preview')
     bands=sensor.get('bands',{})
     if not all(k in bands for k in ('target_low_v','target_high_v','contact_below_v','overload_below_v')):raise ValueError('Force monitor pressure bands unavailable')
-    height=table_height(server);at=trajectory_sampler(stroke);duration=seconds(stroke.joint_trajectory.points[-1])
+    surface=surface if isinstance(surface,Surface) else surface_from(server,surface);normal=surface.normal;height=surface.offset_m
+    at=trajectory_sampler(stroke);duration=seconds(stroke.joint_trajectory.points[-1])
     # The controller blends linearly between precomputed (time, push depth) joint states.
     # A tilted pen (drag tilt 10-15 deg, December 9) bends that blend beyond the checked
     # 0.15 mm / 0.086 deg corridor at the default 0.12 s x 1 mm grid, so a failing
@@ -204,36 +264,45 @@ def build_envelope(server,stroke,velocity_scale=1.,acceleration_scale=1.,summary
       try:
         times=np.linspace(0,duration,max(2,math.ceil(duration/row_step)+1))
         nominal=np.array([at(t) for t in times]);poses=[server.ik_solver.evaluate(q)[0] for q in nominal]
-        if np.ptp([p[2,3] for p in poses])>.0003:raise ValueError('Automatic pressure requires a horizontal tabletop stroke')
-        if any(p[2,2]>-math.cos(math.radians(16)) for p in poses):raise ValueError('Automatic tabletop pressure requires the pen within 16 degrees of vertical')
+        # The planned tip path is horizontal; this measures the timed joint trajectory's own
+        # tip-height ripple. With drag tilt the wrist turns continuously and joint-space
+        # timing leaves more ripple than the former 0.3 mm limit (December 9, 10-15 deg).
+        # Up to 1 mm is accepted: the pressure offsets are applied relative to this same
+        # nominal trajectory, so the ripple is part of what the force correction follows.
+        heights=[surface.height(p[:3,3]) for p in poses];ripple=float(np.ptp(heights))
+        if ripple>.001:raise ValueError(f'Automatic pressure needs the stroke to lie on the {surface.name} surface; the timed path tip distance from it varies by {ripple*1000:.2f} mm (limit 1.0 mm)')
+        if ripple>.0003:server.get_logger().warning(f'Pressure stroke tip height ripple {ripple*1000:.2f} mm (drag tilt); accepted up to 1.0 mm')
+        if any(-(p[:3,2]@normal)<math.cos(math.radians(16)) for p in poses):raise ValueError(f'Automatic pressure requires the pen within 16 degrees of the {surface.name} surface normal')
         # At most 12 mm inward seek, 2 mm outward; nib compression allowance is
         # limited to the first 1.5 mm and separately checked against contact geometry.
         # Widened December 8 at the owner's request to the controller's own caps: 12 mm inward, 2 mm outward.
-        minimum=max(-.012,height-min(p[2,3] for p in poses)-.001)
+        minimum=max(-.012,height-min(heights)-surface.seek_past_m)
         if minimum>=-.0002:raise ValueError('Stroke is already below the bounded tabletop contact corridor')
         offsets=np.unique(np.r_[np.linspace(minimum,0,math.ceil(-minimum/depth_step)+1),.0005,.001,.002])
         zero=int(np.where(offsets==0)[0][0])
         # Rows are independent; see envelope_grid for the worker pool and why its
         # grid is identical to the in-process one.
         server.planning_step('Building continuous pressure correction branch',0,len(times),'time rows')
-        grid=build_grid(server,times,nominal,poses,offsets,zero);states=grid.reshape(-1,6).tolist()
+        grid=build_grid(server,times,nominal,poses,offsets,zero,normal=normal);states=grid.reshape(-1,6).tolist()
         server.planning_step('Building continuous pressure correction branch',len(times),len(times),'time rows')
         # Check the actual additive reference used by the combined controller at
         # temporal/offset midpoints too, retaining the nominal JTC polynomial path.
         validation_times=np.unique(np.r_[np.arange(0,duration,.02),duration])
         server.planning_step('Checking pressure correction geometry and surface speed',0,len(validation_times),'time samples')
-        checks,surface_speeds=corridor_checks(server,at,grid,times,offsets,zero,validation_times,summary)
+        checks,surface_speeds=corridor_checks(server,at,grid,times,offsets,zero,validation_times,summary,normal)
         server.planning_step('Checking pressure correction geometry and surface speed',len(validation_times),len(validation_times),'time samples')
         if summary:
             band=summary['speed_range'];maximum=summary['requested_tcp_speed_m_s']
             low,high=(band['minimum_m_s'],band['maximum_m_s']) if band['enabled'] else (maximum*.95,maximum*1.05)
-            if not surface_speeds or min(surface_speeds)<low-1e-7 or max(surface_speeds)>high+1e-7:
-                raise ValueError('Pressure correction corridor leaves the requested surface-speed band; no force plan retained')
+            # A short stroke with no constant-speed interior has nothing to hold in the band.
+            if surface_speeds and (min(surface_speeds)<low-1e-7 or max(surface_speeds)>high+1e-7):
+                raise ValueError(f'Pressure correction corridor leaves the requested surface-speed band: {min(surface_speeds)*1000:.2f}..{max(surface_speeds)*1000:.2f} mm/s '
+                    f'against {low*1000:.2f}..{high*1000:.2f} mm/s; no force plan retained')
         break
       except ValueError as error:
         if attempt or not any(k in str(error) for k in ('corridor accuracy','surface-speed band')):raise
         server.get_logger().warning(f'{error}; retrying on a finer pressure grid')
-    validate_contacts(server,states+checks,height)
+    validate_contacts(server,states+checks,surface)
     if sensor_identity(fresh_sensor(server))!=identity:raise RuntimeError('Force monitor changed during corridor preview; replan')
     r=ConfigureForce.Request(command='configure',token=uuid.uuid4().hex,nominal=copy.deepcopy(stroke.joint_trajectory),
         times=times.tolist(),offsets=offsets.tolist(),positions=grid.ravel().tolist(),hardware=server.hardware,
@@ -249,8 +318,43 @@ def build_envelope(server,stroke,velocity_scale=1.,acceleration_scale=1.,summary
         seek_speed=.001,correction_speed=.0003,correction_acceleration=.006,gain=.003,stale_s=.15,acquire_timeout=45.,recovery_timeout=5.)
     for field,key in [('lower','lower'),('upper','upper'),('velocity','velocity'),('acceleration','acceleration')]:setattr(r,field,[float(server.limits[n][key]) for n in JOINTS])
     r.velocity=[v*velocity_scale for v in r.velocity];r.acceleration=[a*acceleration_scale for a in r.acceleration]
-    return dict(request=r,identity=identity,table_height_m=height,states_checked=len(states)+len(checks),
+    return dict(request=r,identity=identity,table_height_m=height,surface=dict(name=surface.name,object_id=surface.object_id,normal=surface.normal.tolist(),offset_m=height),states_checked=len(states)+len(checks),
         modeled_surface_min_m_s=min(surface_speeds) if surface_speeds else None,modeled_surface_max_m_s=max(surface_speeds) if surface_speeds else None)
+
+
+FIXED_PRESS_M=.0025     # fixed-depth mode: tip this far past the calibrated face. Dec 9 slope runs: first contact 0-3 mm past it, ~0.03 V per mm there, so 2.5 mm is still light
+FIXED_DESCENT_M_S=.002
+
+
+def fixed_depth_trajectory(server,stroke,envelope,press_m=FIXED_PRESS_M):
+    """Owner request (Dec 9): trace the calibrated face at a fixed depth with no pressure control.
+
+    Uses the envelope's collision/contact-checked grid (time x depth along the face normal):
+    each row is blended to the depth that puts the tip `press_m` past the face. The pen lowers
+    along the normal at the stroke start, follows the stroke timing, and lifts back to the
+    nominal end, so the endpoints match the previewed stroke exactly."""
+    from trajectory_msgs.msg import JointTrajectoryPoint
+    r=envelope['request'];times=np.asarray(r.times,float);offsets=np.asarray(r.offsets,float)
+    grid=np.asarray(r.positions,float).reshape(len(times),len(offsets),6)
+    normal=np.asarray(envelope['surface']['normal'],float);face=float(envelope['surface']['offset_m'])
+    zero=int(np.argmin(np.abs(offsets)))
+    rows=[]
+    for i in range(len(times)):
+        height=float(normal@server.ik_solver.evaluate(grid[i,zero])[0][:3,3])
+        want=face-press_m-height
+        if not offsets[0]-1e-9<=want<=offsets[-1]+1e-9:raise ValueError(f'Fixed depth {want*1000:.1f} mm is outside the checked contact corridor')
+        rows.append(np.array([np.interp(want,offsets,grid[i,:,j]) for j in range(6)]))
+    rows=np.array(rows);first=np.asarray(stroke.joint_trajectory.points[0].positions,float);last=np.asarray(stroke.joint_trajectory.points[-1].positions,float)
+    depth=float(abs(face-press_m-normal@server.ik_solver.evaluate(first)[0][:3,3]));down=max(1.,depth/FIXED_DESCENT_M_S)
+    velocities=np.gradient(rows,times,axis=0);velocities[0]=velocities[-1]=0.
+    points=[(0.,first,np.zeros(6)),(down,rows[0],np.zeros(6)),(down+.3,rows[0],np.zeros(6))]
+    points+=[(down+.3+t,q,v) for t,q,v in zip(times[1:],rows[1:],velocities[1:])]
+    end=points[-1][0];points+=[(end+.3,rows[-1],np.zeros(6)),(end+.3+down,last,np.zeros(6))]
+    result=copy.deepcopy(stroke);result.joint_trajectory.points=[]
+    for t,q,v in points:
+        p=JointTrajectoryPoint(positions=[float(x) for x in q],velocities=[float(x) for x in v],accelerations=[0.]*6);set_seconds(p,t)
+        result.joint_trajectory.points.append(p)
+    return result
 
 
 def execute_force(server,handle,record,force,stroke):
@@ -259,7 +363,7 @@ def execute_force(server,handle,record,force,stroke):
     fresh_sensor(server)
     guard(server,handle,record,True)
     if not server.force_config.service_is_ready():raise RuntimeError('Combined pressure controller unavailable; restart the normal application after rebuilding')
-    baseline,spread=air_baseline(server);request=referenced(force['request'],baseline)
+    baseline,spread=air_baseline(server);request=referenced(force['request'],baseline,tuple(force.get('hold_drop_v',HOLD_DROP_V)))
     server.get_logger().info('FORCE_BASELINE '+json.dumps(dict(token=request.token,baseline_v=baseline,spread_v=spread,touch_below_v=request.contact_below_v,
         hold_v=[request.target_low_v,request.target_high_v],overload_below_v=request.overload_below_v)))
     response=awaited(server,server.force_config.call_async(request),handle,record,timeout=8,required_sensor=True)

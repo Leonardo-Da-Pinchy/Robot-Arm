@@ -166,9 +166,16 @@ def plan_job(server,request,response):
                 if step.get('pressure')=='regulate':
                     from .force_control import split_approach,build_envelope
                     if len(summaries)!=1:raise ValueError('Automatic pressure requires one complete stroke')
-                    approach,stroke=split_approach(trajectory,summaries[0]);envelope=build_envelope(server,stroke,velocity,acceleration,summaries[0])
+                    approach,stroke=split_approach(trajectory,summaries[0]);envelope=build_envelope(server,stroke,velocity,acceleration,summaries[0],data.get('pressure_surface'))
                     append_motion(approach,step,index,step['name']+' pen-up contact approach')
-                    append_motion(stroke,step,index,pressure='regulate',force_envelope=envelope,force_reference=envelope['identity'])
+                    if data.get('pressure_hold')=='fixed':
+                        # No pressure control: preview keeps the nominal stroke; execution runs the fixed-depth
+                        # branch from the checked grid, with the sensor only as an overload stop.
+                        from .force_control import fixed_depth_trajectory
+                        append_motion(stroke,step,index,pressure='supervise',fixed_depth=fixed_depth_trajectory(server,stroke,envelope),force_reference=envelope['identity'])
+                    else:
+                        if data.get('pressure_hold')=='touch':from .force_control import TOUCH_HOLD_DROP_V;envelope['hold_drop_v']=TOUCH_HOLD_DROP_V
+                        append_motion(stroke,step,index,pressure='regulate',force_envelope=envelope,force_reference=envelope['identity'])
                 else:append_motion(trajectory,step,index,pressure=step.get('pressure','monitor'),**({'force_reference':force_reference} if force_reference is not None else {}))
                 all_targets.extend(resolved if tilt else targets)
             reports.append(dict(step_id=step['step_id'],name=step['name'],kind=kind,start_s=begin,end_s=offset,timing=summaries,operation_start=first_operation,operation_count=len(operations)-first_operation))

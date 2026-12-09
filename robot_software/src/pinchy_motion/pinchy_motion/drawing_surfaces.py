@@ -137,16 +137,16 @@ def normalize_setup(data):
     if not isinstance(given, dict) or set(given) - set(DRAWING_DEFAULTS):
         raise ValueError('Unknown drawing settings')
     drawing.update(given)
-    if drawing['mode'] not in ('air', 'contact'):
-        raise ValueError('drawing.mode must be air or contact')
+    if drawing['mode'] not in ('air', 'contact', 'pressure'):
+        raise ValueError('drawing.mode must be air, contact or pressure')
     limits = dict(stand_off_m=(0., .02), lift_m=(.003, .05), stroke_speed_m_s=(.001, .05), stroke_acceleration_m_s2=(.001, .5),
         lift_speed_m_s=(.001, .05), joint_speed_deg_s=(.1, 120.), joint_acceleration_deg_s2=(.1, 720.),
         max_part_seconds=(10., 120.), max_part_steps=(2, 64))
     for key, (low, high) in limits.items():
         drawing[key] = _number(drawing[key], 'drawing.' + key, low, high)
     drawing['max_part_steps'] = int(drawing['max_part_steps'])
-    if drawing['mode'] == 'air' and drawing['stand_off_m'] < .002:
-        raise ValueError('Air drawing needs a stand-off of at least 2 mm')
+    if drawing['mode'] in ('air', 'pressure') and drawing['stand_off_m'] < .002:
+        raise ValueError(drawing['mode'].capitalize() + ' drawing needs a stand-off of at least 2 mm')
     if drawing['mode'] == 'contact' and drawing['stand_off_m'] != 0:
         raise ValueError('Contact drawing uses a zero stand-off')
     result = dict(schema_version=1, robot_id=robot_id,

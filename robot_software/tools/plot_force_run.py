@@ -54,7 +54,8 @@ def main():
     air=[r['v'] for r in rows if r['phase'] in ('idle','acquiring_contact')][:20]
     if air:
         b=max(air)
-        for drop,name,style in ((.2,'touch (-0.20 V)','--'),(.3,'hold band (-0.30..-0.80 V)','-.'),(.8,'','-.'),(1.,'overload (-1.00 V)',':')):
+        from pinchy_motion.force_control import TOUCH_DROP_V,HOLD_DROP_V,OVERLOAD_DROP_V
+        for drop,name,style in ((TOUCH_DROP_V,f'touch (-{TOUCH_DROP_V:.2f} V)','--'),(HOLD_DROP_V[0],f'hold band (-{HOLD_DROP_V[0]:.2f}..-{HOLD_DROP_V[1]:.2f} V)','-.'),(HOLD_DROP_V[1],'','-.'),(OVERLOAD_DROP_V,f'overload (-{OVERLOAD_DROP_V:.2f} V)',':')):
             ax[0].axhline(b-drop,color='#b00',ls=style,lw=.8,label=name or None)
     ax[0].set_ylabel('sensor V');ax[0].legend(loc='lower left',fontsize=8);ax[0].set_title('Pressure sensor, '+time.strftime('%H:%M:%S',time.localtime(t0)))
     ax[1].plot(T,[r['off'] for r in rows],color='tab:blue',label='normal offset (mm, commanded push)')

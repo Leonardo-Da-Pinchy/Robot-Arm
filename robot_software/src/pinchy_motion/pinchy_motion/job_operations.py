@@ -151,6 +151,7 @@ def run_operations(server,handle,record):
             if op.get('force_envelope'):
                 from .force_control import execute_force
                 result=execute_force(server,handle,record,op['force_envelope'],op['trajectory'])
+            elif op.get('fixed_depth') is not None:result=run_motion(server,handle,record,dict(op,trajectory=op['fixed_depth']))
             else:result=run_motion(server,handle,record,op)
             if record.get('pen_handling') and result is not None:record['pen_sensor_event']=copy.deepcopy(result)
             if op.get('baseline_after'):

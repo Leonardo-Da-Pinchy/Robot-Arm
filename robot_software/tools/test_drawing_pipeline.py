@@ -36,8 +36,21 @@ MESH_FILES = {'plane_45_deg': 'Object_45Deg_Plane.stl', 'cube': 'Object_Cube.stl
               'cylinder': 'Object_Cylinder.stl', 'quarter_pipe': 'Object_Quarter_Pipe.stl'}
 
 
-def setup_for(obj='plane_45_deg', patches=('plane_45_deg.slope',), **drawing):
+# The live calibration file changes whenever the platform is captured, followed or touched
+# off; these tests use the Dec 2 design placement instead.
+DESIGN_PLATFORM = {"top_center_m": [0.2788353, 0.0, 0.029456], "yaw_deg": 0.0, "verified": False,
+                   "source": "Dec 2 design placement (test fixture)"}
+
+
+def design_setup_data():
     data = json.loads((ROOT / 'calibration/drawing_setup.json').read_text())
+    data['platform'] = copy.deepcopy(DESIGN_PLATFORM)
+    data['drawing'] = dict(mode='air', stand_off_m=.005)
+    return data
+
+
+def setup_for(obj='plane_45_deg', patches=('plane_45_deg.slope',), **drawing):
+    data = design_setup_data()
     data['mounted'] = dict(object=obj, seating_yaw_deg=0)
     data['enabled_patches'] = list(patches)
     data['drawing'].update(drawing)
@@ -124,7 +137,7 @@ class Surfaces(unittest.TestCase):
         for bad in (dict(mounted=dict(object='cube', seating_yaw_deg=45)), dict(enabled_patches=['cube.top']),
                     dict(drawing=dict(stand_off_m=.001)), dict(drawing=dict(mode='contact')), dict(extra=1),
                     dict(platform=dict(top_center_m=[0, 0, float('nan')], yaw_deg=0, verified=False, source='x'))):
-            data = json.loads((ROOT / 'calibration/drawing_setup.json').read_text())
+            data = design_setup_data()
             data.update(bad)
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 normalize_setup(data)
@@ -422,7 +435,7 @@ class BridgeFlow(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.setup_path = Path(self.folder.name) / 'setup.json'
-        self.setup_path.write_text((ROOT / 'calibration/drawing_setup.json').read_text())
+        self.setup_path.write_text(json.dumps(design_setup_data()))
         self.server = FakeServer()
         self.time = [0.]
         self.bridge = Bridge(self.server, Inbox(Path(self.folder.name) / 'inbox'), self.setup_path, clock=lambda: self.time[0])
