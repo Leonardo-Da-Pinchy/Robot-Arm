@@ -42,10 +42,11 @@ export default function ObjectPreview() {
     setMessage("Loading model…")
     const abort = new AbortController()
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(0xf4f1eb)
+    scene.background = new THREE.Color(0x9fd5f5)
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 4000)
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enablePan = false
+    controls.maxPolarAngle = Math.PI / 2
     const render = () => renderer.render(scene, camera)
     controls.addEventListener("change", render)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -67,6 +68,28 @@ export default function ObjectPreview() {
     const world = new THREE.Group()
     world.rotation.x = -Math.PI / 2
     scene.add(world)
+    const tabletop = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ color: 0xc39668, roughness: 0.85 })
+    )
+    tabletop.material.onBeforeCompile = shader => {
+      shader.vertexShader = "varying vec3 boardPosition;\n" + shader.vertexShader
+      shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\n boardPosition = position;")
+      shader.fragmentShader = "varying vec3 boardPosition;\n" + shader.fragmentShader
+      shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `
+        #include <color_fragment>
+        float across = (boardPosition.x + 0.5) * 6.0;
+        float plank = min(floor(across), 5.0);
+        float seed = fract(sin(plank * 17.1 + 1.0) * 435.7);
+        float along = boardPosition.y;
+        float bend = sin(along * 5.0 + seed * 9.0) + 0.35 * sin(along * 13.0 + across);
+        float grain = sin(across * 41.0 + bend * 2.0);
+        float seam = smoothstep(0.0, 0.018, min(fract(across), 1.0 - fract(across)));
+        diffuseColor.rgb *= (0.87 + 0.15 * seed + 0.055 * grain) * mix(0.73, 1.0, seam);
+      `)
+    }
+    world.add(tabletop)
     const material = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.65, side: THREE.DoubleSide })
     // Use CAD-space height and face orientation so the wrap stays attached during orbit.
     material.onBeforeCompile = shader => {
@@ -125,7 +148,7 @@ export default function ObjectPreview() {
       world.updateMatrixWorld()
       camera.position.copy(world.localToWorld(new THREE.Vector3(...view.eye)))
       controls.target.copy(world.localToWorld(new THREE.Vector3(...view.target)))
-      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.max(70, view.size * 1.6) / view.distance))
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.max(70, view.size * 1.6, tabletop.scale.x * 0.65) / view.distance))
       camera.updateProjectionMatrix()
       controls.update()
       render()
@@ -137,6 +160,10 @@ export default function ObjectPreview() {
       geometry = result
       geometry.computeBoundingBox()
       const centre = geometry.boundingBox.getCenter(new THREE.Vector3())
+      const size = geometry.boundingBox.getSize(new THREE.Vector3())
+      const span = Math.max(size.x, size.y, size.z)
+      tabletop.scale.set(span * 3.2, span * 2.3, span * 0.09)
+      tabletop.position.set(centre.x, centre.y, geometry.boundingBox.min.z - tabletop.scale.z / 2)
       world.position.set(-centre.x, -centre.z, centre.y)  // the centre after the -90° turn about X, negated
       world.add(new THREE.Mesh(geometry, material))
       geometry.computeBoundingSphere()
@@ -159,6 +186,8 @@ export default function ObjectPreview() {
       texture.dispose()
       sheet.dispose()
       paperMaterial.dispose()
+      tabletop.geometry.dispose()
+      tabletop.material.dispose()
       material.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
