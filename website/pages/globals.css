@@ -165,7 +165,7 @@ body:has(.studio-page) { background: #fcfaf7; }
 .drawing-tools .studio-send { color: #211f1c; background: #ff963f; font-size: .82rem; font-weight: 600; }
 .drawing-tools .studio-send:hover, .drawing-tools .studio-send:focus-visible { background: #ff8126; }
 .studio-workspace .job-queue {
-  grid-column: 1; grid-row: 1; height: clamp(10rem, 42svh, 24rem);
+  grid-column: 1; grid-row: 1; height: clamp(10rem, 62svh, 36rem);
   overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin;
   background: #f3f1ed; border-radius: .85rem; padding: 0 1rem 1rem;
 }
@@ -180,7 +180,7 @@ body:has(.studio-page) { background: #fcfaf7; }
   .studio-header { grid-template-columns: 1fr auto; }
   .studio-header .robot-status { grid-column: 2; grid-row: 1; }
   .studio-workspace { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-  .studio-workspace .job-queue { grid-row: auto; height: min(40svh, 18rem); }
+  .studio-workspace .job-queue { grid-row: auto; height: min(55svh, 26rem); }
   .object-preview [role="img"] { max-height: 22rem; }
 }
 
