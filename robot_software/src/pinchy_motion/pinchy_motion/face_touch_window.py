@@ -215,7 +215,9 @@ def make_window(parent_node,parent=None):
         def refit(self):
             self.fitted=self.result=None
             if len(self.touched)<3:return
-            idx=sorted(self.touched);self.result=touch.fit_platform(self.setup,self.modeled[idx],np.array([self.touched[i] for i in idx]),self.modeled)+(idx,)
+            idx=sorted(self.touched);self.fit_error=''
+            try:self.result=touch.fit_platform(self.setup,self.modeled[idx],np.array([self.touched[i] for i in idx]),self.modeled)+(idx,)
+            except ValueError as error:self.fit_error=str(error);return
             self.fitted=np.asarray(self.result[3]['fitted_corners_m'])
         def show_corners(self):
             lines=[]
@@ -226,16 +228,19 @@ def make_window(parent_node,parent=None):
                 else:lines.append(f'{name}: not yet')
             if self.result:
                 centre,yaw,residuals,summary,_=self.result
-                lines.append(f"<b>Fit:</b> platform moves x {summary['shift_m'][0]*1000:+.1f}, y {summary['shift_m'][1]*1000:+.1f}, z {summary['shift_m'][2]*1000:+.1f} mm, turns {summary['turn_deg']:+.2f}°; "
+                lines.append(f"<b>Fit:</b> platform moves x {summary['shift_m'][0]*1000:+.1f}, y {summary['shift_m'][1]*1000:+.1f}, z {summary['shift_m'][2]*1000:+.1f} mm, turns {summary['turn_deg']:+.2f}°, "
+                             f"face kept at its modelled angle and centred on the touched corners (along the face normal they are "
+                             +', '.join(f'{v*1000:+.1f}' for v in summary['normal_residuals_m'])+" mm from it); "
                              f"corners agree to {max(residuals)*1000:.1f} mm after the fit"+(' — <b>a corner looks wrong; redo it</b>' if max(residuals)>.003 else '')+'. Orange outline in RViz.')
+            if not self.result and getattr(self,'fit_error',''):lines.append('<b>Cannot fit:</b> '+self.fit_error)
             self.corners.setText('<br>'.join(lines))
         def save(self):
-            if not self.result:self.message.setText('Add at least three corners first.');return
+            if not self.result:self.message.setText(getattr(self,'fit_error','') or 'Add at least three corners first.');return
             centre,yaw,residuals,summary,idx=self.result
             if QMessageBox.question(self,'Save platform',f"Move the platform to the touched position (x {summary['shift_m'][0]*1000:+.1f}, y {summary['shift_m'][1]*1000:+.1f}, z {summary['shift_m'][2]*1000:+.1f} mm, turn {summary['turn_deg']:+.2f}°) and save?")!=QMessageBox.Yes:return
             rms=math.sqrt(sum(r*r for r in residuals)/len(residuals));setup=read_setup(default_setup_path())
             new=ps.updated_setup(setup,setup['mounted']['object'],setup['mounted']['seating_yaw_deg'],centre,yaw,
-                f"Pen touch-off of {self.patch} corners {time.strftime('%Y-%m-%d %H:%M:%S')} ({len(idx)} corners, rms {rms*1000:.1f} mm)")
+                f"Pen touch-off of {self.patch} corners {time.strftime('%Y-%m-%d %H:%M:%S')} ({len(idx)} corners, rms {rms*1000:.1f} mm, normal {min(summary['normal_residuals_m'])*1000:+.1f}..{max(summary['normal_residuals_m'])*1000:+.1f} mm)",summary.get('tilt_deg'))
             ps.save_setup(new)
             fresh=[t for at,t in self.camera if time.monotonic()-at<2.]
             try:camera_xyz,camera_yaw,_,_=ps.average_pose(fresh)

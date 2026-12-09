@@ -64,3 +64,59 @@ TEST(ForceLaw,ThresholdsFollowARisingInAirReadingWhileSeeking){
  run(2.78,200);EXPECT_EQ(l.phase,Phase::drawing);   // 0.13 V below the peak: touch, inside the hold band
  EXPECT_NEAR(l.limits.contact,2.81,1e-9);
 }
+TEST(ForceLaw,PressesASetDistancePastTouchBeforeTheHold){
+ // December 9: touch, then press 1.5 mm into the spring block, then the 1 s hold.
+ Law l;l.limits.press=.0015;l.limits.seek=.001;l.limits.accel=.01;l.limits.contact=3.31;l.limits.high=2.91;l.limits.low=2.51;l.limits.overload=2.41;l.start();
+ double t=1.;Sample s{t,3.41,3.41,true,false,false};
+ auto run=[&](double v,int n){s.voltage=s.raw=v;for(int i=0;i<n;i++){t+=.02;s.at=t;l.step(s,t,.02,false);}};
+ run(3.41,40);ASSERT_TRUE(l.phase==Phase::acquiring);run(2.9,10);ASSERT_TRUE(l.have_touch);const double touch=l.touch_offset;
+ run(2.75,40);EXPECT_EQ(l.phase,Phase::acquiring);EXPECT_LT(l.offset,touch-.0007);   // still pressing (1 mm/s)
+ run(2.75,150);ASSERT_EQ(l.phase,Phase::drawing);EXPECT_NEAR(l.lock,touch-.0015,1e-4);
+}
+TEST(ForceLaw,ATouchThatGoesAwayBeforeTheHoldIsATransient){
+ Law l;l.limits.press=.0015;l.limits.seek=.001;l.limits.accel=.01;l.limits.contact=3.31;l.limits.high=2.91;l.limits.low=2.51;l.limits.overload=2.41;l.start();
+ double t=1.;Sample s{t,3.41,3.41,true,false,false};
+ auto run=[&](double v,int n){s.voltage=s.raw=v;for(int i=0;i<n;i++){t+=.02;s.at=t;l.step(s,t,.02,false);}};
+ run(3.41,20);run(3.2,8);ASSERT_TRUE(l.have_touch);const double first=l.touch_offset;
+ run(3.41,10);EXPECT_FALSE(l.have_touch);EXPECT_EQ(l.phase,Phase::acquiring);   // spike gone: start over, keep seeking
+ // A real new touch at <= 1 mm/s first reads light (just under contact), then pressed.
+ run(3.41,40);run(3.25,6);ASSERT_TRUE(l.have_touch);EXPECT_FALSE(l.restored);EXPECT_LT(l.touch_offset,first-.0005);
+ run(2.75,200);EXPECT_EQ(l.phase,Phase::drawing);EXPECT_NEAR(l.lock,l.touch_offset-.0015,1e-4);
+}
+TEST(ForceLaw,AFalseReleaseDuringThePressKeepsTheFirstTouchDepth){
+ // The block sticking reads "in air" for 0.3 s while the pen is pressed: no deeper re-anchoring.
+ Law l;l.limits.press=.0015;l.limits.seek=.001;l.limits.speed=.001;l.limits.accel=.01;l.limits.contact=3.31;l.limits.high=2.91;l.limits.low=2.51;l.limits.overload=2.41;l.start();
+ double t=1.;Sample s{t,3.41,3.41,true,false,false};
+ auto run=[&](double v,int n){s.voltage=s.raw=v;for(int i=0;i<n;i++){t+=.02;s.at=t;l.step(s,t,.02,false);}};
+ run(3.41,20);run(3.25,6);ASSERT_TRUE(l.have_touch);const double touch=l.touch_offset;
+ run(2.75,30);run(3.41,15);EXPECT_FALSE(l.have_touch);const double deep=l.offset;EXPECT_LT(deep,touch-.0009);
+ run(2.75,6);ASSERT_TRUE(l.have_touch);EXPECT_TRUE(l.restored);EXPECT_DOUBLE_EQ(l.touch_offset,touch);
+ run(2.75,200);ASSERT_EQ(l.phase,Phase::drawing);EXPECT_NEAR(l.lock,touch-.0015,2e-4);
+}
+TEST(ForceLaw,AFalseReleaseWhileDrawingReturnsToTheDepthBeforeIt){
+ Law l;l.limits.press=.0015;l.limits.seek=.001;l.limits.speed=.001;l.limits.gain=.003;l.limits.accel=.01;l.limits.contact=3.31;l.limits.high=2.91;l.limits.low=2.51;l.limits.overload=2.41;l.start();
+ double t=1.;Sample s{t,3.41,3.41,true,false,false};
+ auto run=[&](double v,int n){s.voltage=s.raw=v;for(int i=0;i<n;i++){t+=.02;s.at=t;l.step(s,t,.02,false);}};
+ run(3.41,20);run(3.25,6);run(2.75,200);ASSERT_EQ(l.phase,Phase::drawing);const double lock=l.lock;
+ run(3.41,110);EXPECT_LT(l.offset,lock-.001);                 // 2.2 s "in air": pushed deeper meanwhile
+ run(2.75,200);EXPECT_NEAR(l.offset,lock,1e-4);EXPECT_FALSE(l.restoring);   // came back pressed: false, undo it
+ run(3.41,110);const double searched=l.offset;EXPECT_LT(searched,lock-.001);
+ run(3.25,25);run(2.85,200);EXPECT_LT(l.offset,searched+1e-4);   // came back light (0.5 s): the paper really was lower
+}
+TEST(ForceLaw,PressingStopsEarlyWhenTheLoadIsAlreadyHigh){
+ Law l;l.limits.press=.003;l.limits.seek=.001;l.limits.accel=.01;l.limits.contact=3.31;l.limits.high=2.91;l.limits.low=2.51;l.limits.overload=2.41;l.start();
+ double t=1.;Sample s{t,3.41,3.41,true,false,false};
+ auto run=[&](double v,int n){s.voltage=s.raw=v;for(int i=0;i<n;i++){t+=.02;s.at=t;l.step(s,t,.02,false);}};
+ run(3.41,20);run(2.8,10);const double touch=l.touch_offset;run(2.45,60);   // near overload: no deeper press
+ EXPECT_GT(l.offset,touch-.001);EXPECT_EQ(l.phase,Phase::acquiring);
+}
+TEST(ForceLaw,AStuckBlockThatComesFreeDoesNotRaiseTheLoadLimits){
+ // Block stuck at 3.18 V in the air, then a dropout to 3.41 V during the press (mock, December 9 night):
+ // touch is re-judged from 3.41 V, but the plateau reading (~2.71 V) must stay inside the hold band.
+ Law l;l.limits.press=.0015;l.limits.seek=.001;l.limits.speed=.001;l.limits.accel=.01;l.limits.contact=3.08;l.limits.high=2.91;l.limits.low=2.51;l.limits.overload=2.41;l.start();
+ double t=1.;Sample s{t,3.18,3.18,true,false,false};
+ auto run=[&](double v,int n){s.voltage=s.raw=v;for(int i=0;i<n;i++){t+=.02;s.at=t;l.step(s,t,.02,false);}};
+ run(3.18,20);run(3.0,6);ASSERT_TRUE(l.have_touch);run(2.72,30);run(3.41,10);
+ EXPECT_NEAR(l.limits.contact,3.31,1e-9);EXPECT_DOUBLE_EQ(l.limits.low,2.51);EXPECT_DOUBLE_EQ(l.limits.high,2.91);EXPECT_DOUBLE_EQ(l.limits.overload,2.41);
+ run(2.71,150);EXPECT_EQ(l.phase,Phase::drawing);
+}

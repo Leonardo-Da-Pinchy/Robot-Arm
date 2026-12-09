@@ -70,10 +70,30 @@ def modeled_corners(setup,patch_id,uv=None):
     return local@pose[:3,:3].T+pose[:3,3]
 
 
-def fit_platform(setup,modeled,touched,modeled_all=None):
-    """Level rigid fit: platform top centre and yaw that move `modeled` corners onto `touched`.
+MAX_FIT_TILT_DEG=8.
 
-    Returns (top_center_m, yaw_deg, residuals_m per corner, shift summary)."""
+
+def _plane_normal(points):
+    points=np.asarray(points,float);_,s,vt=np.linalg.svd(points-points.mean(0))
+    if s[1]<1e-3*max(s[0],1e-12):raise ValueError('The touched corners lie on a line; touch corners on both sides of the face')
+    return vt[2],float(s[2]/math.sqrt(len(points)))
+
+
+def fit_platform(setup,modeled,touched,modeled_all=None,tilt=False):
+    """Rigid fit of the platform pose that moves the `modeled` corners onto the `touched` ones.
+
+    Default: a level fit (top centre and yaw). The modelled face keeps its angle (45 degrees for
+    plane_45_deg) and is centred on the touched corners: their mean lands on the modelled corners'
+    mean, so the corners' offsets along the face normal average to zero.
+
+    Owner decision, December 9: the object model is correct and the touched corners carry the
+    arm's own error (the 05:33 slope corners came out 4.7 degrees steeper and 10 mm wider than the
+    printed face), so the face is not tilted onto them. `tilt=True` still turns the face onto the
+    plane through the touched corners, for a face that really is mounted tilted.
+
+    Returns (top_center_m, yaw_deg, residuals_m per corner, summary); summary['tilt_deg'] is the
+    platform tilt (rotation vector in degrees, platform frame) to save with the pose, or None."""
+    from scipy.spatial.transform import Rotation
     modeled=np.asarray(modeled,float);touched=np.asarray(touched,float)
     if modeled.shape!=touched.shape or len(modeled)<3:raise ValueError('Need at least three touched corners')
     centre=np.asarray(setup['platform']['top_center_m'],float)
@@ -82,9 +102,31 @@ def fit_platform(setup,modeled,touched,modeled_all=None):
     c,s=math.cos(turn),math.sin(turn);rz=np.array([[c,-s,0.],[s,c,0.],[0.,0.,1.]])
     moved=(modeled-centre)@rz.T+centre
     shift=touched.mean(0)-moved.mean(0)
-    fitted=moved+shift;residuals=np.linalg.norm(fitted-touched,axis=1)
+    fitted=moved+shift
     new_centre=centre+shift;new_yaw=setup['platform']['yaw_deg']+math.degrees(turn)
-    return new_centre.tolist(),new_yaw,residuals.tolist(),dict(shift_m=shift.tolist(),turn_deg=math.degrees(turn),fitted_corners_m=((np.asarray(modeled_all,float)-centre)@rz.T+centre+shift).tolist() if modeled_all is not None else fitted.tolist())
+    every=((np.asarray(modeled_all,float)-centre)@rz.T+centre+shift) if modeled_all is not None else fitted.copy()
+    old_tilt=Rotation.from_rotvec(setup['platform'].get('tilt_deg') or [0.,0.,0.],degrees=True)
+    summary=dict(shift_m=shift.tolist(),turn_deg=math.degrees(turn),tilt_deg=None,tilt_angle_deg=0.)
+    if tilt:
+        normal,_=_plane_normal(fitted);want,flatness=_plane_normal(touched)
+        if want@normal<0:want=-want
+        angle=math.acos(float(np.clip(want@normal,-1.,1.)))
+        summary.update(touched_flatness_rms_m=flatness,tilt_angle_deg=math.degrees(angle))
+        if math.degrees(angle)>MAX_FIT_TILT_DEG:raise ValueError(f'The touched corners are {math.degrees(angle):.1f}° off the modelled face (limit {MAX_FIT_TILT_DEG:g}°); a corner is probably wrong: undo and redo it')
+        axis=np.cross(normal,want);norm=float(np.linalg.norm(axis))
+        turn_onto=Rotation.from_rotvec(axis/norm*angle) if norm>1e-12 else Rotation.identity()
+        pivot=fitted.mean(0);r=turn_onto.as_matrix()
+        lift=float((touched.mean(0)-pivot)@want)*want
+        place=lambda p:(np.asarray(p)-pivot)@r.T+pivot+lift
+        fitted=place(fitted);every=place(every);new_centre=place(new_centre)
+        yaw=Rotation.from_euler('z',new_yaw,degrees=True)
+        local=(yaw.inv()*turn_onto*yaw*old_tilt).as_rotvec(degrees=True)
+        summary['tilt_deg']=[float(v) for v in local] if np.linalg.norm(local)>1e-3 else None
+    elif setup['platform'].get('tilt_deg'):summary['tilt_deg']=list(setup['platform']['tilt_deg'])
+    residuals=np.linalg.norm(fitted-touched,axis=1)
+    normal,_=_plane_normal(fitted)
+    summary.update(fitted_corners_m=every.tolist(),normal_residuals_m=((touched-fitted)@normal).tolist())
+    return new_centre.tolist(),new_yaw,residuals.tolist(),summary
 
 
 def write_reference(camera_xyz,camera_yaw_deg,touched_xyz,touched_yaw_deg,detail,path=None):
@@ -143,6 +185,14 @@ def describe(path=None):
     return (f"Face pen calibration: ON, saved {when} on {data.get('patch_id','?')} ({len(data.get('corners',[]))} corners). "
             +(f"Kept as an offset from the camera's platform pose ({np.linalg.norm(data['offset_in_platform_frame_m'])*1000:.1f} mm, {data['yaw_offset_deg']:+.1f}°), so it follows the platform."
               if data.get('camera') else 'No camera reference: the touched placement is locked (camera follow paused) until you reset.'))
+
+
+def touched_tilt(path=None):
+    """Platform tilt (rotation vector, degrees, platform frame) from an active pen calibration, or None.
+
+    The camera only sees a level pose; poses corrected by the touch-off keep its tilt."""
+    data=active(path)
+    return list(data['tilt_deg']) if data and data.get('tilt_deg') else None
 
 
 def corrected(xyz,yaw_deg,path=None):

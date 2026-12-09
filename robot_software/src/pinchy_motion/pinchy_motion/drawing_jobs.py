@@ -56,10 +56,13 @@ def pressure_surface(setup, patch_id):
                 normal=[float(c) for c in normal], offset_m=float(normal @ point))
 
 
-def _point_set(name, waypoints, drawing, *, approach, speed, acceleration, enforce, surface=None, drag_tilt_deg=0., pressure_hold='band'):
+def _point_set(name, waypoints, drawing, *, approach, speed, acceleration, enforce, surface=None, drag_tilt_deg=0., pressure_hold='band',
+               press_m=None):
     extra = dict(pressure_mode='regulate', pressure_surface=surface) if surface else {}
     if surface and pressure_hold != 'band':
         extra['pressure_hold'] = pressure_hold  # 'touch': keep the touch-down depth, no pressure band
+    if surface and press_m is not None:
+        extra['pressure_press_m'] = float(press_m)  # past the touch (band/touch) or past the face (fixed)
     if drag_tilt_deg and approach:
         extra['drag_tilt_deg'] = float(drag_tilt_deg)  # pen leans back against the stroke direction
     return dict(**extra, schema_version=1, name=name, frame='base_link', tcp_frame='pointer_tip',
@@ -123,7 +126,7 @@ def _corners(stroke):
     return pieces + [current]
 
 
-def convert(job, setup, drag_tilt_deg=0., pressure_hold='band'):
+def convert(job, setup, drag_tilt_deg=0., pressure_hold='band', press_m=None):
     """Return {'parts': [normalized job dicts], 'summary': {...}} for a validated drawing job."""
     target = job['target']
     patch_id = target['patch_id']
@@ -183,7 +186,7 @@ def convert(job, setup, drag_tilt_deg=0., pressure_hold='band'):
         stroke_step = dict(step_id=f's{number:03d}', name=label, kind='stroke',
             point_set=_point_set(label, trace, drawing, approach=not joined, speed=drawing['stroke_speed_m_s'],
                                  acceleration=drawing['stroke_acceleration_m_s2'], enforce=enforce, surface=surface,
-                                 drag_tilt_deg=drag_tilt_deg, pressure_hold=pressure_hold))
+                                 drag_tilt_deg=drag_tilt_deg, pressure_hold=pressure_hold, press_m=press_m))
         if pressure:
             stroke_step['pressure'] = 'regulate'
             approach_s += 8.  # touch-down seek and 1 s hold, then unload

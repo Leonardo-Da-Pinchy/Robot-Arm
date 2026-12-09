@@ -29,9 +29,9 @@ STATE_TEXT=dict(received='Received (not converted)',converted='Converted',awaiti
     executing='Drawing',stopped='Stopped part-way',completed='Drawn',skipped='Skipped',cancelled='Cancelled on website',failed='Gave up',rejected='Rejected',
     example='Example (local)')
 EXAMPLE_PREFIX='example_'
-PEN_MODES=(('pressure','Touch and pressure (regulated along the face normal)',.003),
-           ('fixed','Fixed on the calibrated face: no pressure sensing, pen runs 2.5 mm past the calibrated face (sensor only as overload stop)',.003),
-           ('touch','Touch once, then hold that depth (sensor finds the face; only lost contact / overload corrected)',.003),
+PEN_MODES=(('pressure','Touch and pressure: touch, press into the spring, hold; pushes deeper when the load lightens',.003),
+           ('fixed','Fixed on the calibrated face: no pressure sensing, pen runs a set depth past the calibrated face (sensor only as overload stop)',.003),
+           ('touch','Touch once, press into the spring, then hold that depth (only lost contact / overload corrected)',.003),
            ('air','Air: trace 5 mm above the face, no touching',.005))
 STALE_S=5.
 FOLLOW_MOVE_M=.002      # update the scene when the tracked platform moved this far...
@@ -88,7 +88,12 @@ def with_pen_mode(setup,mode):
     return normalize_setup(result)
 
 
-def prepare(inbox,job_id,setup,job=None,drag_tilt_deg=0.,pressure_hold='band'):
+# Default "Press" per pen mode (mm). pressure/touch: past the first touch, into the pen's spring block
+# (~5 mm travel; the load hardly changes once 1-2 mm in). fixed: past the calibrated face.
+PRESS_DEFAULT_MM=dict(pressure=1.5,touch=1.,fixed=2.5)
+
+
+def prepare(inbox,job_id,setup,job=None,drag_tilt_deg=0.,pressure_hold='band',press_m=None):
     """Convert the drawing with the current platform/object snapshot. Returns (parts, first part number, reportable)."""
     from pinchy_motion.drawing_jobs import convert
     local=job is not None
@@ -96,7 +101,7 @@ def prepare(inbox,job_id,setup,job=None,drag_tilt_deg=0.,pressure_hold='band'):
     if job['target']['object']!=setup['mounted']['object']:raise ValueError(f"This drawing is for the {job['target']['object']}; the saved setup has the {setup['mounted']['object']}")
     if job['target']['patch_id'] not in setup['enabled_patches']:raise ValueError(f"Face {job['target']['patch_id']} is not enabled in the drawing setup")
     if drag_tilt_deg and setup['drawing']['mode']!='pressure':raise ValueError('Drag tilt is for touch-and-pressure drawing')
-    result=convert(job,setup,drag_tilt_deg,pressure_hold);parts=result['parts']
+    result=convert(job,setup,drag_tilt_deg,pressure_hold,press_m);parts=result['parts']
     reportable=not local and inbox.state(job_id) in OPEN_STATES
     first=1
     if reportable:
@@ -188,7 +193,7 @@ def main():
     from python_qt_binding.QtCore import QTimer,QPointF,QRectF,Qt
     from python_qt_binding.QtGui import QBrush,QColor,QPainter,QPen
     from python_qt_binding.QtWidgets import (QApplication,QWidget,QHBoxLayout,QVBoxLayout,QLabel,QPushButton,QCheckBox,QTableWidget,QTableWidgetItem,
-        QHeaderView,QAbstractItemView,QProgressBar,QComboBox,QSpinBox,QDialog)
+        QHeaderView,QAbstractItemView,QProgressBar,QComboBox,QSpinBox,QDoubleSpinBox,QDialog)
     from pinchy_motion_interfaces.srv import PlanJob,PlanPose
     from pinchy_motion_interfaces.action import ExecutePlan
     from pinchy_motion.platform_box import PlatformBox
@@ -239,7 +244,13 @@ def main():
             for mode,text,_ in PEN_MODES:self.pen.addItem(text,mode)
             row.addWidget(self.pen,1);row.addWidget(QLabel('Drag tilt:'));self.tilt=QSpinBox();self.tilt.setRange(0,15);self.tilt.setSuffix('°')
             self.tilt.setToolTip('Pen leans back against the stroke direction (touch and pressure only). Pressure still pushes along the face normal.')
-            row.addWidget(self.tilt);left.addLayout(row)
+            row.addWidget(self.tilt)
+            row.addWidget(QLabel('Press:'));self.press=QDoubleSpinBox();self.press.setRange(0.,4.);self.press.setSingleStep(.5);self.press.setDecimals(1);self.press.setSuffix(' mm')
+            self.press.setToolTip('Touch and pressure / touch: how far to press past the first touch, into the pen\'s spring (about 5 mm of travel; '
+                                  'the load hardly changes once 1-2 mm in). Fixed: how far the tip runs past the calibrated face. Resets to the mode default when the mode changes.')
+            self.pen.currentIndexChanged.connect(lambda _:self.press.setValue(PRESS_DEFAULT_MM.get(self.pen.currentData(),0.)))
+            self.press.setValue(PRESS_DEFAULT_MM.get(self.pen.currentData(),0.))
+            row.addWidget(self.press);left.addLayout(row)
             self.follow=QCheckBox('Follow the camera: the object on the holder tracks the real platform (frozen while planning and drawing)')
             self.follow.setChecked(True);left.addWidget(self.follow);self.following_at=0.;self.follow_busy=False
             self.physical=QCheckBox('Confirm physical execution: the arm will move, pen already held, platform clear');left.addWidget(self.physical)
@@ -382,7 +393,8 @@ def main():
             if not self.ready():self.notice.setText('Robot not ready: '+str(self.status.get('reason') or 'no fresh status from the motion server'));return
             if execute and self.hardware() and not self.physical.isChecked():self.notice.setText('Tick “Confirm physical execution” first.');return
             if r['state']=='example' and r['job_id'] not in self.examples:self.notice.setText('That example no longer matches the mounted object; pick another.');return
-            self.shown_object=r['object'];self.run=dict(job_id=r['job_id'],title=r['title'],execute=execute,stage='showing object',job=self.job_for(r),since=time.monotonic(),mode=self.pen.currentData(),tilt=self.tilt.value() if self.pen.currentData() in ('pressure','touch','fixed') else 0)
+            self.shown_object=r['object'];self.run=dict(job_id=r['job_id'],title=r['title'],execute=execute,stage='showing object',job=self.job_for(r),since=time.monotonic(),mode=self.pen.currentData(),tilt=self.tilt.value() if self.pen.currentData() in ('pressure','touch','fixed') else 0,
+                press=self.press.value()/1000. if self.pen.currentData() in PRESS_DEFAULT_MM else None)
             self.notice.setText(f"Showing the {r['object']} at the saved platform position…")
             try:
                 update=follow_update(self.platform.setup,self.platform.fresh()) if self.follow.isChecked() else None
@@ -393,7 +405,7 @@ def main():
             if not self.run or self.run.get('stage')!='showing object':return
             if not ok:self.fail('Could not show the object in the scene: '+message);return
             try:
-                parts,first,reportable=prepare(self.inbox,self.run['job_id'],with_pen_mode(self.platform.setup,self.run['mode']),self.run['job'],self.run['tilt'],self.run['mode'] if self.run['mode'] in ('touch','fixed') else 'band')
+                parts,first,reportable=prepare(self.inbox,self.run['job_id'],with_pen_mode(self.platform.setup,self.run['mode']),self.run['job'],self.run['tilt'],self.run['mode'] if self.run['mode'] in ('touch','fixed') else 'band',self.run.get('press'))
                 self.run.update(parts=parts,part=first,reporter=Reporter(self.inbox,self.run['job_id'],len(parts),reportable and self.run['execute']))
                 self.plan_part()
             except Exception as error:self.fail(str(error))
@@ -533,7 +545,7 @@ def main():
             self.physical.setVisible(self.hardware());idle=self.run is None;chosen=self.current() is not None
             confirmed=not self.hardware() or self.physical.isChecked()
             self.preview_button.setEnabled(ready and idle and chosen);self.draw_button.setEnabled(ready and idle and chosen and confirmed)
-            self.lift_button.setEnabled(ready and idle and confirmed);self.skip_button.setEnabled(idle and chosen);self.table.setEnabled(idle);self.pen.setEnabled(idle);self.tilt.setEnabled(idle and self.pen.currentData() in ('pressure','touch','fixed'))
+            self.lift_button.setEnabled(ready and idle and confirmed);self.skip_button.setEnabled(idle and chosen);self.table.setEnabled(idle);self.pen.setEnabled(idle);self.tilt.setEnabled(idle and self.pen.currentData() in ('pressure','touch','fixed'));self.press.setEnabled(idle and self.pen.currentData() in PRESS_DEFAULT_MM)
             progress=self.status.get('planning_progress') or {}
             if self.run and self.run.get('stage')=='planning' and progress.get('active'):self.notice.setText(f"Planning part {self.run['part']} of {len(self.run['parts'])}: "+progress_text(progress))
             elif self.run and self.run.get('stage')=='executing' and phase:

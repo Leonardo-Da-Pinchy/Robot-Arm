@@ -24,6 +24,7 @@ CYLINDER_RADIUS_MM = 35.
 PIPE_RADIUS_MM = 60.
 PIPE_AXIS_XZ_MM = (-32.5, 63.)
 PIPE_CENTRE_ANGLE = math.radians(45.)
+MAX_TILT_DEG = 10.
 
 
 def _plane(centre, u_axis, v_axis, normal):
@@ -112,8 +113,8 @@ def normalize_setup(data):
     if not isinstance(robot_id, str) or not robot_id or len(robot_id) > 64 or not all(c.isalnum() or c in '_-' for c in robot_id):
         raise ValueError('robot_id needs 1..64 letters, digits, _ or -')
     platform = data.get('platform')
-    if not isinstance(platform, dict) or set(platform) - {'top_center_m', 'yaw_deg', 'verified', 'source'}:
-        raise ValueError('platform needs top_center_m, yaw_deg, verified and source')
+    if not isinstance(platform, dict) or set(platform) - {'top_center_m', 'yaw_deg', 'verified', 'source', 'tilt_deg'}:
+        raise ValueError('platform needs top_center_m, yaw_deg, verified and source (and optionally tilt_deg)')
     centre = platform.get('top_center_m')
     if not isinstance(centre, list) or len(centre) != 3:
         raise ValueError('platform.top_center_m needs three values')
@@ -121,6 +122,13 @@ def normalize_setup(data):
     yaw = _number(platform.get('yaw_deg'), 'platform.yaw_deg', -180., 180.)
     if not isinstance(platform.get('verified'), bool) or not isinstance(platform.get('source'), str):
         raise ValueError('platform.verified must be true/false and platform.source must say where the pose came from')
+    tilt = platform.get('tilt_deg')
+    if tilt is not None:
+        if not isinstance(tilt, list) or len(tilt) != 3:
+            raise ValueError('platform.tilt_deg needs three values (a rotation vector in degrees)')
+        tilt = [_number(v, 'platform.tilt_deg', -MAX_TILT_DEG, MAX_TILT_DEG) for v in tilt]
+        if math.hypot(*tilt) > MAX_TILT_DEG:
+            raise ValueError(f'platform.tilt_deg is limited to {MAX_TILT_DEG:g} degrees')
     mounted = data.get('mounted')
     objects = {p['object'] for p in PATCHES.values()}
     if not isinstance(mounted, dict) or set(mounted) != {'object', 'seating_yaw_deg'} or mounted['object'] not in objects:
@@ -152,6 +160,8 @@ def normalize_setup(data):
     result = dict(schema_version=1, robot_id=robot_id,
         platform=dict(top_center_m=centre, yaw_deg=yaw, verified=platform['verified'], source=platform['source']),
         mounted=dict(object=mounted['object'], seating_yaw_deg=mounted['seating_yaw_deg']), enabled_patches=list(enabled), drawing=drawing)
+    if tilt is not None and math.hypot(*tilt) > 0:
+        result['platform']['tilt_deg'] = tilt
     if 'notes' in data:
         result['notes'] = str(data['notes'])
     return result
@@ -162,9 +172,16 @@ def read_setup(path):
 
 
 def platform_pose(setup):
-    """base_link <- platform top frame."""
+    """base_link <- platform top frame.
+
+    Optional ``tilt_deg`` (December 9) is a small rotation vector in degrees, in the platform's own
+    (yawed) frame, about the platform top centre. Only a pen touch-off fitted with tilt=True writes
+    it (not the default: the owner keeps the modelled face angle and centres it on the touched
+    corners). The camera never sets it (tracking assumes level)."""
     matrix = np.eye(4)
     matrix[:3, :3] = Rotation.from_euler('z', setup['platform']['yaw_deg'], degrees=True).as_matrix()
+    if setup['platform'].get('tilt_deg'):
+        matrix[:3, :3] = matrix[:3, :3] @ Rotation.from_rotvec(setup['platform']['tilt_deg'], degrees=True).as_matrix()
     matrix[:3, 3] = setup['platform']['top_center_m']
     return matrix
 

@@ -36,12 +36,16 @@ def average_pose(samples):
     return [float(v) for v in xyz],math.degrees(yaw),spread,yaw_spread
 
 
-def updated_setup(existing,obj,seating,xyz=None,yaw_deg=None,source=None):
+def updated_setup(existing,obj,seating,xyz=None,yaw_deg=None,source=None,tilt_deg=None):
+    """A new pose replaces the old one whole: its tilt is the given one (a pen touch-off), else level."""
     patches=[p for p,v in PATCHES.items() if v['object']==obj]
     if not patches:raise ValueError('Unknown object: '+str(obj))
     data={k:v for k,v in existing.items() if k in ('schema_version','robot_id','platform','drawing','notes')}
     data['platform']=dict(existing['platform'])
-    if xyz is not None:data['platform'].update(top_center_m=[float(v) for v in xyz],yaw_deg=float(yaw_deg),verified=False,source=source)
+    if xyz is not None:
+        data['platform'].update(top_center_m=[float(v) for v in xyz],yaw_deg=float(yaw_deg),verified=False,source=source)
+        data['platform'].pop('tilt_deg',None)
+        if tilt_deg is not None and math.hypot(*tilt_deg)>0:data['platform']['tilt_deg']=[float(v) for v in tilt_deg]
     data.update(mounted=dict(object=obj,seating_yaw_deg=int(seating)),enabled_patches=patches)
     return normalize_setup(data)
 

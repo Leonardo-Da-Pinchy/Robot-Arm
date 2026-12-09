@@ -171,10 +171,12 @@ def plan_job(server,request,response):
                     if data.get('pressure_hold')=='fixed':
                         # No pressure control: preview keeps the nominal stroke; execution runs the fixed-depth
                         # branch from the checked grid, with the sensor only as an overload stop.
-                        from .force_control import fixed_depth_trajectory
-                        append_motion(stroke,step,index,pressure='supervise',fixed_depth=fixed_depth_trajectory(server,stroke,envelope),force_reference=envelope['identity'])
+                        from .force_control import fixed_depth_trajectory,FIXED_PRESS_M
+                        press=data.get('pressure_press_m');press=FIXED_PRESS_M if press is None else press
+                        append_motion(stroke,step,index,pressure='supervise',fixed_depth=fixed_depth_trajectory(server,stroke,envelope,press),force_reference=envelope['identity'])
                     else:
-                        if data.get('pressure_hold')=='touch':from .force_control import TOUCH_HOLD_DROP_V;envelope['hold_drop_v']=TOUCH_HOLD_DROP_V
+                        envelope['hold']=data.get('pressure_hold','band')
+                        if data.get('pressure_press_m') is not None:envelope['press_m']=data['pressure_press_m']
                         append_motion(stroke,step,index,pressure='regulate',force_envelope=envelope,force_reference=envelope['identity'])
                 else:append_motion(trajectory,step,index,pressure=step.get('pressure','monitor'),**({'force_reference':force_reference} if force_reference is not None else {}))
                 all_targets.extend(resolved if tilt else targets)

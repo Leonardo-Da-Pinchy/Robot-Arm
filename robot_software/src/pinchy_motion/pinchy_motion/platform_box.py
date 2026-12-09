@@ -104,7 +104,9 @@ class PlatformBox(QGroupBox):
         try:
             if self.setup is None:raise ValueError('calibration/drawing_setup.json is missing or invalid')
             xyz,yaw,source=self.captured or (None,None,None)
-            self.setup=ps.updated_setup(self.setup,self.object.currentData(),self.seating.currentData(),xyz,yaw,source);ps.save_setup(self.setup);self.captured=None;self.setup_mtime=default_setup_path().stat().st_mtime
+            from .face_touch_off import touched_tilt
+            tilt=touched_tilt() if xyz is not None else None   # a camera pose corrected by the pen touch-off keeps its tilt
+            self.setup=ps.updated_setup(self.setup,self.object.currentData(),self.seating.currentData(),xyz,yaw,source,tilt);ps.save_setup(self.setup);self.captured=None;self.setup_mtime=default_setup_path().stat().st_mtime
             ps.marker_path().write_text(json.dumps(dict(active=True,time=time.time()))+'\n')
             self.request(self.apply,'SAVED '+time.strftime('%H:%M:%S')+'. ',on_done)
         except Exception as error:

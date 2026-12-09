@@ -107,6 +107,9 @@ def normalize(data,bounds=None,allow_empty=False):
     if data.get('pressure_hold') is not None:
         if result['pressure_mode']!='regulate' or data['pressure_hold'] not in ('band','touch','fixed'):raise ValueError('pressure_hold is band, touch or fixed, on an automatic-pressure stroke')
         result['pressure_hold']=data['pressure_hold']
+    if data.get('pressure_press_m') is not None:
+        if result['pressure_mode']!='regulate':raise ValueError('pressure_press_m belongs to an automatic-pressure stroke')
+        result['pressure_press_m']=number(data['pressure_press_m'],'Pen press depth',0.,.004)
     json.dumps(result,allow_nan=False)
     return result
 

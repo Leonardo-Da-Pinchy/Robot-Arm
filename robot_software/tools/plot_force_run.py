@@ -54,9 +54,11 @@ def main():
     air=[r['v'] for r in rows if r['phase'] in ('idle','acquiring_contact')][:20]
     if air:
         b=max(air)
-        from pinchy_motion.force_control import TOUCH_DROP_V,HOLD_DROP_V,OVERLOAD_DROP_V
-        for drop,name,style in ((TOUCH_DROP_V,f'touch (-{TOUCH_DROP_V:.2f} V)','--'),(HOLD_DROP_V[0],f'hold band (-{HOLD_DROP_V[0]:.2f}..-{HOLD_DROP_V[1]:.2f} V)','-.'),(HOLD_DROP_V[1],'','-.'),(OVERLOAD_DROP_V,f'overload (-{OVERLOAD_DROP_V:.2f} V)',':')):
-            ax[0].axhline(b-drop,color='#b00',ls=style,lw=.8,label=name or None)
+        from pinchy_motion.force_control import TOUCH_DROP_V,LIGHT_DROP_V,NEAR_OVERLOAD_DROP_V,OVERLOAD_DROP_V
+        free=max(3.41,max(r['v'] for r in rows))   # thresholds for load are from free air (Dec 9), touch from the pre-stroke reading
+        ax[0].axhline(b-TOUCH_DROP_V,color='#b00',ls='--',lw=.8,label=f'touch (pre-stroke -{TOUCH_DROP_V:.2f} V)')
+        for drop,name,style in ((LIGHT_DROP_V,f'light: push deeper (free air -{LIGHT_DROP_V:.2f} V)','-.'),(NEAR_OVERLOAD_DROP_V,f'back off (-{NEAR_OVERLOAD_DROP_V:.2f} V)','-.'),(OVERLOAD_DROP_V,f'overload (-{OVERLOAD_DROP_V:.2f} V)',':')):
+            ax[0].axhline(free-drop,color='#b00',ls=style,lw=.8,label=name)
     ax[0].set_ylabel('sensor V');ax[0].legend(loc='lower left',fontsize=8);ax[0].set_title('Pressure sensor, '+time.strftime('%H:%M:%S',time.localtime(t0)))
     ax[1].plot(T,[r['off'] for r in rows],color='tab:blue',label='normal offset (mm, commanded push)')
     ax[1].plot(T,[r['z'] for r in rows],color='tab:orange',label='encoder tip Z (mm)');ax[1].legend(loc='lower left',fontsize=8);ax[1].set_ylabel('mm')

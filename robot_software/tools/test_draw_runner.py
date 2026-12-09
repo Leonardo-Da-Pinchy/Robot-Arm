@@ -4,7 +4,8 @@ from types import SimpleNamespace as NS
 from unittest.mock import Mock
 ROOT=Path(__file__).resolve().parents[1]
 TMP=Path(tempfile.mkdtemp(prefix='draw_runner_test_'))
-shutil.copy(ROOT/'calibration/drawing_setup.json',TMP/'drawing_setup.json');os.environ['PINCHY_DRAWING_SETUP']=str(TMP/'drawing_setup.json')
+_live=json.loads((ROOT/'calibration/drawing_setup.json').read_text());_live['platform'].pop('tilt_deg',None)   # tests use the level model
+(TMP/'drawing_setup.json').write_text(json.dumps(_live));os.environ['PINCHY_DRAWING_SETUP']=str(TMP/'drawing_setup.json')
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 import rclpy
 from rclpy.context import Context

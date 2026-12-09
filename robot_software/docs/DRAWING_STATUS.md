@@ -151,3 +151,10 @@ real stack busy, so none of the following has been seen working end to end:
   scripted arm (recovers a planted 5 mm / 1.5° error exactly); not yet on hardware.
 - Dec 9 hardware attempt on the slope (0° tilt): stick-slip swoops ("pen sticks,
   then the tip shoots over"), and the drawing landed low on the page.
+- Dec 9 night: skipping on the slope traced to surface error (touched corners ±5 mm
+  off the 45° face along its normal), a hold point on the sensor's steep first 1–2 mm,
+  slow correction and stuck in-air readings. Pressure presses 1.5 mm into the spring
+  block after touch and recovers from false "in air" readings; draw window has a
+  **Press** box. Mock and offline checks pass; not yet on hardware. The face stays the
+  45° model centred on the touched corners (owner decision; a 4.7° tilt fit was tried
+  overnight and undone). Use drag tilt 0° for the smiley. Details: [force_control_spring_plateau.md](force_control_spring_plateau.md).
