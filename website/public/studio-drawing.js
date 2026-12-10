@@ -34,9 +34,9 @@ function getPoint(event) {
 
 let rules, rawCount = 0, overBudget = false, sending = false;
 const budgets = {};
-// The drawing as the robot will trace it: warped onto the object's face for the viewer's spot, in patch pixels.
-const warpedStrokes = ({ object, centre }) =>
-  toPatchPixels(object, warpStrokes(object, centre, drawing.strokes.map(stroke => stroke.points), canvas.width, canvas.height));
+// The drawing as the robot will trace it: projected for the viewer's spot or wrapped onto the face, in patch pixels.
+const warpedStrokes = current =>
+  toPatchPixels(current.object, warpStrokes(current, drawing.strokes.map(stroke => stroke.points), canvas.width, canvas.height));
 function checkBudget() {
   if (!rules) return;
   const current = paper();

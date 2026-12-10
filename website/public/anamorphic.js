@@ -1,29 +1,49 @@
-// Perspective-warped "paper" on the drawing objects (anamorphic projection).
+// The "paper" on the drawing objects: how the visitor's square drawing lands on the object's face.
 //
-// The visitor draws on a square sheet. The sheet is a window held in front of
-// one fixed viewing spot (EYE). A ray from the eye through each point of the
-// window lands on the object's face; that landing point, in the face's (u, v)
-// millimetres, is what the robot draws. From the eye the drawing then looks
-// flat and square, like anamorphic street art; from anywhere else it looks
-// stretched.
+// Two modes:
+// - projection (anamorphic): the sheet is a window held in front of a viewing
+//   spot (the eye). A ray from the eye through each point of the window lands on
+//   the object's face; that landing point, in the face's (u, v) millimetres, is
+//   what the robot draws. From the eye the drawing then looks flat and square,
+//   like anamorphic street art; from anywhere else it looks stretched.
+// - wrap: the sheet is laid straight onto the face, like paper wrapped around it:
+//   canvas millimetres are face (u, v) millimetres. It looks undistorted up close
+//   from any side, but curves away on a curved face.
 //
 // Object frame, millimetres: origin at the bottom centre of the object body,
 // +X away from the robot, +Y to the robot's left, +Z up (the Dec 2 fixture
 // frame). The faces and patch extents must match
 // robot_software/src/pinchy_motion/pinchy_motion/drawing_surfaces.py.
 
-/** The one viewing spot for every object: in front (robot side), 35° above, 500 mm from the face centre. */
-const EYE_ELEVATION_DEG = 35, EYE_DISTANCE_MM = 500, EYE_AIM_HEIGHT_MM = 40
-const elevation = EYE_ELEVATION_DEG * Math.PI / 180
-export const EYE = [-EYE_DISTANCE_MM * Math.cos(elevation), 0, EYE_AIM_HEIGHT_MM + EYE_DISTANCE_MM * Math.sin(elevation)]
+export const MODES = { wrap: "Wrap", projection: "Projection" }
+
+/**
+ * Viewing spots for the projection, 500 mm from the object: this far above level, and this far around to the right
+ * (as seen from the robot side, where the visitor stands). The side view is the most off-axis, so the drawing looks
+ * most stretched from anywhere else (on the 45° plane a drawn square leans ~26° on the face). Going further round than
+ * 30° only shrinks the paper: it must still look square from there and land where the robot reaches.
+ */
+export const VIEWS = {
+  above: { label: "From above", elevationDeg: 35, azimuthDeg: 0 },
+  level: { label: "Eye level", elevationDeg: 0, azimuthDeg: 0 },
+  side: { label: "From the side", elevationDeg: 0, azimuthDeg: 30 },
+}
+const EYE_DISTANCE_MM = 500, EYE_AIM_HEIGHT_MM = 40
 
 // CAD body heights exclude the fixture below z = 0.
 const heights = { plane: 63, cylinder: 80, mug: 150, pipe: 63, cube: 60 }
-// Vertical sides: the paper wrap starts 10% up the body, and the drawing's centre sits a little above
-// mid-height (the best centre for that floor), so the paper covers ~80-90% of the side like the slope and pipe.
-const SIDE_FLOOR = 0.1, SIDE_CENTRE = { cylinder: 0.1, mug: 0.15 }
-export const paperBottom = key => heights[key] * SIDE_FLOOR
-const fixedCentre = key => key in SIDE_CENTRE ? [0, heights[key] * SIDE_CENTRE[key]] : [0, 0]
+/** Vertical sides carry paper only from 10% up the body (the paper wrap's bottom edge). */
+export const paperBottom = key => heights[key] * 0.1
+
+/**
+ * The eye for an object and view. From above it aims 40 mm up the body (the same spot for every object); the other
+ * views aim at the object's middle. Positive azimuth is to the robot's right (-Y).
+ */
+export function eyeFor(key, view) {
+  const { elevationDeg, azimuthDeg } = VIEWS[view], e = elevationDeg * Math.PI / 180, a = azimuthDeg * Math.PI / 180
+  const aim = view === "above" ? EYE_AIM_HEIGHT_MM : heights[key] / 2
+  return [-EYE_DISTANCE_MM * Math.cos(e) * Math.cos(a), -EYE_DISTANCE_MM * Math.cos(e) * Math.sin(a), aim + EYE_DISTANCE_MM * Math.sin(e)]
+}
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
@@ -94,77 +114,117 @@ const H = Math.SQRT1_2
  */
 export const OBJECTS = {
   plane: { patch: "plane_45_deg.slope", extent: [66, 80], front: [70, 84.85], surface: plane([0, 0, 33], [0, -1, 0], [H, 0, H], [-H, 0, H]) },
-  cylinder: { patch: "cylinder.side", extent: [80, 76], front: [70, 80], surface: cylinder(35, 40) },
-  mug: { patch: null, extent: [110, 140], front: [120, 150], surface: cylinder(60, 75) },
+  cylinder: { patch: "cylinder.side", extent: [70, 76], front: [70, 80], surface: cylinder(35, 40) },
+  mug: { patch: "mug.side", extent: [110, 140], front: [120, 150], surface: cylinder(60, 75) },
   pipe: { patch: "quarter_pipe.curve", extent: [66, 90], front: [70, 94.25], surface: quarterPipe() },
   cube: { patch: "cube.front", extent: [56, 56], front: [60, 60], surface: plane([-30, 0, 30], [0, -1, 0], [0, 0, 1], [-1, 0, 0]) },
 }
 
-/** The window in front of the eye for a paper centred at (uc, vc), with apparent side `size` mm. */
-function frame(key, centre, size) {
-  const { surface } = OBJECTS[key]
-  const middle = surface.map(centre[0], centre[1]).point
-  const look = unit(sub(middle, EYE)), right = unit(cross(look, [0, 0, 1])), up = cross(right, look)
-  return { middle, right, up, size }
+/**
+ * The sheet for paper p = { object, mode, view, centre, size }. Projection: the window in front of the eye, `size`
+ * its apparent side in mm. Wrap: the sheet laid on the face, `size` its side on the surface in mm.
+ */
+function frame(p) {
+  const eye = eyeFor(p.object, p.view), middle = OBJECTS[p.object].surface.map(p.centre[0], p.centre[1]).point
+  const look = unit(sub(middle, eye)), right = unit(cross(look, [0, 0, 1])), up = cross(right, look)
+  return { ...p, eye, middle, right, up }
 }
-/** Surface (u, v) for window coordinates a, b in [-1, 1] (a right, b up), or null where the ray misses the face. */
-function landing(key, f, a, b) {
-  // On the cube the canvas maps directly to the calibrated front-face patch.
-  if (key === "cube") return [a * OBJECTS.cube.extent[0] / 2, b * OBJECTS.cube.extent[1] / 2]
+/** Surface (u, v) for sheet coordinates a, b in [-1, 1] (a right, b up), or null where the ray misses the face. */
+function landing(f, a, b) {
+  if (f.mode === "wrap") return [f.centre[0] + a * f.size / 2, f.centre[1] + b * f.size / 2]
   const target = add(add(f.middle, mul(f.right, a * f.size / 2)), mul(f.up, b * f.size / 2))
-  return OBJECTS[key].surface.hit(EYE, sub(target, EYE))
+  return OBJECTS[f.object].surface.hit(f.eye, sub(target, f.eye))
 }
-function outline(key, f, n = 12) {
+function outline(f, n = 12) {
   const points = []
   for (let i = 0; i <= n; i++) {
     const t = -1 + 2 * i / n
-    for (const [a, b] of [[t, -1], [t, 1], [-1, t], [1, t]]) points.push(landing(key, f, a, b))
+    for (const [a, b] of [[t, -1], [t, 1], [-1, t], [1, t]]) points.push(landing(f, a, b))
   }
   return points
 }
 
-const sizes = {}
-/** Largest square projection inside both the calibrated patch and the fixed paper wrap. */
-export function paperSize(key) {
-  if (key === "cube") return OBJECTS.cube.extent[0]
-  if (sizes[key]) return sizes[key]
-  const { extent, surface } = OBJECTS[key]
-  let lo = 0, hi = Math.max(...extent)
-  for (let i = 0; i < 40; i++) {
+/** Every edge of the sheet lands inside the robot patch and, on vertical sides, above the paper's bottom edge. */
+function fits(f) {
+  const { extent, surface } = OBJECTS[f.object]
+  return outline(f).every(uv => {
+    if (!uv || uv.some((v, axis) => Math.abs(v) > extent[axis] / 2)) return false
+    const { point, normal } = surface.map(...uv)
+    return normal[2] > 0.01 || point[2] >= paperBottom(f.object)
+  })
+}
+function largest(object, mode, view, centre) {
+  let lo = 0, hi = Math.max(...OBJECTS[object].extent)
+  for (let i = 0; i < 30; i++) {
     const mid = (lo + hi) / 2
-    const fits = outline(key, frame(key, fixedCentre(key), mid)).every(uv => {
-      if (!uv || uv.some((v, axis) => Math.abs(v) > extent[axis] / 2)) return false
-      const { point, normal } = surface.map(...uv)
-      return normal[2] > 0.01 || point[2] >= paperBottom(key)
-    })
-    if (fits) lo = mid
+    if (fits(frame({ object, mode, view, centre, size: mid }))) lo = mid
     else hi = mid
   }
-  return (sizes[key] = lo * 0.995)
+  return lo * 0.995
+}
+
+/** Middle of the part of the face that can carry paper (inside the patch, and above the paper's bottom edge on vertical sides). */
+function usableMiddle(object) {
+  const { extent, surface } = OBJECTS[object], half = extent[1] / 2
+  let low = half
+  for (let v = -half; v <= half; v += 0.5) {
+    const { point, normal } = surface.map(0, v)
+    if (normal[2] > 0.01 || point[2] >= paperBottom(object)) { low = v; break }
+  }
+  return [0, (low + half) / 2]
+}
+/** Middle of the sheet's outline on the face, in (u, v) mm (the bounding box of where its edges land). */
+function outlineMiddle(f) {
+  const points = outline(f).filter(Boolean), us = points.map(p => p[0]), vs = points.map(p => p[1])
+  return [(Math.min(...us) + Math.max(...us)) / 2, (Math.min(...vs) + Math.max(...vs)) / 2]
+}
+
+const layouts = {}
+/**
+ * The paper for an object, mode and view: the largest square sheet whose outline is centred on the usable face.
+ * A view from off to one side lands the sheet lopsided around its aim point, so the aim point is moved until the
+ * outline's middle sits on the face's middle (a few rounds; it settles to well under a millimetre).
+ */
+export function layout(object, mode, view) {
+  const id = [object, mode, view].join("/")
+  if (layouts[id]) return layouts[id]
+  // The cube's wrapped sheet covers the whole calibrated front face (the drawing keeps the robot's 2 mm inset).
+  if (object === "cube" && mode === "wrap") return (layouts[id] = { centre: [0, 0], size: OBJECTS.cube.extent[0] })
+  const target = usableMiddle(object)
+  let best = { centre: target, size: largest(object, mode, view, target) }
+  for (let round = 0; round < 12; round++) {
+    const middle = outlineMiddle(frame({ object, mode, view, ...best }))
+    const off = [middle[0] - target[0], middle[1] - target[1]]
+    if (Math.hypot(...off) < 0.2) break
+    const centre = [best.centre[0] - off[0], best.centre[1] - off[1]], size = largest(object, mode, view, centre)
+    if (!(size > 1)) break
+    best = { centre, size }
+  }
+  return (layouts[id] = best)
 }
 
 /**
  * Paper mesh for the 3D preview: (n + 1)² vertices in the object frame, lifted `lift` mm off the face, with texture
- * coordinates of the flat sheet (0..1, v up). From the eye it looks exactly like the flat drawing.
+ * coordinates of the flat sheet (0..1, v up). In projection it looks exactly like the flat drawing from the eye.
  */
-export function paperMesh(key, centre, n = 24, lift = 0.25) {
-  const f = frame(key, centre, paperSize(key)), { surface } = OBJECTS[key]
+export function paperMesh(p, n = 24, lift = 0.25) {
+  const f = frame(p), { surface, front } = OBJECTS[p.object], wholeFront = p.object === "cube" && p.mode === "wrap"
   const positions = [], uvs = []
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
-    const a = -1 + 2 * i / n, b = -1 + 2 * j / n, uv = landing(key, f, a, b)
-    // The physical sheet goes to the edges. The drawing keeps the robot's 2 mm inset.
-    const sheetPoint = key === "cube" ? [a * OBJECTS.cube.front[0] / 2, b * OBJECTS.cube.front[1] / 2] : uv
-    const { point, normal } = surface.map(...(sheetPoint || centre))
+    const a = -1 + 2 * i / n, b = -1 + 2 * j / n, uv = landing(f, a, b)
+    // The cube's physical sheet goes to the edges. The drawing keeps the robot's 2 mm inset.
+    const sheetPoint = wholeFront ? [a * front[0] / 2, b * front[1] / 2] : uv
+    const { point, normal } = surface.map(...(sheetPoint || p.centre))
     positions.push(...add(point, mul(normal, lift)))
     uvs.push(i / n, j / n)
   }
   return { positions, uvs, n }
 }
 
-/** Where the eye camera should look: the paper's middle on the surface, and the apparent size there. */
-export function viewFor(key, centre) {
-  const f = frame(key, centre, paperSize(key))
-  return { eye: EYE, target: f.middle, size: f.size, distance: Math.hypot(...sub(f.middle, EYE)) }
+/** Where the eye camera should look: the paper's middle on the surface, and the sheet size there. */
+export function viewFor(p) {
+  const f = frame(p)
+  return { eye: f.eye, target: f.middle, size: f.size, distance: Math.hypot(...sub(f.middle, f.eye)) }
 }
 
 /** A camera ray in the object frame hits the face at (u, v), or null. */
@@ -174,13 +234,13 @@ export const surfaceHit = (key, origin, dir) => OBJECTS[key].surface.hit(origin,
  * Warp canvas strokes (pixels, y down) to the robot patch. Long segments are filled in so curves stay curves.
  * Points that land outside the patch end the stroke there. Returns strokes of [u, v] in mm.
  */
-export function warpStrokes(key, centre, strokes, width, height, maxStep = 6) {
-  const f = frame(key, centre, paperSize(key)), { extent } = OBJECTS[key], out = []
+export function warpStrokes(p, strokes, width, height, maxStep = 6) {
+  const f = frame(p), { extent } = OBJECTS[p.object], out = []
   for (const stroke of strokes) {
     let run = []
     const emit = ([x, y]) => {
-      const p = landing(key, f, 2 * x / width - 1, 1 - 2 * y / height)
-      if (p && Math.abs(p[0]) <= extent[0] / 2 && Math.abs(p[1]) <= extent[1] / 2) run.push(p)
+      const uv = landing(f, 2 * x / width - 1, 1 - 2 * y / height)
+      if (uv && Math.abs(uv[0]) <= extent[0] / 2 && Math.abs(uv[1]) <= extent[1] / 2) run.push(uv)
       else if (run.length) { out.push(run); run = [] }
     }
     stroke.forEach((point, i) => {
@@ -204,8 +264,12 @@ export function toPatchPixels(key, strokes) {
 }
 
 /* Shared state between the drawing canvas and the 3D preview (both load this module from /anamorphic.js). */
-const state = { object: "plane" }, listeners = new Set()
+const state = { object: "plane", mode: "wrap", view: "above" }, listeners = new Set()
 const notify = () => listeners.forEach(fn => fn(paper()))
-export const paper = () => ({ object: state.object, centre: fixedCentre(state.object) })
-export function setObject(key) { if (OBJECTS[key] && key !== state.object) { state.object = key; notify() } }
+/** The current paper: { object, mode, view, centre, size }. */
+export const paper = () => ({ ...state, ...layout(state.object, state.mode, state.view) })
+const setter = (field, allowed) => value => { if (value in allowed && value !== state[field]) { state[field] = value; notify() } }
+export const setObject = setter("object", OBJECTS)
+export const setMode = setter("mode", MODES)
+export const setView = setter("view", VIEWS)
 export function onPaperChange(fn) { listeners.add(fn); return () => listeners.delete(fn) }

@@ -18,6 +18,14 @@ pre, select, button { font-family: inherit; }
 .paper-help p { margin: 0; }
 .paper-help button { flex: none; min-height: 44px; padding: 0 .9rem; border: 1px solid #151515; border-radius: 8px; background: #fff; font-weight: 700; cursor: pointer; }
 .paper-help button:hover { background: #f0f0f0; }
+.paper-options { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: .5rem; font-size: .875rem; }
+.paper-choice { display: flex; align-items: center; }
+.paper-choice span { margin-right: .5rem; font-weight: 700; }
+.paper-choice button { min-height: 36px; padding: 0 .75rem; border: 1px solid #151515; background: #fff; cursor: pointer; }
+.paper-choice button + button { border-left: none; }
+.paper-choice button:first-of-type { border-radius: 8px 0 0 8px; }
+.paper-choice button:last-of-type { border-radius: 0 8px 8px 0; }
+.paper-choice button[aria-pressed="true"] { background: #151515; color: #fff; }
 #drawing-canvas { touch-action: none; cursor: crosshair; }
 
 .object-preview { color: #000; font-family: Nunito, Arial, sans-serif; }
