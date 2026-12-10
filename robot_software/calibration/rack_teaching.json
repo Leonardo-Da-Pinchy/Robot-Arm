@@ -3,7 +3,7 @@
   "holders": {
     "pen_hole_1": {
       "active": true,
-      "model_signature": "714a783036f5ff774979f12d0a8abb28c640dca519dd516544e501fdccbf942f",
+      "model_signature": "c6147cc4165ced27163359b42bc8c08fc191db88a317a35d0b6ff49bd7603d65",
       "joint_order": [
         "shoulder_pan",
         "shoulder_lift",
@@ -16,10 +16,10 @@
         "top": {
           "joint_radians": [
             -1.6367575006739796,
-            -1.1013982057018905,
-            0.5885477308622467,
-            1.1121360712170887,
-            -3.232097520075047,
+            -1.0615147052168639,
+            0.5640040382560764,
+            1.1719613219446288,
+            -3.138524692014023,
             0.8912428377615578
           ],
           "joint_spread_deg": [
@@ -99,10 +99,10 @@
         "middle": {
           "joint_radians": [
             -1.6382914814618637,
-            -1.1039339698614572,
-            0.7604788020268974,
-            1.109068109641319,
-            -3.2305635392871577,
+            -1.0640504693764306,
+            0.7359351094207272,
+            1.1688933603688592,
+            -3.1369907112261335,
             0.8241859633196987
           ],
           "joint_spread_deg": [
@@ -182,10 +182,10 @@
         "bottom": {
           "joint_radians": [
             -1.6382914814618637,
-            -1.1028382692986805,
-            0.9372622613981257,
-            1.004757416065096,
-            -3.2305635392871577,
+            -1.0629547688136538,
+            0.9127185687919555,
+            1.0645826667926361,
+            -3.1369907112261335,
             0.7470486437003073
           ],
           "joint_spread_deg": [
@@ -266,18 +266,16 @@
       "hardware_qualified": false,
       "source": "manual_joint_feedback",
       "review": {
-        "length_m": 0.05427795891759608,
-        "middle_depth_m": 0.028228085124005157,
-        "max_lateral_error_m": 0.022012965268876472,
-        "max_axis_difference": 0.09912400571189854,
+        "length_m": 0.05366186814839802,
+        "middle_depth_m": 0.027816883982422116,
+        "max_lateral_error_m": 0.019044476810495935,
+        "max_axis_difference": 0.09930010642529406,
         "bottom_contact_recorded": false,
         "issues": [
-          "Top pen direction must point vertically down (within about 2.5 degrees)",
           "Points deviate more than 2 mm from the top pen axis",
           "Pen direction changes more than about 2 degrees"
         ],
         "warnings": [
-          "Top pen direction must point vertically down (within about 2.5 degrees)",
           "Points deviate more than 2 mm from the top pen axis",
           "Pen direction changes more than about 2 degrees"
         ],
@@ -289,7 +287,7 @@
       "warnings_accepted_unix": 1796695885.4231148,
       "activation_source": "owner_requested_saved_placements_2026_12_07",
       "planning_mode": "top_vertical",
-      "vertical_span_m": 0.05638298067749781,
+      "vertical_span_m": 0.053822038143059,
       "approach_above_m": 0.02,
       "planning_mode_source": "owner_requested_saved_top_alignment_and_world_Z_descent",
       "planning_mode_updated_unix": 1796696549.3706012,
@@ -304,15 +302,27 @@
       ],
       "world_xy_offset_source": "Owner set -0.5 mm world X; drop reuses pickup approach.",
       "camera_mount_migration": {
-        "previous_model_signature": "745ed49959576935ad4a64d9ca44ec00baf8b5426dade78987a56b03a4d4ca42",
+        "previous_model_signature": "714a783036f5ff774979f12d0a8abb28c640dca519dd516544e501fdccbf942f",
         "camera_mount_origin_only": true,
         "rgb_optical_origin_allowed": false,
         "measurements_unchanged": true
+      },
+      "joint_zero_migration": {
+        "at": "20261210T032447",
+        "offsets_deg": [
+          0.0,
+          2.28515625,
+          -1.40625,
+          3.427734375,
+          5.361328125,
+          0.0
+        ],
+        "same_physical_poses": true
       }
     },
     "pen_hole_2": {
       "active": true,
-      "model_signature": "714a783036f5ff774979f12d0a8abb28c640dca519dd516544e501fdccbf942f",
+      "model_signature": "c6147cc4165ced27163359b42bc8c08fc191db88a317a35d0b6ff49bd7603d65",
       "joint_order": [
         "shoulder_pan",
         "shoulder_lift",
@@ -325,10 +335,10 @@
         "top": {
           "joint_radians": [
             -1.6748408412867073,
-            -0.3474215235593018,
-            -0.0016881448614355931,
-            0.9480801539832716,
-            -3.1876059789520417,
+            -0.30753802307427514,
+            -0.02623183746760585,
+            1.0079054047108116,
+            -3.0940331508910175,
             0.9669311934679196
           ],
           "derived": "hover",
@@ -338,10 +348,10 @@
         "middle": {
           "joint_radians": [
             -1.6748408412880578,
-            -0.42276823700409255,
-            0.31895389945732316,
-            0.7027848231347653,
-            -3.187605978952257,
+            -0.38288473651906585,
+            0.29441020685115293,
+            0.7626100738623053,
+            -3.094033150891233,
             0.9669311934424452
           ],
           "derived": "halfway down",
@@ -351,10 +361,10 @@
         "bottom": {
           "joint_radians": [
             -1.6748408412880567,
-            -0.4285028653788404,
-            0.569714228620925,
-            0.45775912234588867,
-            -3.1876059789522575,
+            -0.38861936489381377,
+            0.5451705360147547,
+            0.5175843730734286,
+            -3.0940331508912333,
             0.9669311934424676
           ],
           "derived": "lowest descent",
@@ -366,7 +376,7 @@
       "source": "powered_fine_jog_two_point_line",
       "activation_source": "owner_requested_saved_placements_2026_12_07",
       "planning_mode": "top_vertical",
-      "vertical_span_m": 0.06621929017977357,
+      "vertical_span_m": 0.06598229017551033,
       "approach_above_m": 0.0,
       "planning_mode_source": "owner_requested_saved_top_alignment_and_world_Z_descent",
       "planning_mode_updated_unix": 1796696549.3891444,
@@ -376,7 +386,7 @@
       },
       "approach_clearance_updated_unix": 1796698279.04842,
       "camera_mount_migration": {
-        "previous_model_signature": "745ed49959576935ad4a64d9ca44ec00baf8b5426dade78987a56b03a4d4ca42",
+        "previous_model_signature": "714a783036f5ff774979f12d0a8abb28c640dca519dd516544e501fdccbf942f",
         "camera_mount_origin_only": true,
         "rgb_optical_origin_allowed": false,
         "measurements_unchanged": true
@@ -389,10 +399,10 @@
         "pen_tip": {
           "joint_radians": [
             -1.6746434172885591,
-            -0.36145768808802564,
-            0.035430183815484885,
-            0.9232791743050003,
-            -3.187494812917244,
+            -0.32157418760299894,
+            0.010886491209314626,
+            0.9831044250325403,
+            -3.0939219848562196,
             0.9686577348568529
           ],
           "capture": "powered_fine_jog_commanded",
@@ -402,10 +412,10 @@
         "hole": {
           "joint_radians": [
             -1.668883830756978,
-            -0.24853488548399252,
-            0.6380923745291269,
-            0.4494222823885399,
-            -3.190636405570834,
+            -0.20865138499896585,
+            0.6135486819229566,
+            0.5092475331160798,
+            -3.0970635775098097,
             0.8375835080320788
           ],
           "capture": "powered_fine_jog_commanded",
@@ -431,10 +441,10 @@
         ]
       },
       "review": {
-        "length_m": 0.0660168100033776,
-        "middle_depth_m": 0.033008405001684456,
-        "max_lateral_error_m": 0.005174474745420961,
-        "max_axis_difference": 1.186761735921697e-12,
+        "length_m": 0.06589262505650251,
+        "middle_depth_m": 0.032848849776910036,
+        "max_lateral_error_m": 0.003593267991303604,
+        "max_axis_difference": 6.664642699114509e-14,
         "bottom_contact_recorded": false,
         "issues": [
           "Top pen direction must point vertically down (within about 2.5 degrees)",
@@ -449,11 +459,23 @@
         "planning_usable": false
       },
       "warnings_accepted": true,
-      "warnings_accepted_unix": 1796787602.326731
+      "warnings_accepted_unix": 1796787602.326731,
+      "joint_zero_migration": {
+        "at": "20261210T032447",
+        "offsets_deg": [
+          0.0,
+          2.28515625,
+          -1.40625,
+          3.427734375,
+          5.361328125,
+          0.0
+        ],
+        "same_physical_poses": true
+      }
     },
     "pen_hole_3": {
       "active": true,
-      "model_signature": "714a783036f5ff774979f12d0a8abb28c640dca519dd516544e501fdccbf942f",
+      "model_signature": "c6147cc4165ced27163359b42bc8c08fc191db88a317a35d0b6ff49bd7603d65",
       "joint_order": [
         "shoulder_pan",
         "shoulder_lift",
@@ -466,10 +488,10 @@
         "top": {
           "joint_radians": [
             -1.634395170260636,
-            0.41383733695578784,
-            -0.7930680673368761,
-            1.276272015520853,
-            -3.229029558499274,
+            0.4537208374408145,
+            -0.8176117599430464,
+            1.336097266248393,
+            -3.13545673043825,
             0.6626797003665965
           ],
           "joint_spread_deg": [
@@ -549,10 +571,10 @@
         "middle": {
           "joint_radians": [
             -1.6323120869621468,
-            0.5208021303523583,
-            -0.7898748828396451,
-            1.2785886395678643,
-            -3.2305635392871577,
+            0.560685630837385,
+            -0.8144185754458154,
+            1.3384138902954044,
+            -3.1369907112261335,
             0.5079041694419721
           ],
           "joint_spread_deg": [
@@ -632,10 +654,10 @@
         "bottom": {
           "joint_radians": [
             -1.6309972462868148,
-            0.5605604079159241,
-            -0.7886226536250442,
-            1.2765224613637731,
-            -3.2305635392871577,
+            0.6004439084009507,
+            -0.8131663462312145,
+            1.3363477120913132,
+            -3.1369907112261335,
             0.506182354271896
           ],
           "joint_spread_deg": [
@@ -716,10 +738,10 @@
       "hardware_qualified": false,
       "source": "manual_joint_feedback",
       "review": {
-        "length_m": 0.03513676971917213,
-        "middle_depth_m": 0.02543609738192252,
-        "max_lateral_error_m": 0.013375673885960183,
-        "max_axis_difference": 0.045134032723480266,
+        "length_m": 0.034394741576003876,
+        "middle_depth_m": 0.02486690426888177,
+        "max_lateral_error_m": 0.013611957828087167,
+        "max_axis_difference": 0.042563676601673435,
         "bottom_contact_recorded": false,
         "issues": [
           "Top-to-bottom insertion must be 50..100 mm for the current pickup settings",
@@ -741,7 +763,7 @@
       "warnings_accepted_unix": 1796695885.4439564,
       "activation_source": "owner_requested_saved_placements_2026_12_07",
       "planning_mode": "top_vertical",
-      "vertical_span_m": 0.03545036146835462,
+      "vertical_span_m": 0.03496528811536062,
       "approach_above_m": 0.02,
       "planning_mode_source": "owner_requested_saved_top_alignment_and_world_Z_descent",
       "planning_mode_updated_unix": 1796696549.4063964,
@@ -751,10 +773,22 @@
       },
       "approach_clearance_updated_unix": 1796698279.0655465,
       "camera_mount_migration": {
-        "previous_model_signature": "745ed49959576935ad4a64d9ca44ec00baf8b5426dade78987a56b03a4d4ca42",
+        "previous_model_signature": "714a783036f5ff774979f12d0a8abb28c640dca519dd516544e501fdccbf942f",
         "camera_mount_origin_only": true,
         "rgb_optical_origin_allowed": false,
         "measurements_unchanged": true
+      },
+      "joint_zero_migration": {
+        "at": "20261210T032447",
+        "offsets_deg": [
+          0.0,
+          2.28515625,
+          -1.40625,
+          3.427734375,
+          5.361328125,
+          0.0
+        ],
+        "same_physical_poses": true
       }
     }
   }

@@ -3,7 +3,7 @@
   "frame": "base_link",
   "kind": "taught_table_plane",
   "created": "2026-11-30T01:52:32.095729+00:00",
-  "model_signature": "714a783036f5ff774979f12d0a8abb28c640dca519dd516544e501fdccbf942f",
+  "model_signature": "c6147cc4165ced27163359b42bc8c08fc191db88a317a35d0b6ff49bd7603d65",
   "contact": {
     "frame": "pen_holder_link",
     "xyz_m": [
@@ -373,6 +373,32 @@
       "physical_remeasurement_performed": false,
       "previous_calibration": "calibration/arm.json.fine-tuner-20261208T010600422889Z.bak",
       "backup": "calibration/table_plane.json.before-owner-zero-acceptance-20261208T012156319741Z.bak"
+    },
+    {
+      "at": "20261210T032447",
+      "reason": "Hand-eye joint zero fit; owner chose on 2026-12-10 to keep the fitted plane (robot base rests on the table); re-measure by touching",
+      "review_status": "owner_accepted_reuse_2026_12_10",
+      "joint_zero_changes": {
+        "shoulder_lift": {
+          "old_zero_tick": 1898,
+          "new_zero_tick": 1872
+        },
+        "elbow_flex": {
+          "old_zero_tick": 2246,
+          "new_zero_tick": 2262
+        },
+        "wrist_flex": {
+          "old_zero_tick": 2186,
+          "new_zero_tick": 2147
+        },
+        "wrist_roll": {
+          "old_zero_tick": 1748,
+          "new_zero_tick": 1687
+        }
+      },
+      "samples_and_fit_unchanged": true,
+      "physical_remeasurement_performed": false,
+      "backup": "calibration/backups/table_plane-before-joint-zeros-20261210T032447.json"
     }
   ],
   "operating_limit_migrations": [
@@ -402,7 +428,7 @@
     "measurements_unchanged": true
   },
   "camera_mount_migration": {
-    "previous_model_signature": "745ed49959576935ad4a64d9ca44ec00baf8b5426dade78987a56b03a4d4ca42",
+    "previous_model_signature": "714a783036f5ff774979f12d0a8abb28c640dca519dd516544e501fdccbf942f",
     "camera_mount_origin_only": true,
     "rgb_optical_origin_allowed": false,
     "measurements_unchanged": true

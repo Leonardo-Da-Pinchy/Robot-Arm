@@ -6,22 +6,22 @@
   "serial_number": "213522254976",
   "base_from_color_optical": [
     [
-      0.6480039926641805,
-      0.03384126217535399,
-      0.7608847445347158,
-      0.026186835315171603
+      0.634596487170539,
+      -0.00044472984340648836,
+      0.7728435162995021,
+      0.01497758306315754
     ],
     [
-      -0.7613193891724369,
-      -6.480498285332814e-05,
-      0.6483770380499465,
-      -0.18723431646509775
+      -0.7727983055917806,
+      0.010466557483407468,
+      0.6345653867403418,
+      -0.1809938363280652
     ],
     [
-      0.02199120645595065,
-      -0.9994272183479362,
-      0.025722015160531297,
-      0.0572963422342642
+      -0.008371221254103722,
+      -0.9999451251892841,
+      0.006298354142308227,
+      0.06597966013519684
     ],
     [
       0.0,
@@ -30,39 +30,39 @@
       1.0
     ]
   ],
-  "source": "Eye-to-hand fit: tag 34 on pen_holder_link, 43 arm poses, 0.98 px RMS, held-out 1.3 mm p95",
+  "source": "Eye-to-hand fit with joint zeros: tag 34 on pen_holder_link, 54 arm poses, 0.85 px RMS, held-out 1.55 px p95",
   "reference_dataset": [
-    "/home/leo/pinchy_calibration/hand_eye_20261209b.json",
-    "/home/leo/pinchy_calibration/hand_eye_20261209_pan15.json",
-    "/home/leo/pinchy_calibration/hand_eye_20261209_pan-15.json"
+    "/home/leo/pinchy_calibration/hand_eye_20261210_A.json",
+    "/home/leo/pinchy_calibration/hand_eye_20261210_wide.json",
+    "/home/leo/pinchy_calibration/hand_eye_20261210_B.json"
   ],
   "validation": {
-    "rms_px": 0.9750824789072842,
+    "rms_px": 0.85490963976683,
     "leave_one_out_mm": {
-      "median": 0.5280317925470563,
-      "p95": 1.3394304541016488,
-      "max": 1.679191198197334
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
     },
-    "rotation_spread_deg": 67.35066079529292,
+    "rotation_spread_deg": 0.0,
     "tag_link": "pen_holder_link",
     "link_from_tag": [
       [
-        -0.036767194086442995,
-        -0.12160876397956516,
-        0.991896910955152,
-        -0.02001245895234326
+        -0.021675621937982503,
+        -0.039321364509775414,
+        0.9989914903074453,
+        -0.017616481205740886
       ],
       [
-        -0.998801737201344,
-        0.03655312759028995,
-        -0.03254164450278768,
-        -0.07691623815800368
+        -0.9970088381708508,
+        -0.07329572874900928,
+        -0.02451760095036465,
+        -0.06912230028488439
       ],
       [
-        -0.03229958517671172,
-        -0.9919048227459784,
-        -0.12280700065827663,
-        0.023406069492680825
+        0.07418587482001748,
+        -0.9965347793430195,
+        -0.03761501743915138,
+        0.03197370515852969
       ],
       [
         0.0,
@@ -75,7 +75,7 @@
   "tracking_surface_height_m": 0.030695230318482383,
   "sensor_height_held_fixed": false,
   "physical_contact_qualification": false,
-  "workspace_validation_mm": 1.3394304541016488,
+  "workspace_validation_mm": 0.0,
   "method": "hand_eye_apriltag",
-  "previous_profile": "calibration/backups/camera_extrinsics-before-hand-eye-20261209T123405.json"
+  "previous_profile": "calibration/backups/camera_extrinsics-before-hand-eye-20261210T032447.json"
 }

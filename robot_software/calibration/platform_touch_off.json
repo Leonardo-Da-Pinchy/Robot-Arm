@@ -1,7 +1,7 @@
 {
   "format": "pinchy.platform_touch_off",
   "version": 1,
-  "enabled": true,
+  "enabled": false,
   "time_unix": 1796842973.3875742,
   "camera": {
     "top_center_m": [
@@ -145,5 +145,5 @@
     0.0048743944952752555
   ],
   "yaw_offset_deg": 2.6969412837833016,
-  "toggled_unix": 1796849338.9425232
+  "toggled_unix": 1796890583.9315894
 }

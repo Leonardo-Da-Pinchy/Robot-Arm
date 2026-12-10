@@ -15,6 +15,11 @@ that makes the two agree. No grid, ruler or pen length is involved.
                    reference migration, touch-off offset off. Restart the stack afterwards.
   platform-height  measure the platform's top height with a fitted camera pose (and set the
                    tracker's height to it with --apply)
+  zeros            from one or more recordings (wide joint motion: collect --joint-scale 2.5),
+                   fit joint zero offsets together with the camera and tag pose; writes nothing
+                   unless --out. Shoulder pan and pen pitch zeros cannot be seen this way (a pan
+                   error looks like the camera turned; a pen pitch error like the tag mounted
+                   differently): verify those by touching.
 
 Typical session (arm powered, motion server up, tag visible, a hand near Stop):
   python3 tools/hand_eye_calibration.py check --tag-id 34
@@ -116,7 +121,7 @@ def targets_around(seed, count, radius_m, tilt_deg, bounds_m=None):
 JOINT_STEP_DEG = dict(shoulder_pan=8., shoulder_lift=6., elbow_flex=8., wrist_flex=12., wrist_roll=25., pen_pitch=12.)
 
 
-def joint_space_targets(model, q0, count, bounds_m, step_scale=1., margin_deg=3., attempts=4000):
+def joint_space_targets(model, q0, count, bounds_m, step_scale=1., margin_deg=3., attempts=4000, steps_deg=None):
     """Poses the arm can reach exactly: nudge each joint from q0, take the planner's own FK.
 
     Every candidate keeps the tool tip inside bounds_m (offsets from the current tip, base axes),
@@ -132,7 +137,7 @@ def joint_space_targets(model, q0, count, bounds_m, step_scale=1., margin_deg=3.
     q0 = np.array([q0[name] for name in JOINTS], float)
     margin = math.radians(margin_deg)
     lower, upper = solver.lower + margin, solver.upper - margin
-    steps = np.radians([JOINT_STEP_DEG[name] for name in JOINTS]) * step_scale
+    steps = np.radians(steps_deg if steps_deg else [JOINT_STEP_DEG[name] for name in JOINTS]) * step_scale
     seed = solver.evaluate(q0)[0]
     bounds = np.array(bounds_m, float)
     out = [(seed, q0)]
@@ -277,6 +282,150 @@ def solve(data, links=None, fit_size=False):
         problems=problems, ok=not problems)
 
 
+# ---------------------------------------------------------------- joint zeros
+
+ZERO_JOINTS = ('shoulder_lift', 'elbow_flex', 'wrist_flex', 'wrist_roll')
+
+
+class Chain:
+    """Forward kinematics of the six arm joints straight from the URDF (no ROS)."""
+
+    def __init__(self, urdf=None):
+        import xml.etree.ElementTree as ET
+        sys.path.insert(0, str(ROOT / 'src/pinchy_bringup'))
+        from pinchy_bringup.control_contract import JOINTS
+        root = ET.parse(urdf or ROOT / 'src/pinchy_description/urdf/pinchy_arm.urdf').getroot()
+        self.names, self.steps = list(JOINTS), []
+        for name in JOINTS:
+            joint = root.find(f"joint[@name='{name}']")
+            origin = joint.find('origin')
+            fixed = np.eye(4)
+            fixed[:3, :3] = Rotation.from_euler('xyz', [float(v) for v in origin.get('rpy').split()]).as_matrix()
+            fixed[:3, 3] = [float(v) for v in origin.get('xyz').split()]
+            self.steps.append((fixed, np.array([float(v) for v in joint.find('axis').get('xyz').split()]),
+                               joint.find('child').get('link')))
+
+    def links(self, q):
+        pose, out = np.eye(4), {}
+        for (fixed, axis, child), angle in zip(self.steps, q):
+            turn = np.eye(4)
+            turn[:3, :3] = Rotation.from_rotvec(axis * angle).as_matrix()
+            pose = pose @ fixed @ turn
+            out[child] = pose
+        return out
+
+    def joints_of(self, pose_row):
+        """Joint angles of a recorded pose: as recorded, or recovered from its link poses."""
+        if pose_row.get('joints'):
+            return np.array([pose_row['joints'][n] for n in self.names], float)
+        want = {k: np.array(v, float) for k, v in pose_row['links'].items()}
+
+        def residual(q):
+            have = self.links(q)
+            return np.concatenate([np.r_[(have[k][:3, :3] - want[k][:3, :3]).ravel(), (have[k][:3, 3] - want[k][:3, 3]) * 10]
+                                   for k in want])
+        best = min((least_squares(residual, q0) for q0 in (np.zeros(6), np.r_[0, 1, -1, 0, 0, 0], np.r_[0, -1, 1, 0, 0, 0])),
+                   key=lambda r: r.cost)
+        if np.max(np.abs(best.fun)) > 1e-5:
+            raise ValueError('Recorded link poses do not match this URDF; record joints with the current tool')
+        return best.x
+
+
+def fit_zeros(recordings, link='pen_holder_link', free=ZERO_JOINTS, size_m=None, loo=True):
+    """Camera pose, tag-on-link pose and joint zero offsets that best explain every recorded tag view.
+
+    Offsets follow the arm.json convention: true angle = reported angle + offset."""
+    chain = Chain()
+    columns = [chain.names.index(n) for n in free]
+    joints, corners, matrices = [], [], []
+    for data in recordings:
+        for row in usable_poses(data, link):
+            joints.append(chain.joints_of(row))
+            corners.append(np.array(row['corners'], float))
+            matrices.append(np.array(data['camera_matrix'], float))
+    size_m = size_m or float(recordings[0]['tag_size_m'])
+    points = np.c_[tag_points(size_m), np.ones(4)].T
+
+    def residual(x, pick, offsets_on):
+        camera, tag = rigid(x[:6]), rigid(x[6:12])
+        delta = np.zeros(6)
+        if offsets_on:
+            delta[columns] = x[12:]
+        out = []
+        for i in pick:
+            world = (chain.links(joints[i] + delta)[link] @ tag @ points)[:3].T
+            pixels = project(matrices[i], camera, world)
+            out.append((pixels - corners[i]).ravel() if pixels is not None else np.full(8, 1e3))
+        return np.concatenate(out)
+
+    every = list(range(len(joints)))
+    # Start from the plain hand-eye fit of the same poses.
+    plain = fit_link(dict(recordings[0], poses=[r for d in recordings for r in usable_poses(d, link)]), link)
+    start = plain['params'][:12]
+
+    def fit(pick, offsets_on):
+        x0 = np.r_[start, np.zeros(len(columns))] if offsets_on else start
+        return least_squares(residual, x0, args=(pick, offsets_on), loss='huber', f_scale=1.0, x_scale='jac', max_nfev=3000)
+
+    results = {}
+    for offsets_on in (False, True):
+        r = fit(every, offsets_on)
+        errors = np.linalg.norm(r.fun.reshape(-1, 2), axis=1)
+        entry = dict(rms_px=float(np.sqrt(np.mean(errors ** 2))), max_px=float(errors.max()), x=r.x)
+        if offsets_on:
+            jac = r.jac
+            cov = np.linalg.pinv(jac.T @ jac) * float(np.mean(r.fun ** 2))
+            sd = np.sqrt(np.diag(cov))
+            corr = cov / np.outer(sd, sd)
+            entry.update(offsets_deg={n: float(np.degrees(r.x[12 + k])) for k, n in enumerate(free)},
+                         sd_deg={n: float(np.degrees(sd[12 + k])) for k, n in enumerate(free)},
+                         worst_correlation={n: float(np.max(np.abs(corr[12 + k, :12]))) for k, n in enumerate(free)})
+        if loo:
+            held = []
+            for i in every:
+                rr = fit([j for j in every if j != i], offsets_on)
+                e = np.linalg.norm(residual(rr.x, [i], offsets_on).reshape(-1, 2), axis=1)
+                held.append(float(np.sqrt(np.mean(e ** 2))))
+            entry['held_out_px'] = dict(median=float(np.median(held)), p95=float(np.percentile(held, 95)), max=float(max(held)))
+        results['with_zeros' if offsets_on else 'camera_only'] = entry
+    ranges = {n: [float(np.degrees(min(q[k] for q in joints))), float(np.degrees(max(q[k] for q in joints)))]
+              for k, n in enumerate(chain.names)}
+    with_zeros = results['with_zeros']
+    delta = np.zeros(6)
+    delta[columns] = with_zeros['x'][12:]
+    return dict(format='pinchy.joint_zero_fit', version=1, time_unix=time.time(), link=link, poses=len(joints),
+                joint_ranges_deg=ranges, free_joints=list(free),
+                camera_only={k: v for k, v in results['camera_only'].items() if k != 'x'},
+                with_zeros={k: v for k, v in with_zeros.items() if k != 'x'},
+                offsets_rad={n: float(delta[chain.names.index(n)]) for n in free},
+                base_from_color_optical=rigid(with_zeros['x'][:6]).tolist(),
+                link_from_tag=rigid(with_zeros['x'][6:12]).tolist())
+
+
+def report_zeros(result):
+    print(f"{result['poses']} poses; joint ranges (deg): "
+          + ', '.join(f"{n} {lo:.0f}..{hi:.0f}" for n, (lo, hi) in result['joint_ranges_deg'].items()))
+    for label in ('camera_only', 'with_zeros'):
+        r = result[label]
+        held = r.get('held_out_px')
+        print(f"  {label.replace('_', ' '):12s}: fit {r['rms_px']:.2f} px RMS (max {r['max_px']:.2f})"
+              + (f"; held-out median {held['median']:.2f}, 95% {held['p95']:.2f} px" if held else ''))
+    w = result['with_zeros']
+    for n in result['free_joints']:
+        print(f"  {n:14s} zero offset {w['offsets_deg'][n]:+.2f} deg (+- {w['sd_deg'][n]:.2f}); "
+              f"worst correlation with camera/tag {w['worst_correlation'][n]:.2f}")
+
+
+def command_zeros(args):
+    recordings = [json.loads(Path(path).read_text()) for path in args.recording]
+    result = fit_zeros(recordings, args.link, tuple(args.joints), loo=not args.no_loo)
+    result['recording'] = [str(Path(path).resolve()) for path in args.recording]
+    report_zeros(result)
+    if args.out:
+        save(args.out, result)
+    return 0
+
+
 # ---------------------------------------------------------------- ROS helpers (live commands only)
 
 class Live:
@@ -403,6 +552,11 @@ def record_pose(live, tag_id, links, seconds):
     """Median tag corners plus link poses, only if the arm held still while recording."""
     before = {name: live.transform(BASE_FRAME, name) for name in links}
     frames = live.tag_frames(tag_id, seconds)
+    for _ in range(3):   # the camera stream stalls now and then (Dec 10): wait for frames, not a turned tag
+        if live.detections:
+            break
+        live.spin(2.)
+        frames = live.tag_frames(tag_id, seconds)
     after = {name: live.transform(BASE_FRAME, name) for name in links}
     drift = max(np.linalg.norm(before[n][:3, 3] - after[n][:3, 3]) for n in links)
     if drift > 0.0005:  # one encoder tick at full reach is ~0.5 mm
@@ -415,7 +569,8 @@ def record_pose(live, tag_id, links, seconds):
         return None, f'tag corners jitter {spread:.2f} px'
     return dict(corners=np.median(stack, axis=0).tolist(), frames=len(frames), corner_jitter_px=spread,
                 margin=float(np.median([f['margin'] for f in frames])),
-                links={n: after[n].tolist() for n in links}), None
+                links={n: after[n].tolist() for n in links},
+                joints=dict(live.joints) if live.joints else None), None
 
 
 # ---------------------------------------------------------------- commands
@@ -466,7 +621,8 @@ def command_collect(args):
             live.wait_for(lambda: live.description and live.joints, 10, 'robot description and joint states')
             joints = dict(live.joints)
             joints['shoulder_pan'] += math.radians(args.pan_deg)
-            targets = [pose for pose, _ in joint_space_targets(live.description, joints, args.poses, bounds, args.joint_scale)]
+            targets = [pose for pose, _ in joint_space_targets(live.description, joints, args.poses, bounds, args.joint_scale,
+                                                                 steps_deg=args.steps_deg)]
             if not args.pan_deg:
                 # The planner targets the motion server's TCP; start from the measured tip, not the model's.
                 targets[0] = seed
@@ -543,7 +699,7 @@ def command_apply(args):
         enabled=True, mode='rigid_camera_pose', frame=BASE_FRAME,
         base_from_color_optical=pose.tolist(),
         method='hand_eye_apriltag',
-        source=(f'Eye-to-hand fit: tag {result["tag_id"]} on {result["tag_link"]}, {result["poses_used"]} arm poses, '
+        source=result.get('source') or (f'Eye-to-hand fit: tag {result["tag_id"]} on {result["tag_link"]}, {result["poses_used"]} arm poses, '
                 f'{result["rms_px"]:.2f} px RMS, held-out {result["leave_one_out_mm"]["p95"]:.1f} mm p95'),
         reference_dataset=result.get('recording'),
         validation=dict(rms_px=result['rms_px'], leave_one_out_mm=result['leave_one_out_mm'],
@@ -570,6 +726,152 @@ def command_apply(args):
     print('Installed. Restart the robot stack at a safe moment so the camera pose loads, then run')
     print('  python3 tools/hand_eye_calibration.py platform-height --apply')
     return 0
+
+
+def command_apply_zeros(args):
+    """Install a joint zero fit: arm.json zero ticks, the taught rack joints moved with them (same
+    physical poses), the camera pose fitted together with the zeros. Backs everything up first."""
+    result = json.loads(Path(args.result).read_text())
+    if result.get('format') != 'pinchy.joint_zero_fit':
+        raise ValueError('Not a joint zero fit (run zeros --out first)')
+    w, c = result['with_zeros'], result['camera_only']
+    problems = []
+    if 'held_out_px' not in w:
+        problems.append('no held-out check (rerun zeros without --no-loo)')
+    elif w['held_out_px']['p95'] > 0.8 * c['held_out_px']['p95']:
+        problems.append(f"held-out error only {c['held_out_px']['p95']:.2f} -> {w['held_out_px']['p95']:.2f} px (95%): zeros barely help")
+    for name, sd in w['sd_deg'].items():
+        if sd > 0.5:
+            problems.append(f'{name} offset uncertain (+- {sd:.2f} deg)')
+        if abs(w['offsets_deg'][name]) > 10:
+            problems.append(f'{name} offset {w["offsets_deg"][name]:+.1f} deg is over 10 deg; recalibrate that joint by hand')
+    if problems and not args.force:
+        raise ValueError('Not installing: ' + '; '.join(problems) + ' (--force to install anyway)')
+    sys.path.insert(0, str(ROOT / 'src/pinchy_bringup'))
+    from pinchy_bringup.control_contract import JOINTS
+    tick = 2 * math.pi / 4096
+    stamp = time.strftime('%Y%m%dT%H%M%S')
+    backups = CALIBRATION / 'backups'
+    backups.mkdir(exist_ok=True)
+    files = {n: CALIBRATION / f'{n}.json' for n in ('arm', 'rack_teaching', 'pickup_transit', 'table_plane', 'camera_extrinsics')}
+    files['urdf'] = ROOT / 'src/pinchy_description/urdf/pinchy_arm.urdf'
+    saved = {n: backups / f'{n}-before-joint-zeros-{stamp}{path.suffix}' for n, path in files.items()}
+    for n, path in files.items():
+        saved[n].write_bytes(path.read_bytes())
+
+    def restore():
+        for n, path in files.items():
+            path.write_bytes(saved[n].read_bytes())
+        print('Restored arm.json, rack teaching, pickup transit, table plane, camera pose and model.', file=sys.stderr)
+    # 1. The camera pose fitted together with these zeros, installed while the old zeros still match
+    #    every taught reference (the camera migration checks that).
+    camera = dict(format='pinchy.hand_eye_result', version=1, ok=True, problems=[], tag_id=34, tag_link=result['link'],
+                  poses_used=result['poses'], rms_px=w['rms_px'], leave_one_out_mm=dict(median=0., p95=0., max=0.),
+                  rotation_spread_deg=0., link_from_tag=result['link_from_tag'],
+                  base_from_color_optical=result['base_from_color_optical'], recording=result.get('recording'),
+                  source=(f"Eye-to-hand fit with joint zeros: tag 34 on {result['link']}, {result['poses']} arm poses, "
+                          f"{w['rms_px']:.2f} px RMS" + (f", held-out {w['held_out_px']['p95']:.2f} px p95" if 'held_out_px' in w else '')))
+    camera_path = backups / f'hand-eye-with-joint-zeros-{stamp}.json'
+    save(camera_path, camera)
+    try:
+        command_apply(argparse.Namespace(result=str(camera_path), force=True))
+    except Exception:
+        restore()
+        raise
+    try:
+        _apply_zero_ticks(result, files, saved, stamp, tick, JOINTS)
+    except Exception:
+        restore()
+        raise
+    print('Restart the robot stack (zeros load at startup), then refresh the rack cache:')
+    print('  python3 tools/cache_rack_poses.py --model src/pinchy_description/urdf/pinchy_arm.urdf --save')
+    return 0
+
+
+def _apply_zero_ticks(result, files, saved, stamp, tick, JOINTS):
+    w, c = result['with_zeros'], result['camera_only']
+    arm = json.loads(files['arm'].read_text())
+    delta = np.zeros(6)   # applied offsets (rad), after rounding to whole ticks
+    changes = {}
+    for name, offset in result['offsets_rad'].items():
+        joint = arm['joints'][name]
+        d = joint['direction']
+        old = joint['zero_tick']
+        new = int(round(old - offset / (d * tick)))
+        applied = (old - new) * d * tick
+        delta[JOINTS.index(name)] = applied
+        entry = dict(old_zero_tick=old, new_zero_tick=new, offset_deg=math.degrees(applied),
+                     previous_bounds={k: joint[k] for k in ('min_tick', 'max_tick', 'min_radians', 'max_radians')})
+        if joint.get('unwrapped'):
+            # Native multi-turn wrist: keep the reviewed +-200 deg software interval, shift its ticks.
+            shift = new - old
+            joint.update(min_tick=joint['min_tick'] + shift, max_tick=joint['max_tick'] + shift)
+            if joint['min_tick'] < -32767 or joint['max_tick'] > 32767:
+                raise ValueError('Wrist native counter cannot hold the shifted interval')
+        else:
+            # Keep the measured physical endpoints, narrowed to the URDF limits (as calibrate.adjust_zero).
+            import xml.etree.ElementTree as ET
+            limit = ET.parse(ROOT / 'src/pinchy_description/urdf/pinchy_arm.urdf').getroot().find(f"joint[@name='{name}']/limit")
+            cad = [new + d * float(limit.get(side)) / tick for side in ('lower', 'upper')]
+            low, high = max(joint['min_tick'], math.ceil(min(cad))), min(joint['max_tick'], math.floor(max(cad)))
+            if not low < new < high:
+                raise ValueError(f'{name}: new zero falls outside its physical travel')
+            angles = sorted(d * (k - new) * tick for k in (low, high))
+            joint.update(min_tick=low, max_tick=high, min_radians=angles[0], max_radians=angles[1])
+        joint['zero_tick'] = new
+        entry['new_bounds'] = {k: joint[k] for k in ('min_tick', 'max_tick', 'min_radians', 'max_radians')}
+        changes[name] = entry
+    arm.setdefault('encoder_reference_rebases', []).append(dict(
+        at=time.strftime('%Y-%m-%dT%H:%M:%S%z'), method='hand_eye_joint_zero_fit', joints=changes,
+        fit=dict(poses=result['poses'], recording=result.get('recording'), camera_only=c, with_zeros=w),
+        unobservable=['shoulder_pan', 'pen_pitch'], motor_commands_sent=False,
+        backup=str(saved['arm'].relative_to(ROOT))))
+    arm['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S%z')
+    # Taught rack poses were physical: the same pose now reads q + delta.
+    rack = json.loads(files['rack_teaching'].read_text())
+    moved = 0
+    for holder in rack['holders'].values():
+        if holder.get('joint_order') and list(holder['joint_order']) != list(JOINTS):
+            raise ValueError('Unexpected rack joint order')
+        for group in ('snapshots', 'fine_teach'):
+            for snap in (holder.get(group) or {}).values():
+                if isinstance(snap, dict) and snap.get('joint_radians'):
+                    snap['joint_radians'] = (np.array(snap['joint_radians']) + delta).tolist()
+                    moved += 1
+        holder['joint_zero_migration'] = dict(at=stamp, offsets_deg=np.degrees(delta).tolist(), same_physical_poses=True)
+    transit = json.loads(files['pickup_transit'].read_text())
+    transit['staging_joint_deg'] = (np.array(transit['staging_joint_deg']) + np.degrees(delta)).tolist()
+    for pose in transit.get('rack_joint_poses', {}).values():
+        if 'joint_deg' in pose:
+            pose['joint_deg'] = (np.array(pose['joint_deg']) + np.degrees(delta)).tolist()
+            pose['joint_zero_migration'] = stamp
+    # 2. Table plane: its touches were taught on Nov 30 and never migrated through the Dec 7-8 zero
+    #    changes, so refitting them is not trustworthy. The owner chose (Dec 10) to keep the fitted
+    #    plane under the new model signature; the box-corner touches measure the table again.
+    sys.path.insert(0, str(ROOT / 'src/pinchy_motion'))
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from table_limit_compatibility import calibrated
+    from pinchy_motion.table_plane import model_signature, validate
+    new_model = calibrated(files['urdf'].read_text(), arm)
+    table = json.loads(files['table_plane'].read_text())
+    table['model_signature'] = model_signature(new_model)
+    table.setdefault('encoder_reference_migrations', []).append(dict(
+        at=stamp, reason='Hand-eye joint zero fit; owner chose on 2026-12-10 to keep the fitted plane (robot base rests on the table); re-measure by touching',
+        review_status='owner_accepted_reuse_2026_12_10',
+        joint_zero_changes={n: dict(old_zero_tick=e['old_zero_tick'], new_zero_tick=e['new_zero_tick']) for n, e in changes.items()},
+        samples_and_fit_unchanged=True, physical_remeasurement_performed=False,
+        backup=str(saved['table_plane'].relative_to(ROOT))))
+    validate(table, new_model)
+    signature = model_signature(new_model)
+    for holder in rack['holders'].values():
+        holder['model_signature'] = signature
+    files['arm'].write_text(json.dumps(arm, indent=2) + '\n')
+    files['rack_teaching'].write_text(json.dumps(rack, indent=2) + '\n')
+    files['pickup_transit'].write_text(json.dumps(transit, indent=2) + '\n')
+    files['table_plane'].write_text(json.dumps(table, indent=2, allow_nan=False) + '\n')
+    print('Joint zeros changed: ' + ', '.join(f"{n} {e['old_zero_tick']} -> {e['new_zero_tick']} ({e['offset_deg']:+.2f} deg)" for n, e in changes.items()))
+    print(f'{moved} taught rack poses and the cached pickup joints moved with them (same physical poses).')
+    print('Table plane kept as fitted (new model signature); re-measure it by touching.')
 
 
 def command_platform_height(args):
@@ -689,6 +991,9 @@ def main():
     collect.add_argument('--record', type=float, default=1.5, help='Seconds of camera frames per pose')
     collect.add_argument('--tcp-frame', help="Default: the motion server's active TCP")
     collect.add_argument('--joint-scale', type=float, default=1., help='Scale the per-joint nudges (JOINT_STEP_DEG)')
+    collect.add_argument('--steps-deg', type=float, nargs=6, metavar='DEG',
+                         help='Per-joint +- nudges, pan lift elbow wrist_flex wrist_roll pen_pitch (replaces JOINT_STEP_DEG); '
+                              'for joint zeros swing lift/elbow/wrist_flex wide and roll/pen pitch little, so the tag stays in view')
     collect.add_argument('--pan-deg', type=float, default=0.,
                          help='Turn the base this far first and sample around there (covers more of the workspace)')
     collect.add_argument('--cartesian', action='store_true',
@@ -702,13 +1007,22 @@ def main():
     apply = sub.add_parser('apply', help='Install a fitted camera pose')
     apply.add_argument('result')
     apply.add_argument('--force', action='store_true')
+    zeros = sub.add_parser('zeros', help='Fit joint zero offsets with the camera and tag pose')
+    zeros.add_argument('recording', nargs='+')
+    zeros.add_argument('--link', default='pen_holder_link')
+    zeros.add_argument('--joints', nargs='+', default=list(ZERO_JOINTS))
+    zeros.add_argument('--no-loo', action='store_true', help='Skip the slow held-out check')
+    zeros.add_argument('--out')
+    apply_zeros = sub.add_parser('apply-zeros', help='Install a joint zero fit (arm.json, rack joints, camera pose)')
+    apply_zeros.add_argument('result')
+    apply_zeros.add_argument('--force', action='store_true')
     height = sub.add_parser('platform-height', help='Measure the platform top height with the camera')
     height.add_argument('--camera', help='Use the camera pose from this result file instead of the live one')
     height.add_argument('--layout', default=str(CALIBRATION / 'platform_tags.yaml'))
     height.add_argument('--seconds', type=float, default=5.)
     height.add_argument('--apply', action='store_true')
     args = parser.parse_args()
-    handlers = dict(check=command_check, collect=command_collect, solve=command_solve,
+    handlers = dict(check=command_check, collect=command_collect, solve=command_solve, zeros=command_zeros, **{'apply-zeros': command_apply_zeros},
                     apply=command_apply, **{'platform-height': command_platform_height})
     return handlers[args.command](args)
 

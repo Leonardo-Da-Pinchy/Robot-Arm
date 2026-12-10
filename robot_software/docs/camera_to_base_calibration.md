@@ -58,6 +58,43 @@ shows centimetres again, the arm's joint zeros are the next suspect. Offline
 checks: `tools/test_hand_eye_calibration.py` (recovers a camera started 4 cm and
 6° wrong to under 2 mm / 0.3°).
 
+### Joint zeros from the same tag (December 10)
+
+The same recordings also fit the arm's joint zeros: `zeros` solves the camera
+pose, the tag mount and zero offsets for shoulder_lift, elbow_flex, wrist_flex
+and wrist_roll together, and checks the result on poses left out of the fit.
+Shoulder pan and pen pitch cannot be separated from the camera pose and the tag
+mount this way, so they are not fitted.
+
+```bash
+python3 tools/hand_eye_calibration.py collect --tag-id 34 --tag-size-mm 19.05 \
+    --steps-deg 15 15 20 25 15 10 --dx -80 60 --dy -60 50 --dz -25 60 --out ~/he_B.json
+python3 tools/hand_eye_calibration.py zeros ~/he_A.json ~/he_B.json --out ~/zeros.json
+python3 tools/hand_eye_calibration.py apply-zeros ~/zeros.json   # then restart the stack
+```
+
+`apply-zeros` shifts the zero ticks in `calibration/arm.json`, moves the taught
+rack joint poses and cached pickup joints by the same angles (same physical
+poses), installs the camera pose fitted with the zeros and re-signs the table
+plane (kept as fitted, by owner choice). After the restart, recompute the rack
+vertical spans and run `tools/cache_rack_poses.py --model <live description> --save`.
+
+Applied 10 Dec from 54 poses (a set from the usual start pose plus a low set
+near the camera): shoulder_lift +2.29°, elbow_flex −1.41°, wrist_flex +3.43°,
+wrist_roll +5.36° (each ±0.2°). Held-out tag error went from 1.43 px median /
+3.67 px 95th percentile to 0.79 / 1.55 px. The previous zeros are kept in
+`calibration/eyeballed_arm.json`.
+
+Check with `tools/corner_demo.py`, which puts the pen exactly on points with no
+probing. `--box` touches the four bottom corners of the 0.4 m working box on the
+saved table plane; `--platform-top` touches the platform top 15 mm in from its
+rounded edges, placed from the live camera (fitted freely from the tag
+detections, so a wrong tracker height does not matter); `--home` lifts the pen
+and goes to the zero pose. On 10 Dec the pen touched all four platform-top
+corners. The box corners landed 5–20 mm closer to the robot than the taped grid
+and the far ones met the table early: that matches the shoulder sagging about
+2° below its command when the arm is stretched out, not a zero error.
+
 The grid-fit scripts `tools/calibrate_camera.py` and
 `tools/fit_camera_workspace.py` were removed on 9 Dec; the sections below are
 kept as history.
