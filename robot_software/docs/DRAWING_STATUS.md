@@ -85,14 +85,8 @@ real stack busy, so none of the following has been seen working end to end:
   verified, the table height in the model is currently a travel allowance and
   not a measurement, and commanded versus encoder tip position differs by up to
   about 10 mm. Marks will not land accurately until these are measured.
-- **Catalog version check.** The bridge rejects jobs made for a different
-  catalog; the catalog version changes whenever the saved platform pose or object
-  changes. Saving a new snapshot therefore makes drawings already queued on the
-  website for the old catalog fail validation on arrival. Decide whether the
-  pose should be part of the catalog version.
-- **Reachability per face.** `tools/check_drawing_reach.py` should pass for a
-  face before it is offered on the website; the draw window enables every face
-  of the mounted object.
+- **Reachability per face.** Every face is now offered on the website (December 10
+  below); `tools/check_drawing_reach.py` is the check that a face's area is reachable.
 - **Multi-part resume after a restart** and **cancel requests from the website
   during a run** are handled only by the inbox state machine; no test exercises
   them through the draw window.
@@ -158,3 +152,22 @@ real stack busy, so none of the following has been seen working end to end:
   **Press** box. Mock and offline checks pass; not yet on hardware. The face stays the
   45° model centred on the touched corners (owner decision; a 4.7° tilt fit was tried
   overnight and undone). Use drag tilt 0° for the smiley. Details: [force_control_spring_plateau.md](force_control_spring_plateau.md).
+
+## December 10: every object sendable, big mug added
+
+- **The website can send to every object.** The bridge's catalog offers every face,
+  whatever is mounted; the operator mounts the object when drawing it (the draw window
+  switches to it). The catalog version now covers only the faces, so moving the
+  platform, following the camera or changing the mounted object no longer turns away
+  drawings sent for the previous version.
+- **Big mug (`mug.side`).** The Dec 8 mug (`meshes/2026_12_08_objects/Object_Mug.stl`,
+  Ø120 straight wall, 150 tall, handle at the back) is now a drawing object: a front
+  area 110 mm around (±52°) by 140 mm (z 5–145), its scene mesh, and the draw window's
+  object list. The face lands on the mesh within the existing test's tolerance.
+- **Cylinder side narrowed to 70 × 76 mm** (±57°, was 80 mm / ±65°). Reach check at the
+  saved placement (IK only, no collisions, 9 × 9 grid): the pen reached ±59° but not 62°
+  to the robot's right. The mug reached all of ±52° but not ±57°. The 45° plane, cube
+  front, quarter pipe and mug fronts reach fully; many points sit at 0° pen-pitch reserve.
+- The website must send the same areas (`website/public/anamorphic.js`). Restart the
+  web bridge so it uploads the new catalog.
+

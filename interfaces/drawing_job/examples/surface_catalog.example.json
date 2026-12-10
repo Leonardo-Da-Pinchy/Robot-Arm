@@ -38,10 +38,7 @@
       "object_name": "Cube",
       "face": "top",
       "face_name": "Top face",
-      "extent_mm": [
-        50,
-        50
-      ],
+      "extent_mm": [50, 50],
       "surface": {
         "kind": "plane"
       },
@@ -55,7 +52,7 @@
       "object_name": "Cylinder",
       "face": "side",
       "face_name": "Side (wraps around)",
-      "extent_mm": [80, 76],
+      "extent_mm": [70, 76],
       "surface": {
         "kind": "cylinder_convex",
         "radius_mm": 35,
@@ -71,10 +68,7 @@
       "object_name": "Cylinder",
       "face": "top",
       "face_name": "Top face",
-      "extent_mm": [
-        45,
-        45
-      ],
+      "extent_mm": [45, 45],
       "surface": {
         "kind": "plane"
       },
@@ -95,6 +89,22 @@
         "wrap_axis": "v"
       },
       "uv_description": "u to the right, v up the curve, seen from the robot side",
+      "enabled": false,
+      "contact_qualified": false
+    },
+    {
+      "patch_id": "mug.side",
+      "object": "mug",
+      "object_name": "Big mug",
+      "face": "side",
+      "face_name": "Side (wraps around)",
+      "extent_mm": [110, 140],
+      "surface": {
+        "kind": "cylinder_convex",
+        "radius_mm": 60,
+        "wrap_axis": "u"
+      },
+      "uv_description": "u around the side to the right, v up, seen from the robot side",
       "enabled": false,
       "contact_qualified": false
     }

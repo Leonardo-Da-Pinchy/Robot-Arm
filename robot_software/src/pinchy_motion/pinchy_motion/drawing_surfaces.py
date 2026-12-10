@@ -21,6 +21,7 @@ from scipy.spatial.transform import Rotation
 
 SQRT_HALF = math.sqrt(.5)
 CYLINDER_RADIUS_MM = 35.
+MUG_RADIUS_MM = 60.  # Dec 8 big mug: straight 120 mm wall, 150 tall, open top, handle at the back (+X)
 PIPE_RADIUS_MM = 60.
 PIPE_AXIS_XZ_MM = (-32.5, 63.)
 PIPE_CENTRE_ANGLE = math.radians(45.)
@@ -34,10 +35,15 @@ def _plane(centre, u_axis, v_axis, normal):
     return point
 
 
-def _cylinder_side(u, v):
-    angle = u / CYLINDER_RADIUS_MM  # positive u wraps toward -Y: right, seen from the robot
-    normal = np.array([-math.cos(angle), -math.sin(angle), 0.])
-    return np.array([0., 0., 40. + v]) + CYLINDER_RADIUS_MM * normal, normal
+def _upright_cylinder(radius_mm, centre_z_mm):
+    def point(u, v):
+        angle = u / radius_mm  # positive u wraps toward -Y: right, seen from the robot
+        normal = np.array([-math.cos(angle), -math.sin(angle), 0.])
+        return np.array([0., 0., centre_z_mm + v]) + radius_mm * normal, normal
+    return point
+
+
+_cylinder_side = _upright_cylinder(CYLINDER_RADIUS_MM, 40.)
 
 
 def _pipe_curve(u, v):
@@ -50,8 +56,9 @@ def _pipe_curve(u, v):
 # patch_id: object, names, extent (mm), catalog display shape, and the mapper.
 # Front-face extents (Dec 8): the face minus 2 mm wherever a sharp edge bounds it, so the website's
 # movable, perspective-warped paper (website/public/anamorphic.js) can sit anywhere it allows.
-# The cylinder side is 80 mm around (about +/-65 deg) by 76 mm tall. Reach over the larger
-# patches is unchecked: rerun tools/check_drawing_reach.py.
+# The cylinder side is 70 mm around (about +/-57 deg) by 76 mm tall: on Dec 10 the pen reached
+# +/-59 deg but not 62 deg to the robot's right (tools/check_drawing_reach.py, IK only, saved placement).
+# The mug side reached all of its 110 mm (+/-52 deg) but not +/-57 deg.
 PATCHES = {
     'plane_45_deg.slope': dict(object='plane_45_deg', object_name='45° plane', face='slope', face_name='Sloped face',
         extent_mm=[66, 80], surface={'kind': 'plane'}, uv_description='u to the right, v up the slope, seen from the robot side',
@@ -63,7 +70,7 @@ PATCHES = {
         extent_mm=[50, 50], surface={'kind': 'plane'}, uv_description='u to the right, v away from the robot, seen from above',
         map=_plane((0, 0, 60), (0, -1, 0), (1, 0, 0), (0, 0, 1))),
     'cylinder.side': dict(object='cylinder', object_name='Cylinder', face='side', face_name='Side (wraps around)',
-        extent_mm=[80, 76], surface={'kind': 'cylinder_convex', 'radius_mm': CYLINDER_RADIUS_MM, 'wrap_axis': 'u'},
+        extent_mm=[70, 76], surface={'kind': 'cylinder_convex', 'radius_mm': CYLINDER_RADIUS_MM, 'wrap_axis': 'u'},
         uv_description='u around the side to the right, v up, seen from the robot side', map=_cylinder_side),
     'cylinder.top': dict(object='cylinder', object_name='Cylinder', face='top', face_name='Top face',
         extent_mm=[45, 45], surface={'kind': 'plane'}, uv_description='u to the right, v away from the robot, seen from above',
@@ -71,6 +78,10 @@ PATCHES = {
     'quarter_pipe.curve': dict(object='quarter_pipe', object_name='Quarter pipe', face='curve', face_name='Curved face',
         extent_mm=[66, 90], surface={'kind': 'cylinder_concave', 'radius_mm': PIPE_RADIUS_MM, 'wrap_axis': 'v'},
         uv_description='u to the right, v up the curve, seen from the robot side', map=_pipe_curve),
+    # The mug's front: 110 mm around (about +/-52 deg, clear of the handle at the back) by 140 mm (z 5..145).
+    'mug.side': dict(object='mug', object_name='Big mug', face='side', face_name='Side (wraps around)',
+        extent_mm=[110, 140], surface={'kind': 'cylinder_convex', 'radius_mm': MUG_RADIUS_MM, 'wrap_axis': 'u'},
+        uv_description='u around the side to the right, v up, seen from the robot side', map=_upright_cylinder(MUG_RADIUS_MM, 75.)),
 }
 OBJECT_MESHES = {
     'platform': 'package://pinchy_description/meshes/2026_12_02/Platform_v3.stl',
@@ -78,6 +89,7 @@ OBJECT_MESHES = {
     'cylinder': 'package://pinchy_description/meshes/2026_12_02/Object_Cylinder.stl',
     'plane_45_deg': 'package://pinchy_description/meshes/2026_12_02/Object_45Deg_Plane.stl',
     'quarter_pipe': 'package://pinchy_description/meshes/2026_12_02/Object_Quarter_Pipe.stl',
+    'mug': 'package://pinchy_description/meshes/2026_12_08_objects/Object_Mug.stl',
 }
 PLATFORM_HEIGHT_M = .035
 DRAWING_DEFAULTS = dict(mode='air', stand_off_m=.005, lift_m=.010, stroke_speed_m_s=.006, stroke_acceleration_m_s2=.02,
@@ -203,16 +215,20 @@ def surface_point(setup, patch_id, u_mm, v_mm):
 
 
 def catalog(setup):
-    """surface_catalog v1 for the server. The version changes whenever anything in it changes."""
+    """surface_catalog v1 for the server.
+
+    Every face is offered, whatever is mounted now: visitors can send a drawing for any object, and the
+    operator mounts that object when drawing it (the draw window switches the setup to it). The version
+    covers only the faces themselves, so moving the platform or changing the mounted object does not turn
+    away drawings already sent for the previous version. Reach is checked when a part is planned."""
     patches = []
     for patch_id, patch in PATCHES.items():
         entry = {k: copy.deepcopy(patch[k]) for k in ('object', 'object_name', 'face', 'face_name', 'extent_mm', 'surface', 'uv_description')}
-        entry.update(patch_id=patch_id, enabled=patch_id in setup['enabled_patches'],
+        entry.update(patch_id=patch_id, enabled=True,
             contact_qualified=False)  # Physical contact is not qualified; every patch is air drawing for now.
         patches.append(entry)
     body = dict(format='pinchy.surface_catalog', version=1, robot_id=setup['robot_id'], patches=patches)
-    digest = hashlib.sha256(json.dumps(dict(body, placement=setup['platform'], mounted=setup['mounted'], drawing=setup['drawing']),
-        sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    digest = hashlib.sha256(json.dumps(body, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     return dict(body, catalog_version='s-' + digest[:16])
 
 

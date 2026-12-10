@@ -15,6 +15,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import numpy as np
@@ -33,7 +34,8 @@ ROOT = Path(__file__).resolve().parents[1]
 INTERFACES = ROOT.parent / 'interfaces/drawing_job'
 MESHES = ROOT / 'src/pinchy_description/meshes/2026_12_02'
 MESH_FILES = {'plane_45_deg': 'Object_45Deg_Plane.stl', 'cube': 'Object_Cube.stl',
-              'cylinder': 'Object_Cylinder.stl', 'quarter_pipe': 'Object_Quarter_Pipe.stl'}
+              'cylinder': 'Object_Cylinder.stl', 'quarter_pipe': 'Object_Quarter_Pipe.stl',
+              'mug': '../2026_12_08_objects/Object_Mug.stl'}
 
 
 # The live calibration file changes whenever the platform is captured, followed or touched
@@ -142,15 +144,21 @@ class Surfaces(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 normalize_setup(data)
 
-    def test_catalog_matches_the_schema_and_changes_with_the_setup(self):
+    def test_catalog_offers_every_face_and_keeps_its_version_when_the_setup_changes(self):
         setup = setup_for()
         first = catalog(setup)
         self.assertEqual(validate.schema_errors(first, 'surface_catalog.v1.schema.json'), [])
-        self.assertEqual([p['patch_id'] for p in first['patches'] if p['enabled']], ['plane_45_deg.slope'])
+        self.assertEqual([p['patch_id'] for p in first['patches'] if p['enabled']], list(PATCHES))
+        self.assertIn('mug.side', PATCHES)
         self.assertFalse(any(p['contact_qualified'] for p in first['patches']))
         moved = copy.deepcopy(setup)
         moved['platform']['top_center_m'][0] += .001
-        self.assertNotEqual(catalog(moved)['catalog_version'], first['catalog_version'])
+        moved['mounted']['object'], moved['enabled_patches'] = 'mug', ['mug.side']
+        self.assertEqual(catalog(moved)['catalog_version'], first['catalog_version'])
+        resized = copy.deepcopy(PATCHES['cube.front'])
+        resized['extent_mm'] = [50, 50]
+        with mock.patch.dict(PATCHES, {'cube.front': resized}):
+            self.assertNotEqual(catalog(setup)['catalog_version'], first['catalog_version'])
 
     def test_scene_has_platform_and_object_meshes(self):
         objects = scene_objects(scene_definition(setup_for()))
