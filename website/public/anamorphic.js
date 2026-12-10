@@ -19,8 +19,11 @@ export const EYE = [-EYE_DISTANCE_MM * Math.cos(elevation), 0, EYE_AIM_HEIGHT_MM
 
 // CAD body heights exclude the fixture below z = 0.
 const heights = { plane: 63, cylinder: 80, mug: 150, pipe: 63, cube: 60 }
-export const paperBottom = key => heights[key] * 0.4
-const fixedCentre = key => ["mug", "cylinder"].includes(key) ? [0, heights[key] * 0.2] : [0, 0]
+// Vertical sides: the paper wrap starts 10% up the body, and the drawing's centre sits a little above
+// mid-height (the best centre for that floor), so the paper covers ~80-90% of the side like the slope and pipe.
+const SIDE_FLOOR = 0.1, SIDE_CENTRE = { cylinder: 0.1, mug: 0.15 }
+export const paperBottom = key => heights[key] * SIDE_FLOOR
+const fixedCentre = key => key in SIDE_CENTRE ? [0, heights[key] * SIDE_CENTRE[key]] : [0, 0]
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
