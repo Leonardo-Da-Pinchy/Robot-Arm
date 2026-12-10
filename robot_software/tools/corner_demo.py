@@ -325,7 +325,7 @@ def least_twisted(root, x, y, z=0., back=.03):
             target[:3, :3] = natural(x, y, axis)
             target[:3, 3] = np.array([x, y, z]) - axis * back
             ik.cache = []
-            q = ik.search(target, seed, mode='tool_axis', budget=1.)
+            q = ik.search(target, seed, mode='tool_axis', budget=2.)
             if q is None:
                 continue
             margin = min(np.degrees(np.minimum(q - ik.lower, ik.upper - q)))
@@ -407,16 +407,18 @@ def box_corners(args, session, watch, stop, move_to, check, corners=None):
                 for rise in (.05, .04, .03, .02):
                     pose = np.eye(4)
                     pose[:3, :3], pose[:3, 3] = R, target + [0., 0., rise]
-                    start = ik.search(pose, q, mode='full', budget=1.)
+                    start = ik.search(pose, q, mode='full', budget=2.)
                     if start is not None and limit_margin(ik, start) >= 3.:
                         starts.append((score, tilt, lean, axis, q, R, rise))
                         break
+            why = 'no start pose inside the joint limits' if not starts else ''
             for score, tilt, lean, axis, q, R, rise in starts[:3]:
                 for _ in (0,):
                     try:
                         move_to(target + [0., 0., rise], -axis, modes=('full',), R=R, path_mode='joint')
                     except ValueError as error:
                         if str(error).startswith('Could not plan'):
+                            why = str(error)
                             continue
                         print(f'  {name:10s} {error}; going on to the next corner')
                         done = True
@@ -444,7 +446,7 @@ def box_corners(args, session, watch, stop, move_to, check, corners=None):
                 if done:
                     break
             if not done:
-                print(f'  {name:10s} no plan reaches this point')
+                print(f'  {name:10s} no plan reaches this point ({why[:200]})')
             continue
         options = least_twisted(session.root(), x, y)
         last = 'no joint solution at any tilt or lean'
