@@ -53,11 +53,21 @@ surface-speed bands. Runtime also checks combined joint velocity/acceleration.
 Acquisition, recovery, and unload are explicit contact transitions; the drawing
 clock pauses and ramps at these transitions, rather than stopping at waypoints.
 
-The settings are 1 mm/s seek (the controller's commissioning maximum),
-0.2 mm/s pressure correction and 3 mm/s² normal acceleration. They were
-0.5 mm/s and 1 mm/s² until December 8, when the owner asked for faster contact
-acquisition; braking from seek to correction speed after first contact grew
-from about 0.11 mm to 0.16 mm, inside the 1 mm modeled nib compression. Seek travel is at most 10 mm, further limited by
+The settings are 1 mm/s seek, 0.2 mm/s pressure correction and 3 mm/s² normal
+acceleration; the controller accepts seek up to 2 mm/s (ceiling raised from
+1 mm/s on December 8 at the owner's request).
+
+**First-touch reference (December 8, owner request).** Each automatic-pressure
+stroke first reads the sensor for 0.5 s with the pen stationary at the stroke
+start, and uses that in-air voltage as its reference: touch is a 0.8 V drop,
+the held band is a 0.85-1.1 V drop, contact is considered lost above a 0.6 V
+drop, and overload is a 1.3 V drop. The controller judges contact from these
+per-stroke thresholds instead of the monitor's fixed 3.43 V baseline flags, so
+its overload limit is now relative too. Reason: a stroke recorded that evening
+started with 2.66 V already on the sensor (load trapped by the grip), inside
+the old fixed band, and drew in the air without seeking. The motion server logs
+`FORCE_BASELINE` with the reading and thresholds; the monitor's JSONL recording
+has every voltage sample. Not yet run on the arm. Seek travel is at most 10 mm, further limited by
 the saved table to 1 mm modeled nib compression; outward reserve is 1 mm.
 Only narrowly checked nib contact with `calibrated_table_patch` is allowed.
 Rigid hand/arm collisions and other object collisions still reject preview.
@@ -87,3 +97,27 @@ compliance and installed force accuracy are established by the owner's IRL tests
 
 See [validation](validation/automatic_tabletop_force_2026_12_08/validation.md),
 [drag tilt](drag_tilt.md), and [calibration](force_calibration_and_control.md).
+
+## December 9 change: windowed contact and bounded real-time correction
+
+Recorded on December 9 (graph: `python3 tools/plot_force_run.py`): while the pen drags,
+the reading jumps to the in-air value although the pen stays on the paper. Of 19 such
+gaps in one circle, 17 lasted 0.7 s or less; two lasted 2.2 s and 4.5 s. When it read
+contact, the reading was 0.28–0.64 V below the in-air value (middle 80%), inside the band.
+The old law pushed at ~1 mm/s on every gap with no bound and reached the 12 mm limit.
+
+1. Seek down at 1 mm/s until the reading is 0.20 V below the highest in-air reading for 0.1 s.
+2. Press until it is at least 0.30 V below, and hold 1 s with the path paused.
+3. Draw without pausing. Every cycle the controller takes the median of the readings
+   below the touch line in the last 0.5 s; if there are none, it treats the pen as light.
+   Light or lighter than the band (0.30–0.80 V below): push down at up to 0.3 mm/s.
+   Heavier than the band: back off at up to 0.3 mm/s. In the band: hold.
+   The depth stays within 3 mm deeper and 1.5 mm shallower than the depth after the hold.
+   Overload (1.0 V below, single reading) stops the stroke.
+4. Lift back to the path at the end.
+
+Missed servo replies: one or two consecutive missed feedback sweeps are skipped with a
+warning; the third holds the arm (`pinchy_hardware`, owner request December 9).
+
+A tilted pen (drag tilt) that fails the 0.15 mm corridor check on the default
+0.12 s × 1 mm grid is retried once on a 0.06 s × 0.5 mm grid; the check is unchanged.

@@ -1,0 +1,518 @@
+{
+  "schema_version": 1,
+  "frame": "base_link",
+  "kind": "taught_table_plane",
+  "created": "2026-11-30T01:52:32.095729+00:00",
+  "model_signature": "745ed49959576935ad4a64d9ca44ec00baf8b5426dade78987a56b03a4d4ca42",
+  "contact": {
+    "frame": "pen_holder_link",
+    "xyz_m": [
+      0.0,
+      -0.087,
+      0.0188
+    ],
+    "normal": [
+      0.0,
+      -1.0,
+      0.0
+    ],
+    "verified": true,
+    "source": "CAD front-face candidate; operator verified",
+    "spring_state": "operator-confirmed repeatable contact"
+  },
+  "samples": [
+    {
+      "xyz_m": [
+        0.2045460123589924,
+        0.231257160656306,
+        -0.019258591514682538
+      ],
+      "normal_into_table": [
+        -0.10860888291895028,
+        0.005560680313531257,
+        -0.9940690063499352
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 0.22089323345553233,
+        "pen_pitch": 1.3621749396424494,
+        "shoulder_lift": 0.4924078329112908,
+        "shoulder_pan": -0.9157865303677277,
+        "wrist_flex": -0.44178646691106466,
+        "wrist_roll": -3.184544115650591
+      },
+      "timestamp_ns": 1796003313725481696
+    },
+    {
+      "xyz_m": [
+        0.21796896378422445,
+        0.10683674039474213,
+        -0.014005397815903238
+      ],
+      "normal_into_table": [
+        -0.04168820146984587,
+        0.07586069360237022,
+        -0.9962465804329658
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 1.0507768397016641,
+        "pen_pitch": 1.363708920430335,
+        "shoulder_lift": -0.04141748127291231,
+        "shoulder_pan": -0.49394181369917645,
+        "wrist_flex": -0.8007379712763046,
+        "wrist_roll": -3.18147615407482
+      },
+      "timestamp_ns": 1796003340152310518
+    },
+    {
+      "xyz_m": [
+        0.33029089257973665,
+        0.10291393488959158,
+        -0.01838121233696087
+      ],
+      "normal_into_table": [
+        -0.05620229924865059,
+        0.07289123807222303,
+        -0.9957550747907155
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": -0.039883500485026674,
+        "pen_pitch": 1.363708920430335,
+        "shoulder_lift": 0.6473398924877406,
+        "shoulder_pan": -0.3098641191528995,
+        "wrist_flex": -0.36815538909255385,
+        "wrist_roll": -3.18147615407482
+      },
+      "timestamp_ns": 1796003347029735351
+    },
+    {
+      "xyz_m": [
+        0.34591565983053546,
+        -0.04820110988337446,
+        -0.015000598156780858
+      ],
+      "normal_into_table": [
+        0.0005334278874992108,
+        0.08946245988921218,
+        -0.995990052021234
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": -0.03834951969714103,
+        "pen_pitch": 1.3621749396424494,
+        "shoulder_lift": 0.6350680461846554,
+        "shoulder_pan": 0.1856116753341626,
+        "wrist_flex": -0.3712233506683252,
+        "wrist_roll": -3.1830101348627053
+      },
+      "timestamp_ns": 1796003353416649794
+    },
+    {
+      "xyz_m": [
+        0.22893093468670908,
+        -0.005709293836886946,
+        -0.013372321841060896
+      ],
+      "normal_into_table": [
+        -0.010290836323060696,
+        0.0905976806937073,
+        -0.9958344033727159
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 1.191903072187143,
+        "pen_pitch": 1.3606409588545638,
+        "shoulder_lift": -0.1825437137583913,
+        "shoulder_pan": 0.07976700097005335,
+        "wrist_flex": -0.7807962210337913,
+        "wrist_roll": -3.184544115650591
+      },
+      "timestamp_ns": 1796003370709614650
+    },
+    {
+      "xyz_m": [
+        0.19452725274508553,
+        -0.15247002176214344,
+        -0.009268534088542668
+      ],
+      "normal_into_table": [
+        0.07939040720461141,
+        0.04397754260820412,
+        -0.995873053651935
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 0.9909515889741242,
+        "pen_pitch": 1.3606409588545638,
+        "shoulder_lift": -0.0260776733940559,
+        "shoulder_pan": 0.8176117599430467,
+        "wrist_flex": -0.7761942786701345,
+        "wrist_roll": -3.1830101348627053
+      },
+      "timestamp_ns": 1796003380370060100
+    },
+    {
+      "xyz_m": [
+        0.15944091874007343,
+        -0.1261568187235244,
+        -0.009615367076386369
+      ],
+      "normal_into_table": [
+        0.06949274387451557,
+        0.05643430225130411,
+        -0.9959849035393051
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 1.346835131763593,
+        "pen_pitch": 1.3606409588545638,
+        "shoulder_lift": -0.3758252930319821,
+        "shoulder_pan": 0.8620972027917303,
+        "wrist_flex": -0.7623884515791637,
+        "wrist_roll": -3.184544115650591
+      },
+      "timestamp_ns": 1796003400924928376
+    },
+    {
+      "xyz_m": [
+        0.25972942901116547,
+        -0.03134240934331187,
+        -0.01159549095288348
+      ],
+      "normal_into_table": [
+        -0.0065038948145671426,
+        0.09378807886966202,
+        -0.9955709395187162
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 0.8927768185494431,
+        "pen_pitch": 1.3621749396424494,
+        "shoulder_lift": 0.03681553890925539,
+        "shoulder_pan": 0.18407769454627693,
+        "wrist_flex": -0.6964272777000811,
+        "wrist_roll": -3.1860780964384765
+      },
+      "timestamp_ns": 1796003494159749779
+    },
+    {
+      "xyz_m": [
+        0.27809601451442206,
+        0.03610884420891343,
+        -0.017186389236574007
+      ],
+      "normal_into_table": [
+        -0.07992810862094189,
+        0.055104746884836096,
+        -0.9952763256116551
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": 0.21168934872821848,
+        "pen_pitch": 0.7623884515791637,
+        "shoulder_lift": 0.28838838812250056,
+        "shoulder_pan": -0.11965050145508001,
+        "wrist_flex": 0.38349519697141027,
+        "wrist_roll": -3.1860780964384765
+      },
+      "timestamp_ns": 1796003528441836602
+    },
+    {
+      "xyz_m": [
+        0.3513440737099624,
+        0.08911634908118425,
+        -0.017316096980225112
+      ],
+      "normal_into_table": [
+        -0.06962110412012258,
+        0.05738526826072796,
+        -0.9959215997495681
+      ],
+      "joint_positions_rad": {
+        "elbow_flex": -1.0768545130957201,
+        "pen_pitch": 0.923456434307156,
+        "shoulder_lift": 1.086058397823034,
+        "shoulder_pan": -0.25310683000113077,
+        "wrist_flex": 0.6933593161243098,
+        "wrist_roll": -3.184544115650591
+      },
+      "timestamp_ns": 1796003550726281781
+    }
+  ],
+  "fit": {
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "offset_m": 0.014500000000000002,
+    "center_m": [
+      0.2553924962250179,
+      0.03939356944708128,
+      -0.014500000000000002
+    ],
+    "rotation": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "size_xy_m": [
+      0.23190315496988897,
+      0.4237271824184494
+    ],
+    "rms_m": 0.0033806216409383288,
+    "max_error_m": 0.005231465911457334,
+    "residuals_m": [
+      -0.004758591514682536,
+      0.0004946021840967641,
+      -0.0038812123369608674,
+      -0.0005005981567808553,
+      0.0011276781589391067,
+      0.005231465911457334,
+      0.004884632923613633,
+      0.002904509047116522,
+      -0.0026863892365740043,
+      -0.00281609698022511
+    ],
+    "spread_singular_values_m": [
+      0.35639190785133973,
+      0.19323253184997344,
+      0.0033858686440576173
+    ],
+    "unconstrained_normal": [
+      0.019951033302415565,
+      0.02372519422481966,
+      0.9995194202361255
+    ],
+    "unconstrained_tilt_deg": 1.7763877286218768,
+    "unconstrained_rms_m": 0.0010707056773368003
+  },
+  "fit_tolerance_m": 0.006,
+  "extent_source": "sampled patch plus 20 mm margin; table edges unmeasured",
+  "physical_tip_calibrated": false,
+  "activated": true,
+  "fit_mode": "base_parallel",
+  "scene_role": "workspace_floor",
+  "refit": {
+    "time": "2026-11-30T02:03:26.241487+00:00",
+    "method": "mean of original ten contact Z heights; normal fixed to base +Z",
+    "source": "Owner confirms robot and table are parallel; requested average horizontal table",
+    "original_profile": "calibration/table_plane.before-horizontal-20261129.json.bak",
+    "raw_samples_unchanged": true
+  },
+  "assembly_migration": {
+    "source": "2026-12-02 base/rack/camera whitelist",
+    "previous_model_signature": "1ddcfce0e122ddfb0d38d1be8140de31127b54f7ce2c09a0aa24eda637bbd49e",
+    "new_model_signature": "39c2fe8f62ed04bdab1fc887ccc03bd4930794291ce990dcfbf01f0e0dc456f7",
+    "protected_tree_sha256": "3caf85d91d22ace33222e53c861115c79e9bd35d36abb4c51a0af57a6d813deb",
+    "measurements_unchanged": true
+  },
+  "hand_v2_migration": {
+    "source": "2026-12-04 V2 / Plate 38 / Key 1",
+    "previous_model_signature": "39c2fe8f62ed04bdab1fc887ccc03bd4930794291ce990dcfbf01f0e0dc456f7",
+    "new_model_signature": "f85939ab0660a2722e81dec418a53068cb7b1275f0f12d52e38c232f88fb55f5",
+    "contact_datum_unchanged": true,
+    "raw_samples_and_fit_unchanged": true,
+    "protected_tree_sha256": "28816f8c530c92c0274bfc20d081a2cae276b4c79bf883a0da0bd76588787620"
+  },
+  "hand_v4_migration": {
+    "source": "2026-12-06 V4 hand",
+    "previous_model_signature": "f85939ab0660a2722e81dec418a53068cb7b1275f0f12d52e38c232f88fb55f5",
+    "new_model_signature": "f7e54224ac2b80e03a1d9c952dab2149286b57bb4da447ef1e0ac99ebf8c744c",
+    "contact_datum_unchanged": true,
+    "raw_samples_and_fit_unchanged": true,
+    "protected_tree_sha256": "96f327d6dbf022a2f72abfac6f71e39ceaf771199a1812c6648be6b64ceb530a"
+  },
+  "encoder_reference_migrations": [
+    {
+      "at": "2026-12-07T06:02:53.100598+00:00",
+      "reason": "Owner confirms unchanged table and requests keeping prior plane after EE/motor-6 reference reindex",
+      "owner_confirmed_equivalent_physical_reference": true,
+      "servo_id": 6,
+      "old_zero_tick": 1288,
+      "new_zero_tick": 2311,
+      "shift_ticks": 1023,
+      "previous_model_signature": "f7e54224ac2b80e03a1d9c952dab2149286b57bb4da447ef1e0ac99ebf8c744c",
+      "new_model_signature": "3033953e498d27a8541f0cac77985e57a584d15bd436269a56ecab02e11a3dc8",
+      "contact_datum_unchanged": true,
+      "samples_and_fit_unchanged": true,
+      "physical_remeasurement_performed": false,
+      "previous_calibration": "calibration/backups/arm-before-pen-pitch-rebase-20261207T054456496945Z.json",
+      "backup": "calibration/table_plane.before-pen-pitch-reference-20261207T060253100598Z.json.bak"
+    },
+    {
+      "at": "2026-12-08T01:21:56.319819+00:00",
+      "reason": "Owner explicitly accepts the existing taught table after fine-tuner zero corrections and defers remeasurement",
+      "review_status": "owner_accepted_reuse",
+      "joint_zero_changes": {
+        "shoulder_pan": {
+          "old_zero_tick": 2197,
+          "new_zero_tick": 2214
+        },
+        "shoulder_lift": {
+          "old_zero_tick": 1904,
+          "new_zero_tick": 1898
+        },
+        "elbow_flex": {
+          "old_zero_tick": 2249,
+          "new_zero_tick": 2246
+        },
+        "wrist_flex": {
+          "old_zero_tick": 2198,
+          "new_zero_tick": 2186
+        }
+      },
+      "previous_model_signature": "ab4f6aefb02aa403a3c7fb471fac73731d798e478c5a8cd07cc1c0833ab0b86e",
+      "new_model_signature": "14529c966371c67833350120ca31724f9ee1217bdf3b9cdffcc5293cc4e706ab",
+      "samples_and_fit_unchanged": true,
+      "physical_remeasurement_performed": false,
+      "previous_calibration": "calibration/arm.json.fine-tuner-20261208T010600422889Z.bak",
+      "backup": "calibration/table_plane.json.before-owner-zero-acceptance-20261208T012156319741Z.bak"
+    }
+  ],
+  "operating_limit_migrations": [
+    {
+      "at": "2026-12-07T07:12:02.881063+00:00",
+      "reason": "Operating limits only; kinematic geometry and encoder references unchanged",
+      "previous_model_signature": "3033953e498d27a8541f0cac77985e57a584d15bd436269a56ecab02e11a3dc8",
+      "new_model_signature": "add0521ff545a8253bb9e6f5f9e47cd929c5bf109bf18094e8a0cfcec19ea0ab",
+      "samples_fit_and_contact_unchanged": true
+    },
+    {
+      "at": "2026-12-07T07:43:27.025030+00:00",
+      "reason": "Operating limits only; kinematic geometry and encoder references unchanged",
+      "previous_model_signature": "add0521ff545a8253bb9e6f5f9e47cd929c5bf109bf18094e8a0cfcec19ea0ab",
+      "new_model_signature": "c8685723ab36e4460b107b94a083741b45397dbeb21a6a76eeb4b5ade5aa1383",
+      "samples_fit_and_contact_unchanged": true
+    }
+  ],
+  "pen_collision_migration": {
+    "previous_model_signature": "c8685723ab36e4460b107b94a083741b45397dbeb21a6a76eeb4b5ade5aa1383",
+    "geometry_only": true,
+    "table_samples_fit_zeros_limits_unchanged": true
+  },
+  "payload_collision_migration": {
+    "previous_model_signature": "14529c966371c67833350120ca31724f9ee1217bdf3b9cdffcc5293cc4e706ab",
+    "shapes_relocated_only": true,
+    "measurements_unchanged": true
+  },
+  "camera_mount_migration": {
+    "previous_model_signature": "b40e600ccebd447130504da23b22f09fed477130130c0cd94e0797f6e18b511d",
+    "camera_mount_origin_only": true,
+    "rgb_optical_origin_allowed": false,
+    "measurements_unchanged": true
+  },
+  "height_adjustments": [
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.001,
+      "reason": "Owner request: pen touched paper without pressing; modeled table lowered 1 mm (all contact samples shifted equally) so the pen may travel 1 mm further. Not a new contact measurement.",
+      "backup": "calibration/backups/table-plane-1796791547998628887.json"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0016561619004626356,
+      "reason": "Pen-tip first contact recorded at commanded tip Z = -7.15 mm in the 23:47 automatic-pressure run (sensor fell 3.41 to 2.83 V). Modeled table set 1 mm below that so the pressure seek has room to reach its band. Samples shifted equally; not a new flat-face measurement."
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0017999999999999978,
+      "reason": "Temporary: lets the planner lift a pen left pressed on the paper after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.0017999999999999995,
+      "reason": "Pen-tip first contact recorded at commanded tip Z = -7.15 mm in the 23:47 automatic-pressure run (sensor fell 3.41 to 2.83 V). Modeled table set 1 mm below that so the pressure seek has room to reach its band. Samples shifted equally; not a new flat-face measurement."
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0023000000000000034,
+      "reason": "Temporary: lets the planner lift a pen left pressed on the paper after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.0023000000000000017,
+      "reason": "Restore: modeled table 1 mm below the lowest recorded pen first-contact height (-7.15 mm)"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0022999999999999982,
+      "reason": "Pen first contact varied between about -5.8 and below -8.2 mm commanded across runs (joint configuration dependent). Modeled table set to -10.5 mm so the sensor-stopped seek has room; this is a travel allowance, not a measured table height."
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0020000000000000018,
+      "reason": "Temporary: lets the planner lift a pen left low after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.002,
+      "reason": "Restore the -10.5 mm travel allowance after the lift"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0015000000000000013,
+      "reason": "Travel allowance widened with the 12 mm seek bound (owner request, December 8); not a measured table height."
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.0025000000000000005,
+      "reason": "Travel allowance for the 12 mm sensor-stopped seek from the -3 mm circle start; not a measured table height."
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.003499999999999996,
+      "reason": "Temporary: lets the planner lift a pen left low after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.0034999999999999944,
+      "reason": "Restore the travel allowance after the lift"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.003499999999999996,
+      "reason": "Temporary: lets the planner lift a pen left low after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.003499999999999998,
+      "reason": "Restore the travel allowance after the lift"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.003499999999999996,
+      "reason": "Temporary: lets the planner lift a pen left low after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.0034999999999999944,
+      "reason": "Restore the travel allowance after the lift"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.003499999999999996,
+      "reason": "Temporary: lets the planner lift a pen left low after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.003499999999999998,
+      "reason": "Restore the travel allowance after the lift"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": -0.003499999999999996,
+      "reason": "Temporary: lets the planner lift a pen left low after a stopped stroke"
+    },
+    {
+      "at": "2026-12-08",
+      "delta_m": 0.0034999999999999944,
+      "reason": "Restore the travel allowance after the lift"
+    }
+  ]
+}

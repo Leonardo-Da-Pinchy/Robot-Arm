@@ -21,7 +21,9 @@ def former_row(solver,q,target,t,offsets,zero):
         seed=q.copy()
         for k in indices:
             shifted=target.copy();shifted[2,3]+=offsets[k]
-            found=solver.search(shifted,seed,'tool_axis',valid=lambda value:np.max(abs(np.asarray(value)-seed))<.12,stop=lambda:False,budget=.12,attempts=2,position_tolerance=1e-7,angle_tolerance=1e-6)
+            for mode in ('full','tool_axis'):  # nominal twist first, free twist as fallback
+                found=solver.search(shifted,seed,mode,valid=lambda value:np.max(abs(np.asarray(value)-seed))<.12,stop=lambda:False,budget=.12,attempts=2,position_tolerance=1e-7,angle_tolerance=1e-6)
+                if found is not None:break
             if found is None:raise ValueError(f'No continuous IK for pressure corridor at {t:.2f}s / {offsets[k]*1000:.2f}mm; no force plan retained')
             seed=np.asarray(found);row[k]=seed
     return row

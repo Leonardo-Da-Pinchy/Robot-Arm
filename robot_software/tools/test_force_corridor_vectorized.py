@@ -33,7 +33,7 @@ def reference(server,at,grid,times,offsets,zero,validation_times,summary):
                 delta_t=(upper-lower-grid[i+1,zero]+grid[i,zero])/(times[i+1]-times[i])
                 delta_offset=((1-fraction)*(grid[i,k+1]-grid[i,k])+fraction*(grid[i+1,k+1]-grid[i+1,k]))/(offsets[k+1]-offsets[k])
                 jacobian=server.ik_solver.evaluate(q)[1]
-                for normal_rate in (-.0002,0.,.0002):
+                for normal_rate in (-.0003,0.,.0003):
                     tangent_velocity=(jacobian@(at(t,1)+delta_t+delta_offset*normal_rate))[:2]
                     surface_speeds.append(float(np.linalg.norm(tangent_velocity)))
             checks.append(q.tolist())

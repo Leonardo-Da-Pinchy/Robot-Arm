@@ -13,6 +13,9 @@ from .geometry import seconds,prepare_trajectory
 from .paths import concatenate
 
 
+GRIP_CLEAR_V=.06  # sensor counts as unloaded within 0.06 V of its 3.43 V reference (3.41 V typical)
+
+
 def guard(server,handle,record,required_sensor=False):
     from .rack_teaching import check_revision
     check_revision(record)
@@ -139,6 +142,9 @@ def run_operations(server,handle,record):
             branch['retract_trajectory']=reverse_prefix(server,op['descent_trajectory'],branch['held'],op['settings']['speed_m_s'])
             contact_branches[key]=branch
         elif op['kind']=='motion':
+            if op.get('air_check'):
+                from .force_control import check_in_air
+                check_in_air(server)
             if op.get('baseline_before'):
                 from .pickup_calibration import sample_baseline
                 record['pen_sensor_baseline']=sample_baseline(server,handle,record)
@@ -148,6 +154,7 @@ def run_operations(server,handle,record):
             if op.get('force_envelope'):
                 from .force_control import execute_force
                 result=execute_force(server,handle,record,op['force_envelope'],op['trajectory'])
+            elif op.get('fixed_depth') is not None:result=run_motion(server,handle,record,dict(op,trajectory=op['fixed_depth']))
             else:result=run_motion(server,handle,record,op)
             if record.get('pen_handling') and result is not None:record['pen_sensor_event']=copy.deepcopy(result)
             if op.get('baseline_after'):
@@ -166,19 +173,41 @@ def run_operations(server,handle,record):
             if record.get('pen_handling'):
                 from .pen_handling import expect_grabber
                 expect_grabber(server)
-            requested_at=time.monotonic()
-            response=awaited(server,server.job_grabber.call_async(GrabberCommand.Request(command=op['command'],hardware_confirmed=server.hardware)),handle,record,required_sensor=op.get('requires_sensor',False))
-            server.get_logger().info('GRABBER_OPERATION '+json.dumps(dict(command=op['command'],success=response.success,message=response.message,pwm_enabled=response.pwm_enabled,pulse_us=response.pulse_us)))
-            if not response.success:raise RuntimeError('Grabber rejected operation: '+response.message)
-            began=time.monotonic()
-            # Server-owned timer remains responsible for off even if this job stops.
-            while True:
-                guard(server,handle,record,op.get('requires_sensor',False))
-                status=server.grabber_snapshot(required=True)
-                if status.get('last_error'):raise RuntimeError('Grabber failed: '+status['last_error'])
-                if server.grabber_at>=requested_at and not status.get('grab_pending') and not status.get('moving') and status.get('last_command')==op['command']:break
-                if time.monotonic()-began>6:raise RuntimeError('Grabber operation timed out')
-                time.sleep(.02)
+            def command(name):
+                requested_at=time.monotonic()
+                response=awaited(server,server.job_grabber.call_async(GrabberCommand.Request(command=name,hardware_confirmed=server.hardware)),handle,record,required_sensor=op.get('requires_sensor',False))
+                server.get_logger().info('GRABBER_OPERATION '+json.dumps(dict(command=name,success=response.success,message=response.message,pwm_enabled=response.pwm_enabled,pulse_us=response.pulse_us)))
+                if not response.success:raise RuntimeError('Grabber rejected operation: '+response.message)
+                began=time.monotonic()
+                # Server-owned timer remains responsible for off even if this job stops.
+                while True:
+                    guard(server,handle,record,op.get('requires_sensor',False))
+                    status=server.grabber_snapshot(required=True)
+                    if status.get('last_error'):raise RuntimeError('Grabber failed: '+status['last_error'])
+                    if server.grabber_at>=requested_at and not status.get('grab_pending') and not status.get('moving') and status.get('last_command')==name:break
+                    if time.monotonic()-began>6:raise RuntimeError('Grabber operation timed out')
+                    time.sleep(.02)
+            def settled(duration=.4):
+                until=time.monotonic()+duration
+                while time.monotonic()<until:guard(server,handle,record,True);time.sleep(.02)
+                return float(server.force_snapshot(required=True)['filtered_voltage_v'])
+            if op.get('unloaded_check'):
+                # The sensor must read unloaded before the grip, and the grip itself must not
+                # push the pen onto it; a trapped load later reads as paper contact.
+                before=server.force_snapshot(required=True)
+                if before.get('contact') or before.get('drop_v',1.)>=GRIP_CLEAR_V:
+                    raise RuntimeError(f"Pen still presses on the sensor before grip ({before['filtered_voltage_v']:.2f} V); grip not sent. Back off further and plan again")
+                reference=settled(.2);command(op['command']);pushed=reference-settled();regrips=0
+                while pushed>=GRIP_CLEAR_V and regrips<2:
+                    regrips+=1;server.stage=f'grip pushed the pen ({pushed:.2f} V); regrip {regrips}'
+                    if record.get('pen_handling'):expect_grabber(server)
+                    command('release');settled(.5)
+                    if record.get('pen_handling'):expect_grabber(server)
+                    command(op['command']);pushed=reference-settled()
+                record['pen_grip_sensor']=dict(before_v=reference,after_v=reference-pushed,regrips=regrips,clear=pushed<GRIP_CLEAR_V)
+                server.get_logger().info('GRIP_SENSOR '+json.dumps(record['pen_grip_sensor']))
+                if pushed>=GRIP_CLEAR_V:server.get_logger().warn(f'Grip still loads the sensor by {pushed:.2f} V after {regrips} regrips; continuing. Drawing takes its own in-air reference')
+            else:command(op['command'])
             settle_until=time.monotonic()+op.get('settle_s',0.)
             while time.monotonic()<settle_until:guard(server,handle,record,op.get('requires_sensor',False));time.sleep(.02)
         elif op['kind']=='wait':

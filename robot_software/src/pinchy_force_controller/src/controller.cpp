@@ -58,7 +58,8 @@ class ForceTrajectoryController:public Base {
     for(size_t i=1;i<m;++i)if(r.offsets[i]<=r.offsets[i-1])throw std::runtime_error("Force offsets must increase");
     if(r.session_id.empty()||r.profile_id.empty()||!(0<r.overload_below_v&&r.overload_below_v<r.target_low_v&&r.target_low_v<r.target_high_v&&r.target_high_v<r.contact_below_v&&r.contact_below_v<4.096))throw std::runtime_error("Invalid force sensor identity/bands");
     for(auto value:{r.seek_speed,r.correction_speed,r.correction_acceleration,r.gain,r.stale_s,r.acquire_timeout,r.recovery_timeout})if(!std::isfinite(value)||value<=0)throw std::runtime_error("Force limits must be finite positive");
-    if(r.seek_speed>.001||r.correction_speed>.001||r.correction_acceleration>.01||r.gain>.01||r.stale_s>.15||r.acquire_timeout>90||r.recovery_timeout>10)throw std::runtime_error("Force control limits exceed commissioning envelope");
+    if(!std::isfinite(r.press_after_touch_m)||r.press_after_touch_m<0||r.press_after_touch_m>.004||!std::isfinite(r.drawing_window_s)||(r.drawing_window_s!=0&&(r.drawing_window_s<.1||r.drawing_window_s>1.)))throw std::runtime_error("Press after touch must be 0..4 mm and the drawing window 0.1..1 s");
+    if(r.seek_speed>.002||r.correction_speed>.001||r.correction_acceleration>.01||r.gain>.01||r.stale_s>.15||r.acquire_timeout>90||r.recovery_timeout>10)throw std::runtime_error("Force control limits exceed commissioning envelope");
     for(size_t j=0;j<6;++j){
       if(!std::isfinite(r.lower[j])||!std::isfinite(r.upper[j])||r.lower[j]>=r.upper[j]||!std::isfinite(r.velocity[j])||!std::isfinite(r.acceleration[j])||r.velocity[j]<=0||r.velocity[j]>1.61||r.acceleration[j]<=0||r.acceleration[j]>7.)throw std::runtime_error("Invalid checked joint bounds/rates");
       for(size_t k=j;k<r.positions.size();k+=6)if(r.positions[k]<r.lower[j]||r.positions[k]>r.upper[j])throw std::runtime_error("Force grid exceeds joint bounds");
@@ -110,7 +111,7 @@ public:
         }
         if(r->command!="configure"||active_.load())throw std::runtime_error("Stop/finish current force operation before configuring");
         validate(*r);auto p=std::make_shared<Plan>();p->request=*r;
-        auto &l=p->limits;l.low=r->target_low_v;l.high=r->target_high_v;l.contact=r->contact_below_v;l.overload=r->overload_below_v;l.seek=r->seek_speed;l.speed=r->correction_speed;l.accel=r->correction_acceleration;l.gain=r->gain;l.stale=r->stale_s;l.acquire_timeout=r->acquire_timeout;l.recovery_timeout=r->recovery_timeout;l.min_offset=r->offsets.front();l.max_offset=r->offsets.back();
+        auto &l=p->limits;l.low=r->target_low_v;l.high=r->target_high_v;l.contact=r->contact_below_v;l.overload=r->overload_below_v;l.release=std::min(.06,.5*(r->contact_below_v-r->overload_below_v));l.seek=r->seek_speed;l.speed=r->correction_speed;l.accel=r->correction_acceleration;l.gain=r->gain;l.stale=r->stale_s;l.acquire_timeout=r->acquire_timeout;l.recovery_timeout=r->recovery_timeout;l.press=r->press_after_touch_m;if(r->drawing_window_s>0)l.window=r->drawing_window_s;l.min_offset=r->offsets.front();l.max_offset=r->offsets.back();
         auto last=std::atomic_load(&latest_feedback_);
         if(!last)throw std::runtime_error("Fresh typed force sample required before arming");
         auto sample=sample_from(*last,*p);
@@ -174,8 +175,17 @@ public:
       if(law_.phase!=Phase::fault){
         const double t=law_.phase==Phase::unloading?plan_->request.times.back():std::clamp(rclcpp::Duration(state_desired_.time_from_start).seconds()+update_period_.seconds(),0.,plan_->request.times.back());
         progress_.store(t);const auto corrected=grid(t,law_.offset),nominal=grid(t,0.);
-        for(size_t j=0;j<6;++j){output[j]+=corrected[j]-nominal[j];v[j]=(output[j]-previous_[j])/dt;
-          if(!std::isfinite(output[j])||output[j]<plan_->request.lower[j]||output[j]>plan_->request.upper[j]||std::abs(v[j])>plan_->request.velocity[j]+1e-5||std::abs(v[j]-previous_velocity_[j])/dt>plan_->request.acceleration[j]+1e-4)law_.fail(6);
+        // December 9 (14:05): the correction is linear between checked grid rows, so its joint rate steps
+        // at each row; with a steady 1.7 mm offset that step read as over the acceleration limit and
+        // stopped the stroke. The combined command is now rate- and acceleration-limited to the checked
+        // joint limits (it lags the exact sum by a fraction of a degree at those steps); it still fails
+        // if it would leave the joint bounds or lag the exact sum by more than `lag_limit`.
+        constexpr double lag_limit=.01;   // rad (~0.6 deg)
+        for(size_t j=0;j<6;++j){
+          const double want=output[j]+corrected[j]-nominal[j],vmax=plan_->request.velocity[j],amax=plan_->request.acceleration[j];
+          double rate=std::clamp((want-previous_[j])/dt,previous_velocity_[j]-amax*dt,previous_velocity_[j]+amax*dt);
+          rate=std::clamp(rate,-vmax,vmax);output[j]=previous_[j]+rate*dt;v[j]=rate;
+          if(!std::isfinite(want)||!std::isfinite(output[j])||output[j]<plan_->request.lower[j]||output[j]>plan_->request.upper[j]||std::abs(want-output[j])>lag_limit)law_.fail(6);
         }
       }
       if(law_.phase==Phase::fault){output=previous_;v.fill(0.);abort_force();scaling_factor_.store(0.);}

@@ -18,7 +18,7 @@ position_constraint:
   frame: base_link
   # Shared tracking-surface height from the multi-placement image fit. This is
   # not a new physical table/contact qualification.
-  height_m: 0.030695230318482383
+  height_m: 0.0332
 # Platform-local +X east, +Y north/front, +Z up. Owner-confirmed face order:
 # 16/17 north, 18/19 west, 20/21 south, 22/23 east (counterclockwise from above).
 # Lower ID is on the left when looking straight at each face from outside.

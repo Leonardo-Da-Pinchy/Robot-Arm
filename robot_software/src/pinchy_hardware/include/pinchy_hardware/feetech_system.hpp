@@ -78,6 +78,11 @@ private:
   std::unique_ptr<rclcpp::executors::SingleThreadedExecutor> safety_executor_;
   std::vector<double> held_commands_;
   int healthy_cycles_ = 0;
+  // Consecutive feedback sweeps lost to a servo not answering (no status alarm).
+  // One or two in a row are skipped; the third holds the arm.
+  int missed_reads_ = 0;
+  static constexpr int max_missed_reads_ = 3;
+  std::chrono::steady_clock::time_point last_miss_warning_;
   int stationary_cycles_ = 0;
   std::string device_;
   int timeout_ms_ = 20, speed_ = 100, acceleration_ = 5, torque_limit_ = 300;

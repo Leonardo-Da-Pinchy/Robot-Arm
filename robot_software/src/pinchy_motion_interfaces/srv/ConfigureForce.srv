@@ -25,6 +25,11 @@ float64 gain
 float64 stale_s
 float64 acquire_timeout
 float64 recovery_timeout
+# December 9: after touch, press this far (m, 0..0.004) past the touch depth before the hold;
+# 0 keeps pressing until the reading reaches target_high_v. Window (s, 0.1..1) for the drawing
+# contact estimate; 0 keeps the controller default (0.5 s).
+float64 press_after_touch_m
+float64 drawing_window_s
 ---
 bool success
 string message

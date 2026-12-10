@@ -71,6 +71,16 @@ class PickupSetupTests(unittest.TestCase):
         w=self.w;w.planner=Mock();w.execution=Mock();w.planned(NS(result=lambda:NS(success=True,plan_id='p',message='ready',steps_report_json='[]')),w.generation)
         self.assertEqual(w.cursor,0);self.assertIn('NEXT',w.steps.item(0).text())
         w.finished(NS(result=lambda:NS(result=NS(success=True,message='confirmed'))));self.assertEqual(w.cursor,1);self.assertIn('NEXT',w.steps.item(1).text());self.assertIn('✓',w.steps.item(0).text());w.execution.send_goal_async.assert_not_called();w.planner.call_async.assert_not_called()
+    def test_run_all_chains_plan_and_execute_and_stops_on_failure(self):
+        w=self.w;w.held.setCurrentIndex(1);w.planner=Mock();w.planner.service_is_ready.return_value=True;w.execution=Mock();ok=NS(result=lambda:NS(success=True,plan_id='p',message='ready',steps_report_json='[]'))
+        w.run_all();self.assertTrue(w.auto);w.planner.call_async.assert_called_once()
+        w.planned(ok,w.generation);w.execution.send_goal_async.assert_called_once();self.assertTrue(w.auto)   # planned -> executes by itself
+        w.finished(NS(result=lambda:NS(result=NS(success=True,message='done'))));self.assertEqual(w.cursor,1);self.assertEqual(w.planner.call_async.call_count,2)  # -> plans the next
+        w.planned(ok,w.generation);w.finished(NS(result=lambda:NS(result=NS(success=False,message='stopped'))))
+        self.assertFalse(w.auto);self.assertTrue(w.needs_reset);self.assertEqual(w.planner.call_async.call_count,2)   # a failure ends the run
+    def test_run_all_needs_hardware_confirmation_and_stop_ends_it(self):
+        w=self.w;w.held.setCurrentIndex(1);w.planner=Mock();w.planner.service_is_ready.return_value=True;w.hardware=True;w.run_all();self.assertFalse(w.auto);w.planner.call_async.assert_not_called()
+        w.hardware=False;w.run_all();self.assertTrue(w.auto);w.stopper=Mock();w.stopper.service_is_ready.return_value=False;w.stop();self.assertFalse(w.auto)
     def test_failure_keeps_current_step_and_requires_reset(self):
         w=self.w;w.finished(NS(result=lambda:NS(result=NS(success=False,message='stopped'))));self.assertEqual(w.cursor,0);self.assertTrue(w.needs_reset);self.assertIn('FAILED',w.steps.item(0).text())
     def test_clicking_a_future_row_cannot_skip_execution_order(self):

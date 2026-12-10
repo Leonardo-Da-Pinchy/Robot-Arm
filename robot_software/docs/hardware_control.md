@@ -151,6 +151,25 @@ high value. Existing temperature-spike diagnostics remain relevant; do not run
 a second serial reader alongside ros2_control. The threshold is a conservative
 bench limit, not a claim about physical motor temperature.
 
+## Servo position-loop gains
+
+Each STS3215 closes its own position loop on its encoder; ros2_control passes
+positions straight through and only checks the result. With the factory gains
+(P 32, D 32, I 0) the shoulder settled about 2° below its command with the arm
+stretched out, which put the pen 5–20 mm short and low at the far box corners.
+On 10 Dec the integral gain was set to **I = 2** on shoulder_lift, elbow_flex and
+wrist_flex (saved to EEPROM); pan, wrist roll and pen pitch stay at 0. The
+stretched-out shoulder error dropped from about 2.4° to 0.1°. Read or change
+the gains with the stack stopped:
+
+```bash
+.venv/bin/python tools/servo_gains.py show
+.venv/bin/python tools/servo_gains.py set-i 2 --joints shoulder_lift elbow_flex wrist_flex [--persist]
+```
+
+Without `--persist` a value lasts until the servo loses power. Watch for wobble
+at stroke starts/stops; if it appears, lower I to 1 or keep it on the shoulder only.
+
 ## What remains to qualify on the actual robot
 
 1. Joint-ID mapping, encoder zeros/directions and physical limits.

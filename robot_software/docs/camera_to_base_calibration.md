@@ -1,6 +1,105 @@
 # Camera-to-base correction
 
-## Current calibration: multiple physical grid references
+## Current method: calibrate the camera against the arm (hand-eye)
+
+**Why the grid method was replaced (9 Dec).** Every fit below this section lined
+the camera up with a paper grid and assumed where that grid sits relative to the
+arm. Nothing ever measured that, so camera and arm could disagree by
+centimetres: a 9 Dec pen touch-off of the 45° plane found the platform 25 mm
+further out, 18 mm to the side, 24 mm higher and turned 6° compared with the
+camera. The camera's platform height was also a fixed tracking datum, not a
+measurement.
+
+**Method.** One AprilTag (tag36h11, ID 34) is taped flat to the hand. The arm
+moves through about 20 poses around a starting pose, through the motion server
+only (plan, then execute). At each pose, the arm's joint readings give the link
+pose through the same model the planner uses, and the platform tracker's
+`/pinchy_perception/detections` give the tag's corner pixels. A least-squares fit
+then finds two things together: the camera pose in `base_link`, and where the tag
+sits on the hand. It also tries each wrist link and keeps the one the tag is
+rigidly on. No grid, ruler, pen length or touch is involved, so the camera ends
+up in the arm's own frame.
+
+```bash
+python3 tools/hand_eye_calibration.py check --tag-id 34          # is the tag visible?
+python3 tools/hand_eye_calibration.py collect --tag-id 34 --tag-size-mm <measured> --out ~/he.json
+python3 tools/hand_eye_calibration.py solve ~/he.json --out ~/he_result.json
+python3 tools/hand_eye_calibration.py apply ~/he_result.json     # then restart the stack
+python3 tools/hand_eye_calibration.py platform-height --apply    # after the restart
+```
+
+- **`collect`** starts from wherever the arm is parked. It refuses to start
+  unless the tag is clearly visible there. It moves within ±50 mm and ±20° of
+  that pose, and returns to it at the end. Ctrl+C sends the motion server's
+  Stop.
+- **`solve`** reports the fit error in pixels and a leave-one-out accuracy in
+  mm (each pose predicted from a fit without it). It also reports how far the
+  result moves the camera's view of the platform. It refuses to bless a fit with
+  fewer than 8 poses, under 15° of tag rotation, more than 1.5 px RMS or a 95th
+  percentile above 3 mm. A large leave-one-out error that persists usually means
+  joint-zero error or a loose tag, not camera error.
+- **`apply`** does the following:
+  - backs up `calibration/camera_extrinsics.json` and the URDF
+  - writes the new `base_from_color_optical` (`method: hand_eye_apriltag`)
+  - rebuilds the model with `tools/build_arm_model.py` (only the camera mount
+    origin changes)
+  - migrates the table and rack references with
+    `tools/migrate_camera_references.py`
+  - turns off the old platform touch-off offset, which was measured against the
+    previous camera pose (still saved)
+  - restores everything if a step fails
+- **`platform-height`** re-measures the platform top height with the new camera
+  and stores it as the tracker's fixed height, replacing the old 30.7 mm datum.
+  The tracker keeps level/height constraints for stability, because the camera
+  sits about 7 cm above the table and sees the platform almost edge-on.
+
+A pen touch-off after this should show only a few millimetres of offset; if it
+shows centimetres again, the arm's joint zeros are the next suspect. Offline
+checks: `tools/test_hand_eye_calibration.py` (recovers a camera started 4 cm and
+6° wrong to under 2 mm / 0.3°).
+
+### Joint zeros from the same tag (December 10)
+
+The same recordings also fit the arm's joint zeros: `zeros` solves the camera
+pose, the tag mount and zero offsets for shoulder_lift, elbow_flex, wrist_flex
+and wrist_roll together, and checks the result on poses left out of the fit.
+Shoulder pan and pen pitch cannot be separated from the camera pose and the tag
+mount this way, so they are not fitted.
+
+```bash
+python3 tools/hand_eye_calibration.py collect --tag-id 34 --tag-size-mm 19.05 \
+    --steps-deg 15 15 20 25 15 10 --dx -80 60 --dy -60 50 --dz -25 60 --out ~/he_B.json
+python3 tools/hand_eye_calibration.py zeros ~/he_A.json ~/he_B.json --out ~/zeros.json
+python3 tools/hand_eye_calibration.py apply-zeros ~/zeros.json   # then restart the stack
+```
+
+`apply-zeros` shifts the zero ticks in `calibration/arm.json`, moves the taught
+rack joint poses and cached pickup joints by the same angles (same physical
+poses), installs the camera pose fitted with the zeros and re-signs the table
+plane (kept as fitted, by owner choice). After the restart, recompute the rack
+vertical spans and run `tools/cache_rack_poses.py --model <live description> --save`.
+
+Applied 10 Dec from 54 poses (a set from the usual start pose plus a low set
+near the camera): shoulder_lift +2.29°, elbow_flex −1.41°, wrist_flex +3.43°,
+wrist_roll +5.36° (each ±0.2°). Held-out tag error went from 1.43 px median /
+3.67 px 95th percentile to 0.79 / 1.55 px. The previous zeros are kept in
+`calibration/eyeballed_arm.json`.
+
+Check with `tools/corner_demo.py`, which puts the pen exactly on points with no
+probing. `--box` touches the four bottom corners of the 0.4 m working box on the
+saved table plane; `--platform-top` touches the platform top 15 mm in from its
+rounded edges, placed from the live camera (fitted freely from the tag
+detections, so a wrong tracker height does not matter); `--home` lifts the pen
+and goes to the zero pose. On 10 Dec the pen touched all four platform-top
+corners. The box corners landed 5–20 mm closer to the robot than the taped grid
+and the far ones met the table early: that matches the shoulder sagging about
+2° below its command when the arm is stretched out, not a zero error.
+
+The grid-fit scripts `tools/calibrate_camera.py` and
+`tools/fit_camera_workspace.py` were removed on 9 Dec; the sections below are
+kept as history.
+
+## Superseded: multiple physical grid references
 
 The current saved `rigid_camera_pose` profile fits one RGB optical-camera pose
 from three noncollinear, owner-confirmed placements on the physical **100 mm**
@@ -214,24 +313,7 @@ yaw and height. Table/rack raw measurements remain unchanged and validated.
 See [workspace refinement validation](validation/camera_workspace_refinement_2026_12_08/report.json).
 This refinement loads at the next controlled startup.
 
-## Capture without measuring two coordinate sets
-
-With the nominal model and the platform stationary near the area where the
-error was measured, run from the same prepared ROS terminal/domain:
-
-```bash
-python3 tools/calibrate_camera.py --inward-mm 9.525 --yaw-deg 2.44 --save
-```
-
-This reads the existing tracker's TF2-derived base-frame pose, requires 15
-fresh physical observations, rejects position/orientation instability and
-already corrected TFs, and backs up the previous profile. It starts no camera
-and broadcasts no additional TF. Without `--save`, it prints a candidate only.
-It refuses to overwrite an enabled profile; review/reset that profile and
-rebuild the nominal model before recalibrating. This estimated correction uses
-the owner's measured error. TF2 alone cannot establish physical ground truth.
-
-## Independent reference-pair alternative
+## Superseded: independent reference-pair alternative
 
 For greater accuracy, measure an actual center independently and record its
 matching nominal reported center at the same unmoved placement. Record XYZ

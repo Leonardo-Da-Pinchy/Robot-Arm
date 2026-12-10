@@ -117,6 +117,8 @@ class MotionServer(Node):
         self.create_service(Trigger,'/pinchy_motion/recover',self.recover,callback_group=self.group)
         self.create_service(SetBool,'/pinchy_motion/free_drive',self.change_free_drive,callback_group=self.group)
         self.create_service(Trigger,'/pinchy_motion/activate_table_plane',self.activate_table_plane,callback_group=self.group)
+        self.create_service(Trigger,'/pinchy_motion/apply_drawing_setup',self.apply_drawing_setup,callback_group=self.group)
+        self.create_service(Trigger,'/pinchy_motion/clear_drawing_setup',lambda q,r:self.apply_drawing_setup(q,r,show=False),callback_group=self.group)
         self.action=ActionServer(self,ExecutePlan,'/pinchy_motion/execute_plan',
             execute_callback=self.execute,goal_callback=self.goal,cancel_callback=self.cancel,
             callback_group=self.group)
@@ -219,6 +221,12 @@ class MotionServer(Node):
             if carried is not None:
                 request.scene.robot_state.is_diff=True
                 request.scene.robot_state.attached_collision_objects=[copy.deepcopy(carried)]
+            try:
+                from .drawing_surfaces import default_setup_path
+                if default_setup_path().with_name('drawing_scene_active.json').exists():
+                    shown,_=self.drawing_setup_objects();present={o.id for o in shown}
+                    request.scene.world.collision_objects=[o for o in request.scene.world.collision_objects if o.id not in present]+shown
+            except Exception as error:self.get_logger().warn('Saved platform/object not shown: '+str(error))
             has_table=False;table_description=''
             table_path=Path(self.get_parameter('table_plane_config').value)
             if table_path.exists():
@@ -256,6 +264,31 @@ class MotionServer(Node):
             existing={obj.id for obj in self.call(self.scene,request,5).scene.world.collision_objects}
             updates=[obj for obj in updates if obj.operation!=obj.REMOVE or obj.id in existing]
         return updates
+
+    def drawing_setup_objects(self):
+        """Platform and mounted object at the saved snapshot pose, fixed in base_link (never camera-followed)."""
+        from .drawing_surfaces import default_setup_path,read_setup,scene_definition
+        from .scene_geometry import scene_objects
+        definition=scene_definition(read_setup(default_setup_path()))
+        return [o for o in scene_objects(definition) if o.id.startswith('drawing_')],definition['description']
+
+    def apply_drawing_setup(self,request,response,show=True):
+        if not self.operation.acquire(False):response.message='Wait for planning/execution/free-drive transition to finish';return response
+        try:
+            if self.active or self.free_drive.phase!='idle':raise RuntimeError('Finish the current motion or free drive first')
+            objects,description=self.drawing_setup_objects() if show else ([],'')
+            names=GetPlanningScene.Request();names.components.components=PlanningSceneComponents.WORLD_OBJECT_NAMES
+            keep={o.id for o in objects}
+            for stale in self.call(self.scene,names,5).scene.world.collision_objects:
+                if stale.id.startswith('drawing_') and stale.id not in keep:
+                    gone=CollisionObject();gone.id=stale.id;gone.header.frame_id='base_link';gone.operation=CollisionObject.REMOVE;objects.append(gone)
+            command=ApplyPlanningScene.Request();command.scene.is_diff=True;command.scene.world.collision_objects=objects
+            if not self.call(self.apply,command,5).success:raise RuntimeError('MoveIt rejected the platform/object scene update')
+            self.plans.clear();self.active_id='';self.clear_path_preview()
+            response.success=True;response.message=(description+'. It stays at this pose until platform_setup is run again.') if show else 'Platform and object removed from the scene'
+        except Exception as error:response.message=str(error)
+        finally:self.operation.release()
+        return response
 
     def activate_table_plane(self,request,response):
         if not self.operation.acquire(False):response.message='Wait for planning/execution/free-drive transition to finish';return response
@@ -450,6 +483,10 @@ class MotionServer(Node):
                 for future,_ in futures:
                     if not future.done():future.cancel()
 
+    def scene_object_ids(self):
+        request=GetPlanningScene.Request();request.components.components=PlanningSceneComponents.WORLD_OBJECT_NAMES
+        return {o.id for o in self.call(self.scene,request).scene.world.collision_objects}
+
     def scene_digest(self):
         request=GetPlanningScene.Request()
         request.components.components=(PlanningSceneComponents.WORLD_OBJECT_GEOMETRY|PlanningSceneComponents.OCTOMAP|
@@ -462,9 +499,14 @@ class MotionServer(Node):
             if isinstance(value,dict): return {k:strip(v) for k,v in value.items() if k not in ('stamp','name','is_diff')}
             if isinstance(value,list): return [strip(v) for v in value]
             return value
+        used_frames={o.header.frame_id for o in scene.world.collision_objects}|{o.object.header.frame_id for o in scene.robot_state.attached_collision_objects}|{o.link_name for o in scene.robot_state.attached_collision_objects}
+        used_frames-={'base_link','world',''}
         components=dict(world=message_to_ordereddict(scene.world),
             allowed=message_to_ordereddict(scene.allowed_collision_matrix),
-            transforms=[message_to_ordereddict(x) for x in scene.fixed_frame_transforms],
+            # Only frames a collision object is expressed in can move geometry. Camera-tracked
+            # frames (observed_platform) jitter every image and position nothing in the scene yet;
+            # the tracker still publishes them for when the platform becomes a scene object.
+            transforms=[message_to_ordereddict(x) for x in scene.fixed_frame_transforms if {x.header.frame_id,x.child_frame_id}&used_frames],
             padding=[message_to_ordereddict(x) for x in scene.link_padding],
             scale=[message_to_ordereddict(x) for x in scene.link_scale],
             attached=[message_to_ordereddict(x) for x in scene.robot_state.attached_collision_objects])
@@ -1194,11 +1236,12 @@ class MotionServer(Node):
                 response.success=True;response.message=('Completed step '+str(record['pen_handling']['index']+1)+': '+record['pen_handling']['row']['title'] if record.get('pen_handling') else 'Controller completed all ordered operations. Physical tip accuracy/contact remains unqualified.')
                 handle.succeed();self.stage='completed';return response
             if record.get('force_plan'):
-                from .force_control import execute_force
+                from .force_control import execute_force,check_in_air
                 from .job_operations import run_motion
                 from .job_planning import operation_digest
                 force=record['force_plan']
                 if operation_digest([force['envelope']['request']])!=record['force_digest']:raise RuntimeError('Force preview changed; replan')
+                check_in_air(self)   # touch is judged from free air: refuse a stuck spring block while still in the air
                 run_motion(self,handle,dict(record,operations=[{},{}]),dict(trajectory=force['approach'],name='Pen-up contact approach',index=0))
                 execute_force(self,handle,record,force['envelope'],force['stroke'])
                 response.success=True;response.measured_pose=self.estimated_pose();response.message='Automatic contact, pressure-controlled stroke and unload completed.'

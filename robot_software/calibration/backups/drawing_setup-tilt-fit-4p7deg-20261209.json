@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "robot_id": "pinchy-1",
+  "platform": {
+    "top_center_m": [
+      0.38868983974371374,
+      -0.0033266523953105085,
+      0.04840528787462391
+    ],
+    "yaw_deg": -0.23456278463964864,
+    "verified": false,
+    "source": "Pen touch-off of plane_45_deg.slope corners 2026-12-09 05:33:23, re-fitted with face tilt 2026-12-09 (4 corners, rms 6.4 mm, tilt 4.7\u00b0)",
+    "tilt_deg": [
+      -1.0414852748315666,
+      -4.483143752122445,
+      -1.0414852748315613
+    ]
+  },
+  "mounted": {
+    "object": "plane_45_deg",
+    "seating_yaw_deg": 0
+  },
+  "enabled_patches": [
+    "plane_45_deg.slope"
+  ],
+  "drawing": {
+    "mode": "air",
+    "stand_off_m": 0.005,
+    "lift_m": 0.01,
+    "stroke_speed_m_s": 0.006,
+    "stroke_acceleration_m_s2": 0.02,
+    "lift_speed_m_s": 0.006,
+    "joint_speed_deg_s": 60.0,
+    "joint_acceleration_deg_s2": 180.0,
+    "max_part_seconds": 90.0,
+    "max_part_steps": 64
+  },
+  "notes": "Edit after measuring the platform (PLAN.md adjustment 7). Change enabled_patches only after tools/check_drawing_reach.py passes for that patch."
+}

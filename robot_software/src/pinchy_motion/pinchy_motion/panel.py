@@ -47,6 +47,10 @@ class PosePanel(QWidget):
         title=QLabel(('REAL hardware' if self.hardware else 'MOCK motors')+' | base_link → pointer_tip\n'
             'Plan previews only. Execute moves. Temporary RViz TCP; physical tip unverified.')
         grid.addWidget(title,0,0,1,4)
+        # Right-hand column: the window grows wider, not taller (it already fills a 1080-line screen).
+        from .platform_box import PlatformBox
+        side=QWidget();self.side_layout=QVBoxLayout(side);self.side_layout.setContentsMargins(0,0,0,0);grid.addWidget(side,0,4,26,1)
+        self.platform_box=PlatformBox(node,self.apply_point_set);self.side_layout.addWidget(self.platform_box)
         self.inputs=[]
         for row,(name,low,high,decimals,suffix) in enumerate([
             ('X',-1.,1.,6,' m'),('Y',-1.,1.,6,' m'),('Z',-.2,1.2,6,' m'),
@@ -152,12 +156,12 @@ class PosePanel(QWidget):
         grid.addWidget(self.pressure_mode,25,0,1,4)
         self.force_info=QLabel('Pressure: waiting for ADC');self.force_info.setWordWrap(True);grid.addWidget(self.force_info,24,0,1,4)
         self.grabber_controls=GrabberControls(node,self.hardware,blocked=lambda:self.busy or self.status_data.get('active',False) or self.status_data.get('safety','').startswith('HOLD:'),parent=self)
-        grid.addWidget(self.grabber_controls,20,0,1,4)
+        self.side_layout.addWidget(self.grabber_controls)  # moved beside the queue to shorten the window
         self.free_drive_controls=FreeDriveControls(node,self.hardware,blocked=lambda:self.busy or self.grabber_controls.grabbing(),invalidate=self.invalidate,parent=self)
-        grid.addWidget(self.free_drive_controls,21,0,1,4)
+        self.side_layout.addWidget(self.free_drive_controls)
         self.table_plane_button=QPushButton('Table plane…')
         self.table_plane_button.clicked.connect(self.open_table_plane)
-        grid.addWidget(self.table_plane_button,22,0,1,4)
+        self.side_layout.addWidget(self.table_plane_button);self.side_layout.addStretch(1)
         self.path_planner=node.create_client(PlanPath,'/pinchy_motion/plan_path')
         self.planner=node.create_client(PlanPose,'/pinchy_motion/plan_pose')
         self.execution=ActionClient(node,ExecutePlan,'/pinchy_motion/execute_plan')
@@ -477,6 +481,7 @@ class PosePanel(QWidget):
 
     def poll(self):
         self.executor.spin_once(timeout_sec=0)
+        if time.monotonic()-getattr(self,'platform_refreshed',0.)>.5:self.platform_refreshed=time.monotonic();self.platform_box.refresh()
         self.update_planning_display()
         self.grabber_controls.refresh()
         force=self.status_data.get('force_sensor',{})

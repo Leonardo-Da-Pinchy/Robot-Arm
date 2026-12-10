@@ -166,9 +166,20 @@ def plan_job(server,request,response):
                 if step.get('pressure')=='regulate':
                     from .force_control import split_approach,build_envelope
                     if len(summaries)!=1:raise ValueError('Automatic pressure requires one complete stroke')
-                    approach,stroke=split_approach(trajectory,summaries[0]);envelope=build_envelope(server,stroke,velocity,acceleration,summaries[0])
-                    append_motion(approach,step,index,step['name']+' pen-up contact approach')
-                    append_motion(stroke,step,index,pressure='regulate',force_envelope=envelope,force_reference=envelope['identity'])
+                    approach,stroke=split_approach(trajectory,summaries[0]);envelope=build_envelope(server,stroke,velocity,acceleration,summaries[0],data.get('pressure_surface'))
+                    # Touch is judged from free air, so a spring block stuck pressed would read as touching:
+                    # the pen's in-air reading is checked before the approach (force_control.check_in_air).
+                    append_motion(approach,step,index,step['name']+' pen-up contact approach',**({} if data.get('pressure_hold')=='fixed' else {'air_check':True}))
+                    if data.get('pressure_hold')=='fixed':
+                        # No pressure control: preview keeps the nominal stroke; execution runs the fixed-depth
+                        # branch from the checked grid, with the sensor only as an overload stop.
+                        from .force_control import fixed_depth_trajectory,FIXED_PRESS_M
+                        press=data.get('pressure_press_m');press=FIXED_PRESS_M if press is None else press
+                        append_motion(stroke,step,index,pressure='supervise',fixed_depth=fixed_depth_trajectory(server,stroke,envelope,press),force_reference=envelope['identity'])
+                    else:
+                        envelope['hold']=data.get('pressure_hold','band')
+                        if data.get('pressure_press_m') is not None:envelope['press_m']=data['pressure_press_m']
+                        append_motion(stroke,step,index,pressure='regulate',force_envelope=envelope,force_reference=envelope['identity'])
                 else:append_motion(trajectory,step,index,pressure=step.get('pressure','monitor'),**({'force_reference':force_reference} if force_reference is not None else {}))
                 all_targets.extend(resolved if tilt else targets)
             reports.append(dict(step_id=step['step_id'],name=step['name'],kind=kind,start_s=begin,end_s=offset,timing=summaries,operation_start=first_operation,operation_count=len(operations)-first_operation))

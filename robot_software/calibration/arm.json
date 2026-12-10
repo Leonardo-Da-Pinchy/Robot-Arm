@@ -23,40 +23,40 @@
     },
     "shoulder_lift": {
       "servo_id": 2,
-      "zero_tick": 1898,
+      "zero_tick": 1872,
       "direction": 1,
       "min_tick": 766,
-      "max_tick": 3035,
-      "min_radians": -1.736466251886546,
+      "max_tick": 3009,
+      "min_radians": -1.696582751401519,
       "max_radians": 1.744136155825974,
       "max_velocity": 1.6081463727875753
     },
     "elbow_flex": {
       "servo_id": 3,
-      "zero_tick": 2246,
+      "zero_tick": 2262,
       "direction": 1,
-      "min_tick": 1147,
+      "min_tick": 1161,
       "max_tick": 3347,
-      "min_radians": -1.6858448858863198,
-      "max_radians": 1.688912847462091,
+      "min_radians": -1.688912847462091,
+      "max_radians": 1.6643691548559207,
       "max_velocity": 1.6081463727875753
     },
     "wrist_flex": {
       "servo_id": 4,
-      "zero_tick": 2186,
+      "zero_tick": 2147,
       "direction": 1,
       "min_tick": 1129,
-      "max_tick": 3236,
-      "min_radians": -1.6214176927951227,
-      "max_radians": 1.6106798272799232,
+      "max_tick": 3227,
+      "min_radians": -1.5615924420675826,
+      "max_radians": 1.6566992509164924,
       "max_velocity": 1.6081463727875753
     },
     "wrist_roll": {
       "servo_id": 5,
-      "zero_tick": 1748,
+      "zero_tick": 1687,
       "direction": 1,
-      "min_tick": -528,
-      "max_tick": 4024,
+      "min_tick": -589,
+      "max_tick": 3963,
       "min_radians": -3.490658503988659,
       "max_radians": 3.490658503988659,
       "max_velocity": 1.6081463727875753,
@@ -1234,7 +1234,7 @@
       }
     }
   },
-  "updated_at": "2026-12-08T01:15:19.251267+00:00",
+  "updated_at": "2026-12-10T03:24:49-0500",
   "operating_profile_updates": [
     {
       "date": "2026-11-19",
@@ -1425,6 +1425,130 @@
       "motor_commands_sent": false,
       "backup": "calibration/backups/arm-before-pen-pitch-rebase-20261207T054456496945Z.json",
       "original_observations_retained": true
+    },
+    {
+      "at": "2026-12-10T03:24:49-0500",
+      "method": "hand_eye_joint_zero_fit",
+      "joints": {
+        "shoulder_lift": {
+          "old_zero_tick": 1898,
+          "new_zero_tick": 1872,
+          "offset_deg": 2.28515625,
+          "previous_bounds": {
+            "min_tick": 766,
+            "max_tick": 3035,
+            "min_radians": -1.736466251886546,
+            "max_radians": 1.744136155825974
+          },
+          "new_bounds": {
+            "min_tick": 766,
+            "max_tick": 3009,
+            "min_radians": -1.696582751401519,
+            "max_radians": 1.744136155825974
+          }
+        },
+        "elbow_flex": {
+          "old_zero_tick": 2246,
+          "new_zero_tick": 2262,
+          "offset_deg": -1.40625,
+          "previous_bounds": {
+            "min_tick": 1147,
+            "max_tick": 3347,
+            "min_radians": -1.6858448858863198,
+            "max_radians": 1.688912847462091
+          },
+          "new_bounds": {
+            "min_tick": 1161,
+            "max_tick": 3347,
+            "min_radians": -1.688912847462091,
+            "max_radians": 1.6643691548559207
+          }
+        },
+        "wrist_flex": {
+          "old_zero_tick": 2186,
+          "new_zero_tick": 2147,
+          "offset_deg": 3.427734375,
+          "previous_bounds": {
+            "min_tick": 1129,
+            "max_tick": 3236,
+            "min_radians": -1.6214176927951227,
+            "max_radians": 1.6106798272799232
+          },
+          "new_bounds": {
+            "min_tick": 1129,
+            "max_tick": 3227,
+            "min_radians": -1.5615924420675826,
+            "max_radians": 1.6566992509164924
+          }
+        },
+        "wrist_roll": {
+          "old_zero_tick": 1748,
+          "new_zero_tick": 1687,
+          "offset_deg": 5.361328125,
+          "previous_bounds": {
+            "min_tick": -528,
+            "max_tick": 4024,
+            "min_radians": -3.490658503988659,
+            "max_radians": 3.490658503988659
+          },
+          "new_bounds": {
+            "min_tick": -589,
+            "max_tick": 3963,
+            "min_radians": -3.490658503988659,
+            "max_radians": 3.490658503988659
+          }
+        }
+      },
+      "fit": {
+        "poses": 54,
+        "recording": [
+          "/home/leo/pinchy_calibration/hand_eye_20261210_A.json",
+          "/home/leo/pinchy_calibration/hand_eye_20261210_wide.json",
+          "/home/leo/pinchy_calibration/hand_eye_20261210_B.json"
+        ],
+        "camera_only": {
+          "rms_px": 1.7337000917943544,
+          "max_px": 5.613348954153253,
+          "held_out_px": {
+            "median": 1.4261463464982573,
+            "p95": 3.6688665946894226,
+            "max": 4.7318208919639755
+          }
+        },
+        "with_zeros": {
+          "rms_px": 0.85490963976683,
+          "max_px": 2.298355680992105,
+          "offsets_deg": {
+            "shoulder_lift": 2.2917646785783448,
+            "elbow_flex": -1.4466570513270887,
+            "wrist_flex": 3.463539773798467,
+            "wrist_roll": 5.355060065356388
+          },
+          "sd_deg": {
+            "shoulder_lift": 0.22245363092948153,
+            "elbow_flex": 0.2000908595574234,
+            "wrist_flex": 0.21104694629312717,
+            "wrist_roll": 0.2184707391011984
+          },
+          "worst_correlation": {
+            "shoulder_lift": 0.8465210844567722,
+            "elbow_flex": 0.4735140263362704,
+            "wrist_flex": 0.5341942147781833,
+            "wrist_roll": 0.3718016511903552
+          },
+          "held_out_px": {
+            "median": 0.7852027465360651,
+            "p95": 1.5464467895978582,
+            "max": 2.289589007372074
+          }
+        }
+      },
+      "unobservable": [
+        "shoulder_pan",
+        "pen_pitch"
+      ],
+      "motor_commands_sent": false,
+      "backup": "calibration/backups/arm-before-joint-zeros-20261210T032447.json"
     }
   ],
   "calibration_repairs": [
