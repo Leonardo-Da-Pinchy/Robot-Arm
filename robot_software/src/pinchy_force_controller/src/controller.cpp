@@ -175,8 +175,17 @@ public:
       if(law_.phase!=Phase::fault){
         const double t=law_.phase==Phase::unloading?plan_->request.times.back():std::clamp(rclcpp::Duration(state_desired_.time_from_start).seconds()+update_period_.seconds(),0.,plan_->request.times.back());
         progress_.store(t);const auto corrected=grid(t,law_.offset),nominal=grid(t,0.);
-        for(size_t j=0;j<6;++j){output[j]+=corrected[j]-nominal[j];v[j]=(output[j]-previous_[j])/dt;
-          if(!std::isfinite(output[j])||output[j]<plan_->request.lower[j]||output[j]>plan_->request.upper[j]||std::abs(v[j])>plan_->request.velocity[j]+1e-5||std::abs(v[j]-previous_velocity_[j])/dt>plan_->request.acceleration[j]+1e-4)law_.fail(6);
+        // December 9 (14:05): the correction is linear between checked grid rows, so its joint rate steps
+        // at each row; with a steady 1.7 mm offset that step read as over the acceleration limit and
+        // stopped the stroke. The combined command is now rate- and acceleration-limited to the checked
+        // joint limits (it lags the exact sum by a fraction of a degree at those steps); it still fails
+        // if it would leave the joint bounds or lag the exact sum by more than `lag_limit`.
+        constexpr double lag_limit=.01;   // rad (~0.6 deg)
+        for(size_t j=0;j<6;++j){
+          const double want=output[j]+corrected[j]-nominal[j],vmax=plan_->request.velocity[j],amax=plan_->request.acceleration[j];
+          double rate=std::clamp((want-previous_[j])/dt,previous_velocity_[j]-amax*dt,previous_velocity_[j]+amax*dt);
+          rate=std::clamp(rate,-vmax,vmax);output[j]=previous_[j]+rate*dt;v[j]=rate;
+          if(!std::isfinite(want)||!std::isfinite(output[j])||output[j]<plan_->request.lower[j]||output[j]>plan_->request.upper[j]||std::abs(want-output[j])>lag_limit)law_.fail(6);
         }
       }
       if(law_.phase==Phase::fault){output=previous_;v.fill(0.);abort_force();scaling_factor_.store(0.);}

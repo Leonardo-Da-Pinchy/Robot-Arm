@@ -81,7 +81,7 @@ OBJECT_MESHES = {
 }
 PLATFORM_HEIGHT_M = .035
 DRAWING_DEFAULTS = dict(mode='air', stand_off_m=.005, lift_m=.010, stroke_speed_m_s=.006, stroke_acceleration_m_s2=.02,
-    lift_speed_m_s=.006, joint_speed_deg_s=60., joint_acceleration_deg_s2=180., max_part_seconds=90., max_part_steps=64)
+    lift_speed_m_s=.006, joint_speed_deg_s=60., joint_acceleration_deg_s2=180., max_part_seconds=90., max_part_steps=64, pen_lean_deg=0., fill_face=0.)
 
 
 def patch_point(patch_id, u_mm, v_mm):
@@ -149,7 +149,7 @@ def normalize_setup(data):
         raise ValueError('drawing.mode must be air, contact or pressure')
     limits = dict(stand_off_m=(0., .02), lift_m=(.003, .05), stroke_speed_m_s=(.001, .05), stroke_acceleration_m_s2=(.001, .5),
         lift_speed_m_s=(.001, .05), joint_speed_deg_s=(.1, 120.), joint_acceleration_deg_s2=(.1, 720.),
-        max_part_seconds=(10., 120.), max_part_steps=(2, 64))
+        max_part_seconds=(10., 120.), max_part_steps=(2, 64), pen_lean_deg=(0., 10.), fill_face=(0., .95))
     for key, (low, high) in limits.items():
         drawing[key] = _number(drawing[key], 'drawing.' + key, low, high)
     drawing['max_part_steps'] = int(drawing['max_part_steps'])

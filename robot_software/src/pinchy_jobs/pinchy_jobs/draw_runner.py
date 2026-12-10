@@ -21,7 +21,7 @@ local run that reports nothing to the website.
 Nothing here waits on a reply: every service call is asynchronous, and a run
 whose motion server stops publishing status for 5 s is ended with a message.
 """
-import copy,hashlib,json,math,sys,time
+import copy,hashlib,json,math,re,sys,time
 from pathlib import Path
 
 OPEN_STATES=('awaiting_operator','plan_failed','stopped')
@@ -93,7 +93,7 @@ def with_pen_mode(setup,mode):
 PRESS_DEFAULT_MM=dict(pressure=0.,touch=0.,fixed=2.5)   # owner, Dec 9: no extra push after touch (3.1-3.3 V band)
 
 
-def prepare(inbox,job_id,setup,job=None,drag_tilt_deg=0.,pressure_hold='band',press_m=None):
+def prepare(inbox,job_id,setup,job=None,drag_tilt_deg=0.,pressure_hold='band',press_m=None,start_stroke=1):
     """Convert the drawing with the current platform/object snapshot. Returns (parts, first part number, reportable)."""
     from pinchy_motion.drawing_jobs import convert
     local=job is not None
@@ -101,8 +101,10 @@ def prepare(inbox,job_id,setup,job=None,drag_tilt_deg=0.,pressure_hold='band',pr
     if job['target']['object']!=setup['mounted']['object']:raise ValueError(f"This drawing is for the {job['target']['object']}; the saved setup has the {setup['mounted']['object']}")
     if job['target']['patch_id'] not in setup['enabled_patches']:raise ValueError(f"Face {job['target']['patch_id']} is not enabled in the drawing setup")
     if drag_tilt_deg and setup['drawing']['mode']!='pressure':raise ValueError('Drag tilt is for touch-and-pressure drawing')
-    result=convert(job,setup,drag_tilt_deg,pressure_hold,press_m);parts=result['parts']
-    reportable=not local and inbox.state(job_id) in OPEN_STATES
+    result=convert(job,setup,drag_tilt_deg,pressure_hold,press_m,start_stroke);parts=result['parts']
+    # A resumed run (start_stroke > 1) is a different set of parts: run it locally so the website's
+    # part bookkeeping for the full drawing is not mixed up with it.
+    reportable=not local and start_stroke==1 and inbox.state(job_id) in OPEN_STATES
     first=1
     if reportable:
         done=inbox.parts_done(job_id)
@@ -250,7 +252,10 @@ def main():
                                   'the load hardly changes once 1-2 mm in). Fixed: how far the tip runs past the calibrated face. Resets to the mode default when the mode changes.')
             self.pen.currentIndexChanged.connect(lambda _:self.press.setValue(PRESS_DEFAULT_MM.get(self.pen.currentData(),0.)))
             self.press.setValue(PRESS_DEFAULT_MM.get(self.pen.currentData(),0.))
-            row.addWidget(self.press);left.addLayout(row)
+            row.addWidget(self.press)
+            row.addWidget(QLabel('Start at stroke:'));self.start_at=QSpinBox();self.start_at.setRange(1,999);self.start_at.setValue(1)
+            self.start_at.setToolTip('1 = the whole drawing. N = continue from stroke N (the number shown as “Stroke N” while drawing): that stroke and every later one, in the same order. Filled in automatically when a drawing stops. A resumed run reports nothing to the website.')
+            row.addWidget(self.start_at);self.start_job=None;left.addLayout(row)
             self.follow=QCheckBox('Follow the camera: the object on the holder tracks the real platform (frozen while planning and drawing)')
             self.follow.setChecked(True);left.addWidget(self.follow);self.following_at=0.;self.follow_busy=False
             self.physical=QCheckBox('Confirm physical execution: the arm will move, pen already held, platform clear');left.addWidget(self.physical)
@@ -324,6 +329,7 @@ def main():
             self.detail.setText(text)
         def selected(self):
             r=self.current()
+            if r and r['job_id']!=self.start_job and not self.run:self.start_job=r['job_id'];self.start_at.setValue(1)
             if r and r['object'] and not self.run:
                 try:
                     self.platform.select_object(r['object'])
@@ -427,7 +433,7 @@ def main():
             if execute and self.hardware() and not self.physical.isChecked():self.notice.setText('Tick “Confirm physical execution” first.');return
             if r['state']=='example' and r['job_id'] not in self.examples:self.notice.setText('That example no longer matches the mounted object; pick another.');return
             self.shown_object=r['object'];self.run=dict(job_id=r['job_id'],title=r['title'],execute=execute,stage='showing object',job=self.job_for(r),since=time.monotonic(),mode=self.pen.currentData(),tilt=self.tilt.value() if self.pen.currentData() in ('pressure','touch','fixed') else 0,
-                press=self.press.value()/1000. if self.pen.currentData() in PRESS_DEFAULT_MM else None)
+                press=self.press.value()/1000. if self.pen.currentData() in PRESS_DEFAULT_MM else None,start=self.start_at.value())
             self.notice.setText(f"Showing the {r['object']} at the saved platform position…")
             try:
                 update=follow_update(self.platform.setup,self.platform.fresh()) if self.follow.isChecked() else None
@@ -438,7 +444,7 @@ def main():
             if not self.run or self.run.get('stage')!='showing object':return
             if not ok:self.fail('Could not show the object in the scene: '+message);return
             try:
-                parts,first,reportable=prepare(self.inbox,self.run['job_id'],with_pen_mode(self.platform.setup,self.run['mode']),self.run['job'],self.run['tilt'],self.run['mode'] if self.run['mode'] in ('touch','fixed') else 'band',self.run.get('press'))
+                parts,first,reportable=prepare(self.inbox,self.run['job_id'],with_pen_mode(self.platform.setup,self.run['mode']),self.run['job'],self.run['tilt'],self.run['mode'] if self.run['mode'] in ('touch','fixed') else 'band',self.run.get('press'),self.run.get('start',1))
                 self.run.update(parts=parts,part=first,reporter=Reporter(self.inbox,self.run['job_id'],len(parts),reportable and self.run['execute']))
                 self.plan_part()
             except Exception as error:self.fail(str(error))
@@ -466,7 +472,9 @@ def main():
         def feedback(self,message):
             try:
                 self.progress.setValue(int(message.feedback.progress*100))
-                if self.run and message.feedback.stage:self.run['phase']=message.feedback.stage
+                if self.run and message.feedback.stage:
+                    self.run['phase']=message.feedback.stage;m=re.match(r'Stroke (\d+)',message.feedback.stage)
+                    if m:self.run['last_stroke']=int(m.group(1))
             except Exception:pass
         def accepted(self,future,token=None):
             run=self.run if token is None else self.current_run(token)
@@ -484,6 +492,7 @@ def main():
                 if not result.success:self.fail(f'Stopped in part {n} of {total}: '+result.message+' — if the pen is still on the object, press “Lift pen clear”.',stopped=True);return
                 if n>=total:
                     run['reporter'].event('completed','All parts drawn',n,progress=1.);self.progress.setValue(100)
+                    self.start_at.setValue(1)
                     self.notice.setText(f"*** DONE: “{run['title']}” drawn ({total} part{'s' if total>1 else ''}) at {time.strftime('%H:%M:%S')} ***"+self.report_note(run));self.run=None
                 else:
                     run['reporter'].event('awaiting_operator',f'Part {n} of {total} done',n,progress=round(n/total,4));run['part']=n+1;self.plan_part()
@@ -496,7 +505,10 @@ def main():
             if run and run.get('reporter'):
                 if plan_failed:run['reporter'].event('plan_failed',message,run['part'])
                 elif stopped:run['reporter'].event('stopped',message,run['part'])
-            self.notice.setText('NOT DRAWN: '+message+(self.report_note(run) if run else ''));self.refreshed=0.
+            resume=''
+            if run and run.get('last_stroke') and run.get('execute') and stopped:
+                self.start_at.setValue(run['last_stroke']);resume=f" To continue: lift the pen if needed, then press Draw: “Start at stroke” is set to {run['last_stroke']}, where it stopped."
+            self.notice.setText('NOT DRAWN: '+message+(self.report_note(run) if run else '')+resume);self.refreshed=0.
         def stop(self):
             if self.stopper.service_is_ready():self.stopper.call_async(Trigger.Request())
             else:self.notice.setText('Stop service unavailable; use the main window Stop')

@@ -24,7 +24,10 @@ struct Limits {
   // the depth may move at most `deeper` below / `shallower` above the depth reached at
   // the end of the hold. Recorded December 9 while dragging: 17 of 19 false "in-air"
   // readings lasted <= 0.7 s, two lasted 2.2 s and 4.5 s with the pen on the paper.
-  double window=.5, deeper=.003, shallower=.0015;
+  // Owner, December 9 (11:13 run): a pen side-loaded while dragging read 3.41 V on the paper and was
+  // pushed the full 3 mm deeper, which pulled it sideways more. With the tilted face fit (corners within
+  // 0.2 mm) only small corrections are needed: at most 1.5 mm deeper.
+  double window=.5, deeper=.0015, shallower=.0015;
   // December 9 (night): after touch, press this far past the touch depth before the hold, so the
   // pen sits inside its spring block's travel. Recorded on the 49.5 degree slope: the reading falls
   // 3.41 -> ~2.72 V over the first 1-2 mm of contact, then only ~0.03 V per mm over the spring's
@@ -33,6 +36,13 @@ struct Limits {
   // (press until the reading reaches `high`). A touch that does not last until the pressed hold
   // completes (reading back above contact for `debounce`) is treated as a transient: start over.
   double press=0.;
+  // Owner, December 9 (12:08 run drew pressed at ~2.8 V): once touch has registered (`settle`
+  // seconds below contact), back off slowly until the reading is at least `high` (3.30 V), and start
+  // drawing there; the band regulation then runs during the stroke. Back-off at `back_speed` (slow:
+  // the first ~1.5 mm of contact changes the reading 0.46 V/mm). If the reading is still pressed
+  // `back_most` past the touch (a spring block stuck pressed), draw from there instead of stopping:
+  // when it lets go, the reading goes light and the drawing regulation pushes back to the paper.
+  double back_speed=.0003, back_most=.001;
 };
 // December 9 (night): a false "in-air" reading (the pen block sticking while dragging) must not
 // ratchet the pen deeper. A real loss of contact is regained gradually: seeking at <= 1 mm/s, the
@@ -63,11 +73,11 @@ struct Law {
   }
   // See the note above Sample. prev_touch: touch depth kept across a transient; restored: the
   // current touch depth is that kept one. anchor: drawing depth when contact was last lost.
-  double prev_touch=0., anchor=0., light=0., regained=-1.; bool have_prev=false, restored=false, was_touching=false, lost=false, restoring=false;
+  double prev_touch=0., anchor=0., light=0., regained=-1.; bool backing=false, have_prev=false, restored=false, was_touching=false, lost=false, restoring=false;
   // Where the press after touch ends: never past the checked corridor (a late touch presses less).
   double press_goal()const{return std::max(touch_offset-limits.press,limits.min_offset+2e-4);}
   void fail(int code) {error=code; phase=Phase::fault; velocity=0.;scale=0.;}
-  void start() {phase=Phase::acquiring;offset=velocity=elapsed=stable=scale=below=above=touch_offset=lock=estimate=prev_touch=anchor=light=0.;regained=-1.;error=0;touching=false;have_touch=false;have_prev=restored=was_touching=lost=restoring=false;seen=next=0;last_at=-1.;}
+  void start() {phase=Phase::acquiring;offset=velocity=elapsed=stable=scale=below=above=touch_offset=lock=estimate=prev_touch=anchor=light=0.;regained=-1.;error=0;touching=false;have_touch=false;backing=have_prev=restored=was_touching=lost=restoring=false;seen=next=0;last_at=-1.;}
   void step(const Sample &s,double now,double dt,bool done) {
     if(phase==Phase::fault||phase==Phase::complete||phase==Phase::idle||phase==Phase::armed)return;
     if(!std::isfinite(dt)||dt<=0||dt>.06){fail(1);return;}
@@ -110,8 +120,14 @@ struct Law {
     if(phase==Phase::acquiring){
       if(elapsed>limits.acquire_timeout){fail(4);return;}
       const bool reached=limits.press<=0.||(offset<=press_goal()+5e-5&&!(restored&&offset<press_goal()-1.5e-4));
-      if(have_touch&&!pressed)stable=0.;else if(have_touch&&reached)stable+=dt;   // continuous time below contact
-      if(stable>=limits.settle&&std::abs(velocity)<=limits.speed){phase=Phase::drawing;elapsed=stable=0.;lock=offset;was_touching=true;lost=restoring=false;}
+      if(backing&&(s.voltage>=limits.high||offset>=touch_offset+limits.back_most)){phase=Phase::drawing;elapsed=stable=0.;lock=offset;was_touching=true;lost=restoring=backing=false;}   // light touch reached
+      else if(!backing){
+        if(have_touch&&!pressed)stable=0.;else if(have_touch&&reached)stable+=dt;   // continuous time below contact
+        if(stable>=limits.settle&&std::abs(velocity)<=limits.speed){
+          if(limits.press>0.){phase=Phase::drawing;elapsed=stable=0.;lock=offset;was_touching=true;lost=restoring=false;}
+          else backing=true;   // touch registered: now back off to a light touch
+        }
+      }
     }
     double target=0.;
     if(phase==Phase::unloading){
@@ -121,7 +137,9 @@ struct Law {
       if(elapsed>60.){fail(4);return;}
     }else{
       const double v=phase==Phase::drawing?estimate:s.voltage,mid=(limits.low+limits.high)/2;
-      if(!touching)target=phase==Phase::drawing?-limits.speed:-limits.seek;
+      if(phase==Phase::acquiring&&backing)target=std::min(limits.speed,limits.back_speed);   // slowly back off until the reading is >= high
+      else if(!touching)target=phase==Phase::drawing?-limits.speed:-limits.seek;
+      else if(phase==Phase::acquiring&&have_touch&&limits.press<=0.)target=0.;   // registering the touch: hold still
       else if(v>limits.high)target=std::max(-limits.speed,(mid-v)*limits.gain);
       else if(v<limits.low)target=std::min(limits.speed,(mid-v)*limits.gain);
     }
@@ -131,12 +149,12 @@ struct Law {
       else if(restored&&touching&&offset<goal-1e-4)target=std::min(limits.speed,std::sqrt(2*limits.accel*(goal-offset)));  // back up after a false release
     }
     if(phase==Phase::drawing&&restoring&&touching&&estimate>=limits.low)target=std::min(limits.speed,std::sqrt(2*limits.accel*(anchor-offset)));
-    if(phase==Phase::acquiring&&have_touch&&target>0&&offset>=touch_offset&&s.voltage>=limits.low)target=0.;   // over-pressed (landed on the paper): may back off
+    if(phase==Phase::acquiring&&have_touch&&limits.press>0.&&target>0&&offset>=touch_offset&&s.voltage>=limits.low)target=0.;   // over-pressed (landed on the paper): may back off
     velocity+=std::clamp(target-velocity,-limits.accel*dt,limits.accel*dt);
     double proposed=offset+velocity*dt;
     if(phase==Phase::unloading&&offset*proposed<0){proposed=0.;velocity=0.;}
     const double brake=velocity*velocity/(2*limits.accel);
-    if(phase==Phase::acquiring&&have_touch&&proposed>touch_offset&&velocity>0&&s.voltage>=limits.low){proposed=std::max(offset,touch_offset);velocity=0.;}
+    if(phase==Phase::acquiring&&have_touch&&limits.press>0.&&proposed>touch_offset&&velocity>0&&s.voltage>=limits.low){proposed=std::max(offset,touch_offset);velocity=0.;}
     if(phase==Phase::drawing){
       const double deepest=lock-limits.deeper,highest=lock+limits.shallower;
       if((proposed<deepest&&velocity<0)||(proposed>highest&&velocity>0)){proposed=std::clamp(proposed,std::min(offset,deepest),std::max(offset,highest));velocity=0.;}

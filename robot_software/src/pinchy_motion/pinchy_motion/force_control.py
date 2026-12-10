@@ -68,30 +68,42 @@ def free_air(sample,baseline):
     return float(baseline)
 
 
-def air_baseline(server,duration=.5):
-    seen={};start=time.monotonic()
-    while len(seen)<8 or time.monotonic()-start<duration:
-        sample=fresh_sensor(server);seen[sample['sequence']]=float(sample['filtered_voltage_v'])
-        if time.monotonic()-start>duration+2.:raise RuntimeError('Force sensor too slow for an in-air reading before the stroke')
-        time.sleep(.02)
-    values=list(seen.values())[len(seen)//3:];baseline=float(np.median(values));spread=float(np.ptp(values))
-    if spread>.08:raise RuntimeError(f'Pressure reading not steady before touch-down ({spread:.2f} V swing); no stroke sent')
+def air_baseline(server,duration=.5,attempts=4):
+    # Owner, December 9: an unsteady in-air reading (a spring block letting go while sampled) is
+    # sampled again instead of stopping the drawing; after `attempts` the last median is used.
+    for attempt in range(attempts):
+        seen={};start=time.monotonic()
+        while len(seen)<8 or time.monotonic()-start<duration:
+            sample=fresh_sensor(server);seen[sample['sequence']]=float(sample['filtered_voltage_v'])
+            if time.monotonic()-start>duration+2.:raise RuntimeError('Force sensor too slow for an in-air reading before the stroke')
+            time.sleep(.02)
+        values=list(seen.values())[len(seen)//3:];baseline=float(np.median(values));spread=float(np.ptp(values))
+        if spread<=.08:break
+        server.get_logger().warning(f'Pressure reading not steady before touch-down ({spread:.2f} V swing); '+('sampling again' if attempt<attempts-1 else f'using its median {baseline:.2f} V'))
     if baseline-OVERLOAD_DROP_V<.3:raise RuntimeError(f'In-air pressure reading {baseline:.2f} V leaves no room to sense touch; unload the pen')
     return baseline,spread
 
 
+STUCK_WAIT_S=3.
 STUCK_REFUSE_DROP_V=.08   # in the air before the approach, this far below free air: the block is stuck
 
 
 def check_in_air(server):
-    """Before a pressure stroke's pen-up approach (pen still in the air): refuse a spring block stuck pressed.
+    """Before a pressure stroke's pen-up approach (pen still in the air): wait for a spring block stuck pressed, then warn.
 
     Touch is judged from free air (3.31 V), so a stuck block would read as touching and the stroke
     would be drawn in the air. Returns (reading, free air)."""
-    baseline,_=air_baseline(server);free=free_air(fresh_sensor(server),baseline)
+    # Owner, December 9: do not stop the drawing for this. Wait up to STUCK_WAIT_S for the block to let go;
+    # if it does not, carry on with a warning: the controller draws from 1 mm past the touch and pushes
+    # back to the paper once the block releases (reading light).
+    deadline=time.monotonic()+STUCK_WAIT_S
+    while True:
+        baseline,_=air_baseline(server);free=free_air(fresh_sensor(server),baseline)
+        if free-baseline<=STUCK_REFUSE_DROP_V or time.monotonic()>deadline:break
+        time.sleep(.2)
     if free-baseline>STUCK_REFUSE_DROP_V:
-        raise RuntimeError(f'The pen reads {baseline:.2f} V in the air before the stroke ({free-baseline:.2f} V below free air {free:.2f} V): '
-            'its spring block is stuck pressed. Push the pen in and let it go (or tap the holder) until it reads near free air, then run again')
+        server.get_logger().warning(f'The pen reads {baseline:.2f} V in the air before the stroke ({free-baseline:.2f} V below free air {free:.2f} V): '
+            'its spring block looks stuck pressed; drawing anyway. Tap the holder to free it')
     return baseline,free
 
 

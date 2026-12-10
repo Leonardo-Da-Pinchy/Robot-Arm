@@ -3,13 +3,18 @@
   "robot_id": "pinchy-1",
   "platform": {
     "top_center_m": [
-      0.3896689522303582,
-      -0.009148297437815658,
-      0.054787724222122074
+      0.37976308652863977,
+      -0.02321862696232435,
+      0.04608045066617421
     ],
-    "yaw_deg": 5.23722852748688,
+    "yaw_deg": -1.654174460761995,
     "verified": false,
-    "source": "Camera tracking 2026-12-09 11:30:04 (draw window follow; moved 9.8 mm, turned 5.0\u00b0)"
+    "source": "Camera placement + pen offset 2026-12-09 15:48:58 (draw window)",
+    "tilt_deg": [
+      -0.06299932184875459,
+      -4.048876462760844,
+      -0.0629993218487552
+    ]
   },
   "mounted": {
     "object": "plane_45_deg",
@@ -22,13 +27,14 @@
     "mode": "air",
     "stand_off_m": 0.005,
     "lift_m": 0.01,
-    "stroke_speed_m_s": 0.006,
+    "stroke_speed_m_s": 0.003,
     "stroke_acceleration_m_s2": 0.02,
     "lift_speed_m_s": 0.006,
     "joint_speed_deg_s": 60.0,
     "joint_acceleration_deg_s2": 180.0,
     "max_part_seconds": 90.0,
-    "max_part_steps": 64
+    "max_part_steps": 64,
+    "pen_lean_deg": 5.0
   },
   "notes": "Edit after measuring the platform (PLAN.md adjustment 7). Change enabled_patches only after tools/check_drawing_reach.py passes for that patch."
 }

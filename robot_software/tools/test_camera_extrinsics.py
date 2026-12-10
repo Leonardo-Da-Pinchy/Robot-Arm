@@ -10,7 +10,6 @@ import xml.etree.ElementTree as ET
 import numpy as np
 from scipy.spatial.transform import Rotation
 from camera_extrinsics import apply, correction, from_reported_bias, refine_camera_translation, optical_center
-from calibrate_camera import stable_center
 from test_arm_model import fk
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,17 +91,6 @@ class CameraExtrinsicsTests(unittest.TestCase):
         for point, inward in [([0, 0, .1], 9.525), ([.001, 0, .1], 9.525),
                                ([.3, 0, 0], -1), ([.3, 0, 0], float('nan'))]:
             with self.assertRaises(ValueError): from_reported_bias(point, inward, 2.44)
-
-    def test_stationary_observations_required(self):
-        sample = dict(xyz_m=[.3, .1, .04], quaternion_xyzw=[0, 0, 0, 1])
-        samples = [copy.deepcopy(sample) for _ in range(15)]
-        np.testing.assert_allclose(stable_center(samples), sample['xyz_m'])
-        with self.assertRaises(ValueError): stable_center(samples[:5])
-        samples[-1]['xyz_m'][0] += .01
-        with self.assertRaises(ValueError): stable_center(samples)
-        samples[-1] = copy.deepcopy(sample)
-        samples[-1]['quaternion_xyzw'] = Rotation.from_euler('z', 1, degrees=True).as_quat().tolist()
-        with self.assertRaises(ValueError): stable_center(samples)
 
     def test_reference_migration_rejects_changes_outside_camera_mount(self):
         from migrate_camera_references import verify

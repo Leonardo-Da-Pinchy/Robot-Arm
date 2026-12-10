@@ -3,7 +3,7 @@
   "frame": "base_link",
   "kind": "taught_table_plane",
   "created": "2026-11-30T01:52:32.095729+00:00",
-  "model_signature": "745ed49959576935ad4a64d9ca44ec00baf8b5426dade78987a56b03a4d4ca42",
+  "model_signature": "714a783036f5ff774979f12d0a8abb28c640dca519dd516544e501fdccbf942f",
   "contact": {
     "frame": "pen_holder_link",
     "xyz_m": [
@@ -402,7 +402,7 @@
     "measurements_unchanged": true
   },
   "camera_mount_migration": {
-    "previous_model_signature": "b40e600ccebd447130504da23b22f09fed477130130c0cd94e0797f6e18b511d",
+    "previous_model_signature": "745ed49959576935ad4a64d9ca44ec00baf8b5426dade78987a56b03a4d4ca42",
     "camera_mount_origin_only": true,
     "rgb_optical_origin_allowed": false,
     "measurements_unchanged": true

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "frame": "base_link",
+  "enabled": true,
+  "mode": "rigid_camera_pose",
+  "serial_number": "213522254976",
+  "base_from_color_optical": [
+    [
+      0.647467684212402,
+      0.004349920739191186,
+      0.7620804918708991,
+      0.01410317775003089
+    ],
+    [
+      -0.7620900759398364,
+      0.006421026908930659,
+      0.6474391759597569,
+      -0.1810528907369949
+    ],
+    [
+      -0.0020770302462019418,
+      -0.9999699238492111,
+      0.0074724388494533,
+      0.05910859457676433
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source": "Three noncollinear owner-referenced physical 100 mm grid placements; far-left, middle-left and middle-right independently held out",
+  "reference_dataset": "docs/validation/platform_multireference_2026_12_08/dataset.json",
+  "validation": "docs/validation/platform_multireference_2026_12_08/validation.json",
+  "tracking_surface_height_m": 0.030695230318482383,
+  "sensor_height_held_fixed": true,
+  "physical_contact_qualification": false,
+  "workspace_validation_mm": 1.6632697206653027,
+  "additional_validations": [
+    "docs/validation/platform_multireference_2026_12_08/middle_left_validation.json",
+    "docs/validation/platform_multireference_2026_12_08/middle_right_validation.json"
+  ]
+}

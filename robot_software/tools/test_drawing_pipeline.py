@@ -234,6 +234,31 @@ class Converter(unittest.TestCase):
         drawn += [w['xyz'] for s in steps[1:6] for w in s['point_set']['waypoints'][1:]]
         self.assertEqual(len(drawn), len(self.SCRIBBLE))  # every point kept, none added
 
+    def test_start_stroke_resumes_with_the_tail_of_the_full_drawing(self):
+        setup = setup_for()
+        strokes = [[[-20. + 5 * i, -10.], [-20. + 5 * i, 10.]] for i in range(6)]
+        job = example_job(setup, strokes=strokes)
+        names = lambda result: [s['name'] for p in result['parts'] for s in p['steps'] if s['kind'] == 'stroke']
+        full = names(convert(job, setup))
+        order = [int(name.split()[1]) for name in full]
+        resumed = names(convert(job, setup, start_stroke=order[3]))
+        self.assertEqual(resumed, full[3:])
+        self.assertEqual(names(convert(job, setup, start_stroke=1)), full)
+        with self.assertRaises(ValueError):
+            convert(job, setup, start_stroke=len(strokes) + 1)
+
+    def test_fill_face_scales_evenly_and_centres(self):
+        from pinchy_motion.drawing_jobs import fit_to_face
+        strokes = [[[10., 10.], [20., 10.]], [[10., 15.], [10., 20.]]]   # 10 x 10 mm, off centre
+        fitted = np.array([p for s in fit_to_face(strokes, [66, 80], .8) for p in s])
+        self.assertTrue(np.allclose(fitted.min(axis=0) + np.ptp(fitted, axis=0) / 2, 0.))
+        self.assertTrue(np.allclose(np.ptp(fitted, axis=0), [52.8, 52.8]))   # width-limited, square kept
+        self.assertEqual(fit_to_face(strokes, [66, 80], 0.), strokes)
+        big = [[[-30., -38.], [30., 38.]]]
+        self.assertTrue(np.allclose(fit_to_face(big, [66, 80], .8), big))    # never shrinks; already centred
+        setup = setup_for(fill_face=.8)
+        self.assertEqual(len(convert(example_job(setup, strokes=strokes), setup)['parts']), 1)
+
     def test_gentle_curves_stay_one_stroke(self):
         setup = setup_for()
         circle = [[round(15 * math.cos(a), 3), round(15 * math.sin(a), 3)] for a in np.linspace(0, 2 * math.pi, 40)]
