@@ -21,14 +21,27 @@ async function geometryFor(key, signal) {
   return new STLLoader().parse(await response.arrayBuffer())  // object frame, mm, Z up
 }
 
+/** A row of buttons, one pressed. options: { value: label }. */
+function Choice({ label, options, value, onChange }) {
+  return <div className="paper-choice" role="group" aria-label={label}>
+    <span>{label}</span>
+    {Object.entries(options).map(([key, text]) =>
+      <button key={key} type="button" aria-pressed={key === value} onClick={() => onChange(key)}>{text}</button>)}
+  </div>
+}
+
 export default function ObjectPreview() {
   const [selected, setSelected] = useState("plane")
+  const [mode, setMode] = useState("wrap")
+  const [view, setView] = useState("above")
   const [message, setMessage] = useState("")
   const [warp, setWarp] = useState(null)
   const viewport = useRef(null)
   const toEye = useRef(null)
   useEffect(() => { loadWarp().then(setWarp).catch(() => setMessage("The paper preview could not load.")) }, [])
   useEffect(() => { warp?.setObject(selected) }, [warp, selected])
+  useEffect(() => { warp?.setMode(mode) }, [warp, mode])
+  useEffect(() => { warp?.setView(view) }, [warp, view])
   useEffect(() => {
     if (!warp) return
     const host = viewport.current
@@ -118,7 +131,7 @@ export default function ObjectPreview() {
     world.add(paper)
 
     function shapePaper() {
-      const { positions, uvs, n } = warp.paperMesh(selected, warp.paper().centre)
+      const { positions, uvs, n } = warp.paperMesh(warp.paper())
       const index = []
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
         const a = j * (n + 1) + i
@@ -133,7 +146,7 @@ export default function ObjectPreview() {
     function refreshInk() {
       ink.fillStyle = "#fffdf7"
       ink.fillRect(0, 0, bitmap.width, bitmap.height)
-      if (selected === "cube") {
+      if (selected === "cube" && warp.paper().mode === "wrap") {
         const { extent, front } = warp.OBJECTS.cube
         const w = bitmap.width * extent[0] / front[0]
         const h = bitmap.height * extent[1] / front[1]
@@ -147,11 +160,12 @@ export default function ObjectPreview() {
     refreshInk()
     shapePaper()
     source.addEventListener("drawingchange", refreshInk)
-    const stopListening = warp.onPaperChange(shapePaper)
+    // A new mode or view reshapes the sheet and moves the camera to its viewing spot.
+    const stopListening = warp.onPaperChange(() => { refreshInk(); shapePaper(); toEye.current?.() })
 
     // Camera at the viewing spot the drawing is warped for: from there the paper looks flat and square.
     toEye.current = () => {
-      const view = warp.viewFor(selected, warp.paper().centre)
+      const view = warp.viewFor(warp.paper())
       world.updateMatrixWorld()
       camera.position.copy(world.localToWorld(new THREE.Vector3(...view.eye)))
       controls.target.copy(world.localToWorld(new THREE.Vector3(...view.target)))
@@ -211,6 +225,11 @@ export default function ObjectPreview() {
       <p>Drag to rotate the object.</p>
       <button type="button" onClick={() => toEye.current?.()}>Viewer’s spot</button>
     </div>
+    {warp && <div className="paper-options">
+      <Choice label="Paper" options={warp.MODES} value={mode} onChange={setMode} />
+      {mode === "projection" && <Choice label="Viewed" options={Object.fromEntries(Object.entries(warp.VIEWS).map(([key, { label }]) => [key, label]))}
+        value={view} onChange={setView} />}
+    </div>}
     <ObjectCarousel objects={objects} onSelect={setSelected} />
   </section>
 }
