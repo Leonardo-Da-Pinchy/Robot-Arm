@@ -61,6 +61,7 @@ pre, select, button { font-family: inherit; }
 .drawing-tools .history-tool svg { width: 27px; height: 27px; }
 .drawing-tools { flex-wrap: wrap; }
 .drawing-tools .studio-send { min-height: 48px; margin-inline-start: auto; background: #ffc400; color: #281602; padding: 0 .85rem; font-weight: 800; }
+.drawing-tools .upload-tool { min-height: 48px; padding: 0 .85rem; border: 0; border-radius: 1.2rem; background: white; box-shadow: none; font-weight: 600; gap: .4rem; }
 @media (prefers-reduced-motion: no-preference) {
 
   @keyframes letter-in { from { opacity: 0; transform: translateY(.12em) scale(.94) rotate(0deg); } }
@@ -75,7 +76,7 @@ pre, select, button { font-family: inherit; }
 @container (max-width: 26rem) {
   .drawing-tools { display: grid; grid-template-columns: auto 1fr auto; justify-items: end; row-gap: .65rem; }
   .ink-palette { justify-self: start; }
-  .drawing-tools .studio-send { grid-column: 1 / -1; }
+  .drawing-tools .studio-send, .drawing-tools .upload-tool { grid-column: 1 / -1; justify-self: stretch; }
 }
 @media (max-width: 47.99rem) {
   .studio-page { justify-content: flex-start; padding-block: 1.25rem max(1.25rem, env(safe-area-inset-bottom)); }
@@ -169,7 +170,8 @@ body:has(.studio-page) { background: #fcfaf7; }
 .object-rail img { height: 3.25rem; width: 3.25rem; }
 .object-rail button { font-size: .75rem; font-weight: 500; }
 .drawing-tools { justify-content: flex-start; gap: .35rem; }
-.ink-palette, .drawing-tools .history-tool, .drawing-tools .studio-send, .queue-actions button { border: 0; border-radius: 2rem; background: #f1efeb; box-shadow: none; }
+.ink-palette, .drawing-tools .history-tool, .drawing-tools .studio-send, .drawing-tools .upload-tool, .queue-actions button { border: 0; border-radius: 2rem; background: #f1efeb; box-shadow: none; }
+.drawing-tools .upload-tool { font-size: .82rem; }
 .drawing-tools .studio-send { color: #211f1c; background: #ff963f; font-size: .82rem; font-weight: 600; }
 .drawing-tools .studio-send:hover, .drawing-tools .studio-send:focus-visible { background: #ff8126; }
 .studio-workspace .job-queue {
